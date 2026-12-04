@@ -177,6 +177,18 @@
       "direccion": "Acera poniente de Rosales, al norte de Paliza",
       "estado": "El conjunto ocupa el extremo sureste de la cuadra. La explanada lo separa de Paliza. En la aérea se identifican dos cubiertas y el saliente norte del cuerpo poniente. La fachada y la altura se interpretan. Número exterior y ocupante por verificar.",
       "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/948d2781b60caf856830a1ceb1eb60d1d53ef4da/public/levantamiento/evidence/C04/20261110-modelado/ficha.json"
+    },
+    "B1-08": {
+      "nombre": "Cuerpo de dos portones · bulevar Miguel Hidalgo",
+      "direccion": "Acera norte del bulevar Miguel Hidalgo y Costilla, cerca de Rosales",
+      "estado": "En H01 se distinguen los dos portones de cortina metálica con marco rojo del cuerpo bajo. H04 confirma la posición frente al bulevar. Número exterior y ocupante por verificar.",
+      "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/93d56ca8afb5cb78d224279b039584271339f928/public/levantamiento/evidence/paramento-20261007/H01-foto.jpg"
+    },
+    "B1-09": {
+      "nombre": "Torre de parasoles · bulevar Miguel Hidalgo",
+      "direccion": "Al norte del bulevar Miguel Hidalgo y Costilla, detrás del cuerpo de dos portones",
+      "estado": "Las tomas H01 y H04 permiten distinguir la torre con aletas verticales rojizas detrás del cuerpo bajo. Número exterior y ocupante por verificar.",
+      "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/93d56ca8afb5cb78d224279b039584271339f928/public/levantamiento/evidence/paramento-ronda2-20261008/H04-foto.jpg"
     }
   }
 }
