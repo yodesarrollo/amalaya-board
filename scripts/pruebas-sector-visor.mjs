@@ -25,10 +25,13 @@ const historical=removeViewerSectorHook(viewer);
 const sheetHash=hash(await readFile('public/levantamiento/sheet-plan-refinement.js')).slice(0,12);
 const sheetImport='sheet-plan-refinement.js?v='+sheetHash;
 assert(historical.includes(sheetImport),'El visor debe importar el módulo actual con su hash exacto');
-// C10 updates only this cache key in the preserved viewer. Freeze every other
-// byte against the accepted pre-sector viewer; do not bless unrelated changes.
-const priorCacheKey=historical.replace(sheetImport,'sheet-plan-refinement.js?v=8a2ade3473c7');
-assert.equal(hash(priorCacheKey),'665a7a1395ee26e3d03c77d36430b577fcca2c79f1bb83bf536159add149fcc4','Se conserva el visor previo salvo hash del import de lámina');
+const navigationHash=hash(await readFile('public/levantamiento/walk-navigation.js')).slice(0,12);
+const navigationImport='import { installWalkingNavigation } from "../../walk-navigation.js?v='+navigationHash+'";';
+assert.equal(historical.split(navigationImport).length,2,'El visor debe importar una vez el módulo de navegación con su hash exacto');
+// Restore only the two content-based import keys before hashing the frozen viewer.
+const priorCacheKeys=historical.replace(sheetImport,'sheet-plan-refinement.js?v=8a2ade3473c7')
+  .replace(navigationImport,'import { installWalkingNavigation } from "../../walk-navigation.js?v=41d52d93116d";');
+assert.equal(hash(priorCacheKeys),'665a7a1395ee26e3d03c77d36430b577fcca2c79f1bb83bf536159add149fcc4','Se conserva el visor previo salvo las claves de lámina y navegación');
 assert.equal(refineViewerSector(historical,hash(await readFile('public/levantamiento/sector-visor.js'))),viewer,'El hook debe ser reproducible');
 const broken=R.buildEast(osm,plaza),badWorld=new R.Group();badWorld.add(broken.group);
 assert.throws(()=>ensureViewerSector(badWorld,{...R,osmContext:{elements:[]}}),/sector OSM source missing/);

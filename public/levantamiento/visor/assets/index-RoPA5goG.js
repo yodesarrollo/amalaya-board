@@ -4366,6 +4366,6 @@ import { applyPlanReview as applyPlanReviewRefinement } from "../../plan-review-
 
 import { applySheetPlan as applySheetPlanRefinement } from "../../sheet-plan-refinement.js?v=1294d0133393";
 
-import { installWalkingNavigation } from "../../walk-navigation.js?v=41d52d93116d";
+import { installWalkingNavigation } from "../../walk-navigation.js?v=bb936ac8c9e3";
 
 import { ensureViewerSector, enterBoardPoint } from "../../sector-visor.js?v=b89988542421";

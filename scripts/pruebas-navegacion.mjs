@@ -39,13 +39,44 @@ const from=source.indexOf('var Eg=class'),to=source.indexOf(',Dg=',from);
 assert(from>0&&to>from);
 const Class=new Function('Tg','xs','U','Qr','w','Ie','Rr','J','eo','Jn',source.slice(from,to)+';return Eg;')(
  ()=>{const actor=new THREE.Group();actor.userData.gait={legs:[],arms:[]};return actor;},THREE.Raycaster,THREE.Vector3,THREE.DataTexture,THREE.RGBAFormat,THREE.SRGBColorSpace,THREE.MeshBasicMaterial,THREE.Mesh,THREE.PlaneGeometry,THREE.Box3);
+// Compare the shipped character's motion to an independent Three camera at
+// the viewer's YXZ yaw/pitch, including its shoulder and gait in third person.
+class OpenGroundCharacter extends Class {}
+installWalkingNavigation(OpenGroundCharacter,{colliders:[]});
+const controls=[[1,0],[-1,0],[0,-1],[0,1],[1,1]];
+for(const bearing of [0,90,180,270,185.23])for(const firstPerson of [true,false]){
+  const yaw=-THREE.MathUtils.degToRad(bearing),pitch=-.27;
+  const reference=new THREE.PerspectiveCamera();
+  reference.rotation.set(pitch,yaw,0,'YXZ');
+  const forward=reference.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
+  const right=new THREE.Vector3().crossVectors(forward,reference.up);
+  for(const [movement,strafe] of controls){
+    const camera=new THREE.PerspectiveCamera();camera.rotation.order='YXZ';
+    const person=new OpenGroundCharacter(new THREE.Group(),camera,[]);
+    person.setFirstPerson(firstPerson);person.enter(new THREE.Vector3(),yaw);
+    const start=person.position.clone();
+    const expected=forward.clone().multiplyScalar(movement).addScaledVector(right,strafe).normalize();
+    for(let i=0;i<20;i++)person.move(.05,{movement,strafe,fast:false},yaw,pitch);
+    const travelled=person.position.clone().sub(start).setY(0);
+    assert(travelled.distanceTo(expected.clone().multiplyScalar(1.75))<1e-8,`movement at ${bearing}°, inputs ${movement}/${strafe}`);
+    const facing=new THREE.Vector3(0,0,-1).applyQuaternion(person.actor.quaternion);
+    assert(facing.dot(expected)>.9999 && person.phase>0,'gait and avatar face the travelled direction');
+    if(firstPerson){
+      assert(camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize().dot(forward)>.9999);
+      assert.equal(camera.position.distanceTo(person.position),1.7);
+    }else{
+      const shoulder=person.cameraWanted.clone().sub(person.position);
+      assert(Math.abs(shoulder.dot(forward)+4.1)<1e-8 && Math.abs(shoulder.dot(right)-.48)<1e-8,'camera remains behind and right of the actor heading');
+    }
+  }
+}
 const boxes=[new THREE.Box3(new THREE.Vector3(1,0,-20),new THREE.Vector3(1.04,6,20))];
 installWalkingNavigation(Class,{colliders:boxes,bounds:{minX:-10,maxX:10,minZ:-10,maxZ:10}});
 const camera=new THREE.PerspectiveCamera(),actor=new Class(new THREE.Group(),camera,boxes);actor.attach(actor.world);
 actor.enter(new THREE.Vector3(0,.08,0),0);actor.setFirstPerson(true);
 for(let i=0;i<100;i++)actor.move(.1,{movement:0,strafe:1,fast:true},0,0);
 assert(actor.position.x<.78,'real character cannot walk through wall');assert.equal(camera.position.x,actor.position.x,'POV stays on actor, not behind wall');
-actor.setFirstPerson(false);actor.updateCamera(-Math.PI/2,0,1);assert(camera.position.x<1,'third-person camera remains before wall');
+actor.setFirstPerson(false);actor.updateCamera(Math.PI/2,0,1);assert(camera.position.x>actor.position.x && camera.position.x<1,'third-person camera remains before wall');
 actor.enter(new THREE.Vector3(1,.08,0),0);assert(!actor.blocked(actor.position),'real enter resolves blocked waypoint');
 console.log(JSON.stringify({points,colliders:colliders.length,adjusted,maxAdjustment:Number(maxAdjustment.toFixed(2)),checks:'thin walls, wall sliding, boundaries, spawn, four camera bearings, real character/POV'}));
 // Loader lifecycle: HTML load/boot isn't readiness; failed contexts never report ready.

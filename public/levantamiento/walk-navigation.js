@@ -80,12 +80,22 @@ export function installWalkingNavigation(Character,{colliders,bounds,notify=()=>
   proto.move=function(dt,input,yaw,pitch){
     if(!this.ready)return;
     const start=this.actor.position.clone(),length=Math.hypot(input.movement,input.strafe);
-    const distance=(input.fast?3.2:1.75)*Math.min(Math.max(dt,0),.1);
-    const dx=length?(Math.sin(yaw)*input.movement+Math.cos(yaw)*input.strafe)/length*distance:0;
-    const dz=length?(-Math.cos(yaw)*input.movement+Math.sin(yaw)*input.strafe)/length*distance:0;
-    const next=moveSafely(index,start,dx,dz,bounds);
-    // The original implementation animates based on travelled distance.
-    originalMove.call(this,Math.min(Math.max(dt,0),.1),input,yaw,pitch);
+    const step=Math.min(Math.max(dt,0),.1);
+    const distance=(input.fast?3.2:1.75)*step;
+    const sinYaw=Math.sin(yaw),cosYaw=Math.cos(yaw);
+    // Three's camera looks down local -Z; its right axis is local +X.
+    const worldX=-sinYaw*input.movement+cosYaw*input.strafe;
+    const worldZ=-cosYaw*input.movement-sinYaw*input.strafe;
+    const scale=length?distance/length:0;
+    const next=moveSafely(index,start,worldX*scale,worldZ*scale,bounds);
+    // The bundled character animates in a mirrored basis. Project the same
+    // world direction onto its forward/right axes while retaining camera yaw.
+    const gaitInput=length?{
+      ...input,
+      movement:worldX*sinYaw-worldZ*cosYaw,
+      strafe:worldX*cosYaw+worldZ*sinYaw,
+    }:input;
+    originalMove.call(this,step,gaitInput,yaw,pitch);
     this.actor.position.set(next.x,start.y,next.z);
     if(!this._lastGround||Math.hypot(next.x-this._lastGround.x,next.z-this._lastGround.z)>.4) {
       const height=this.groundHeight(this.actor.position);
@@ -100,7 +110,7 @@ export function installWalkingNavigation(Character,{colliders,bounds,notify=()=>
     if(this.firstPerson){this.camera.position.set(p.x,p.y+1.7,p.z);this.camera.rotation.set(pitch,yaw,0);return;}
     this.cameraTarget.set(p.x,p.y+1.24,p.z);
     const origin={x:p.x,y:p.y+1.45,z:p.z};
-    const wanted={x:p.x-Math.sin(yaw)*4.1+Math.cos(yaw)*.48,y:p.y+2.38+Math.max(-.5,pitch)*1.1,z:p.z+Math.cos(yaw)*4.1+Math.sin(yaw)*.48};
+    const wanted={x:p.x+Math.sin(yaw)*4.1+Math.cos(yaw)*.48,y:p.y+2.38+Math.max(-.5,pitch)*1.1,z:p.z+Math.cos(yaw)*4.1-Math.sin(yaw)*.48};
     const safe=clipCamera(index,origin,wanted);
     this.cameraWanted.set(safe.x,safe.y,safe.z);
     this.camera.position.lerp(this.cameraWanted,Math.min(1,Math.max(0,dt)*6));
