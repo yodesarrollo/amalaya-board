@@ -1,6 +1,12 @@
 {
   "nota": "Direcciones publicadas en las fuentes indicadas. No sustituyen constancia municipal de numeración oficial ni demuestran límites de propiedad.",
   "registros": {
+    "C1-11": {
+      "nombre": "Obregón–Yáñez · esquina suroeste del cruce",
+      "direccion": "Álvaro Obregón y Yáñez",
+      "estado": "Extremo noreste de la cuadra 02/C07, en la esquina suroeste del cruce. Frente cotejado desde dos puntos de R-001. Numeración por verificar.",
+      "fuente": "https://yodesarrollo.github.io/amalaya-board/recorrido/"
+    },
     "ISC-58": {
       "direccion": "Álvaro Obregón 58, Centro",
       "estado": "Domicilio publicado por la institución y el Gobierno de Sonora",
