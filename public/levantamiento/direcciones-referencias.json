@@ -1,6 +1,12 @@
 {
   "nota": "Direcciones publicadas en las fuentes indicadas. No sustituyen constancia municipal de numeración oficial ni demuestran límites de propiedad.",
   "registros": {
+    "B1-07": {
+      "nombre": "Estacionamiento y casetas · esquina noroeste de Obregón y Yáñez",
+      "direccion": "Álvaro Obregón y Yáñez",
+      "estado": "Extremo sureste de la cuadra 03/C01, en la esquina noroeste del cruce. El registro 9/B1-07 comprende el estacionamiento descubierto, una barda y tres casetas. Los panoramas R-001/P01 y P02 identifican las caras sur y este de la caseta café. Numeración exterior por verificar.",
+      "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/d2533ba4f54ac9199e88cfe21e7a849ae1ed1f4a/public/levantamiento/evidence/C01/20261110-modelado/ficha.json"
+    },
     "C1-11": {
       "nombre": "Obregón–Yáñez · esquina suroeste del cruce",
       "direccion": "Álvaro Obregón y Yáñez",
