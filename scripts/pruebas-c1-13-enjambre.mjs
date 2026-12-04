@@ -38,6 +38,12 @@ const base=JSON.parse(await readFile(BASE_FIRMAS,'utf8'));
 assert.deepEqual(base.legacy,{count:16142,sha256:'194713b1ecadadd8269b7c492c5242909a897a47f57fe4e8d6b988b0d77be98d'},'La base por edificio reproduce el congelado de 99a0490');
 const reviewed=new Set(['C1-13','D1-09','D1-12',...CUADRA_DETAILS.flatMap(k=>k.buildings).filter(b=>b.fabrica).map(b=>b.id)]);
 const current=firmas(colliders);
+// B1-03 conserva sus 118 cajas en la referencia histórica. El predio actual debe quedar libre.
+assert.deepEqual(base.groups['B1-03'], {
+  count:118, sha256:'054944591d5b8d6c498e69ba3300e185eaea73cfdb72c7a01fb6d30cfa73d663'
+});
+assert.equal(current['B1-03'], undefined, 'El predio despejado de Rosales y Obregón conserva colisiones');
+reviewed.add('B1-03');
 for(const [k,v] of Object.entries(base.groups))if(!reviewed.has(k))assert.deepEqual(current[k],v,'Los colisionadores ajenos al 82/84/89 y a la fábrica difieren de 99a0490: '+k);
 for(const k of Object.keys(current))assert(k in base.groups||reviewed.has(k),'Grupo de colisión nuevo sin revisión: '+k);
 for(const [x,y,z] of [[-123,1.6,96],[-123,1.6,91],[-124,1.6,86.5]])assert(!world.userData.navigationColliders.some(c=>c.containsPoint(new R.Vector3(x,y,z))),`El acceso o patio del 81 queda bloqueado: ${x},${z}`);

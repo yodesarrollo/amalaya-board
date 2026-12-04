@@ -34,9 +34,17 @@
       "fuente": "https://www.colson.edu.mx/nota.aspx?nx=6822"
     },
     "B1-03": {
+      "nombre": "Predio del antiguo Edificio Soto",
+      "tipo": "recinto_abierto",
       "direccion": "Rosales y Álvaro Obregón",
-      "estado": "Posible ubicación de la antigua Procuraduría; la correspondencia con este volumen y el límite de la demolición siguen por confirmar",
-      "fuente": "https://www.radiosonora.com.mx/derribo-de-inmueble-dara-paso-a-ampliacion-del-bulevar-hidalgo/"
+      "estado": "Antigua Procuraduría. Al 29 de septiembre de 2026 la demolición ya había concluido. La planta orienta sobre la ubicación histórica del edificio",
+      "fuente": "https://informativo.siiafhacienda.gob.mx/media/207585/analitico-de-inversion-publica-tercer-informe-trimestral.pdf#page=186"
+    },
+    "B1-04": {
+      "nombre": "Pino Suárez · cuerpo intermedio",
+      "direccion": "Calle Pino Suárez, entre Aquiles Serdán y Álvaro Obregón",
+      "estado": "Frente cotejado con el eje cartográfico y la antigua huella de inventario. Numeración y ocupante por verificar",
+      "fuente": "https://www.openstreetmap.org/way/1294811485"
     },
     "CH-YG-BBVA": {
       "direccion": "Aquiles Serdán 141, esquina Yáñez, Centro",

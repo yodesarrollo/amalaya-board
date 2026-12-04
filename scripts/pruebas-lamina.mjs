@@ -27,6 +27,16 @@ const data=JSON.parse(await readFile('public/seguimiento-3d.json')),buildings=da
 assert(data.activeReview.inventoryComplete&&data.activeReview.readyForNextRound);assert.equal(data.activeReview.coverageSectors.filter(s=>s.state==='done').length,12);assert.deepEqual(data.activeReview.pendingBuildings,[]);
 for(const p of SHEET_PLANS){
  assert(p.points.flat().every(Number.isFinite));assert(area(p.points)>1);for(const h of p.holes||[])assert(h.every(pt=>inside(pt,p.points)),p.id+' patio contenido');
+ if(p.id==='B1-03'){
+  const lot=world.getObjectByName('Planta física · B1-03 · recinto abierto');
+  assert(lot?.userData.openLot,'El estado posterior a la demolición debe mostrar una superficie abierta');
+  assert.deepEqual(lot.userData.fittedPlan.points,p.points,'La referencia conserva la huella documentada');
+  const box=new R.Box3().setFromObject(lot);
+  assert(Math.abs(box.min.y-.05)<.001&&Math.abs(box.max.y-.11)<.001,'Se conserva sólo la lámina de suelo');
+  const historical=JSON.parse(await readFile(root+'/evidence/B1-03/20261006-01-cierre.json'));
+  assert.deepEqual(historical.source.points,p.points);assert(historical.triangles>0);
+  continue;
+ }
  const mesh=world.getObjectByName('Planta física · '+p.id);assert(mesh&&(mesh.isMesh||mesh.userData.frontageId)&&!mesh.isInstancedMesh);
  const expectedHeight=mesh.userData.heightMeters||p.heightMeters;
 	 if(mesh.userData.frontageId){let roofArea=0;const roofHeights=factory.get(p.id)||[expectedHeight];mesh.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position,ix=m.geometry.index?.array||Array.from({length:p.count},(_,i)=>i);for(let i=0;i<ix.length;i+=3){const v=[0,1,2].map(j=>new R.Vector3().fromBufferAttribute(p,ix[i+j]).applyMatrix4(m.matrixWorld));if(v.every(q=>roofHeights.some(h=>Math.abs(q.y-(h+.05))<.001)))roofArea+=area(v.map(q=>[q.x,q.z]));}});assert(roofArea>1,'La sustitución mantiene triángulos de cubierta física, incluso agrupados por material');const box=new R.Box3().setFromObject(mesh);assert(Math.abs(box.min.y-.05)<.001);if(p.id==='D1-08')assert(box.max.y>6.1&&box.max.y<6.3,'83 remate acotado sobre cubierta baja');else if(p.id==='C1-12')assert(box.max.y>=expectedHeight+.05-.001&&box.max.y<=expectedHeight+.08,'81 nervaduras de lámina acotadas a3cm sobre cubierta nominal');else if(p.id==='D1-05')assert(Math.abs(box.max.y-6.20)<.001,'76 conserva el remate nominal de la balaustrada sin elevar toda la cubierta');else if(p.id==='C1-13'){assert.equal(expectedHeight,6.2,'82 conserva altura nominal estimada de la cubierta');const rail=mesh.children.find(m=>m.name==='C1-13 · barandal');assert(rail,'82 conserva la geometría del barandal');const railBox=new R.Box3().setFromObject(rail);assert(Math.abs(railBox.max.y-(expectedHeight+.05+1.12))<.001,'82: barandal superior de 1.12 m sobre cubierta');assert(Math.abs(box.max.y-railBox.max.y)<.001,'82: el barandal define la altura máxima');}else if(mesh.userData.blockReview==='C02'||p.id==='D1-12')assert(box.max.y>=expectedHeight+.05-.001&&box.max.y<=expectedHeight+1,'Los pretiles y equipos de cubierta son de escala acotada');else if(factory.has(p.id)){const top=Math.max(...factory.get(p.id));assert(box.max.y>=top+.05-.001&&box.max.y<=top+.05+1.3,p.id+': pretiles y equipos de azotea acotados sobre la sección más alta');}else assert(Math.abs(box.max.y-(expectedHeight+.05))<.001);continue;}
