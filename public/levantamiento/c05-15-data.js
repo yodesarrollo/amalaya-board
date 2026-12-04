@@ -1,4 +1,4 @@
-// 15 / C1-02 / C05 · cuadra 5 · OBREGÓN–ROSALES: DOS NIVELES, TAPROOM Y BAR LA VERBENA (10-nov-2026).
+// 15 / C1-02 / C05 · cuadra 5 · OBREGÓN–PINO SUÁREZ: DOS NIVELES, TAPROOM Y BAR LA VERBENA (10-nov-2026).
 // Criterio del propietario (10-nov-2026): con foto se modela lo observado (vanos, rasgos,
 // colores, altura); donde no hay foto se completa y se declara estimado.
 //
@@ -13,8 +13,8 @@
 // la aérea y la foto de la esquina NE (mar-2025) ponen el frente de Obregón 1.5–2 m al norte del
 // trazo anterior. Con el frente en su lugar, la misma foto W02 da ~6.5 m al cuerpo oscuro (antes
 // 7.2 m) y sus vanos se escalan en esa proporción (×0.903) sin mover su posición horizontal.
-// El taproom de ladrillo tiene pretil alto en Obregón (5.4 m) y cuerpo blanco más bajo en Rosales
-// (4.3 m, el de la ronda 2). El hueco de 3.7 m de la planta en Rosales entre C1-02 y C1-04 es el
+// El taproom de ladrillo tiene pretil alto en Obregón (5.4 m) y cuerpo blanco más bajo en Pino Suárez
+// (4.3 m, el de la ronda 2). El hueco de 3.7 m de la planta en Pino Suárez entre C1-02 y C1-04 es el
 // Bar La Verbena (foto E2): se agrega como sección. pruebas-paramento.mjs 67/68 se conservan.
 // Bandas y molduras en tramos cortos (cada cara < 0.9 m²): la caminata las muestra completas y
 // la vista ligera las omite como detalle, igual que rejas y marcos (techo de 325 KB).
@@ -44,11 +44,14 @@ export const C05_15={
    facades:[{edge:0,plain:true,reverseBands:true,bays:[{x:2.5,w:2.6,h:1.6,b:.7,rect:true,noBars:true,fillColor:vidrio,frameColor:marco,frameWidth:.1,mullion:true},
      {x:7.8,w:1.5,h:2.3,b:.05,rect:true,door:true,noBars:true,fillColor:vidrio,frameColor:marco,frameWidth:.08}],
     bands:[{x:2.5,w:1.9,y:2.65,h:.4,d:.04,color:'#c43d34'},{x:9.9,w:1.5,y:1.55,h:.6,d:.2,color:'#3f6b45'}].flatMap(o=>corto(o,11.104))}]},
-  // Cuerpo blanco del taproom (cara a Rosales, fotos E1 y E2): puerta angosta, ventana
+  // Cuerpo blanco del taproom (cara a Pino Suárez, fotos E1 y E2): puerta angosta, ventana
   // corrediza con letrero oscuro encima y zoclo de azulejo; la lámina ondulada asoma.
   {part:'oriente-blanco',points:[[-157.155,41.147],[-168.233,42.054],[-166.254,53.83],[-155.222,51]],height:4.3,color:blanco,roofColor:'#e2dfd8',
    facades:[{edge:0,plain:true,ciega:true,bays:[]},
-    {edge:3,plain:true,reverseBands:true,bays:[{x:1.56,w:.85,h:2.1,b:.05,rect:true,door:true,noBars:true,fillColor:vidrio,frameColor:'#c9c9c4',frameWidth:.06},
+    {edge:3,plain:true,reverseBands:true,
+     // E1/E2 distinguen crestas mayores y pliegues menores. Sólo consta el borde: se modela una franja corta sobre la azotea.
+     corrugatedEdge:{repeats:10,profile:[[0,0],[.17,.09],[.26,.015],[.38,.10],[.48,.02],[.70,.30]],depth:.76,color:'#848c77'},
+     bays:[{x:1.56,w:.85,h:2.1,b:.05,rect:true,door:true,noBars:true,fillColor:vidrio,frameColor:'#c9c9c4',frameWidth:.06},
      {x:3.9,w:1.6,h:1.45,b:.76,rect:true,noBars:true,fillColor:'#3a4144',frameColor:'#c9c9c4',frameWidth:.06}],
      bands:[{x:3.95,w:1.4,y:2.93,h:.48,d:.04,color:'#2b2b2b'},{y:.2,h:.4,d:.03,color:'#d2d0ca'}].flatMap(o=>corto(o,10.041))}]},
   // Bar La Verbena (foto E2): fachada estrecha pardo, puerta y portón con reja, cornisa,
@@ -60,8 +63,8 @@ export const C05_15={
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'observada en foto de calle',fotoCalle:true},
  hypothesis:{id:'H15-01',status:'modelado con foto de calle y formas estimadas',measured:false,photoreal:false,generic:false,
-  observed:'Obregón (dic-2023): cuerpo poniente oscuro de dos niveles con local vidriado, banda de ventanas arriba y anuncio amarillo en la azotea; al oriente taproom de ladrillo «Espuma Artesanal» con pretil más alto, ventana doble, letrero Tecate y puerta de vidrio. Esquina y Rosales (mar-2025): el taproom es blanco hacia Rosales, con lámina ondulada, puerta angosta y ventana corrediza; sigue el Bar La Verbena (fachada parda angosta con puerta y portón enrejados) hasta el edificio de 1912.',
-  estimated:'Frente adelantado 1.5–2 m a la línea de la aérea y de la foto NE; alturas por proporción en las fotos (cuerpo oscuro 6.5 m, pretil 5.4 m, cuerpo blanco 4.3 m, bar 4.6 m, ±0.5 m); vanos del cuerpo oscuro de la ronda 2 escalados ×0.903; fondo del bar (6.5 m) por la mancha oscura de la aérea.',
+  observed:'Obregón (dic-2023): cuerpo poniente oscuro de dos niveles con local vidriado, banda de ventanas arriba y anuncio amarillo en la azotea; al oriente taproom de ladrillo «Espuma Artesanal» con pretil más alto, ventana doble, letrero Tecate y puerta de vidrio. Esquina y Pino Suárez (mar-2025): el taproom es blanco hacia Pino Suárez, con lámina ondulada, puerta angosta y ventana corrediza; sigue el Bar La Verbena (fachada parda angosta con puerta y portón enrejados) hasta el edificio de 1912.',
+  estimated:'Frente adelantado 1.5–2 m a la línea de la aérea y de la foto NE; alturas por proporción en las fotos (cuerpo oscuro 6.5 m, pretil 5.4 m, cuerpo blanco 4.3 m, bar 4.6 m, ±0.5 m); vanos del cuerpo oscuro de la ronda 2 escalados ×0.903; fondo del bar (6.5 m) por la mancha oscura de la aérea. Paso, altura y fondo visible de la lámina son aproximados; E1/E2 documentan su remate, con crestas grandes entre pliegues menores.',
   unchanged:'Posición horizontal de los vanos del cuerpo oscuro (ronda 2, W02), cara poniente y trasera lisas; pruebas-paramento 67/68: segundo nivel en el cuerpo poniente y un nivel al oriente.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'15/C1-02: cuerpo oscuro de dos niveles, taproom de ladrillo y blanco, y Bar La Verbena (Street View dic-2023 y mar-2025). Medidas visuales, no métricas.'

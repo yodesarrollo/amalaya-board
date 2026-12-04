@@ -105,6 +105,48 @@
       "direccion": "Álvaro Obregón 22, esquina callejón De Ayón",
       "estado": "Domicilio publicado por la institución; el frente amarillo con su rótulo coincide con el panorama. Predio exacto por confirmar",
       "fuente": "https://www.colson.edu.mx/nota.aspx?nx=6836"
+    },
+    "C1-01": {
+      "nombre": "Comercio de esquina · Obregón y Rosales",
+      "direccion": "Álvaro Obregón y Rosales, en la esquina noroeste de la cuadra 05/C05",
+      "estado": "Los frentes norte y poniente se distinguen en N1, W1 y W2. La rotulación comercial difiere entre las fotografías de 2023 y 2026. Número exterior por verificar.",
+      "fuente": "https://yodesarrollo.github.io/amalaya-board/levantamiento/evidence/C05/20261110-modelado/foto-W1-uVxg-112.jpg"
+    },
+    "C1-02": {
+      "nombre": "Conjunto comercial · Obregón y Pino Suárez",
+      "direccion": "Álvaro Obregón y Pino Suárez, en la esquina noreste de la cuadra 05/C05",
+      "estado": "Las fotos N2 y N3 documentan el frente de Obregón. E1 y E2 muestran el retorno blanco y el local contiguo hacia Pino Suárez. Numeración y ocupación actual por verificar.",
+      "fuente": "https://yodesarrollo.github.io/amalaya-board/levantamiento/evidence/C05/20261110-modelado/foto-E1-3cKC-224.jpg"
+    },
+    "C1-03": {
+      "nombre": "Patio de mesas · frente a Obregón",
+      "direccion": "Álvaro Obregón, entre Rosales y Pino Suárez",
+      "estado": "N1 y N2 muestran el patio a través del cerramiento de malla de dos hojas. La cubierta de la parte trasera es aproximada. Número exterior por verificar.",
+      "fuente": "https://yodesarrollo.github.io/amalaya-board/levantamiento/evidence/C05/20261110-modelado/foto-N1-oKG8-184.jpg"
+    },
+    "C1-04": {
+      "nombre": "Edificio de 1912 · Pino Suárez",
+      "direccion": "Pino Suárez, al sur de Álvaro Obregón",
+      "estado": "E3 a E6 muestran la fachada de dos niveles y la fecha 1912 en el remate. Número exterior por verificar.",
+      "fuente": "https://yodesarrollo.github.io/amalaya-board/levantamiento/evidence/C05/20261110-modelado/foto-E4-2u7_-264.jpg"
+    },
+    "C1-05": {
+      "nombre": "Pórtico comercial · Rosales",
+      "direccion": "Rosales, al sur de Álvaro Obregón",
+      "estado": "W3 y W4 documentan el frente porticado en Rosales. La referencia comercial corresponde a la toma histórica. Numeración y ocupación actual por verificar.",
+      "fuente": "https://yodesarrollo.github.io/amalaya-board/levantamiento/evidence/C05/20261110-modelado/foto-W3-zkr1-080.jpg"
+    },
+    "C1-06": {
+      "nombre": "Frente con acceso retranqueado · Rosales",
+      "direccion": "Rosales, al sur del pórtico comercial de la cuadra 05/C05",
+      "estado": "W5 a W7 documentan los paños de calle y el acceso retranqueado. Numeración y ocupación actual por verificar.",
+      "fuente": "https://yodesarrollo.github.io/amalaya-board/levantamiento/evidence/C05/20261110-modelado/foto-W6-6lgT-082.jpg"
+    },
+    "C1-07": {
+      "nombre": "Lote con marquesinas · Pino Suárez",
+      "direccion": "Pino Suárez, al sur del edificio de 1912",
+      "estado": "E7 y E8 documentan el frente del lote de autos, la malla y el extremo de acceso. La actividad se observó en marzo de 2025. Número exterior y ocupación actual por verificar.",
+      "fuente": "https://yodesarrollo.github.io/amalaya-board/levantamiento/evidence/C05/20261110-modelado/foto-E7-R5MD-262.jpg"
     }
   }
 }

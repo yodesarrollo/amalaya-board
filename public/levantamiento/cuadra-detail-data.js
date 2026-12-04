@@ -88,13 +88,13 @@ import {C24_61} from './c24-61-data.js?v=8f0e61805f5b';
 import {C24_62} from './c24-62-data.js?v=b389144344fb';
 import {C24_63} from './c24-63-data.js?v=57d086d996df';
 // C05 · cuadra 5 (10-nov-2026): fotos de calle (dic-2023, mar-2025, ene-2026) + aérea; un módulo por edificio.
-import {C05_14} from './c05-14-data.js?v=3dced30dfec7';
-import {C05_15} from './c05-15-data.js?v=2a027db61b80';
-import {C05_16} from './c05-16-data.js?v=e0ff4a8321ab';
-import {C05_17} from './c05-17-data.js?v=5a7557a54c05';
-import {C05_18} from './c05-18-data.js?v=cad6ab3c7d40';
-import {C05_19} from './c05-19-data.js?v=e3157ab99a4e';
-import {C05_20} from './c05-20-data.js?v=d530f5d3e92d';
+import {C05_14} from './c05-14-data.js?v=6ada820234d5';
+import {C05_15} from './c05-15-data.js?v=096fbfeb9ab9';
+import {C05_16} from './c05-16-data.js?v=b44b6ac4d9ba';
+import {C05_17} from './c05-17-data.js?v=55b2b54309be';
+import {C05_18} from './c05-18-data.js?v=37ba07b5d19d';
+import {C05_19} from './c05-19-data.js?v=f2f0ba75b483';
+import {C05_20} from './c05-20-data.js?v=6f6ccd30a550';
 import {C28_51} from './c28-51-data.js?v=8f391d95a0bb';
 
 // Historic photo-based packets and explicitly labelled modelling hypotheses.
