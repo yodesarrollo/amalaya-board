@@ -145,7 +145,7 @@ export default function RecorridoPortal({ board = false, espacios = EMPTY_SPACES
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(timer)},[notice])
   const share=async()=>{
     const url=new URL(`${BASE}explorar.html`,location.origin)
-    url.search=new URLSearchParams({ruta:route?.id||'R-001',punto:point?.id||'',vista:mode,version,...(mapLight?{ligero:'1'}:{}),...(obs?{observacion:obs.id}:{})})
+    url.search=new URLSearchParams({ruta:route?.id||'R-001',punto:route?.puntos[index]?.id||'',vista:mode,version,...(mapLight?{ligero:'1'}:{}),...(obs?{observacion:obs.id}:{})})
     try{await navigator.clipboard.writeText(url.href);setNotice('Enlace copiado. Abre este mismo punto y versión.')}catch{setNotice(`Enlace para compartir: ${url.href}`)}
   }
   useEffect(()=>{layer.current?.setScenario(version);map.current?.triggerRepaint();send(true)},[version])

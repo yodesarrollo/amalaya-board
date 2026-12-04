@@ -1,4 +1,4 @@
-import { useEffect, useRef, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { usarDatos } from './datos.jsx'
 import Acceso from './componentes/Acceso.jsx'
 import Encabezado from './componentes/Encabezado.jsx'
@@ -14,6 +14,8 @@ import { apiCall } from './api.js'
 import { contextoChinche, repintarParaChinche } from './chinche-contexto.js'
 
 import PortalShell, { PortalFrame } from './componentes/PortalShell.jsx'
+import PortalRecorrido from './componentes/PortalRecorrido.jsx'
+import { CambioSeleccionRecorrido } from './seleccion-recorrido.js'
 import SistemaAmalaya from './componentes/SistemaAmalaya.jsx'
 import { availableSections, resolveSection } from './portal-model.js'
 import { usePortalNavigation } from './usePortalNavigation.js'
@@ -68,6 +70,7 @@ function usarChinche(sesion, modo, seccion) {
 function Principal() {
   const { sesion, datos, modo } = usarDatos()
   const [requested, navigate] = usePortalNavigation()
+  const [seleccionRecorrido, setSeleccionRecorrido] = useState(null)
   const esInversionista = sesion?.rol === 'inversionista'
   const secciones = availableSections({role:sesion?.rol,data:datos,models:BIBLIOTECA_3D})
   const seccion = resolveSection(requested,secciones)
@@ -77,10 +80,16 @@ function Principal() {
   if (esInversionista) return <><Encabezado /><main><Suspense fallback={<p className="p-6">Abriendo reporte…</p>}><Reporte /></Suspense></main></>
 
   return <>
-    <Encabezado onInicio={()=>navigate('mapa')} />
+    <Encabezado onInicio={()=>navigate('mapa')}>
+      {secciones.some(({id}) => id === 'mapa') && <PortalRecorrido seleccion={seleccionRecorrido} />}
+    </Encabezado>
     <PortalShell sections={secciones} section={seccion} onNavigate={navigate} help={<AyudaPantalla seccion={seccion} />}>
       <main id="portal-contenido" tabIndex="-1" className="portal-content">
-        {seccion === 'mapa' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Mapa /></Suspense>}
+        {seccion === 'mapa' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}>
+          <CambioSeleccionRecorrido.Provider value={setSeleccionRecorrido}>
+            <Mapa />
+          </CambioSeleccionRecorrido.Provider>
+        </Suspense>}
         {seccion === 'recintos' && <Suspense fallback={<p className="p-4">Cargando recintos…</p>}><Recintos /></Suspense>}
         {seccion === 'modelos' && BIBLIOTECA_3D && <Suspense fallback={<p className="p-4">Cargando biblioteca…</p>}><Biblioteca3D /></Suspense>}
         {seccion === 'finanzas' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Financiero /></Suspense>}

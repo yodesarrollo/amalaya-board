@@ -1,6 +1,7 @@
 import {VERSION_CAMINATA} from '../caminata-version.js'
 import {usarEstadoCaminata} from '../usarEstadoCaminata.js'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { CambioSeleccionRecorrido } from '../seleccion-recorrido.js'
+import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { Box, ChevronLeft, ChevronRight, Footprints, Images, Map, Maximize2, Upload } from 'lucide-react'
 import { BASE } from '../config.js'
 import { usarDatos } from '../datos.jsx'
@@ -31,6 +32,7 @@ const focoCoordenada = (point, heading, view) => {
 }
 
 export default function RecorridoModelo() {
+  const onSeleccion = useContext(CambioSeleccionRecorrido)
   const { datos, sesion, modo: modoDatos, verArchivo, subirArchivo } = usarDatos()
   const puedeEditar = modoDatos !== 'demo' && puedeEditarRol(sesion?.rol)
   const [controles, setControles] = useState(false)
@@ -58,6 +60,11 @@ export default function RecorridoModelo() {
   const punto = ruta?.puntos?.[indice]
   const rumbo = rumboConsulta(ruta, indice)
   estado.current = { modo, version, ruta, punto, rumbo, vistaMapa, indice }
+
+  useEffect(() => {
+    const seleccion = punto ? { ruta: ruta.id, punto: punto.id, version } : { version }
+    onSeleccion?.(seleccion)
+  }, [onSeleccion, ruta?.id, punto?.id, version])
 
   // La Chinche dentro de los visores: qué recorrido y punto se estaba viendo.
   useEffect(() => registrarContextoChinche(({ el }) => {
@@ -281,7 +288,7 @@ export default function RecorridoModelo() {
     if (modo !== 'streetview') return
     const tecla = event => {
       if (event.altKey || event.ctrlKey || event.metaKey) return
-      if (event.target?.closest?.('input, textarea, select, [contenteditable], .chn-velo')) return
+      if (event.target?.closest?.('dialog[open], input, textarea, select, [contenteditable], .chn-velo')) return
       if (event.key === 'ArrowRight') avanzar(1)
       else if (event.key === 'ArrowLeft') avanzar(-1)
       else return
