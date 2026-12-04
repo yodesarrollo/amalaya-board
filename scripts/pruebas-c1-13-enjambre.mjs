@@ -44,6 +44,21 @@ assert.deepEqual(base.groups['B1-03'], {
 });
 assert.equal(current['B1-03'], undefined, 'El predio despejado de Rosales y Obregón conserva colisiones');
 reviewed.add('B1-03');
+// On Hidalgo the two original footprints remain checkable against the old freeze.
+// The blue shop has three new canopy supports and a lowered roof behind its crest.
+// The white shop preserves its party wall and adds the low grille in front of the windows.
+const blue=colliders.filter(c=>c.buildingId==='C1-08');
+const blueFootprint=blue.filter(c=>Math.abs(c.max[1]-(3.34+.05))<.001).map(c=>({
+ ...c,max:[c.max[0],3.8+.05,c.max[2]]
+}));
+assert.deepEqual(firmas(blueFootprint)['C1-08'],base.groups['C1-08'],'21 conserva las cajas históricas en planta');
+assert.deepEqual(current['C1-08'],{count:47,sha256:'57b416c609c86187698fa466c38500f90d3bca5a22e2a6d1de2b32e78a494395'},'21 conserva la cubierta baja y sus tres apoyos cotejados');
+const white=colliders.filter(c=>c.buildingId==='C1-09');
+const whiteFootprint=white.filter(c=>Math.abs(c.max[1]-1.38)>.001);
+assert.deepEqual(firmas(whiteFootprint)['C1-09'],base.groups['C1-09'],'22 conserva el cuerpo y el murete lateral históricos');
+assert.deepEqual(current['C1-09'],{count:64,sha256:'cd353bbf118eaa839d230817be09f6b75c6adb4878453da0c11b5be18fc2cda0'},'22 conserva la verja cotejada frente a las ventanas');
+reviewed.add('C1-08');reviewed.add('C1-09');
+
 for(const [k,v] of Object.entries(base.groups))if(!reviewed.has(k))assert.deepEqual(current[k],v,'Los colisionadores ajenos al 82/84/89 y a la fábrica difieren de 99a0490: '+k);
 for(const k of Object.keys(current))assert(k in base.groups||reviewed.has(k),'Grupo de colisión nuevo sin revisión: '+k);
 for(const [x,y,z] of [[-123,1.6,96],[-123,1.6,91],[-124,1.6,86.5]])assert(!world.userData.navigationColliders.some(c=>c.containsPoint(new R.Vector3(x,y,z))),`El acceso o patio del 81 queda bloqueado: ${x},${z}`);

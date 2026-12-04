@@ -71,7 +71,7 @@ import {C03_26} from './c03-26-data.js?v=832a30fce669';
 import {C03_27} from './c03-27-data.js?v=a36090be3a83';
 import {C04_23} from './c04-23-data.js?v=3bc67a6de40a';
 import {C04_24} from './c04-24-data.js?v=917bd824a2a5';
-import {C04_25} from './c04-25-data.js?v=c43f3c476337';
+import {C04_25} from './c04-25-data.js?v=dca6c6afd120';
 // C30 · cuadra 8 (10-nov-2026): fotos de calle de dic-2023 + aérea; un módulo por edificio (ISC-58 propio).
 import {C30_28} from './c30-28-data.js?v=328b67f2accf';
 import {C30_29} from './c30-29-data.js?v=1f209db6c48a';
