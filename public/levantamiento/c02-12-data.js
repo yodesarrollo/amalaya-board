@@ -18,7 +18,7 @@ const rosalesFront=[
  ...columns.map(x=>({x,w:2.65,h:1.5,b:4.05,rect:true,noBars:true,fillColor:'#535b57',frameColor:'#dedbd2'})),
  ...columns.map(x=>({x,w:2.15,h:.55,b:6.45,rect:true,noBars:true,fillColor:'#535b57',frameColor:'#dedbd2'}))
 ];
-export const C02_12={block:'C02',evidence:'C02/20261110-modelado',buildings:[{
+export const C02_12_HISTORICO={block:'C02',evidence:'C02/20261110-modelado',buildings:[{
  id:'B1-03',height:8.2,color:'#d5d4cc',roofColor:'#e6e2d6',parapet:true,keepDetails:true,uncertainty:4,liteLod:true,
  sources:['ajuste-visual/C02.jpg','calco/referencia.webp','cuadras/C02-inventario.jpg','evidence/B1-03/20261006-01-cierre.json','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=29.07605%2C-110.95693&heading=90&pitch=0','https://www.elimparcial.com/son/hermosillo/2026/08/28/demuelen-antiguo-edificio-de-la-procuraduria-en-hermosillo-para-mejorar-la-distribucion-vial/','https://www.radiosonora.com.mx/derribo-de-inmueble-dara-paso-a-ampliacion-del-bulevar-hidalgo/','evidence/C02/20261110-modelado/ficha.json'],
  // Aristas en el orden original de la planta: 3 a Obregón y 4 a Rosales (observadas).
@@ -31,3 +31,28 @@ export const C02_12={block:'C02',evidence:'C02/20261110-modelado',buildings:[{
   unchanged:'Planta, frente y altura del paquete de octubre. La prensa reporta la demolición en 2026: se conserva como registro histórico rotulado hasta tener foto actual.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'12/B1-03: frente histórico de la antigua Procuraduría (Street View ene-2026, registrado en octubre) + azotea según la aérea. Demolición reportada en 2026; volumen como registro histórico.'}]};
+
+
+// La planta interpreta la antigua cubierta (±3 m). Delimita sólo la referencia
+// visual del edificio retirado, sin atribuir al inmueble perímetro catastral,
+// acabado del terreno, acceso público ni una nueva sección de vialidad.
+export const C02_12 = {
+  block: 'C02',
+  evidence: 'C02/20261110-modelado',
+  buildings: [],
+  openLots: [{
+    id: 'B1-03',
+    ownerPrefix: 'Planta física · B1-03',
+    points: [[-206.247, 2.336], [-191.907, 1.556], [-187.475, 7.017],
+      [-180.697, 22.359], [-202.597, 25.22]],
+    height: 0,
+    walls: [],
+    sources: [
+      'evidence/B1-03/20261006-01-cierre.json',
+      'https://informativo.siiafhacienda.gob.mx/media/207585/analitico-de-inversion-publica-tercer-informe-trimestral.pdf#page=186',
+      'https://noticiashermosillo.com/demuelen-antiguo-edificio-fiscalia-centro-hermosillo/',
+      'https://proyectopuente.com.mx/2026/08/28/colocan-senalamientos-antes-de-iniciar-demolicion-del-antiguo-edificio-de-procuraduria-en-hermosillo/'
+    ],
+    note: 'Edificio Soto, antigua Procuraduría. La obra estatal C-00060/0557 sitúa la demolición en Rosales y Álvaro Obregón. El 29 de septiembre de 2026 se documentó el terreno despejado. El suelo neutro localiza la antigua huella aproximada. Perímetro y acabado actuales pendientes de levantamiento.'
+  }]
+};

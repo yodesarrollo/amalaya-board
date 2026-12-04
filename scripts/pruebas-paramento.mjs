@@ -47,15 +47,20 @@ assert(!colliders.some(c=>c.containsPoint(new R.Vector3(165,1.6,-32))),'El estac
 for(const m of lot.children.filter(c=>c.isMesh)){const pos=m.geometry.attributes.position,idx=m.geometry.index?.array||Array.from({length:pos.count},(_,i)=>i);for(let i=0;i<idx.length;i+=3){const v=[0,1,2].map(j=>new R.Vector3().fromBufferAttribute(pos,idx[i+j]).applyMatrix4(m.matrixWorld));if(v.every(p=>p.y>.5))assert(!onTriangle(165,-32,v),'El recinto abierto no debe tener una cubierta sobre los autos');}}
 const chihuahua=world.getObjectByName('Planta física · A3-08');assert.equal(chihuahua.geometry.parameters.shapes.holes.length,1,'El patio de Chihuahua 66 se conserva');
 assert.equal(chihuahua.userData.heightMeters,3.8);
-// The C02 historical frontage has a real recessed portico and upper openings,
-// and their faces must survive the compact representation used on phones.
-const soto=world.getObjectByName('Planta física · B1-03');
-assert.equal(soto.userData.blockReview,'C02');assert.equal(soto.userData.heightMeters,8.2);
-for(const color of ['465151','535b57']){
- const detail=soto.children.find(m=>m.isMesh&&m.userData.liteStructural&&m.material.color.getHexString()===color);
- assert(detail&&detail.geometry.attributes.position.count>0,'El pórtico y los vanos superiores deben conservar geometría visible');
-}
-assert(!colliders.some(c=>c.buildingId==='B1-03'&&c.containsPoint(new R.Vector3(-195,12,13))),'La altura anterior de 14 m no debe dejar una colisión invisible');
+// El estado actual mantiene el ID sobre el suelo de su antigua planta.
+const soto=world.getObjectByName('Planta física · B1-03 · recinto abierto');
+assert(soto?.userData.openLot,'El predio de la antigua Procuraduría se representa abierto');
+assert.deepEqual(soto.userData.fittedPlan.points,SHEET_PLANS.find(p=>p.id==='B1-03').points);
+const sotoBox=new R.Box3().setFromObject(soto);
+assert(sotoBox.max.y>.05&&sotoBox.max.y<.20,'Sólo la referencia de suelo queda sobre la planta histórica');
+assert(!colliders.some(c=>c.buildingId==='B1-03'||c.containsPoint(new R.Vector3(-195,1.6,13))),'La demolición debe retirar las colisiones de la antigua construcción');
+// El archivo público conserva la malla original comprobada, incluido el pórtico.
+// La ficha histórica continúa describiendo esa versión de los frentes.
+const historicalSoto=(await import('../public/levantamiento/c02-12-data.js')).C02_12_HISTORICO.buildings[0];
+assert.equal(historicalSoto.id,'B1-03');assert.equal(historicalSoto.height,8.2);
+assert.equal(historicalSoto.facades.find(f=>f.edge===4).bays.filter(b=>b.portico).length,4);
+const historicalGlb=await readFile(root+'/evidence/C02/20261110-modelado/C02-10-13.glb');
+assert.equal(createHash('sha256').update(historicalGlb).digest('hex'),'ac95b7e8887acf3239715a3708fdc1d9f86727f702c112cd6eb9b5f9fa1cc8f2');
 for(const [id,x,z] of [['C2-06',12,40],['C2-07',37,40]]){
  const m=world.getObjectByName('Planta física · '+id),expected=SHEET_PLANS.find(p=>p.id===id).holes;
  assert.deepEqual(m.userData.fittedPlan.holes,expected,id+' preserves the original courtyard boundary');

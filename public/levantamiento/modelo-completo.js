@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id),canvas=$('model'),ctx=canvas.getContext(
 let groundImage=null,depthFrame=null,depthImage=null,scenario="actual",actualTriangles=0;
 const faceCanvas=document.createElement('canvas'),faceContext=faceCanvas.getContext('2d');
 let yaw=-.314,tilt=0,span=620,target=[-24,0,20],triangles=[],buildings=[],width=1,height=1,drag,frame=0,loadId=0;
-let identification=null,visibleLabelHits=[];
+let identification=null,visibleLabelHits=[],entryBlock=null;
 const labelTap=createLabelTap();
 const palette=['#db594c','#e39c36','#a68d36','#5e9b70','#348e97','#4c83b7','#7969ae','#bd6f9e','#bd7650','#758f49','#468f80','#a75a70'];
 // Split only clearly distinguishable visual frontages already modelled and photographed.
@@ -43,13 +43,35 @@ function focusBlock(block){
  if(!pts.length)return;target=[(Math.min(...xs)+Math.max(...xs))/2,0,(Math.min(...zs)+Math.max(...zs))/2];span=Math.max(45,Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))*1.35);canvas.dataset.focusBlock=block.id;
  $('detail').textContent=`Cuadra ${block.displayNumber} · ${block.name}`;schedule();
 }
-function historicalNotice(id){
- if(id!=='B1-03')return;
- const note=document.createElement('span');note.className='identify-alert';note.style.display='block';
- note.textContent='Reconstrucción histórica aproximada: se reportó una demolición en 2026. El estado actual y la correspondencia del edificio requieren verificación.';
- $('detail').append(note);
+function sotoNotice(){
+ const note=document.createElement('span');
+ note.className='identify-alert';
+ note.style.display='block';
+ note.append('Edificio Soto, antigua Procuraduría. El estado actual muestra el predio despejado, según el informe del 29 de septiembre de 2026. La antigua huella es aproximada. ');
+ const historical=document.createElement('a');
+ historical.href='levantamiento/evidence/C02/20261110-modelado/blender-rosales-sur.jpg';
+ historical.textContent='Ver la reconstrucción histórica desde Rosales';
+ const model=document.createElement('a');
+ model.href='levantamiento/evidence/C02/20261110-modelado/C02-10-13.glb';
+ model.download='C02-10-13.glb';
+ model.textContent='Descargar modelo histórico 3D de la cuadra';
+ const source=document.createElement('a');
+ source.href='https://noticiashermosillo.com/demuelen-antiguo-edificio-fiscalia-centro-hermosillo/';
+ source.rel='noreferrer';source.textContent='Informe sobre la demolición';
+ note.append(historical,' · ',model,' · ',source);
+ return note;
 }
-function focusLabel(label){if(label.unlocated||label.y===null)return;target=[label.x,0,label.z];span=55;canvas.dataset.focusLabel=label.id;$('detail').textContent=`${label.n} · ${label.name} · ${label.address?.direccion||'Dirección por verificar'}`;historicalNotice(label.id);schedule();}
+function historicalNotice(id){if(id==='B1-03')$('detail').append(sotoNotice());}
+function focusLabel(label){
+ if(label.unlocated||label.y===null)return;
+ if(entryBlock?.buildingIds.includes(label.id)&&new URL(location.href).searchParams.get('cuadra')===entryBlock.id){
+  $('building').value=label.id;
+  updateSelection(label.id,true);
+ }
+ target=[label.x,0,label.z];span=55;canvas.dataset.focusLabel=label.id;
+ $('detail').textContent=`${label.n} · ${label.name} · ${label.address?.direccion||'Dirección por verificar'}`;
+ historicalNotice(label.id);schedule();
+}
 function showBlockEntry(block){
  const entry=document.querySelector(`[data-block="${block.id}"]`);if(!entry)return;
  document.querySelector('#building-panel').open=true;entry.open=true;entry.querySelector('summary')?.scrollIntoView({block:'start'});
@@ -70,10 +92,7 @@ function identificationPanel(){
   if(streets.length){const nearby=document.createElement('p');nearby.className='identify-address';nearby.textContent=`Calles de referencia cercanas: ${streets.join(' · ')}. No indican el frente ni el número de cada edificio.`;d.append(nearby);}
   if(b.inventoryEvidence){const reference=document.createElement('a');reference.href=b.inventoryEvidence;reference.target='_blank';reference.rel='noreferrer';reference.className='identify-address';reference.textContent='Ver imagen aérea de referencia ↗';d.append(reference);}
   const zoom=document.createElement('button');zoom.type='button';zoom.className='identify-focus';zoom.textContent=`Ver cuadra ${b.displayNumber}`;zoom.onclick=()=>focusBlock(b);d.append(zoom);
-  if(b.id==='C02'){
-   const note=document.createElement('p');note.className='identify-alert';note.textContent='Cuadra 4: reconstrucción visual aproximada. El cuerpo de Rosales y Obregón se representa con referencia histórica; se reportó una demolición en 2026 y su estado actual requiere verificación.';
-   const link=document.createElement('a');link.href='https://www.radiosonora.com.mx/derribo-de-inmueble-dara-paso-a-ampliacion-del-bulevar-hidalgo/';link.target='_blank';link.rel='noreferrer';link.textContent='Ver reporte del 30 de agosto de 2026';note.append(document.createElement('br'),link);d.append(note);
-  }
+  if(b.id==='C02')d.append(sotoNotice());
   const list=document.createElement('div');list.className='identify-rows';for(const a of b.labels){const row=document.createElement('div');row.className='identify-row';const btn=document.createElement('button');btn.type='button';btn.dataset.building=a.id;btn.disabled=a.unlocated||a.y===null;btn.textContent=`${a.n} · ${a.name}${a.review?' ⚠':''}${btn.disabled?' · ubicación por confirmar':''}`;btn.onclick=()=>focusLabel(a);row.append(btn);const info=document.createElement('p');info.className='identify-address';if(a.address){info.textContent=`${a.address.direccion} · ${a.address.estado}. `;const source=document.createElement('a');source.href=a.address.fuente;source.target='_blank';source.rel='noreferrer';source.textContent='Fuente';info.append(source)}else info.textContent='Dirección por verificar';row.append(info);list.append(row)}d.append(list);panel.append(d);
  }
 }
@@ -83,7 +102,20 @@ if(params.get('host')==='1'){
  const panel=$('building-panel');const reportPanel=()=>parent.postMessage({type:'amalaya:panel',open:panel.open},location.origin);
  panel.addEventListener('toggle',reportPanel);reportPanel();
 }
-function updateSelection(id){const url=new URL(location.href);if(id)url.searchParams.delete('cuadra');if(id)url.searchParams.set('edificio',id);else url.searchParams.delete('edificio');history.replaceState(null,'',url.pathname+url.search)}
+function updateSelection(id,fromLabel=false){
+ const url=new URL(location.href);
+ if(id){
+  if(url.searchParams.has('cuadra')&&!entryBlock?.buildingIds.includes(id)){
+   url.searchParams.delete('cuadra');
+   delete canvas.dataset.focusBlock;
+  }
+  url.searchParams.set('edificio',id);
+ }else url.searchParams.delete('edificio');
+ const state={...history.state};
+ if(fromLabel)state.amalayaLabel=id;
+ else delete state.amalayaLabel;
+ history.replaceState(state,'',url.pathname+url.search);
+}
 function report(){canvas.dataset.yaw=yaw.toFixed(4);canvas.dataset.tilt=tilt.toFixed(4);canvas.dataset.span=span.toFixed(2);canvas.dataset.center=target.join(',');canvas.dataset.faces=String(triangles.length)}
 function schedule(){report();if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}
 function render(){
@@ -103,7 +135,7 @@ function render(){
 }
 function overviewSpan(){const rect=canvas.getBoundingClientRect();return rect.height<400&&rect.width>rect.height?340:500;}
 function choose(id){
- $('building').value=id;const b=buildings.find(b=>b.id===id);$('detail').replaceChildren();
+ $('building').value=id;delete canvas.dataset.focusLabel;const b=buildings.find(b=>b.id===id);$('detail').replaceChildren();
  if(!b){target=[-24,0,20];span=overviewSpan();$('detail').textContent='Elige un edificio para ubicarlo y ver su imagen.';updateSelection('');schedule();return}
  const title=document.createElement('strong');title.textContent=b.id+' · '+b.name;const link=document.createElement('a');link.href='./';link.textContent='Volver al board Amalaya ↗';$('detail').append(title,link);
  historicalNotice(b.id);
@@ -132,8 +164,21 @@ async function load(){
   actualTriangles=meta.actualTriangles||meta.triangles;const view=new DataView(buffer);triangles=[];for(let i=0;i<meta.triangles;i++){const p=[];for(let v=0;v<3;v++)p.push([0,1,2].map(c=>view.getInt16(i*20+(v*3+c)*2,true)*meta.scale));triangles.push([...p,meta.palette[view.getUint16(i*20+18,true)]])}
   buildings=board.buildings.map(b=>({...b,name:addresses.registros[b.id]?.nombre||b.name,address:addresses.registros[b.id]||null}));if(identify){identification=makeIdentification(registry,assignments,serials,anchors,addresses);identificationPanel();document.body.dataset.identification='1';}$('count').textContent=buildings.filter(b=>!b.publicSpace).length+(identify?' registros':' edificios');$('building').replaceChildren(new Option('Todo el conjunto',''));for(const b of buildings)$('building').add(new Option(b.id+' · '+b.name,b.id));
   if(params.get('host')==='1')parent.postMessage({type:'amalaya:compatible-ready',faces:triangles.length},location.origin);
-  $('status').textContent='Vista ligera lista · arrastra para mover y usa + / − para acercar.';choose(requested);
-  if(requestedBlock&&registry){const block=registry.blocks.find(b=>b.id===requestedBlock);if(block){focusBlock(block);showBlockEntry(block);}}
+  entryBlock=registry?.blocks.find(block=>block.id===requestedBlock)||null;
+  $('status').textContent='Vista ligera lista · arrastra para mover y usa + / − para acercar.';
+  const previousLabel=history.state?.amalayaLabel;
+  choose(requested);
+  const selected=$('building').value;
+  if(entryBlock&&(!selected||entryBlock.buildingIds.includes(selected))){
+   if(selected){
+    canvas.dataset.focusBlock=entryBlock.id;
+    if(previousLabel===selected){
+     const label=identification?.find(block=>block.id===entryBlock.id)?.labels.find(item=>item.id===selected);
+     if(label)focusLabel(label);
+    }
+   }else focusBlock(entryBlock);
+   showBlockEntry(entryBlock);
+  }
  }catch(e){if(id!==loadId)return;$('error').textContent=e.name==='AbortError'?'La conexión está tardando. Reintenta o vuelve al tablero; tus avances están guardados.':e.message;$('status').textContent='No se completó la carga.';$('retry').hidden=false}
  finally{clearTimeout(timeout)}
 }
