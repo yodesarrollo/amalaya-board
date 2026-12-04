@@ -14,6 +14,10 @@
 // al norte para que el ancla de la etiqueta quede dentro. Orden [sur-poniente, sur-oriente,
 // norte-oriente, norte-poniente] con área negativa (no se invierte): postes intermedios en los lados
 // largos. pruebas-paramento.mjs 39 (patio del frente libre) se conserva.
+// N1 y N2 sitúan la cerca en el claro de Obregón entre 14 y 15. La posición
+// y la altura son visuales; el portón se dibuja en el estado cerrado de N1.
+const gateWest=[-187.67,44.42], gateCenter=[-185.87,44.15], gateEast=[-184.07,43.88];
+const fixedEnd=[-175.27,42.58];
 export const C05_16={
  id:'C1-03',height:2.8,color:'#b5a58b',roofColor:'#8b7f6c',uncertainty:1.5,
  surfaceMaterial:{metalness:0,roughness:.95},liteLod:true,normalizeSections:true,
@@ -21,11 +25,16 @@ export const C05_16={
  sources:['evidence/C05/20261110-modelado/foto-N1-oKG8-184.jpg','evidence/C05/20261110-modelado/foto-N2-oKG8-150.jpg','calco/referencia.webp','ajuste-visual/C05.jpg','evidence/C05/20261110-modelado/ficha.json'],
  facades:[],
  sections:[{part:'cubierta-ligera',points:[[-183.043,79.76],[-172.354,76.639],[-173.9,63],[-181.9,64.3]],height:2.8,color:'#b5a58b',roofColor:'#8b7f6c',openCanopy:true,facades:[]}],
+ fences:[
+  {a:gateWest,b:gateCenter,height:2.05,depth:.06,diamond:true},
+  {a:gateCenter,b:gateEast,height:2.05,depth:.06,diamond:true},
+  {a:gateEast,b:fixedEnd,height:2.05,depth:.06,diamond:true}
+ ],
  fabrica:{fecha:'2026-11-10',tipologia:'cubierta ligera abierta (estimada)',fotoCalle:true},
  hypothesis:{id:'H16-01',status:'modelado con foto parcial y forma estimada',measured:false,photoreal:false,generic:false,
   observed:'Desde Obregón (dic-2023) el lote es un patio con mesas de madera, malla y portón; detrás del patio no asoma ningún volumen de 6 m (a lo sumo un muro o estructura de ~3 m). En la aérea las mismas manchas de mesas siguen en la zona trasera: no hay techo opaco.',
-  estimated:'Cubierta ligera abierta sobre postes, altura 2.8 m y material (la aérea no deja ver si es pérgola o malla sombra); posición de postes.',
-  unchanged:'Contorno del cuerpo trasero de la unión de la ronda 2 (±3 m), frente norte 0.3 m al norte; el patio del frente sigue abierto (pruebas-paramento 39).',
+  estimated:'Cubierta ligera de 2.8 m sobre postes estimados; material de cubierta incierto. El frente sobre Obregón se aproxima entre los dos edificios contiguos: malla de 2.05 m y dos hojas de unos 1.8 m cada una, según proporciones de N1/N2. No se midió el cerramiento ni se comprobó su régimen de acceso.',
+  unchanged:'Contorno del cuerpo trasero de la unión de la ronda 2 (±3 m), frente norte 0.3 m al norte. El patio que se ve detrás de la malla sigue libre de un volumen cerrado y la banqueta queda fuera del cerramiento.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
- note:'16/C1-03: cubierta ligera abierta sobre las mesas del patio trasero (antes cuerpo cerrado de 6.2 m). Altura y material estimados.'
+ note:'16/C1-03: patio de Obregón con malla y portón de dos hojas cerradas en la toma de diciembre de 2023; cubierta abierta al fondo. Alturas y posición aproximadas.'
 };

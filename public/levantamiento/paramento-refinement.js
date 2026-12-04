@@ -1,7 +1,7 @@
 import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=5cc1cd6d1d7a';
 import {PARAMENTO_SIDEWALKS} from './paramento-sidewalks.js?v=8ee470fed0ad';
 import {footprintColliderCells} from './isc58-refinement.js?v=76eca0365d35';
-import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=581512fd8bc1';
+import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=eaea42526d1d';
 import {applyObregonApprox} from './obregon-aproximado-data.js?v=9a20c956e9de';
 import {addC113SouthRail} from './c1-13-barandal.js';
 import {fachada as fachadaFabrica} from './fabrica-fachadas.js?v=3b7f2a768403';
@@ -76,18 +76,68 @@ export function applyParamento(world,colliders,R){
  const ring=s=>{const pts=s.getPoints().map(v=>[v.x,-v.y]);if(pts.length>1&&Math.hypot(pts[0][0]-pts.at(-1)[0],pts[0][1]-pts.at(-1)[1])<1e-7)pts.pop();return pts;};
  function solidCells(points,holes=[]){
   let cells=footprintColliderCells(points.map(([x,z])=>({x,z})),.2);
-  for(const h of holes)for(const cut of footprintColliderCells(h.map(([x,z])=>({x,z})),.2))cells=cells.flatMap(a=>{
-   const x0=Math.max(a.minX,cut.minX),x1=Math.min(a.maxX,cut.maxX),z0=Math.max(a.minZ,cut.minZ),z1=Math.min(a.maxZ,cut.maxZ);
-   if(x1<=x0||z1<=z0)return[a];const out=[];
-   if(a.minZ<z0)out.push({...a,maxZ:z0});if(z1<a.maxZ)out.push({...a,minZ:z1});
-   if(a.minX<x0)out.push({...a,maxX:x0,minZ:z0,maxZ:z1});if(x1<a.maxX)out.push({...a,minX:x1,minZ:z0,maxZ:z1});return out;
-  });return cells;
+  for(const hole of holes)cells=clipCells(cells,hole);
+  return cells;
+ }
+ // Keep collision above a recessed doorway and on both sides of its threshold.
+ // With no head height the rectangular subtraction is the ordinary courtyard cut.
+ function clipCells(cells,outline,headHeight){
+  const cuts=footprintColliderCells(outline.map(([x,z])=>({x,z})),.2);
+  for(const cut of cuts)cells=cells.flatMap(cell=>{
+   const x0=Math.max(cell.minX,cut.minX),x1=Math.min(cell.maxX,cut.maxX);
+   const z0=Math.max(cell.minZ,cut.minZ),z1=Math.min(cell.maxZ,cut.maxZ);
+   if(x1<=x0||z1<=z0||headHeight!==undefined&&cell.minY>=headHeight)return [cell];
+   const rest=[];
+   if(cell.minZ<z0)rest.push({...cell,maxZ:z0});
+   if(z1<cell.maxZ)rest.push({...cell,minZ:z1});
+   if(cell.minX<x0)rest.push({...cell,maxX:x0,minZ:z0,maxZ:z1});
+   if(x1<cell.maxX)rest.push({...cell,minX:x1,minZ:z0,maxZ:z1});
+   if(headHeight!==undefined)rest.push({minX:x0,maxX:x1,minZ:z0,maxZ:z1,minY:headHeight});
+   return rest;
+  });
+  return cells;
+ }
+ function sectionCells(section){
+  let cells=solidCells(section.points,section.holes);
+  for(const face of section.facades||[])for(const bay of face.bays||[]){
+   if(!bay.storefront?.walkIn)continue;
+   const a=section.points[face.edge],b=section.points[(face.edge+1)%section.points.length];
+   const length=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
+   // Same local frame as wall(): local +z is outside all oriented facade rings.
+   const at=(x,z)=>[a[0]+ux*x-uz*z,a[1]+uz*x+ux*z];
+   const left=bay.x-bay.w/2+.045,right=bay.x+bay.w/2-.045,back=-bay.storefront.depth+.06;
+   cells=clipCells(cells,[at(left,.30),at(right,.30),at(right,back),at(left,back)],.05+bay.b+bay.h);
+  }
+  return cells;
  }
  function mesh(g,m,parent,name){const o=new Mesh(g,mat(m));o.name=name;o.castShadow=o.receiveShadow=true;parent.add(o);return o;}
  function block(parent,x,y,z,w,h,d,color,name){const m=mesh(new Box(w,h,d),color,parent,name);m.position.set(x,y,z);return m;}
  function rod(parent,a,b,width,color,name){const delta=new R.Vector3(...b).sub(new R.Vector3(...a)),length=delta.length();if(length<1e-5)return;
   const m=block(parent,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,length,width,width,color,name);m.quaternion.setFromUnitVectors(new R.Vector3(1,0,0),delta.normalize());return m;}
  function arch(x,w,h,b=0){const r=w/2,s=new Shape();s.moveTo(x-r,b);s.lineTo(x+r,b);s.lineTo(x+r,b+h-r);s.absarc(x,b+h-r,r,0,Math.PI,false);s.closePath();return s;}
+ function storefront(g,bay,color){
+  const front=bay.storefront,d=front.depth,frame=front.frame||'#d1d0c8',y=bay.b;
+  const left=bay.x-bay.w/2,right=bay.x+bay.w/2,back=-d+.035;
+  if(front.walkIn){
+   for(const x of [left,right])block(g,x,y+bay.h/2,-d/2,.09,bay.h,d,color,'Paramento · cierre jamba de pasaje');
+  }
+  block(g,bay.x,y+bay.h,-d/2,bay.w,.09,d,color,'Paramento · cierre cielo de pórtico');
+  const glass=front.kind==='glass',pier=front.pierWidth??.12;
+  for(const x of [left+pier/2,right-pier/2])
+   block(g,x,y+bay.h/2,-d,pier,bay.h,.10,front.pierColor||color,'Paramento · cierre pilar posterior');
+  const w=bay.w-2*pier;
+  if(glass){
+   const h=Math.min(bay.h,front.glassHeight??bay.h),frameWidth=.065;
+   block(g,bay.x,y+bay.h/2,-d,bay.w-2*pier,bay.h,.08,color,'Paramento · cierre fondo del pórtico');
+   block(g,bay.x,y+h/2,back,w,h,.065,bay.fillColor,'Paramento · cierre acristalado');
+   const panels=front.panels??3;
+   for(let i=0;i<=panels;i++)block(g,left+pier+w*i/panels,y+h/2,back+.04,frameWidth,h,.065,frame,'Paramento · cierre parteluz de vidrio');
+   for(const dy of [.06,h*.76,h])block(g,bay.x,y+dy,back+.045,w,.06,.065,frame,'Paramento · cierre travesaño de vidrio');
+  }else{
+   block(g,bay.x,y+bay.h/2,-d,w,bay.h,.08,bay.fillColor,'Paramento · cierre cortina del pórtico');
+   for(let dy=.14;dy<bay.h;dy+=.15)block(g,bay.x,y+dy,back+.018,w,.025,.045,'#a9a8a0','Paramento · cierre lama de cortina');
+  }
+ }
  function wall(parent,a,b,height,color,bays=[],ornament=false,details={}){
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),g=new Group();g.position.set(a[0],.05,a[1]);g.rotation.y=Math.atan2(-dz,dx);parent.add(g);
   g.userData.c113Side=details.c113Side;
@@ -96,7 +146,9 @@ export function applyParamento(world,colliders,R){
   for(const bay of bays)face.holes.push(opening(bay));
   const shell=mesh(extrude(face,.22),color,g,'Paramento · muro con vanos reales');shell.position.z=-.22;
   for(const bay of bays){
-   if(bay.portico){
+   if(bay.storefront){
+    storefront(g,bay,color);
+   }else if(bay.portico){
     // Street View shows a recessed ground-floor frontage behind the columns.
     // Keep the setback as geometry, including the darker opening at the back.
     const back=mesh(extrude(opening(bay),.045),bay.fillColor||color,g,'Paramento · cierre del pórtico');back.position.z=-1.05;
@@ -155,7 +207,13 @@ export function applyParamento(world,colliders,R){
    }
    for(const [a,b] of spans)block(g,(a+b)/2,band.y,.02,b-a,band.h,band.d,band.color,'Paramento · banda de fachada');
   }
-  for(const fin of details.fins||[])block(g,fin.x,fin.b+fin.h/2,fin.d/2,fin.w,fin.h,fin.d,fin.color,'Paramento · parasol vertical');
+  for(const fin of details.fins||[]){
+   if(fin.round){
+    const disk=new Shape();disk.absarc(0,0,fin.w/2,0,2*Math.PI,false);
+    const geometry=extrude(disk,fin.h);geometry.rotateX(-Math.PI/2);
+    mesh(geometry,fin.color,g,'Paramento · muro columna redonda').position.set(fin.x,fin.b,-.10);
+   }else block(g,fin.x,fin.b+fin.h/2,fin.d/2,fin.w,fin.h,fin.d,fin.color,'Paramento · parasol vertical');
+  }
   // Opt-in historical frontage. Fractions are symmetric so winding reversal
   // cannot move a pier into an opening; dimensions remain visual estimates.
   for(const t of details.pilasters||[])block(g,length*t,2.55,.06,.32,5.1,.18,details.trimColor,'Paramento · banda de fachada pilastra');
@@ -171,6 +229,19 @@ export function applyParamento(world,colliders,R){
     block(g,x,base+.35,-.1,.19,.23,.19,r.color,'Paramento · detalle balaustre vientre');
     block(g,x,base+.68,-.1,.17,.10,.18,r.color,'Paramento · detalle balaustre capitel');
    }
+  }
+  if(details.corrugatedEdge){
+   const edge=details.corrugatedEdge;
+   const ridge=[];
+   const span=length/edge.repeats;
+   for(let i=0;i<edge.repeats;i++){
+    for(const [fraction,rise] of edge.profile)ridge.push([(i+fraction)*span,height+.07+rise]);
+   }
+   ridge.push([length,height+.07]);
+   const underside=ridge.map(([x,y])=>[x,y-.045]).reverse();
+   const sheet=mesh(extrude(shape([...ridge,...underside]),edge.depth),edge.color,g,'Paramento · cubierta remate de lámina plegada');
+   sheet.position.z=-edge.depth;
+   if(details.liteLod)sheet.userData.lite='caras';
   }
   if(details.gableRise){const t=mesh(extrude(shape([[0,height],[length,height],[length/2,height+details.gableRise]]),.22),color,g,'Paramento · muro tímpano');t.position.z=-.22;}
   if(details.pediment){const p=details.pediment,t=mesh(extrude(shape([[p.x-p.w/2,height],[p.x+p.w/2,height],[p.x,height+p.h]]),.18),color,g,'Paramento · cubierta frontón');t.position.z=-.18;
@@ -221,7 +292,25 @@ export function applyParamento(world,colliders,R){
     for(let i=0;i<inset.length;i++){const a=inset[i],b=inset[(i+1)%inset.length],dx=b[0]-a[0],dz=b[1]-a[1];const rim=block(g,(a[0]+b[0])/2,section.height+.13,(a[1]+b[1])/2,Math.hypot(dx,dz),.26,.14,section.parapetColor||section.color,'Paramento · cubierta pretil');rim.rotation.y=Math.atan2(-dz,dx);if(p.liteLod)rim.userData.lite='caras';}
    }
    for(const d of section.roofDetails||p.roofDetails||[]){const box=block(g,d.x,section.height+(d.h||.2)/2,d.z,d.w,d.h||.2,d.d,d.color||'#aaa9a0','Paramento · cubierta detalle');if(p.liteLod)box.userData.lite='caras';}
+   if(section.roofSign){
+    const sign=section.roofSign,dx=sign.b[0]-sign.a[0],dz=sign.b[1]-sign.a[1];
+    const panel=block(g,(sign.a[0]+sign.b[0])/2,(sign.top+sign.bottom)/2,(sign.a[1]+sign.b[1])/2,
+     Math.hypot(dx,dz),sign.top-sign.bottom,sign.thickness,sign.color,'Paramento · cubierta tablero de esquina');
+    panel.rotation.y=Math.atan2(-dz,dx);
+    rod(g,[sign.b[0],sign.top-.04,sign.b[1]],sign.braceFoot,.06,sign.braceColor,'Paramento · cubierta tirante de tablero');
+   }
+   for(const rail of section.roofRails||[]){
+    const y=section.height+rail.rise;
+    rod(g,[rail.a[0],y,rail.a[1]],[rail.b[0],y,rail.b[1]],rail.width,rail.color,'Paramento · cubierta larguero');
+   }
    if(section.openCanopy){
+    // A canopy can have a hanging fascia on a street edge without a solid wall.
+    for(const face of section.facades||[])for(const band of face.bands||[]){
+     const a=section.points[face.edge],b=section.points[(face.edge+1)%section.points.length];
+     const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),t=(band.x??length/2)/length;
+     const fascia=block(g,a[0]+t*dx,band.y,a[1]+t*dz,band.w??length,band.h,band.d,band.color,'Paramento · cubierta faldón');
+     fascia.rotation.y=Math.atan2(-dz,dx);
+    }
     const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],center=section.points.reduce((s,p)=>[s[0]+p[0]/4,s[1]+p[1]/4],[0,0]);
     const pts=[...section.points,mid(section.points[1],section.points[2]),mid(section.points[3],section.points[0])];
     for(const v of pts){const dx=center[0]-v[0],dz=center[1]-v[1],len=Math.hypot(dx,dz),x=v[0]+dx*.16/len,z=v[1]+dz*.16/len;
@@ -240,11 +329,16 @@ export function applyParamento(world,colliders,R){
     for(let i=1;i<24;i++){const a=mix(pts[0],pts[3],i/24),b=mix(pts[1],pts[2],i/24);
      rod(g,[a[0],section.height+.06,a[1]],[b[0],section.height+.06,b[1]],.022,'#c0c6c1','Paramento · cubierta nervadura de lámina');}
    }
-   const cells=section.openCanopy?[]:solidCells(section.points,section.holes);colliderCount+=cells.length;
-   for(const c of cells){const b=new R.Box3(new R.Vector3(c.minX,.05,c.minZ),new R.Vector3(c.maxX,section.height+.05,c.maxZ));b.buildingId=p.id;b.frontageId=p.part;colliders.push(b);}
+   const cells=section.openCanopy?[]:sectionCells(section);colliderCount+=cells.length;
+   for(const c of cells){const b=new R.Box3(new R.Vector3(c.minX,c.minY??.05,c.minZ),new R.Vector3(c.maxX,section.height+.05,c.maxZ));b.buildingId=p.id;b.frontageId=p.part;colliders.push(b);}
   }
   if(p.yardSurface){const floor=extrude(shape(p.yardSurface.points.map(([x,z])=>[x,-z])),.035);floor.rotateX(-Math.PI/2);mesh(floor,p.yardSurface.color,g,'Paramento · base patio').position.y=.05;}
-  for(const f of p.fences||[]){const dx=f.b[0]-f.a[0],dz=f.b[1]-f.a[1],L=Math.hypot(dx,dz),steps=Math.ceil(L/2.2);
+  for(const [fenceIndex,f] of (p.fences||[]).entries()){const dx=f.b[0]-f.a[0],dz=f.b[1]-f.a[1],L=Math.hypot(dx,dz),steps=Math.ceil(L/2.2);
+   if(f.plinth){
+    const {height,depth,color}=f.plinth;
+    const plinth=block(g,(f.a[0]+f.b[0])/2,.05+height/2,(f.a[1]+f.b[1])/2,L,height,depth,color,'Paramento · muro zócalo de cerco');
+    plinth.rotation.y=Math.atan2(-dz,dx);
+   }
    for(let i=0;i<=steps;i++){const t=i/steps;block(g,f.a[0]+dx*t,f.height/2+.05,f.a[1]+dz*t,.055,f.height,.055,'#939d99','Paramento · muro poste de cerco');}
    if(f.diamond){
     const at=(x,y)=>[f.a[0]+dx*x/L,y+.065,f.a[1]+dz*x/L];
@@ -258,7 +352,18 @@ export function applyParamento(world,colliders,R){
     for(let y=.25;y<=f.height;y+=.35){const m=block(g,(f.a[0]+f.b[0])/2,y,(f.a[1]+f.b[1])/2,L,.018,.018,'#9aa6a0','Paramento · muro alambre');m.rotation.y=Math.atan2(-dz,dx);}
     for(let t=.15;t<L;t+=.35)block(g,f.a[0]+dx*t/L,f.height/2+.05,f.a[1]+dz*t/L,.018,f.height,.018,'#9aa6a0','Paramento · muro alambre');
    }
-   const cells=solidCells([f.a,f.b,[f.b[0]-dz/L*.08,f.b[1]+dx/L*.08],[f.a[0]-dz/L*.08,f.a[1]+dx/L*.08]]);for(const c of cells){const b=new R.Box3(new R.Vector3(c.minX,.05,c.minZ),new R.Vector3(c.maxX,f.height,c.maxZ));b.buildingId=p.id;colliders.push(b);colliderCount++;}
+   // Thin measured-in-plan fences can fall between the rows used for footprint
+   // solids. Bound short sections of their actual centreline and thickness.
+   let cells;
+   if(f.depth){
+    const segments=Math.ceil(L/.20),halfX=Math.abs(dz/L)*f.depth/2,halfZ=Math.abs(dx/L)*f.depth/2;
+    cells=Array.from({length:segments},(_,i)=>{
+     const x0=f.a[0]+dx*i/segments,x1=f.a[0]+dx*(i+1)/segments;
+     const z0=f.a[1]+dz*i/segments,z1=f.a[1]+dz*(i+1)/segments;
+     return {minX:Math.min(x0,x1)-halfX,maxX:Math.max(x0,x1)+halfX,minZ:Math.min(z0,z1)-halfZ,maxZ:Math.max(z0,z1)+halfZ};
+    });
+   }else cells=solidCells([f.a,f.b,[f.b[0]-dz/L*.08,f.b[1]+dx/L*.08],[f.a[0]-dz/L*.08,f.a[1]+dx/L*.08]]);
+   for(const c of cells){const b=new R.Box3(new R.Vector3(c.minX,.05,c.minZ),new R.Vector3(c.maxX,f.height,c.maxZ));b.buildingId=p.id;if(f.depth)b.fenceIndex=fenceIndex;colliders.push(b);colliderCount++;}
   }
   for(const w of p.lowWalls||[]){wall(g,w.a,w.b,w.height,w.color);const b=new R.Box3(new R.Vector3(Math.min(w.a[0],w.b[0])-.1,.05,Math.min(w.a[1],w.b[1])-.1),new R.Vector3(Math.max(w.a[0],w.b[0])+.1,w.height+.05,Math.max(w.a[1],w.b[1])+.1));b.buildingId=p.id;b.frontageId=p.part;colliders.push(b);}
   result.frontages.push({id:p.id,part:p.part,points:p.points,heightMeters:p.height,colliders:colliderCount,round:p.round||1,sections:p.sections?.map(s=>({part:s.part,points:s.points,height:s.height}))});
