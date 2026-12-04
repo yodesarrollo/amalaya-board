@@ -2,6 +2,12 @@
 
 Cierre del 10 de noviembre de 2026. Es una versión aceptable a la realidad según las fotos de calle de diciembre de 2023 (H01 y H04, sobre Blvd. Miguel Hidalgo y la esquina con Rosales) y la aérea. Sigue el mismo criterio que el [89](EDIFICIO-89-MODELADO.md) y la [fábrica de fachadas](FABRICA-FACHADAS.md). Las medidas son visuales, no métricas.
 
+## Revisión de la ola 5, 4 de diciembre de 2026
+
+En H01 y H04 se distinguen dos edificios con frente hacia el bulevar Miguel Hidalgo. El 26 es el cuerpo bajo de dos portones con marcos rojos. Sus cortinas terminan bajo una franja oscura enrejada. En el 27 se reconocen las aletas de la torre, las divisiones del vidrio y dos cajas claras con un centro circular oscuro. En las fotos se leen cuatro franjas de vidrio; en el tramo inferior predomina una pantalla de lamas y se desconoce el material que tiene detrás. H01 y su toma inclinada pertenecen a una sola estación. H04 ofrece un segundo ángulo desde Rosales.
+
+Los muretes y las rejas a los lados del cuerpo de portones se identifican desde H01 y H04. Su posición y la longitud de las dos alas se estimaron por las vistas. Entre ambas queda libre el acceso desde Hidalgo y se conservan las dos plantas registradas.
+
 ## Diagnóstico
 
 | # | Edificio | Foto | Faltaba | Acción |

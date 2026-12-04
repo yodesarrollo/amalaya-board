@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {FRONT_BUILDINGS} from '../public/levantamiento/paramento-data.js';
+import {FRONT_BUILDINGS,ROUND2_BUILDINGS} from '../public/levantamiento/paramento-data.js';
 import {labelAtPoint,createLabelTap} from '../public/levantamiento/label-interaction.js';
 
 // Selecting a visible label must not turn a pan, cancellation or pinch into a tap.
@@ -72,6 +72,14 @@ for(const a of assignments.assignments){
   if(!(roofHeight(point)>minHeight))missing.push(a.buildingId);
 }
 assert.deepEqual(missing,[]);
+// These roofs overlap in plan. A positive height alone can select the other roof.
+for(const [id,partName] of [['B1-08','hidalgo-portones'],['B1-09','hidalgo-torre']]){
+ const building=ROUND2_BUILDINGS.find(b=>b.id===id&&b.part===partName);
+ const anchor=anchors.points[id];
+ assert.ok(building&&anchor,`${id}: falta el ancla de su cubierta`);
+ assert.ok(insideRing(anchor,building.points),`${id}: ancla fuera de su huella`);
+ assert.ok(Math.abs(roofHeight(anchor)-building.height)<.15,`${id}: el rótulo apunta a otra cubierta`);
+}
 const block21=registry.blocks.find(b=>b.id==='C21');
 assert.ok(block21.buildingIds.includes('EB-SW'));
 for(const name of ['barra','club','colegio']){

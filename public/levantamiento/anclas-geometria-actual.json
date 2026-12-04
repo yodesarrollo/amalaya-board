@@ -3,6 +3,10 @@
   "source": "Geometría vigente por ID exportada de world.js y fittedPlan; anclas dentro de la huella propia; asignación original a cuadra conservada.",
   "worldSha256": "af0cc341f7715a173ce3cac6ea31e5a961e9c92c4ee103ff1fd82d9a2b37b34b",
   "points": {
+    "B1-08": [
+      -236.5734,
+      20.4099
+    ],
     "B1-09": [
       -236.955,
       -1.6075
