@@ -1,7 +1,7 @@
-import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=5cc1cd6d1d7a';
+import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=ebda05b2b885';
 import {PARAMENTO_SIDEWALKS} from './paramento-sidewalks.js?v=8ee470fed0ad';
 import {footprintColliderCells} from './isc58-refinement.js?v=76eca0365d35';
-import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=eaea42526d1d';
+import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=fedb2678f08b';
 import {applyObregonApprox} from './obregon-aproximado-data.js?v=9a20c956e9de';
 import {addC113SouthRail} from './c1-13-barandal.js';
 import {fachada as fachadaFabrica} from './fabrica-fachadas.js?v=3b7f2a768403';
@@ -246,7 +246,38 @@ export function applyParamento(world,colliders,R){
   if(details.gableRise){const t=mesh(extrude(shape([[0,height],[length,height],[length/2,height+details.gableRise]]),.22),color,g,'Paramento · muro tímpano');t.position.z=-.22;}
   if(details.pediment){const p=details.pediment,t=mesh(extrude(shape([[p.x-p.w/2,height],[p.x+p.w/2,height],[p.x,height+p.h]]),.18),color,g,'Paramento · cubierta frontón');t.position.z=-.18;
    for(const sign of [-1,1]){const cap=block(g,p.x+sign*p.w/4,height+p.h/2,.01,Math.hypot(p.w/2,p.h),.12,.25,p.color,'Paramento · cubierta frontón remate');cap.rotation.z=-sign*Math.atan2(p.h,p.w/2);}}
-  if(details.canopy){const c=details.canopy,m=block(g,length/2,c.y,c.depth/2-.1,length+.15,.12,c.depth,c.color,'Paramento · marquesina inclinada');m.rotation.x=Math.atan(.25/c.depth);}
+  if(details.crest){
+   const profile=details.crest.map(([u,rise])=>[u*length,height+rise]);
+   const crest=mesh(extrude(shape(profile),.15),color,g,'Paramento · muro pretil curvo');
+   crest.position.z=-.15;
+  }
+  if(details.canopy){
+   const c=details.canopy, pitch=Math.atan(.25/c.depth), center=c.depth/2-.1;
+   const cover=block(g,length/2,c.y,center,length+.15,.12,c.depth,c.color,c.posts?'Paramento · cubierta tejadillo inclinado':'Paramento · marquesina inclinada');
+   cover.rotation.x=pitch;
+   if(c.tileEdge){
+    const tile=c.tileEdge, width=length+.15, count=Math.round(width/tile.pitch), step=width/count;
+    // Four short facets per crest preserve the scalloped lip visible from Hidalgo.
+    const profile=[[-width/2,0]];
+    for(let i=0;i<count;i++){
+     const x=-width/2+i*step;
+     for(const [fraction,rise] of [[.25,.7],[.5,1],[.75,.7],[1,0]])profile.push([x+fraction*step,tile.rise*rise]);
+    }
+    const underside=profile.slice().reverse().map(([x,y])=>[x,y-.035]);
+    const eave=mesh(extrude(shape([...profile,...underside]),tile.depth),tile.color,cover,'Paramento · cubierta hilera de teja');
+    eave.position.set(0,.065,c.depth/2-tile.depth+.04);
+   }
+   if(c.posts){
+    const front=center+c.depth*.41, top=c.y-(front-center)*Math.tan(pitch)-.06/Math.cos(pitch);
+    for(const u of c.posts){
+     const post=block(g,u*length,top/2,front,c.postWidth,top,c.postWidth,c.postColor,'Paramento · muro apoyo de tejadillo');
+     post.updateWorldMatrix(true,false);
+     const box=new R.Box3().setFromObject(post);
+     box.buildingId=parent.userData.buildingId;
+     colliders.push(box);
+    }
+   }
+  }
   // Opt-in LOD for the precomputed phone overview only. The walk keeps the real
   // cut openings; the overview draws the outer face and each opening as flat
   // panels instead of re-triangulating every hole, reveal and recessed fill.
@@ -269,7 +300,7 @@ export function applyParamento(world,colliders,R){
  function addFront(p){
   const g=new Group();g.name=p.owner;g.userData={buildingId:p.id,frontageId:p.part,photoEvidence:p.evidence,heightMeters:p.height,fittedPlan:{points:p.points,holes:p.holes||[]},heightStatus:'visual estimate, unmeasured'};world.add(g);
   let colliderCount=0;
-  for(const section of p.sections||[p]){
+  for(const section of p.sections||[p.bodyHeight?{...p,height:p.bodyHeight}:p]){
    const roof=shape(section.points.map(([x,z])=>[x,-z]));
    for(const hole of section.holes||[])roof.holes.push(shape(hole.map(([x,z])=>[x,-z])));
    const geom=extrude(roof,.12);geom.rotateX(-Math.PI/2);
@@ -347,6 +378,17 @@ export function applyParamento(world,colliders,R){
      const hits=[];for(const x of [0,L]){const y=sign*(x-c);if(y>=0&&y<=f.height)hits.push([x,y]);}
      for(const y of [0,f.height]){const x=c+sign*y;if(x>0&&x<L)hits.push([x,y]);}
      if(hits.length===2)rod(g,at(...hits[0]),at(...hits[1]),.012,'#8d9b94','Paramento · muro malla romboidal');
+    }
+   }else if(f.verticalBars){
+    const bars=f.verticalBars, bottom=f.plinth.height+.05, top=f.height+.05;
+    const count=Math.ceil(L/bars.spacing);
+    for(let i=1;i<count;i++){
+     const u=i/count;
+     block(g,f.a[0]+dx*u,(bottom+top)/2,f.a[1]+dz*u,bars.width,top-bottom,bars.width,bars.color,'Paramento · muro barrote frontal');
+    }
+    for(const y of [bottom+.04,top]){
+     const rail=block(g,(f.a[0]+f.b[0])/2,y,(f.a[1]+f.b[1])/2,L,bars.rail,bars.rail,bars.color,'Paramento · muro travesaño frontal');
+     rail.rotation.y=Math.atan2(-dz,dx);
     }
    }else{
     for(let y=.25;y<=f.height;y+=.35){const m=block(g,(f.a[0]+f.b[0])/2,y,(f.a[1]+f.b[1])/2,L,.018,.018,'#9aa6a0','Paramento · muro alambre');m.rotation.y=Math.atan2(-dz,dx);}

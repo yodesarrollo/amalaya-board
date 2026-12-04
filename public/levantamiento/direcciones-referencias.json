@@ -147,6 +147,36 @@
       "direccion": "Pino Suárez, al sur del edificio de 1912",
       "estado": "E7 y E8 documentan el frente del lote de autos, la malla y el extremo de acceso. La actividad se observó en marzo de 2025. Número exterior y ocupación actual por verificar.",
       "fuente": "https://yodesarrollo.github.io/amalaya-board/levantamiento/evidence/C05/20261110-modelado/foto-E7-R5MD-262.jpg"
+    },
+    "C1-08": {
+      "nombre": "Hidalgo · local azul junto al estacionamiento",
+      "direccion": "Bulevar Miguel Hidalgo y Costilla, entre Pedro Moreno y Rosales",
+      "estado": "H02 y H03 muestran el frente del local azul y el estacionamiento descubierto al poniente. Numeración exterior y ocupante por verificar.",
+      "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/948d2781b60caf856830a1ceb1eb60d1d53ef4da/public/levantamiento/evidence/paramento-ronda2-20261008/H02-foto.jpg"
+    },
+    "C1-09": {
+      "nombre": "Hidalgo · local blanco de dos ventanas",
+      "direccion": "Bulevar Miguel Hidalgo y Costilla, cerca de Rosales",
+      "estado": "El frente blanco da a Hidalgo junto al local azul. H02 y H03 respaldan sus dos ventanas. La correspondencia de la cubierta aérea con la posición de los muros sigue siendo aproximada. Numeración exterior y ocupante por verificar.",
+      "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/948d2781b60caf856830a1ceb1eb60d1d53ef4da/public/levantamiento/evidence/paramento-ronda2-20261008/H03-foto.jpg"
+    },
+    "C1-10": {
+      "nombre": "Rosales · dos cubiertas separadas por un pasillo",
+      "direccion": "Acera poniente de Rosales, entre Hidalgo y Paliza",
+      "estado": "En la aérea se distingue el pasillo entre dos cubiertas y la posición del cuerpo oriental junto a Rosales. La fachada y la altura se interpretan. Número exterior y ocupante por verificar.",
+      "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/948d2781b60caf856830a1ceb1eb60d1d53ef4da/public/levantamiento/evidence/C04/20261110-modelado/ficha.json"
+    },
+    "D1-01": {
+      "nombre": "Rosales · conjunto de dos patios",
+      "direccion": "Acera poniente de Rosales, entre Hidalgo y Paliza",
+      "estado": "La aérea sitúa el patio grande y un patio menor al sureste del conjunto, con un cuerpo a lo largo de Rosales. La fachada y la altura se interpretan. Número exterior y ocupante por verificar.",
+      "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/948d2781b60caf856830a1ceb1eb60d1d53ef4da/public/levantamiento/evidence/C04/20261110-modelado/ficha.json"
+    },
+    "D1-02": {
+      "nombre": "Rosales · dos cuerpos junto a la explanada de Paliza",
+      "direccion": "Acera poniente de Rosales, al norte de Paliza",
+      "estado": "El conjunto ocupa el extremo sureste de la cuadra. La explanada lo separa de Paliza. En la aérea se identifican dos cubiertas y el saliente norte del cuerpo poniente. La fachada y la altura se interpretan. Número exterior y ocupante por verificar.",
+      "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/948d2781b60caf856830a1ceb1eb60d1d53ef4da/public/levantamiento/evidence/C04/20261110-modelado/ficha.json"
     }
   }
 }

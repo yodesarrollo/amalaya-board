@@ -2,6 +2,16 @@
 
 Cierre del 10 de noviembre de 2026. Versión aceptable a la realidad según las fotos disponibles: la aérea para 23–25 y las fotos de Hidalgo de la ronda 2 para 21–22, que ya cumplían y no se rehacen. Mismo ciclo que [C15](C15-MODELADO.md) y [C14](C14-MODELADO.md) con la [fábrica de fachadas](FABRICA-FACHADAS.md). Medidas visuales, no métricas.
 
+## Revisión de la ola 5, 4 de diciembre de 2026
+
+Las unidades 21 y 22 se identifican desde el bulevar Miguel Hidalgo. H02 y H03 muestran el local azul junto al estacionamiento y el local blanco de dos ventanas. La correspondencia entre el techo claro de la aérea y los muros del local blanco es aproximada. Trasladar el edificio completo 2 m al este y 3 m al sur alargaría de 1.32 a 4.83 m el muro que enlaza los dos frentes.
+
+En H02 se ve la coronación azul con hombros y pico central del local 21. El modelo recoge ese perfil y los tres apoyos del tejadillo inclinado y la hilera de tejas que se alcanza a ver en el alero. En el 22 se incorporó la reja exenta sobre zócalo por delante de las dos ventanas blancas. La planta se conserva en ambos casos. La posición y las dimensiones se estimaron a partir de la fotografía.
+
+Los rótulos de 23 a 25 sitúan los tres conjuntos en la acera poniente de Rosales. Distinguen el pasillo entre las dos cubiertas del 23, los dos patios del 24 y la explanada que separa al 25 de Paliza. Las fachadas y las alturas que se muestran proceden de una interpretación de la tipología.
+
+En la unidad 25, la cubierta del cuerpo poniente incorpora el saliente norte que se había omitido en noviembre. El ajuste añade aproximadamente 15.1 m² de proyección de techo según la aérea. Se conservaron los patios, los equipos representados y el frente sur. La estimación describe la cubierta visible y carece de valor como medición parcelaria.
+
 ## Fuentes
 
 - Aérea Esri World Imagery, zoom 19, mosaico `calco/referencia.webp` (georreferenciado; 0.26 m/píxel) y recorte `ajuste-visual/C04.jpg`.

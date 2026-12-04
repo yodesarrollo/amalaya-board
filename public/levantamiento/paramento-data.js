@@ -81,14 +81,21 @@ export const ROUND2_BUILDINGS=[
   facades:[{edge:0,plain:true,bays:[7.6,10.3,13,15.7,18.4].map(b=>({x:7.1,w:10.2,h:1.75,b,rect:true,noBars:true,fillColor:'#333b3a'})),
    fins:Array.from({length:9},(_,i)=>({x:2+i*1.275,b:6.8,h:14.1,w:.085,d:.38,color:'#aa604e'})),
    bands:[7.6,10.3,13,15.7,18.4].flatMap(y=>[-.62,-.15,1.94].map(dy=>({x:7.1,w:10.5,y:y+dy,h:.11,d:.38,color:'#b9b59d'})))}],evidence:['H01-norte-2023-12','H01-torre-pitch25','H04-norte-2023-12']},
- {id:'C1-08',part:'hidalgo-local-azul',owner:'Planta física · C1-08',replace:'Planta física · C1-08',height:3.8,color:'#2e68b1',
+ {id:'C1-08',part:'hidalgo-local-azul',owner:'Planta física · C1-08',replace:'Planta física · C1-08',height:3.8,bodyHeight:3.34,color:'#2e68b1',
   points:[blueEast,blueWest,[-235.9,59.1],[-230.8,58.2]],
   facades:[{edge:0,plain:true,bays:[{x:.92,w:1.03,h:2.72,b:.18,rect:true,noBars:true,door:true},{x:3.68,w:2.38,h:1.4,b:1.1,rect:true,noBars:true,frameColor:'#c5b493'}],
-   bands:[{y:.38,h:.58,d:.1,color:'#b29375'},{y:1.08,x:3.68,w:2.65,h:.13,d:.35,color:'#cfba96'}],canopy:{y:3.18,depth:1.05,color:'#99564d'}}],evidence:['H01-sur-2023-12','H03-sur-2023-12']},
+   bands:[{y:.38,h:.58,d:.1,color:'#b29375'},{y:1.08,x:3.68,w:2.65,h:.13,d:.35,color:'#cfba96'}],
+   // H02/H03 on Hidalgo. Profile and support spacing are visual estimates.
+   crest:[[.20,0],[.20,.19],[.25,.19],[.29,.12],[.32,.075],[.36,.075],[.40,.13],[.45,.26],[.50,.40],[.54,.46],[.58,.45],[.62,.40],[.68,.23],[.72,.13],[.76,.10],[.80,.17],[.85,.19],[.85,0]],
+   canopy:{y:3.18,depth:1.05,color:'#99564d',posts:[.025,.25,.975],postWidth:.15,postColor:'#b9af9b',tileEdge:{pitch:.22,rise:.075,depth:.24,color:'#af6554'}}}],evidence:['H02-foto.jpg','H03-foto.jpg','H01-sur-2023-12','H03-sur-2023-12']},
  {id:'C1-09',part:'hidalgo-local-blanco',owner:'Planta física · C1-09',replace:'Planta física · C1-09',height:3.3,color:'#dedbd0',
   points:[whiteEast,whiteWest,[-230.4,59.4],[-226.1,58.6]],
   facades:[{edge:0,plain:true,bays:[{x:1,w:.82,h:1.32,b:1.03,rect:true},{x:3.06,w:.82,h:1.32,b:1.03,rect:true}]}],
-  lowWalls:[{a:whiteWest,b:blueEast,height:1.65,color:'#dedbd0'}],evidence:['H01-sur-2023-12','H03-sur-2023-12']},
+  // The front railing seen in H02 stands in front of both window grilles.
+  // Offset ~0.60 m from the existing front; plinth, bars and rail dimensions estimated.
+  fences:[{a:[-227.50,50.21],b:[-231.60,50.91],height:1.38,depth:.16,
+   plinth:{height:.28,depth:.16,color:'#d6d0c2'},verticalBars:{spacing:.15,width:.025,rail:.036,color:'#464b49'}}],
+  lowWalls:[{a:whiteWest,b:blueEast,height:1.65,color:'#dedbd0'}],evidence:['H02-foto.jpg','H03-foto.jpg','H01-sur-2023-12','H03-sur-2023-12']},
  {id:'C1-02',part:'obregon-dos-alturas',owner:'Planta física · C1-02',replace:'Planta física · C1-02',height:7.2,color:'#b8ae9b',
   points:[[-157.233,42.314],[-174.961,44.395],[-172.615,57.397],[-154.886,52.716]],
   sections:[

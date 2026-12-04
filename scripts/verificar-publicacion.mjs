@@ -117,14 +117,20 @@ const swarm82Root=root+'/evidence/C1-13/20261029-enjambre';
 const c10Root=root+'/evidence/C10/20261030-equipo';
 const c10Manifest=JSON.parse(await readFile(c10Root+'/manifest.json'));
 const c10Generations=await verifyC10Generations();
-for(const [key,path] of Object.entries(c10Manifest.historical82Snapshots)){
+// 06/C04 changes the shared Hidalgo frontage data that the older 82 receipt signed.
+const historical82Snapshots={
+ ...c10Manifest.historical82Snapshots,
+ 'public/levantamiento/paramento-data.js@5cc1cd6d1d7afe221bb96edbbfa6990a7e446a487014ba4ae0bc8df76d359d93':
+  'docs/historico82/5cc1cd6d1d7afe221bb96edbbfa6990a7e446a487014ba4ae0bc8df76d359d93-paramento-data.js'
+};
+for(const [key,path] of Object.entries(historical82Snapshots)){
  const hash=key.slice(key.lastIndexOf('@')+1);
  assert.match(path,new RegExp('^docs/historico82/'+hash+'-[A-Za-z0-9_.-]+$'));
  assert.equal(sha256(await readFile(path)),hash,'82: snapshot histórico exacto '+path);
 }
 async function verify82Source(path,hash){
  if(sha256(await readFile(path))===hash)return;
- const snapshot=c10Manifest.historical82Snapshots[path+'@'+hash];
+ const snapshot=historical82Snapshots[path+'@'+hash];
  assert(snapshot,'82: falta snapshot del archivo histórico '+path);
  assert.equal(sha256(await readFile(snapshot)),hash,'82: fuente histórica exacta '+path);
 }
