@@ -13,3 +13,15 @@ camera.position.set(point.x,8,point.z);enterBoardPoint({camera,character:null,po
 let flightCalls=0;enterBoardPoint({camera,character:{enter:()=>flightCalls++},point,previous,yaw:0,mode:'fly',colliders,notify:()=>{}});assert.equal(flightCalls,0,'El vuelo no ajusta personaje ni cámara');
 let actorPoint;camera.position.set(point.x,1.74,point.z);enterBoardPoint({camera,character:{enter:p=>{actorPoint=p.clone()}},point,previous,yaw:0,mode:'walk',colliders,notify:()=>{}});assert(actorPoint&&!blocked(index,actorPoint),'El personaje entra en posición libre');
 console.log('P111: entrada caminable, referencia intacta en vuelo, aviso y personaje sincronizado.');
+
+const {C04_WALK_START:h02}=await import('./preparar-navegacion.mjs');
+const revision=JSON.parse(await readFile('public/levantamiento/evidence/paramento-ronda2-20261008/revision.json','utf8'));
+assert.deepEqual([h02.id,h02.lat,h02.lon,h02.headingDegrees],revision.cameras.find(([id])=>id==='H02').slice(0,4));
+const hidalgo={x:(h02.lon+110.9547151)*97200,z:(29.076115-h02.lat)*110950};
+camera.position.set(hidalgo.x,1.74,hidalgo.z);
+enterBoardPoint({camera,point:hidalgo,previous,yaw:-h02.headingDegrees*Math.PI/180,mode:'walk',colliders,notify:()=>{}});
+const start={x:camera.position.x,y:.08,z:camera.position.z};
+assert(Math.hypot(start.x-hidalgo.x,start.z-hidalgo.z)<2,'La entrada debe permanecer junto al punto de Hidalgo');
+assert(!blocked(index,start),'La entrada de C04 debe quedar fuera de colisión');
+assert(moveSafely(index,start,0,2).z>=start.z+1.9,'El punto de Hidalgo deja avanzar hacia los frentes');
+console.log('C04: ancla H02 intacta, entrada de Hidalgo libre y paso hacia el sur.');

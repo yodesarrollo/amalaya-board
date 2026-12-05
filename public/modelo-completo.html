@@ -12,7 +12,7 @@
   <header>
     <a class="brand" href="./" aria-label="Volver al board Amalaya"><img src="brand/logo-amalaya-tierra-sonora.webp" alt="Amalaya · Tierra Sonora"></a>
     <h1>Vista del conjunto</h1>
-    <a href="levantamiento/visor/?route=R-001&waypoint=3&view=block&movement=fly&clean=1">3D detallado ↗</a>
+    <a data-detailed-walk href="levantamiento/visor/?route=R-001&waypoint=3&view=block&movement=fly&clean=1">3D detallado ↗</a>
   </header>
   <main>
     <aside aria-label="Herramientas del modelo">
@@ -37,7 +37,7 @@
           <details class="scope">
             <summary>Alcance de esta vista</summary>
             <p>Plantas visuales aproximadas. Alturas y fachadas conservan el estado de sus etapas. Los detalles pequeños están en el recorrido completo.</p>
-            <a href="levantamiento/visor/?route=R-001&waypoint=3&view=block&movement=fly&clean=1">Abrir recorrido 3D detallado ↗</a>
+            <a data-detailed-walk href="levantamiento/visor/?route=R-001&waypoint=3&view=block&movement=fly&clean=1">Abrir recorrido 3D detallado ↗</a>
           </details>
         </div>
       </details>
@@ -58,6 +58,6 @@
       if (!document.getElementById('retry').hidden) buildingPanel.open = true;
     }).observe(document.getElementById('retry'), {attributes: true, attributeFilter: ['hidden']});
   </script>
-  <script type="module" src="levantamiento/modelo-completo.js?v=02e4d31b01a0"></script>
+  <script type="module" src="levantamiento/modelo-completo.js?v=5811b231036f"></script>
 </body>
 </html>
