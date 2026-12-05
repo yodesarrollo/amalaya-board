@@ -10,8 +10,27 @@ const boardStartNew='function cv(){if(!P_)return;let boardPrevious=$.position.cl
 const boardEnd='La referencia Street View abre fuera del modelo.`),Tv()}function lv';
 const boardEndNew='La referencia Street View abre fuera del modelo.`),enterBoardPoint({camera:$,character:Ug,point:t,previous:boardPrevious,yaw:E_,mode:k_,colliders:Hg,bounds:H_,notify:xv}),Tv()}function lv';
 const sectorImport=h=>'\nimport { ensureViewerSector, enterBoardPoint } from "../../sector-visor.js?v='+h.slice(0,12)+'";\n';
-export function removeViewerSectorHook(source){const m=source.match(/\nimport \{ ensureViewerSector(?:, enterBoardPoint)? \} from "\.\.\/\.\.\/sector-visor\.js\?v=[a-f0-9]{12}";\n$/);if(!m)return source;source=source.slice(0,-m[0].length);if(source.includes('enterBoardPoint({')){if(source.split(boardStartNew).length!==2||source.split(boardEndNew).length!==2)throw Error('Viewer board: unknown hook');source=source.replace(boardStartNew,boardStart).replace(boardEndNew,boardEnd)}if(source.split(sectorCall+sectorAnchor).length!==2)throw Error('Viewer sector: unknown hook');return source.replace(sectorCall+sectorAnchor,sectorAnchor)}
-export function refineViewerSector(input,moduleHash){const base=removeViewerSectorHook(input);if(!/^(?:[a-f0-9]{12}|[a-f0-9]{64})$/.test(moduleHash)||base.split(sectorAnchor).length!==2||base.split(boardStart).length!==2||base.split(boardEnd).length!==2)throw Error('Viewer sector: invalid baseline');return base.replace(sectorAnchor,sectorCall+sectorAnchor).replace(boardStart,boardStartNew).replace(boardEnd,boardEndNew)+sectorImport(moduleHash)}
+// Start at the existing H02 photo anchor only after the public scene has assembled its colliders.
+const worldReady='window.dispatchEvent(new Event("amalaya:world-ready"));';
+export const C04_WALK_START={id:'H02',name:'Cuadra 06 · bulevar Miguel Hidalgo',lat:29.075781,lon:-110.957122,headingDegrees:170,captureDate:'diciembre de 2023'};
+const c04Query='new URLSearchParams(location.search).get("cuadra")==="C04"';
+const c04Init=`if(${c04Query}){let entry=${JSON.stringify(C04_WALK_START)},previous=$.position.clone();yv("walk",!1,!0);uv(entry);enterBoardPoint({camera:$,character:Ug,point:$u(entry),previous,yaw:E_,mode:k_,colliders:Hg,bounds:H_,notify:xv});if(mg(location.search).cleanView)document.body.classList.add("clean-inspection");Sv(!1);Tv()}`;
+// The C04 link reuses the renderer's embed budget without dropping its top-level touch controls.
+const touchWalk='Ig||!Fg&&mg(window.location.search).cleanView';
+const touchC04=`Ig||(!Fg||${c04Query})&&mg(window.location.search).cleanView`;
+export function removeViewerSectorHook(source){
+ const m=source.match(/\nimport \{ ensureViewerSector(?:, enterBoardPoint)? \} from "\.\.\/\.\.\/sector-visor\.js\?v=[a-f0-9]{12}";\n$/);
+ if(!m)return source;
+ source=source.slice(0,-m[0].length).replace(c04Init+worldReady,worldReady).replace(touchC04,touchWalk);
+ if(source.includes('enterBoardPoint({')){if(source.split(boardStartNew).length!==2||source.split(boardEndNew).length!==2)throw Error('Viewer board: unknown hook');source=source.replace(boardStartNew,boardStart).replace(boardEndNew,boardEnd)}
+ if(source.split(sectorCall+sectorAnchor).length!==2)throw Error('Viewer sector: unknown hook');
+ return source.replace(sectorCall+sectorAnchor,sectorAnchor);
+}
+export function refineViewerSector(input,moduleHash){
+ const base=removeViewerSectorHook(input);
+ if(!/^(?:[a-f0-9]{12}|[a-f0-9]{64})$/.test(moduleHash)||[sectorAnchor,boardStart,boardEnd,worldReady,touchWalk].some(anchor=>base.split(anchor).length!==2))throw Error('Viewer sector: invalid baseline');
+ return base.replace(sectorAnchor,sectorCall+sectorAnchor).replace(boardStart,boardStartNew).replace(boardEnd,boardEndNew).replace(worldReady,c04Init+worldReady).replace(touchWalk,touchC04)+sectorImport(moduleHash);
+}
 const changes=[
  ['Ig&&(Ug=new Eg(Ng,$,Hg)', 'installWalkingNavigation(Eg,{colliders:Hg,bounds:H_,notify:xv});Ig&&(Ug=new Eg(Ng,$,Hg)'],
  ['mv().then(()=>{Fg&&window.parent', 'mv().then(()=>{window.dispatchEvent(new Event("amalaya:world-ready"));Fg&&window.parent'],
