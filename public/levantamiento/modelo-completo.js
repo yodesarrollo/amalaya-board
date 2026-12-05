@@ -9,6 +9,11 @@ const faceCanvas=document.createElement('canvas'),faceContext=faceCanvas.getCont
 let yaw=-.314,tilt=0,span=620,target=[-24,0,20],triangles=[],buildings=[],width=1,height=1,drag,frame=0,loadId=0;
 let identification=null,visibleLabelHits=[],entryBlock=null;
 const labelTap=createLabelTap();
+const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>[link,link.getAttribute('href')]);
+function setDetailedWalk(block){
+ // Use the viewer's on-demand rendering path for this street-level entry.
+ for(const [link,fallback] of detailedWalkLinks)link.href=block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':fallback;
+}
 const palette=['#db594c','#e39c36','#a68d36','#5e9b70','#348e97','#4c83b7','#7969ae','#bd6f9e','#bd7650','#758f49','#468f80','#a75a70'];
 // Split only clearly distinguishable visual frontages already modelled and photographed.
 // The parent ID remains linked to its original record; numbers do not imply ownership.
@@ -41,7 +46,7 @@ function makeIdentification(registry,assignments,serials,anchors,addresses) {
 function focusBlock(block){
  const pts=block.boundaryLocal.coordinates.flat(block.boundaryLocal.type==='MultiPolygon'?2:1),xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);
  if(!pts.length)return;target=[(Math.min(...xs)+Math.max(...xs))/2,0,(Math.min(...zs)+Math.max(...zs))/2];span=Math.max(45,Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))*1.35);canvas.dataset.focusBlock=block.id;
- $('detail').textContent=`Cuadra ${block.displayNumber} · ${block.name}`;schedule();
+ $('detail').textContent=`Cuadra ${block.displayNumber} · ${block.name}`;setDetailedWalk(block.id);schedule();
 }
 function sotoNotice(){
  const note=document.createElement('span');
@@ -98,6 +103,7 @@ function identificationPanel(){
 }
 
 const params=new URLSearchParams(location.search),requested=params.get('edificio')||'',requestedBlock=params.get('cuadra')||'';
+setDetailedWalk(requestedBlock);
 if(params.get('host')==='1'){
  const panel=$('building-panel');const reportPanel=()=>parent.postMessage({type:'amalaya:panel',open:panel.open},location.origin);
  panel.addEventListener('toggle',reportPanel);reportPanel();
@@ -115,6 +121,7 @@ function updateSelection(id,fromLabel=false){
  if(fromLabel)state.amalayaLabel=id;
  else delete state.amalayaLabel;
  history.replaceState(state,'',url.pathname+url.search);
+ setDetailedWalk(url.searchParams.get('cuadra'));
 }
 function report(){canvas.dataset.yaw=yaw.toFixed(4);canvas.dataset.tilt=tilt.toFixed(4);canvas.dataset.span=span.toFixed(2);canvas.dataset.center=target.join(',');canvas.dataset.faces=String(triangles.length)}
 function schedule(){report();if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}
