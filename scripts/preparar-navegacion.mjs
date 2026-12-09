@@ -3,13 +3,15 @@ import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const hash=s=>createHash('sha256').update(s).digest('hex');
+const contextGuard='i.id===gm||i.id===Sm';
+const restoredContextGuard='!shouldBuildOsmContextMass(i.id)';
 const sectorAnchor='applyPlanRoundRefinement(Ng,Hg,{Box3:Jn,Vector3:U,Shape:da,Mesh:J});';
 const sectorCall='ensureViewerSector(Ng,{Shape:da,Mesh:J,createProceduralMaterial:Q,osmContext:l});';
 const boardStart='function cv(){if(!P_)return;let e=P_';
 const boardStartNew='function cv(){if(!P_)return;let boardPrevious=$.position.clone();let e=P_';
 const boardEnd='La referencia Street View abre fuera del modelo.`),Tv()}function lv';
 const boardEndNew='La referencia Street View abre fuera del modelo.`),enterBoardPoint({camera:$,character:Ug,point:t,previous:boardPrevious,yaw:E_,mode:k_,colliders:Hg,bounds:H_,notify:xv}),Tv()}function lv';
-const sectorImport=h=>'\nimport { ensureViewerSector, enterBoardPoint } from "../../sector-visor.js?v='+h.slice(0,12)+'";\n';
+const sectorImport=h=>'\nimport { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass } from "../../sector-visor.js?v='+h.slice(0,12)+'";\n';
 // Start at the existing H02 photo anchor only after the public scene has assembled its colliders.
 const worldReady='window.dispatchEvent(new Event("amalaya:world-ready"));';
 export const C04_WALK_START={id:'H02',name:'Cuadra 06 · bulevar Miguel Hidalgo',lat:29.075781,lon:-110.957122,headingDegrees:170,captureDate:'diciembre de 2023'};
@@ -19,17 +21,17 @@ const c04Init=`if(${c04Query}){let entry=${JSON.stringify(C04_WALK_START)},previ
 const touchWalk='Ig||!Fg&&mg(window.location.search).cleanView';
 const touchC04=`Ig||(!Fg||${c04Query})&&mg(window.location.search).cleanView`;
 export function removeViewerSectorHook(source){
- const m=source.match(/\nimport \{ ensureViewerSector(?:, enterBoardPoint)? \} from "\.\.\/\.\.\/sector-visor\.js\?v=[a-f0-9]{12}";\n$/);
+ const m=source.match(/\nimport \{ ensureViewerSector(?:, enterBoardPoint)?(?:, shouldBuildOsmContextMass)? \} from "\.\.\/\.\.\/sector-visor\.js\?v=[a-f0-9]{12}";\n$/);
  if(!m)return source;
- source=source.slice(0,-m[0].length).replace(c04Init+worldReady,worldReady).replace(touchC04,touchWalk);
+ source=source.slice(0,-m[0].length).replace(restoredContextGuard,contextGuard).replace(c04Init+worldReady,worldReady).replace(touchC04,touchWalk);
  if(source.includes('enterBoardPoint({')){if(source.split(boardStartNew).length!==2||source.split(boardEndNew).length!==2)throw Error('Viewer board: unknown hook');source=source.replace(boardStartNew,boardStart).replace(boardEndNew,boardEnd)}
  if(source.split(sectorCall+sectorAnchor).length!==2)throw Error('Viewer sector: unknown hook');
  return source.replace(sectorCall+sectorAnchor,sectorAnchor);
 }
 export function refineViewerSector(input,moduleHash){
  const base=removeViewerSectorHook(input);
- if(!/^(?:[a-f0-9]{12}|[a-f0-9]{64})$/.test(moduleHash)||[sectorAnchor,boardStart,boardEnd,worldReady,touchWalk].some(anchor=>base.split(anchor).length!==2))throw Error('Viewer sector: invalid baseline');
- return base.replace(sectorAnchor,sectorCall+sectorAnchor).replace(boardStart,boardStartNew).replace(boardEnd,boardEndNew).replace(worldReady,c04Init+worldReady).replace(touchWalk,touchC04)+sectorImport(moduleHash);
+ if(!/^(?:[a-f0-9]{12}|[a-f0-9]{64})$/.test(moduleHash)||[contextGuard,sectorAnchor,boardStart,boardEnd,worldReady,touchWalk].some(anchor=>base.split(anchor).length!==2))throw Error('Viewer sector: invalid baseline');
+ return base.replace(contextGuard,restoredContextGuard).replace(sectorAnchor,sectorCall+sectorAnchor).replace(boardStart,boardStartNew).replace(boardEnd,boardEndNew).replace(worldReady,c04Init+worldReady).replace(touchWalk,touchC04)+sectorImport(moduleHash);
 }
 const changes=[
  ['Ig&&(Ug=new Eg(Ng,$,Hg)', 'installWalkingNavigation(Eg,{colliders:Hg,bounds:H_,notify:xv});Ig&&(Ug=new Eg(Ng,$,Hg)'],
