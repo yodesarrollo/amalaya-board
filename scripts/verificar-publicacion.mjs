@@ -120,6 +120,9 @@ const c10Generations=await verifyC10Generations();
 // 06/C04 changes the shared Hidalgo frontage data that the older 82 receipt signed.
 const historical82Snapshots={
  ...c10Manifest.historical82Snapshots,
+ // C03 refines context extrusion; the earlier 82 audit keeps its signed module.
+ 'public/levantamiento/sector-visor.js@b8998854242107908a4611ef7b3fffc742cf2bcc4e1560db5a9866d2c1e5648e':
+  'docs/historico82/b8998854242107908a4611ef7b3fffc742cf2bcc4e1560db5a9866d2c1e5648e-sector-visor.js',
  'public/levantamiento/paramento-data.js@5cc1cd6d1d7afe221bb96edbbfa6990a7e446a487014ba4ae0bc8df76d359d93':
   'docs/historico82/5cc1cd6d1d7afe221bb96edbbfa6990a7e446a487014ba4ae0bc8df76d359d93-paramento-data.js'
 };

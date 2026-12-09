@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {FRONT_BUILDINGS} from '../public/levantamiento/paramento-data.js';
+import {FRONT_BUILDINGS,ROUND2_BUILDINGS} from '../public/levantamiento/paramento-data.js';
+import {shouldBuildOsmContextMass} from '../public/levantamiento/sector-visor.js';
 import {labelAtPoint,createLabelTap} from '../public/levantamiento/label-interaction.js';
 
 // Selecting a visible label must not turn a pan, cancellation or pinch into a tap.
@@ -72,6 +73,30 @@ for(const a of assignments.assignments){
   if(!(roofHeight(point)>minHeight))missing.push(a.buildingId);
 }
 assert.deepEqual(missing,[]);
+// In the walking viewer a coarse OSM extrusion used to enclose both C03 roofs.
+const viewerContext = await json('visor/data/osm-context.json');
+const contextBuildings = viewerContext.elements.filter(way =>
+  way.type === 'way' && way.tags?.building && way.geometry?.length >= 4);
+for (const id of ['B1-08', 'B1-09']) {
+  const containing = contextBuildings.filter(way => {
+    const ring = way.geometry.map(({lon, lat}) => [
+      (lon + 110.9547151) * 97200, (29.076115 - lat) * 110950,
+    ]);
+    return insideRing(anchors.points[id], ring);
+  });
+  assert(containing.some(way => way.id === 1503656715), id + ': falta la fuente OSM de C03');
+  assert.deepEqual(containing.filter(way => shouldBuildOsmContextMass(way.id)).map(way => way.id),
+    [], id + ': una masa de contexto todavía envuelve el ancla de la fachada');
+}
+
+// These roofs overlap in plan. A positive height alone can select the other roof.
+for(const [id,partName] of [['B1-08','hidalgo-portones'],['B1-09','hidalgo-torre']]){
+ const building=ROUND2_BUILDINGS.find(b=>b.id===id&&b.part===partName);
+ const anchor=anchors.points[id];
+ assert.ok(building&&anchor,`${id}: falta el ancla de su cubierta`);
+ assert.ok(insideRing(anchor,building.points),`${id}: ancla fuera de su huella`);
+ assert.ok(Math.abs(roofHeight(anchor)-building.height)<.15,`${id}: el rótulo apunta a otra cubierta`);
+}
 const block21=registry.blocks.find(b=>b.id==='C21');
 assert.ok(block21.buildingIds.includes('EB-SW'));
 for(const name of ['barra','club','colegio']){
