@@ -73,12 +73,12 @@ import {C04_23} from './c04-23-data.js?v=3bc67a6de40a';
 import {C04_24} from './c04-24-data.js?v=917bd824a2a5';
 import {C04_25} from './c04-25-data.js?v=dca6c6afd120';
 // C30 · cuadra 8 (10-nov-2026): fotos de calle de dic-2023 + aérea; un módulo por edificio (ISC-58 propio).
-import {C30_28} from './c30-28-data.js?v=328b67f2accf';
-import {C30_29} from './c30-29-data.js?v=1f209db6c48a';
-import {C30_30} from './c30-30-data.js?v=ee5053a4ff7d';
-import {C30_31} from './c30-31-data.js?v=2d65a19d6f01';
-import {C30_32} from './c30-32-data.js?v=0c8418117d7e';
-import {C30_33} from './c30-33-data.js?v=796774d18351';
+import {C30_28} from './c30-28-data.js?v=7eb72bbdba96';
+import {C30_29} from './c30-29-data.js?v=646d2f3fc6ee';
+import {C30_30} from './c30-30-data.js?v=ba2cceeae864';
+import {C30_31} from './c30-31-data.js?v=294dbd313d1f';
+import {C30_32} from './c30-32-data.js?v=60cc2a13baf3';
+import {C30_33} from './c30-33-data.js?v=4581c8709b44';
 import {C21_40} from './c21-40-data.js?v=b128d2344d63';
 import {C21_41} from './c21-41-data.js?v=de409ccb0805';
 import {C07_06} from './c07-06-data.js?v=9648242ff1b2';
@@ -120,11 +120,17 @@ export const CUADRA_DETAILS = [{
   {id:'oeste-sur',a:[-88.8,91],b:[-89.5,76.5],height:3.65,color:'#c8cfc2',bays:[],sources:['c08-oeste-foto.jpg']}
  ]
 },{block:'C30',orderLabel:8,evidence:'c30-cierre-20261008',
- // Edificios 28–33 (A2-05, A2-06, B2-01, B2-02, CH-YG-BBVA, CH-YG-BIB) en sus módulos c30-NN-data.js
- // (10-nov-2026); 34/ISC-58 conserva su módulo propio (isc58-refinement.js). Peldaños y fachada
- // patrimonial del Instituto Sonorense de Cultura abajo, sin cambio.
- buildings:[C30_33,C30_32,C30_28,C30_29,C30_30,C30_31
- ],access:{building:'CH-YG-BBVA',edge:0,center:22,steps:3,rise:.12,tread:.28,width:3.2,source:'c30-yanez-banco-20261008.jpg'},heritage:{ownerPrefix:'PH-01 · Instituto Sonorense de Cultura · fachada patrimonial interpretada',a:[-56.9592,-.166425],b:[34.54488,-8.066065],westEndX:-25,redStartX:2,height:7.45,westHeight:10.2,source:'c30-obregon-isc-20261008.jpg',note:'Tres frentes distintos: poniente de dos niveles, pórtico central de cuatro arcos visibles y paño rojo oriental con pilastras. El ala este previa se conserva. Proporciones estimadas, no medidas.'}
+ buildings:[C30_33,C30_32,C30_28,C30_29,C30_30,C30_31],
+ // La junta se ancla al paño sur de B2-02, 0.90 m estimados desde el vértice 4
+ // hacia el patio para dejar las hojas y sus apoyos fuera del suelo de banqueta.
+ // El encuadre institucional 00:48 reúne ambos paños; los anclajes de sendas
+ // plantas dejan 3.70 m. Sólo se incluye el cierre visible hasta su encuentro.
+ facadeJoin:{id:'C30-Serdan-28-33',a:[12.680,-100.062],b:[9.12708,-99.045067],height:7.2,source:'https://www.youtube.com/watch?v=R1pgtNMfx58&t=48s'},
+ patioGate:{id:'C30-patio-sur-31',a:[54.040,-41.657],b:[54.605,-38.687],height:1.6,source:'c30-garmendia-sur-20261008.jpg'},
+ access:{building:'CH-YG-BBVA',edge:0,steps:3,rise:.12,tread:.28,railWidth:.075,
+  westRampWidth:1.45,eastRamp:{start:2.8,end:9,width:1.1},
+  sources:['AtQw1JAPTFVkLJfGJX5VqQ','qCLEmBqpiYU4dbM5gi76Sg','i8d4C3XtRPbQW66dqTNWiQ']},
+ heritage:{ownerPrefix:'PH-01 · Instituto Sonorense de Cultura · fachada patrimonial interpretada',a:[-56.9592,-.166425],b:[34.54488,-8.066065],westEndX:-25,redStartX:2,height:7.45,westHeight:10.2,centerArches:5,source:'c30-obregon-isc-20261008.jpg',note:'Cinco arcos del acceso beige identificados en ISC-58/identity-record.json. Paño rojo contiguo sin atribución administrativa. Balaustradas, remates, abanicos, rampa y cubiertas según Obregón y aérea. Cotas, pendiente, profundidad, número de balaustres y función de las bandas de cubierta estimados.'}
 }];
 CUADRA_DETAILS.push(C10_84,C10_85,C10_86,C10_87,C10_88);
 // 89/D1-12 · cuadra 26: modelado con foto documentada y formas estimadas (10-nov-2026).
@@ -320,4 +326,4 @@ CUADRA_DETAILS.push({block:'C23',evidence:'recorrido-R002-P01-P02',buildings:[],
 // Quedan fuera 76–83 (firmas de geometría auditadas de 82 y sus siete vecinos) y 87 (su
 // binario se compara cara a cara).
 const SIN_LOD=['D1-05','D1-06','D1-07','D1-03','D1-04','C1-12','C1-13','D1-08','D2-01'];
-for(const k of CUADRA_DETAILS)for(const b of k.buildings)if(!b.liteLod&&!SIN_LOD.includes(b.id))b.liteLod=true;
+for(const k of CUADRA_DETAILS)for(const b of k.buildings)if(b.liteLod===undefined&&!SIN_LOD.includes(b.id))b.liteLod=true;

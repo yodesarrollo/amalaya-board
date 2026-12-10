@@ -4,6 +4,8 @@ import {createCollisionIndex,safeSpawn} from './walk-navigation.js';
 const restoredBuildingWays = new Set([
   647917749,  // Catedral Metropolitana
   664499024,  // ISC-58
+  499759374,  // C30: 32, BBVA Bancomer, Serdán y Yáñez
+  1533334038, // C30: 33, Biblioteca Gerardo Cornejo Murrieta
   1503656715, // C03: 26/B1-08 y 27/B1-09, frente a Hidalgo
 ]);
 export function shouldBuildOsmContextMass(wayId) {

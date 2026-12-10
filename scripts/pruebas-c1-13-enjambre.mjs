@@ -59,6 +59,17 @@ assert.deepEqual(firmas(whiteFootprint)['C1-09'],base.groups['C1-09'],'22 conser
 assert.deepEqual(current['C1-09'],{count:64,sha256:'cd353bbf118eaa839d230817be09f6b75c6adb4878453da0c11b5be18fc2cda0'},'22 conserva la verja cotejada frente a las ventanas');
 reviewed.add('C1-08');reviewed.add('C1-09');
 
+// Five arches replace four on the same alignment; the adjacent roofless yard now
+// has a thin gate. The filmed Serdán frontage also joins 28 and 33.
+for(const [group,count,sha256] of [
+ ['CH-YG-BBVA',315,'5d236000954a286c140a0fe9ce6680627e8eb3997fdf45baf1defa22dcc4eb80'],
+ ['detalle:C30-ISC-center',10,'c9dbb4978198571c52e7d40603877c244b13dea7cef58a778b2969e6fdd03bfa'],
+ ['detalle:C30-Serdan-28-33',7,'0da038c4677e7be3140631f5606219750930c19418decb30e2f2270e845f632e'],
+ ['detalle:C30-patio-sur-31',15,'fb856ebdbdc33a579f594df36f4990f0c24fa2fdc01019fa49c9f1305593383a']
+]){
+ assert.deepEqual(current[group],{count,sha256},'Colisión revisada de '+group);
+ reviewed.add(group);
+}
 for(const [k,v] of Object.entries(base.groups))if(!reviewed.has(k))assert.deepEqual(current[k],v,'Los colisionadores ajenos al 82/84/89 y a la fábrica difieren de 99a0490: '+k);
 for(const k of Object.keys(current))assert(k in base.groups||reviewed.has(k),'Grupo de colisión nuevo sin revisión: '+k);
 for(const [x,y,z] of [[-123,1.6,96],[-123,1.6,91],[-124,1.6,86.5]])assert(!world.userData.navigationColliders.some(c=>c.containsPoint(new R.Vector3(x,y,z))),`El acceso o patio del 81 queda bloqueado: ${x},${z}`);

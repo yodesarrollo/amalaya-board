@@ -29,7 +29,11 @@ Ficha con fuentes, frentes, equipos, anclas, límites y hashes: [ficha.json](../
 
 ## 34 / ISC-58
 
-El Instituto Sonorense de Cultura tiene módulo propio (`isc58-refinement.js`, versión `isc58-technical-1`) y fachada patrimonial interpretada en el paquete (poniente de dos niveles, pórtico de cuatro arcos y paño rojo con pilastras; foto de Obregón de dic-2023). Se revisó y no se rehace: `scripts/pruebas-isc58.mjs` pasa sin cambios. Su azotea con paneles solares, la cubierta roja piramidal y los cuerpos blancos del centro siguen como en el módulo.
+La arquería beige de Obregón 58 tiene cinco vanos. La ficha documental del acceso y las tomas P04/P05 identifican el quinto, parcialmente oculto en la vista frontal. El modelo conserva la huella original, las columnas diferenciadas, la balaustrada, los remates y el barandal azul. En el paño rojo contiguo aparecen abanicos sobre los vanos. Su atribución administrativa sigue abierta. Las secciones de los perfiles, las alturas, la pendiente y los paños de azotea se estimaron a partir de las imágenes de calle y aérea. [Ficha de identidad](../public/levantamiento/evidence/ISC-58/identity-record.json)
+
+El vídeo institucional muestra las fachadas de 28 y 33 contiguas. Sus huellas registradas dejan 3,70 m entre los vértices de Serdán. Un paño frontal cierra esa discrepancia del modelo. Su largo, el reparto aparente entre fachadas y la continuidad de las bandas son estimados. La intervención conserva las dos plantas y el espacio detrás del paño. [Fotograma de la junta, 00:48](https://www.youtube.com/watch?v=R1pgtNMfx58&t=48s)
+
+En Garmendia, dos hojas de portón ocupan la junta al sur de B2-02. El patio detrás queda descubierto y la banqueta conserva el paso. Los panoramas de Serdán de enero de 2026 muestran dos accesos del banco. El poniente tiene tres peldaños oscuros y una rampa azul perpendicular con pasamanos. La rampa oriental sube a lo largo de la fachada junto a un pretil claro. Entre los accesos se conserva el paño ciego. Las ubicaciones de los vanos se estimaron con estaciones de ambos lados y con la esquina y el extremo del estacionamiento como referencias. Las dimensiones y la densidad de las mallas son estimaciones visuales. La ficha de la cuadra abre la caminata en Serdán y Garmendia, R-003/P03. [Registro fotográfico de C30](../public/levantamiento/evidence/c30-cierre-20261008/registro-4.json)
 
 ## Vista ligera
 
@@ -59,3 +63,5 @@ node scripts/exportar-escena-c08.mjs /tmp/escena-c30.json C30
 python3 scripts/renderizar-evidencia-paramento.py /tmp/escena-c30.json /tmp/vistas-c30 public/levantamiento/evidence/C30/20261110-modelado/camaras.json
 python3 herramientas/blender/render-revision.py /tmp/escena-c30.json public/levantamiento/evidence/C30/20261110-modelado/camaras-blender.json /tmp/blender-c30
 ```
+
+El visor de caminata conserva en su archivo OSM las huellas 499759374 (banco) y 1533334038 (biblioteca). Su generador de contexto omite ambas al extruir geometría y colisiones, porque cada una ya tiene un edificio modelado sobre esa misma huella. La masa rectangular adicional ocultaba la carpintería y obstruía los accesos del banco al nivel de la calle.
