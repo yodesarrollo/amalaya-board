@@ -44,7 +44,7 @@
     </aside>
     <section class="view" aria-label="Modelo tridimensional de toda la lámina">
       <canvas id="model" aria-label="Modelo 3D interactivo"></canvas>
-      <div class="status" id="status" role="status">Abriendo vista ligera…</div>
+      <div class="status" role="status"><span id="status">Abriendo vista ligera…</span><span id="facade-note" hidden></span></div>
     </section>
   </main>
   <script>
@@ -58,6 +58,6 @@
       if (!document.getElementById('retry').hidden) buildingPanel.open = true;
     }).observe(document.getElementById('retry'), {attributes: true, attributeFilter: ['hidden']});
   </script>
-  <script type="module" src="levantamiento/modelo-completo.js?v=5811b231036f"></script>
+  <script type="module" src="levantamiento/modelo-completo.js?v=298ac5f49024"></script>
 </body>
 </html>

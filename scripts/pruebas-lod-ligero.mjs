@@ -23,6 +23,27 @@ const quantized=(vs,hex)=>{
 {
  // Same world the generator exports (territorial material merge disabled).
  const {world}=await crearMundoLigero('public/levantamiento');world.updateMatrixWorld(true);
+ // C30 keeps selected details as actual, quantized geometry. Check every
+ // surviving face, including the wire mesh in front of its deep backing.
+ const requiredC30=['malla de Serdán','postes de malla','lamas de cortina','chevrones','junta de Serdán',
+  'diagonales de Garmendia','peldaños del banco','pasamanos del banco','apoyos del banco','rampa azul poniente','rampa longitudinal oriente',
+  'descanso poniente','descanso oriente','pretil de rampa oriente','barandal de rampa oriente','fondo del pórtico','vanos del fondo del pórtico',
+  'portón del patio','cinco arcos del pórtico','abanicos del paño rojo','remates','rosetones',
+  'molduras','columnas del pórtico','balaustrada','barandal de rampa','hileras de azotea poniente','cubierta central','cubierta oriental'];
+ const retained=new Map(requiredC30.map(name=>['C30 · '+name,new Set()]));
+ world.traverse(m=>{
+  const matched=retained.get(m.name);
+  if(!m.isMesh||!matched)return;
+  assert(m.userData.liteStructural&&m.userData.lite!=='skip',m.name+' debe exportarse');
+  const pos=m.geometry.attributes.position;
+  for(let i=0;i<pos.count;i+=3){
+   const vs=[0,1,2].map(j=>new Vector3().fromBufferAttribute(pos,i+j).applyMatrix4(m.matrixWorld));
+   const k=quantized(vs,m.material.color.getHex());
+   if(k){assert(actual.has(k),m.name+': triángulo ausente del binario');matched.add(k);}
+  }
+ });
+ for(const [name,matched] of retained)assert(matched.size>=2,name+': rasgo sin superficie legible en coordenadas cuantizadas');
+ console.log(JSON.stringify({rasgosC30:Object.fromEntries([...retained].map(([name,matched])=>[name,matched.size]))}));
  const owners=[];world.traverse(o=>{if(o.userData.liteLod)owners.push(o);});
  assert(owners.length>=1,'Al menos un edificio con LOD de vista ligera');
  const ids=owners.map(o=>o.userData.buildingId);assert(ids.includes('D1-12'),'El 89 (D1-12) usa LOD');

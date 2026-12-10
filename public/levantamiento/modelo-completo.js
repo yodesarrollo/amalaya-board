@@ -11,8 +11,9 @@ let identification=null,visibleLabelHits=[],entryBlock=null;
 const labelTap=createLabelTap();
 const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>[link,link.getAttribute('href')]);
 function setDetailedWalk(block){
- // Use the viewer's on-demand rendering path for this street-level entry.
- for(const [link,fallback] of detailedWalkLinks)link.href=block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':fallback;
+ const walk=block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
+  block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null;
+ for(const [link,fallback] of detailedWalkLinks)link.href=walk||fallback;
 }
 const palette=['#db594c','#e39c36','#a68d36','#5e9b70','#348e97','#4c83b7','#7969ae','#bd6f9e','#bd7650','#758f49','#468f80','#a75a70'];
 // Split only clearly distinguishable visual frontages already modelled and photographed.
@@ -43,7 +44,16 @@ function makeIdentification(registry,assignments,serials,anchors,addresses) {
   });
  })}));
 }
+const facadeNotes={
+ 'A2-05':'28 · Dos fotos de Serdán muestran el acceso tras malla, el antepecho y los faldones. El vídeo de El Colegio de Sonora confirma la junta con la biblioteca. El espaciado de la malla y el ancho de la junta son estimados.',
+ 'CH-YG-BBVA':'32 · Las fotos de Serdán muestran dos accesos con un paño ciego entre ellos. Hacia Yáñez hay tres peldaños y una rampa azul. Hacia el estacionamiento, una rampa corre junto al muro. Sus cotas y los paños laterales son estimados.'
+};
+function showFacadeNote(id){
+ const note=$('facade-note');note.textContent=facadeNotes[id]||'';
+ note.hidden=!note.textContent;$('status').hidden=!note.hidden;
+}
 function focusBlock(block){
+ showFacadeNote('');
  const pts=block.boundaryLocal.coordinates.flat(block.boundaryLocal.type==='MultiPolygon'?2:1),xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);
  if(!pts.length)return;target=[(Math.min(...xs)+Math.max(...xs))/2,0,(Math.min(...zs)+Math.max(...zs))/2];span=Math.max(45,Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))*1.35);canvas.dataset.focusBlock=block.id;
  $('detail').textContent=`Cuadra ${block.displayNumber} · ${block.name}`;setDetailedWalk(block.id);schedule();
@@ -69,6 +79,7 @@ function sotoNotice(){
 function historicalNotice(id){if(id==='B1-03')$('detail').append(sotoNotice());}
 function focusLabel(label){
  if(label.unlocated||label.y===null)return;
+ showFacadeNote(label.id);
  if(entryBlock?.buildingIds.includes(label.id)&&new URL(location.href).searchParams.get('cuadra')===entryBlock.id){
   $('building').value=label.id;
   updateSelection(label.id,true);
@@ -142,6 +153,7 @@ function render(){
 }
 function overviewSpan(){const rect=canvas.getBoundingClientRect();return rect.height<400&&rect.width>rect.height?340:500;}
 function choose(id){
+ showFacadeNote(id);
  $('building').value=id;delete canvas.dataset.focusLabel;const b=buildings.find(b=>b.id===id);$('detail').replaceChildren();
  if(!b){target=[-24,0,20];span=overviewSpan();$('detail').textContent='Elige un edificio para ubicarlo y ver su imagen.';updateSelection('');schedule();return}
  const title=document.createElement('strong');title.textContent=b.id+' · '+b.name;const link=document.createElement('a');link.href='./';link.textContent='Volver al board Amalaya ↗';$('detail').append(title,link);

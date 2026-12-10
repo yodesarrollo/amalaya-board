@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Vector3} from 'three';
-import {enterBoardPoint} from '../public/levantamiento/sector-visor.js';
+import {enterBoardPoint,shouldBuildOsmContextMass} from '../public/levantamiento/sector-visor.js';
 import {createCollisionIndex,blocked,moveSafely} from '../public/levantamiento/walk-navigation.js';
 import {createWorld} from '../public/levantamiento/world.js';
 const oldFetch=globalThis.fetch;let world;try{globalThis.fetch=async url=>({ok:true,json:async()=>JSON.parse(await readFile('public/levantamiento/'+url))});world=await createWorld('',undefined,'pilot',{overview:true});}finally{globalThis.fetch=oldFetch;}
@@ -25,3 +25,36 @@ assert(Math.hypot(start.x-hidalgo.x,start.z-hidalgo.z)<2,'La entrada debe perman
 assert(!blocked(index,start),'La entrada de C04 debe quedar fuera de colisión');
 assert(moveSafely(index,start,0,2).z>=start.z+1.9,'El punto de Hidalgo deja avanzar hacia los frentes');
 console.log('C04: ancla H02 intacta, entrada de Hidalgo libre y paso hacia el sur.');
+
+const routes=JSON.parse(await readFile('public/recorrido/rutas.json','utf8')).rutas;
+const p03=routes.find(r=>r.id==='R-003').puntos.find(p=>p.orden===3);
+assert.deepEqual([p03.id,p03.lat,p03.lng],['2MNg6Xk9_yV3lqEALqRg4Q',29.0771196,-110.9542297]);
+const serdan={x:(p03.lng+110.9547151)*97200,z:(29.076115-p03.lat)*110950};
+camera.position.set(serdan.x,1.74,serdan.z);
+enterBoardPoint({camera,point:serdan,previous,yaw:0,mode:'walk',colliders,notify:()=>{}});
+const entrada={x:camera.position.x,y:.08,z:camera.position.z};
+assert.deepEqual([entrada.x,entrada.z],[serdan.x,serdan.z]);
+for(const dz of [-2,2])assert(Math.abs(moveSafely(index,entrada,0,dz).z-entrada.z-dz)<.001);
+console.log('C30: inicio exacto en R-003/P03 y avance libre de dos metros por sentido.');
+
+// Two photographed bank entrances on the same Serdán edge; the middle stays solid.
+const {CUADRA_DETAILS}=await import('../public/levantamiento/cuadra-detail-data.js');
+const bank=CUADRA_DETAILS.find(k=>k.block==='C30').buildings.find(b=>b.id==='CH-YG-BBVA');
+const [a,b]=bank.points,length=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
+const bankPoint=(along,depth)=>({x:a[0]+ux*along+uz*depth,y:.08,z:a[1]+uz*along-ux*depth});
+const bays=bank.facades.find(f=>f.edge===0).bays.filter(v=>v.walkInRecess);
+assert.equal(bays.length,2);
+for(const bay of bays){
+ assert(!blocked(index,bankPoint(bay.x,.40)),'Vestíbulo libre al frente del vidrio');
+ assert(blocked(index,bankPoint(bay.x,bay.recess+.35)),'La masa cierra detrás del vidrio');
+}
+assert(blocked(index,bankPoint(22,.40)),'El paño central conserva su colisión');
+console.log('C30: dos accesos de Serdán abren hasta el vidrio. El muro entre ambos conserva su masa.');
+
+// R-003/P04–P05 grazed the padded box of a second OSM extrusion in the walking viewer.
+const streetPoint={x:52.43208,y:.08,z:-74.74948};
+assert.equal(shouldBuildOsmContextMass(499760720),false);
+assert.equal(blocked(index,streetPoint),false,'R-003/P04–P05 debe quedar libre');
+const shopIndex=createCollisionIndex(colliders.filter(c=>c.buildingId==='CH-GA-OXXO'));
+assert(blocked(shopIndex,{x:63.8,y:.08,z:-90.97}),'El interior de 65 conserva su propia colisión');
+console.log('R-003/P04–P05 libre; el dueño de 65 conserva su colisión interior.');

@@ -27,7 +27,10 @@ const report=[];
 for(const {block,b} of factory){
  const h=b.hypothesis;
  assert(h&&h.measured===false&&h.generic===false&&h.observed&&h.estimated&&h.unchanged&&h.decision?.by,b.id+': registro de lo observado y lo estimado');
- assert(b.liteLod===true,b.id+': LOD en la vista ligera');assert(typeof b.fabrica.fotoCalle==='boolean'&&b.fabrica.fecha,b.id+': ficha de fábrica');
+ // The two wire screens on Serdán retain the perforated mesh at real depth.
+ if(b.id==='A2-05')assert(b.liteLod===false&&b.facades[0].bays.every(v=>v.chainLink&&v.recess>.3),'A2-05: dos mallas con cierre retranqueado');
+ else assert(b.liteLod===true,b.id+': LOD en la vista ligera');
+assert(typeof b.fabrica.fotoCalle==='boolean'&&b.fabrica.fecha,b.id+': ficha de fábrica');
  const owner=plans.get(b.id);assert(owner?.userData.frontageId,b.id+': edificio construido por el paramento');
  // Open sidewalks (C17, C18): strips as frontage line and the INEGI block as lot.
  const rings=lineaDeFachada(av,block),lot=loteDeCuadra(av,cuadras,block);

@@ -73,18 +73,23 @@ for(const a of assignments.assignments){
   if(!(roofHeight(point)>minHeight))missing.push(a.buildingId);
 }
 assert.deepEqual(missing,[]);
-// In the walking viewer a coarse OSM extrusion used to enclose both C03 roofs.
+// The walking viewer reads a separate OSM context to create its masses and colliders.
 const viewerContext = await json('visor/data/osm-context.json');
 const contextBuildings = viewerContext.elements.filter(way =>
   way.type === 'way' && way.tags?.building && way.geometry?.length >= 4);
-for (const id of ['B1-08', 'B1-09']) {
+const restoredAnchors = new Map([
+  ['B1-08', 1503656715], ['B1-09', 1503656715],
+  ['CH-YG-BBVA', 499759374], ['CH-YG-BIB', 1533334038], ['CH-GA-OXXO', 499760720],
+]);
+for (const [id, sourceWay] of restoredAnchors) {
+  const point = anchors.points[id] || assignments.assignments.find(a => a.buildingId === id).pointLocal;
   const containing = contextBuildings.filter(way => {
     const ring = way.geometry.map(({lon, lat}) => [
       (lon + 110.9547151) * 97200, (29.076115 - lat) * 110950,
     ]);
-    return insideRing(anchors.points[id], ring);
+    return insideRing(point, ring);
   });
-  assert(containing.some(way => way.id === 1503656715), id + ': falta la fuente OSM de C03');
+  assert(containing.some(way => way.id === sourceWay), id + ': falta su huella OSM original');
   assert.deepEqual(containing.filter(way => shouldBuildOsmContextMass(way.id)).map(way => way.id),
     [], id + ': una masa de contexto todavía envuelve el ancla de la fachada');
 }
