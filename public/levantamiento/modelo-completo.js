@@ -1,3 +1,4 @@
+import {expandFacePages} from './delta-caras-v1.js?v=dc499c443d5d';
 import {createDepthFrame,drawDepthFrame} from './depth-raster.js?v=20261007a';
 import { GROUND_REFERENCE } from './ground-reference-data.js';
 import { FRONT_BUILDINGS } from './paramento-data.js';
@@ -13,6 +14,7 @@ const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].m
 function setDetailedWalk(block){
  const walk=block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
   block==='C21'?'levantamiento/visor/?cuadra=C21&route=R-002&waypoint=5&view=street&movement=walk&clean=1&heading=180':
+  block==='C22'?'levantamiento/visor/?route=R-001&waypoint=12&heading=180&movement=walk&clean=1':
   block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
   block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null;
  for(const [link,fallback] of detailedWalkLinks)link.href=walk||fallback;
@@ -181,7 +183,10 @@ async function load(){
   if(!ctx)throw Error('Este navegador no permite mostrar el plano.');
   const get=async(url,type='json')=>{const r=await fetch(url,{signal:control.signal,cache:type==='arrayBuffer'?'force-cache':'no-cache'});if(!r.ok)throw Error('La conexión no completó la descarga.');return r[type]()};
   const identify=params.get('identificar')==='1';const [board,meta,registry,assignments,serials,anchors,addresses]=await Promise.all([get('seguimiento-ligero.json'),get('levantamiento/modelo-ligero.json'),(requestedBlock||identify)?get('levantamiento/cuadras.json'):Promise.resolve(null),identify?get('levantamiento/cuadras/asignaciones.json'):Promise.resolve(null),identify?get('levantamiento/identificadores-provisionales.json'):Promise.resolve(null),identify?get('levantamiento/anclas-geometria-actual.json'):Promise.resolve(null),get('levantamiento/direcciones-referencias.json')]);
-  const buffer=await get(meta.url,'arrayBuffer');if(id!==loadId)return;if(buffer.byteLength!==meta.triangles*20)throw Error('La vista llegó incompleta.');
+  const mobile=meta.mobile?.format==='delta-caras-v1'?meta.mobile:null;
+  const payload=await get(mobile?.url||meta.url,'arrayBuffer');if(id!==loadId)return;
+  const buffer=mobile?expandFacePages(new Uint8Array(payload),meta.triangles,mobile.pages).buffer:payload;
+  if(buffer.byteLength!==meta.triangles*20)throw Error('La vista llegó incompleta.');
   actualTriangles=meta.actualTriangles||meta.triangles;const view=new DataView(buffer);triangles=[];for(let i=0;i<meta.triangles;i++){const p=[];for(let v=0;v<3;v++)p.push([0,1,2].map(c=>view.getInt16(i*20+(v*3+c)*2,true)*meta.scale));triangles.push([...p,meta.palette[view.getUint16(i*20+18,true)]])}
   buildings=board.buildings.map(b=>({...b,name:addresses.registros[b.id]?.nombre||b.name,address:addresses.registros[b.id]||null}));if(identify){identification=makeIdentification(registry,assignments,serials,anchors,addresses);identificationPanel();document.body.dataset.identification='1';}$('count').textContent=buildings.filter(b=>!b.publicSpace).length+(identify?' registros':' edificios');$('building').replaceChildren(new Option('Todo el conjunto',''));for(const b of buildings)$('building').add(new Option(b.id+' · '+b.name,b.id));
   if(params.get('host')==='1')parent.postMessage({type:'amalaya:compatible-ready',faces:triangles.length},location.origin);

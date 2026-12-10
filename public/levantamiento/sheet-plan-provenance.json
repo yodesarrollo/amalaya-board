@@ -9,10 +9,10 @@
     "visor": "a293ff5b0562649401b8449301d289042fcd8ed828e49d7dc8a5f86f277f1099"
   },
   "hashes": {
-    "world": "fc3a305bad1622f86c0a765d5592eb612338b63afe06a2827ae4a089fc70d928",
-    "visor": "c1fefe264924470e77f426309b2a81e6c38b9070bc7aae08ce26fae6eb3b0dcd"
+    "world": "cf549e83b2b3fe952b96cfc07e76ece6166ab93acff7fa1c1667192696162fc7",
+    "visor": "459bcfceff87e4174c37376f4a3b5f9cc4745d41a665d7612a577f0a1f8ed11d"
   },
-  "moduleSha256": "5aede88392948073b29f9844c1e8f1edb65ead89fe1c7dc259141f253bf7c913",
+  "moduleSha256": "ecbe577d30d6334ab09827bfcd1b965849a0084c6fe54152493a1ddf394206a1",
   "dataSha256": "9ae568697dde4a4c780a54b0e76ff3255ecadd9ca6b2605fe0f01b53aacaf30f",
   "newOrIndividualizedPolygons": 127,
   "scope": "whole calibrated sheet including intersecting edge bodies",
