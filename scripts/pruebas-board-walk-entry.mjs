@@ -73,3 +73,31 @@ assert.equal(blocked(index,streetPoint),false,'R-003/P04–P05 debe quedar libre
 const shopIndex=createCollisionIndex(colliders.filter(c=>c.buildingId==='CH-GA-OXXO'));
 assert(blocked(shopIndex,{x:63.8,y:.08,z:-90.97}),'El interior de 65 conserva su propia colisión');
 console.log('R-003/P04–P05 libre; el dueño de 65 conserva su colisión interior.');
+
+const c28Cameras=JSON.parse(await readFile('public/levantamiento/evidence/C28/20261110-modelado/camaras.json'));
+const c28Point=(lat,lng)=>({x:(lng+110.9547151)*97200,y:.08,z:(29.076115-lat)*110950});
+const c28Camera=name=>{
+ const [,lat,lng]=c28Cameras.find(c=>c[0]===name);
+ return c28Point(lat,lng);
+};
+const c28Start=c28Camera('foto-r001-14'),c28North=c28Camera('foto-r002-1');
+for(const [route,order,pano,expected] of [
+ ['R-001',14,'ywXPe_aoOm7HUa9l5NTdfg',c28Start],['R-002',1,'TMvGKzSUcJSVhkTRRxjHIA',c28North],
+]){
+ const p=routes.find(r=>r.id===route).puntos.find(p=>p.orden===order);
+ assert.equal(p.id,pano);
+ assert.deepEqual(c28Point(p.lat,p.lng),expected);
+ assert(!blocked(index,expected),'La estación de C28 debe quedar libre');
+}
+function testC28Path(points){
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],end=moveSafely(index,a,b.x-a.x,b.z-a.z);
+  assert(Math.hypot(end.x-b.x,end.z-b.z)<.001,'La caminata de C28 debe completar cada tramo');
+ }
+}
+// Los dos puntos intermedios son de prueba. El segmento recto entre fotos toca EB-SE.
+const c28East=p=>({...p,x:p.x+5});
+const c28Path=[c28Camera('obregon'),c28Start,c28East(c28Start),c28East(c28North),c28North];
+testC28Path(c28Path);
+testC28Path(c28Path.toReversed());
+console.log('C28: P14 y P01 libres. Trayecto de prueba transitable frente a Obregón y por Abasolo.');

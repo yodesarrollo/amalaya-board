@@ -191,6 +191,19 @@ export function applyParamento(world,colliders,R){
     const back=mesh(extrude(opening(bay),.045),bay.fillColor||color,g,'Paramento · cierre del pórtico');back.position.z=-1.05;
     block(g,bay.x,bay.b+1.25,-.98,bay.w*.68,1.45,.055,'#465151','Paramento · cierre de ventana del pórtico');
    }else if(!bay.open){const fill=mesh(extrude(opening(bay),.045,details.curveSegments),bay.fillColor||(bay.blind?color:bay.wood?'#59472f':'#262e32'),g,'Paramento · cierre retranqueado');fill.position.z=-(bay.recess??.17);}
+   if(bay.upperGrille){
+    const panel=bay.upperGrille,cy=bay.b+panel.sill+panel.h/2;
+    // Las piezas apoyan sobre la hoja retranqueada; el LOD proyecta sus caras visibles.
+    const back=block(g,bay.x,cy,-(bay.recess??.17)+.055,panel.w,panel.h,.02,panel.backColor,'Paño de puerta');
+    back.userData.liteFeature=panel.owner+' · paño de puerta';
+    back.userData.lite='skip';
+    for(let i=1;i<=panel.bars;i++){
+     const x=bay.x-panel.w/2+i*panel.w/(panel.bars+1);
+     const bar=block(g,x,cy,-(bay.recess??.17)+.08,panel.barWidth,panel.h,.03,panel.barColor,'Barrote de puerta');
+     bar.userData.liteFeature=panel.owner+' · barrotes de puerta';
+     bar.userData.lite='skip';
+    }
+   }
    if(bay.fragment&&bay.frameColor){const fw=bay.frameWidth;
     for(const y of [bay.b,bay.b+bay.h])block(g,bay.x,y,.04,bay.w,fw,.08,bay.frameColor,'Paramento · marco rectangular');
     if(bay.frameLeft)block(g,bay.x-bay.w/2,bay.b+bay.h/2,.04,fw,bay.h,.08,bay.frameColor,'Paramento · marco rectangular');
@@ -412,7 +425,8 @@ export function applyParamento(world,colliders,R){
   }
   if(details.liteLod&&!details.liteExact&&!pitched&&!details.liteOpeningsExact){
    g.traverse(m=>{if(m.isMesh&&/^Paramento · (muro con vanos reales|cierre)/.test(m.name))m.userData.lite='skip';});
-   g.userData.liteLod={length,height,color,bays:bays.map(v=>({x:v.x,w:v.w,h:v.h,b:v.b,rect:!!v.rect,...(v.infillHeight?{infill:v.infillHeight}:{}),color:v.screen?v.screen.color:v.portico||v.blind?(v.fillColor||color):v.open?'#262e32':(v.fillColor||(v.wood?'#59472f':'#262e32'))}))};
+   if(details.occludedInLite)return g;
+   g.userData.liteLod={length,height,color,bays:bays.map(v=>({x:v.x,w:v.w,h:v.h,b:v.b,rect:!!v.rect,...(v.upperGrille?{upperGrille:v.upperGrille}:{}),...(v.overviewGrille?{overviewGrille:v.overviewGrille,frameWidth:v.frameWidth,frameColor:v.frameColor}:{}),...(v.infillHeight?{infill:v.infillHeight}:{}),color:v.screen?v.screen.color:v.portico||v.blind?(v.fillColor||color):v.open?'#262e32':(v.fillColor||(v.wood?'#59472f':'#262e32'))}))};
   }
   return g;
  }
@@ -468,7 +482,7 @@ export function applyParamento(world,colliders,R){
     const inset=section.points.map(([x,z])=>{const dx=center[0]-x,dz=center[1]-z,l=Math.hypot(dx,dz)||1;return [x+dx*.20/l,z+dz*.20/l]});
     for(let i=0;i<inset.length;i++){const a=inset[i],b=inset[(i+1)%inset.length],dx=b[0]-a[0],dz=b[1]-a[1];const rim=block(g,(a[0]+b[0])/2,section.height+.13,(a[1]+b[1])/2,Math.hypot(dx,dz),.26,.14,section.parapetColor||section.color,'Paramento · cubierta pretil');rim.rotation.y=Math.atan2(-dz,dx);if(p.liteLod)rim.userData.lite='caras';}
    }
-   for(const d of section.roofDetails||p.roofDetails||[]){const box=block(g,d.x,section.height+(d.h||.2)/2,d.z,d.w,d.h||.2,d.d,d.color||'#aaa9a0','Paramento · cubierta detalle');if(p.liteLod)box.userData.lite='caras';}
+   for(const d of section.roofDetails||p.roofDetails||[]){const box=block(g,d.x,section.height+(d.h||.2)/2,d.z,d.w,d.h||.2,d.d,d.color||'#aaa9a0','Paramento · cubierta detalle');if(p.liteLod)box.userData.lite=d.liteTop?'top':'caras';}
    if(section.roofSign){
     const sign=section.roofSign,dx=sign.b[0]-sign.a[0],dz=sign.b[1]-sign.a[1];
     const panel=block(g,(sign.a[0]+sign.b[0])/2,(sign.top+sign.bottom)/2,(sign.a[1]+sign.b[1])/2,
@@ -654,7 +668,7 @@ export function applyParamento(world,colliders,R){
    const visual=p.roundCorners?roundedFront(plan.points,planFacades,p.roundCorners):{points:plan.points,facades:planFacades};
    const orient=(vp,vf)=>{
     const n=vp.length,reverse=vp.reduce((a,p,i)=>a+p[0]*vp[(i+1)%n][1]-vp[(i+1)%n][0]*p[1],0)>0,points=reverse?[vp[0],...vp.slice(1).reverse()]:vp;
-    const facades=vf.map(f=>{const a=vp[f.edge],b=vp[(f.edge+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const directMesh=f.bays?.some(v=>v.chevrons||v.structuralSlats);return {...f,...(p.liteLod?{liteLod:!directMesh}:{}),edge:reverse?n-1-f.edge:f.edge,liteFeaturePrefix:p.id+'/'+f.edge,wideGrilles:packet.block==='C20'&&f.liteExact,liteFullMesh:packet.block==='C23'&&f.liteExact,clipBands:true,bands:f.reverseBands&&reverse?(f.bands||[]).map(v=>v.x===undefined?v:{...v,x:length-v.x}):f.bands,fins:f.reverseFins&&reverse?(f.fins||[]).map(v=>({...v,x:length-v.x})):f.fins,oculi:f.oculi?.map(v=>({...v,x:reverse?length-v.x:v.x})),pediments:f.pediments?.map(v=>({...v,x:reverse?length-v.x:v.x})),bays:(f.bays||[]).map(v=>({...v,frameLeft:reverse?v.frameRight:v.frameLeft,frameRight:reverse?v.frameLeft:v.frameRight,fullBars:v.fullBars??!!v.rect,barColor:v.chevrons?v.chevrons.color:p.id==='D1-03'||p.id==='D1-04'||p.id==='C1-13'||packet.block==='C21'?v.barColor:p.id==='B2-01'||p.id==='B2-02'?v.barColor||'#bcaa62':undefined,x:reverse?length-v.x:v.x}))}});
+    const facades=vf.map(f=>{const a=vp[f.edge],b=vp[(f.edge+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const directMesh=f.bays?.some(v=>v.chevrons||v.structuralSlats);return {...f,...(p.liteLod?{liteLod:!directMesh}:{}),edge:reverse?n-1-f.edge:f.edge,liteFeaturePrefix:p.id+'/'+f.edge,wideGrilles:packet.block==='C20'&&f.liteExact,liteFullMesh:packet.block==='C23'&&f.liteExact,clipBands:true,bands:f.reverseBands&&reverse?(f.bands||[]).map(v=>v.x===undefined?v:{...v,x:length-v.x}):f.bands,fins:f.reverseFins&&reverse?(f.fins||[]).map(v=>({...v,x:length-v.x})):f.fins,oculi:f.oculi?.map(v=>({...v,x:reverse?length-v.x:v.x})),pediments:f.pediments?.map(v=>({...v,x:reverse?length-v.x:v.x})),bays:(f.bays||[]).map(v=>({...v,frameLeft:reverse?v.frameRight:v.frameLeft,frameRight:reverse?v.frameLeft:v.frameRight,fullBars:v.fullBars??!!v.rect,barColor:v.overviewGrille?v.overviewGrille.color:v.chevrons?v.chevrons.color:p.id==='D1-03'||p.id==='D1-04'||p.id==='C1-13'||packet.block==='C21'?v.barColor:p.id==='B2-01'||p.id==='B2-02'?v.barColor||'#bcaa62':undefined,x:reverse?length-v.x:v.x}))}});
     return {points,facades};
    };
    const {points,facades}=orient(visual.points,visual.facades);
