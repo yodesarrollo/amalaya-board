@@ -10,14 +10,17 @@ const faceCanvas=document.createElement('canvas'),faceContext=faceCanvas.getCont
 let yaw=-.314,tilt=0,span=620,target=[-24,0,20],triangles=[],buildings=[],width=1,height=1,drag,frame=0,loadId=0;
 let identification=null,visibleLabelHits=[],entryBlock=null;
 const labelTap=createLabelTap();
-const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>[link,link.getAttribute('href')]);
+const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>({link,href:link.getAttribute('href'),label:link.textContent}));
 function setDetailedWalk(block){
  const walk=block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
   block==='C21'?'levantamiento/visor/?cuadra=C21&route=R-002&waypoint=5&view=street&movement=walk&clean=1&heading=180':
   block==='C22'?'levantamiento/visor/?route=R-001&waypoint=12&heading=180&movement=walk&clean=1':
   block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
   block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null;
- for(const [link,fallback] of detailedWalkLinks)link.href=walk||fallback;
+ for(const {link,href,label} of detailedWalkLinks){
+  link.href=block==='C23'?link.dataset.c23Walk:walk||href;
+  link.textContent=block==='C23'?link.dataset.c23Label:label;
+ }
 }
 const palette=['#db594c','#e39c36','#a68d36','#5e9b70','#348e97','#4c83b7','#7969ae','#bd6f9e','#bd7650','#758f49','#468f80','#a75a70'];
 // Split only clearly distinguishable visual frontages already modelled and photographed.
