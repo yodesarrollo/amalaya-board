@@ -2,7 +2,7 @@ import {addC21BarraCrown} from './c21-42-crown.js?v=17eebe1805b5';
 import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=ebda05b2b885';
 import {PARAMENTO_SIDEWALKS} from './paramento-sidewalks.js?v=e340a4ae2ece';
 import {footprintColliderCells} from './isc58-refinement.js?v=76eca0365d35';
-import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=2c7c8bdc85c8';
+import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=901a061310d9';
 import {applyObregonApprox} from './obregon-aproximado-data.js?v=007ebc27ff03';
 import {addC113SouthRail} from './c1-13-barandal.js';
 import {fachada as fachadaFabrica} from './fabrica-fachadas.js?v=3b7f2a768403';
@@ -170,7 +170,9 @@ export function applyParamento(world,colliders,R){
  function wall(parent,a,b,height,color,bays=[],ornament=false,details={}){
   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),g=new Group();g.position.set(a[0],.05,a[1]);g.rotation.y=Math.atan2(-dz,dx);parent.add(g);
   g.userData.c113Side=details.c113Side;
-  const face=shape([[0,0],[length,0],[length,height],[0,height]]);
+  const eave=details.foldedEdge?.profile;
+  const pitched=eave?.some(([,y])=>Math.abs(y-height)>1e-6);
+  const face=shape([[0,0],[length,0],...(eave?[...eave].reverse():[[length,height],[0,height]])]);
   const opening=bay=>bay.rect?shape([[bay.x-bay.w/2,bay.b],[bay.x+bay.w/2,bay.b],[bay.x+bay.w/2,bay.b+bay.h],[bay.x-bay.w/2,bay.b+bay.h]]):arch(bay.x,bay.w,bay.h,bay.b);
   for(const bay of bays)face.holes.push(opening(bay));
   const oculus=({x,y,r})=>{const disk=new Shape();disk.absarc(x,y,r,0,2*Math.PI,false);return disk};
@@ -290,6 +292,12 @@ export function applyParamento(world,colliders,R){
     }else block(g,(a+b)/2,band.y,.02,b-a,band.h,band.d,band.color,band.label?'Paramento · '+band.label:'Paramento · banda de fachada');
    }
   }
+  if(eave)for(const strip of details.foldedEdge.fascia){
+   const top=eave.map(([x,y])=>[x,y-strip.offset]);
+   const under=[...top].reverse().map(([x,y])=>[x,y-strip.height]);
+   const trim=mesh(extrude(shape([...top,...under]),.06),strip.color,g,'Paramento · cubierta faldón plegado');
+   trim.position.z=-.01;
+  }
   for(const fin of details.fins||[]){
    if(fin.round){
     const disk=new Shape();disk.absarc(0,0,fin.w/2,0,2*Math.PI,false);
@@ -391,7 +399,7 @@ export function applyParamento(world,colliders,R){
    });
    if(details.liteLodShell)g.userData.liteLod={length,height,color,cutouts:bays.map(v=>({x:v.x,w:v.w,h:v.h,b:v.b})),bays:bays.map(v=>({x:v.x,w:v.w,h:v.fanlight?v.h-v.w/2:v.h,b:v.b,rect:v.fanlight?true:!!v.rect,...(v.infillHeight?{infill:v.infillHeight}:{}),color:v.screen?v.screen.color:v.portico||v.blind?(v.fillColor||color):v.open?'#262e32':(v.fillColor||(v.wood?'#59472f':'#262e32'))}))};
   }
-  if(details.liteLod&&!details.liteExact){
+  if(details.liteLod&&!details.liteExact&&!pitched&&!details.liteOpeningsExact){
    g.traverse(m=>{if(m.isMesh&&/^Paramento · (muro con vanos reales|cierre)/.test(m.name))m.userData.lite='skip';});
    g.userData.liteLod={length,height,color,bays:bays.map(v=>({x:v.x,w:v.w,h:v.h,b:v.b,rect:!!v.rect,...(v.infillHeight?{infill:v.infillHeight}:{}),color:v.screen?v.screen.color:v.portico||v.blind?(v.fillColor||color):v.open?'#262e32':(v.fillColor||(v.wood?'#59472f':'#262e32'))}))};
   }
@@ -414,7 +422,19 @@ export function applyParamento(world,colliders,R){
    const roof=shape(section.points.map(([x,z])=>[x,-z]));
    for(const hole of section.holes||[])roof.holes.push(shape(hole.map(([x,z])=>[x,-z])));
    const geom=extrude(roof,.12);geom.rotateX(-Math.PI/2);
-   if(section.gableRise){
+   const folded=section.foldedCanopy?.(section.points,section.height);
+   if(folded){
+    for(const panel of folded.contour){
+     const part=extrude(shape(panel.points.map(([x,z])=>[x,-z])),folded.thickness);
+     part.rotateX(-Math.PI/2);
+     const xyz=part.attributes.position,anchor=panel.anchor||[panel.anchorX,0],gradient=panel.gradient||[panel.slope,0];
+     for(let i=0;i<xyz.count;i++)xyz.setY(i,xyz.getY(i)+panel.top-folded.thickness+(xyz.getX(i)-anchor[0])*gradient[0]+(xyz.getZ(i)-anchor[1])*gradient[1]);
+     part.computeVertexNormals();
+     const cover=mesh(part,section.roofColor,g,'Paramento · cubierta plegada');
+     cover.userData.lite=gradient.some(value=>Math.abs(value)>1e-9)?'caras':'top';
+    }
+    for(const brace of folded.braces)rod(g,brace.foot,brace.head,brace.width,brace.color,'Paramento · muro apoyo inclinado de cubierta');
+   }else if(section.gableRise){
     const [a,b,c,d]=section.points,mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],m=mid(a,b),n=mid(d,c),vx=b[0]-a[0],vz=b[1]-a[1],den=vx*vx+vz*vz;
     for(const pts of [[a,m,n,d],[m,b,c,n]]){const roofGeom=extrude(shape(pts.map(([x,z])=>[x,-z])),.12);roofGeom.rotateX(-Math.PI/2);const pos=roofGeom.attributes.position;
      for(let i=0;i<pos.count;i++){const t=((pos.getX(i)-a[0])*vx+(pos.getZ(i)-a[1])*vz)/den;pos.setY(i,pos.getY(i)+section.gableRise*(1-Math.abs(2*t-1)));}roofGeom.computeVertexNormals();const cap=mesh(roofGeom,section.roofColor,g,'Paramento · cubierta inclinada '+section.part);cap.position.y=section.height-.07;}
@@ -422,7 +442,12 @@ export function applyParamento(world,colliders,R){
    const floor=mesh(geom.clone(),section.color,g,'Paramento · base '+section.part);floor.position.y=.05;
    // Overview LOD: a closed section's floor slab is never visible from outside.
    if(p.liteLod&&!section.openCanopy)floor.userData.lite='skip';
-   if(!section.openCanopy)for(let i=0;i<section.points.length;i++){const f=section.facades.find(f=>f.edge===i);wall(g,section.points[i],section.points[(i+1)%section.points.length],section.height,section.color,f?.bays||[],f&&!f.plain?(f.cornice||true):false,f||(p.liteLod?{liteLod:true}:{}));}
+   if(!section.openCanopy)for(let i=0;i<section.points.length;i++){
+    const f=section.facades.find(f=>f.edge===i),a=section.points[i],b=section.points[(i+1)%section.points.length];
+    const details=f||(p.liteLod?{liteLod:true}:{});
+    const foldedEdge=folded?{profile:folded.edgeProfile(a,b),fascia:i<3?folded.fascia:[]}:undefined;
+    wall(g,a,b,section.height,section.color,f?.bays||[],f&&!f.plain?(f.cornice||true):false,foldedEdge?{...details,foldedEdge}:details);
+   }
    // Existing courtyard rings remain open. Their unobserved inner walls stay plain.
    if(!section.openCanopy)for(const hole of section.holes||[])for(let i=0;i<hole.length;i++)wall(g,hole[i],hole[(i+1)%hole.length],section.height,section.color,[],false,p.liteLod?{liteLod:true}:{});
    // Low parapets and rooftop equipment are opt-in, interpreted from the

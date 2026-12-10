@@ -1,7 +1,7 @@
 {
   "version": "ground-reference-20261007",
   "previousWorldSha256": "b589e6acf74ad7ebc55658df314d14b3ee6ecd7527e5261db0ae427cd8134386",
-  "worldSha256": "fc3a305bad1622f86c0a765d5592eb612338b63afe06a2827ae4a089fc70d928",
+  "worldSha256": "cf549e83b2b3fe952b96cfc07e76ece6166ab93acff7fa1c1667192696162fc7",
   "reference": "ground-reference.json",
   "source": "Esri World Imagery — same tile provider as the main board",
   "scope": "All public-ground generators in the assembled board model; historic hypotheses retained in source, not drawn as surveyed boundaries",

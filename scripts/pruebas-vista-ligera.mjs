@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {expandFacePages} from '../public/levantamiento/delta-caras-v1.js';
 import {gzipSync} from 'node:zlib';
 import {columns,cellInfo} from '../src/seguimiento3d-model.js';
 const full=JSON.parse(await readFile('public/seguimiento-3d.json')),small=JSON.parse(await readFile('public/seguimiento-ligero.json'));
 assert.equal(small.buildings.length,columns(full).length);
 for(const c of columns(full)){const b=small.buildings.find(b=>b.id===c.building.id);assert(b);for(const task of Object.keys(full.taskDefinitions))assert.equal(b.states[task],cellInfo(c,task).state,c.building.id+':'+task);if(b.camera?.target)assert(b.camera.target.length===3&&b.camera.target.every(Number.isFinite));}
 const meta=JSON.parse(await readFile('public/levantamiento/modelo-ligero.json')),bytes=await readFile('public/levantamiento/modelo-ligero.bin');
+const mobile=meta.mobile;
+assert.equal(mobile.format,'delta-caras-v1');
+const transfer=await readFile('public/'+mobile.url.split('?')[0]);
+const digest=createHash('sha256').update(transfer).digest('hex');
+assert.equal(digest,mobile.sha256);assert(mobile.url.endsWith('?v='+digest.slice(0,12)));
+assert.equal(Buffer.compare(expandFacePages(transfer,meta.triangles,mobile.pages),bytes),0,'La transferencia conserva todas las caras canónicas, incluido su orden y su color.');
 assert.equal(bytes.length,meta.triangles*20);assert(meta.triangles>0&&meta.triangles<meta.originalTriangles,'la vista debe simplificar la escena sin eliminar caras estructurales');
 assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0,12),meta.version);
 for(let i=0;i<meta.triangles;i++){
@@ -36,8 +43,8 @@ assert((await readFile('public/seguimiento-ligero.json')).length<100000,'resumen
 // Si una cuadra se pasa, se simplifica la cuadra (vanos en caras cortas, secciones); no se sube el techo.
 const {CUADRA_DETAILS}=await import('../public/levantamiento/cuadra-detail-data.js');
 const fabrica=CUADRA_DETAILS.flatMap(k=>k.buildings).filter(b=>b.fabrica).length;
-const techo=Math.min(1350000,Math.max(1000000,846000+3500*fabrica)),techoGzip=Math.min(450000,Math.max(325000,277000+1250*fabrica)),gz=gzipSync(bytes).length;
-assert(bytes.length<techo,`geometría completa ${bytes.length} bajo ${techo} (${fabrica} edificios de fábrica)`);
+const techo=Math.min(1350000,Math.max(1000000,846000+3500*fabrica)),techoGzip=Math.min(450000,Math.max(325000,277000+1250*fabrica)),gz=gzipSync(transfer).length;
+assert(transfer.length<techo,`geometría completa ${transfer.length} bajo ${techo} (${fabrica} edificios de fábrica)`);
 assert(gz<techoGzip,`geometría comprimida ${gz} bajo ${techoGzip} (${fabrica} edificios de fábrica)`);
-console.log(`Vista ligera: ${bytes.length}/${techo} bytes, ${gz}/${techoGzip} gzip, ${fabrica} edificios de fábrica.`);
+console.log(`Vista ligera: ${transfer.length}/${techo} bytes, ${gz}/${techoGzip} gzip, ${fabrica} edificios de fábrica.`);
 console.log('Vista ligera: todos los IDs y estados conservados; geometría válida y presupuestos de carga cumplidos.');

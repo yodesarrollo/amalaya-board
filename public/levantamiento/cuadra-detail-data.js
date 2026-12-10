@@ -101,6 +101,10 @@ import {C05_19} from './c05-19-data.js?v=f2f0ba75b483';
 import {C05_20} from './c05-20-data.js?v=6f6ccd30a550';
 import {C28_51} from './c28-51-data.js?v=8f391d95a0bb';
 
+import {C22_43} from './c22-43-data.js?v=e5c288f827ae';
+import {C22_44} from './c22-44-data.js?v=33b22901ee40';
+import {C22_45} from './c22-45-data.js?v=1d0e8455ab71';
+
 // Historic photo-based packets and explicitly labelled modelling hypotheses.
 // Dimensions are approximate; each packet documents its own evidence and limits.
 // Existing fitted footprints are read from the scene, never retraced by this layer.
@@ -174,6 +178,8 @@ CUADRA_DETAILS.push(C28_51);
 CUADRA_DETAILS.push(C24_59,C24_60,C24_61,C24_62,C24_63);
 
 for(const packet of [C20_35,C20_36,C20_37,C20_38,C20_39])CUADRA_DETAILS.push({...packet,preserveUnownedColliders:true});
+CUADRA_DETAILS.push(C22_43,C22_44,C22_45);
+
 CUADRA_DETAILS.push(...BLOQUE1_SERDAN);
 
 // C21 · cuadra 10 (10-nov-2026): fotos del recorrido R-002 y aérea; 40 B3-01 retrazado por secciones

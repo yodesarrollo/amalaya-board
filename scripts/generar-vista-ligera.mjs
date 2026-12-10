@@ -2,6 +2,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {Color} from 'three';
+import {PAGE_FACES,packFacePages} from './compactar-paginas-ligeras.mjs';
 import {lodTriangles} from './lod-ligero.mjs';
 import {columns,cellInfo} from '../src/seguimiento3d-model.js';
 import {crearMundoLigero} from './mundo-ligero.mjs';
@@ -10,7 +11,9 @@ const data=JSON.parse(await readFile('public/seguimiento-3d.json','utf8'));
 const buildingOwners=data.blocks.flatMap(b=>b.buildings).filter(b=>!b.publicSpace).flatMap(b=>b.modelReference?.owners||[b.modelReference?.owner]).filter(Boolean).concat('OB-01 · cubierta');
 world.updateMatrixWorld(true);const faces=[],palette=[],colors=new Map();let originalTriangles=0;const faceKeys=new Set();let collapsedTriangles=0,duplicateTriangles=0;
 const visibleChain=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
+const deltaPages=new Set();let c22Face=false;
 const collect=m=>{
+ c22Face=false;for(let p=m;p;p=p.parent)if(['C3-01','C3-02','C3-03'].includes(p.userData.buildingId)){c22Face=true;break;}
  if(m.userData.liteLod&&visibleChain(m))lodFaces(m);
  if(m.userData.lite==='skip')return;
  if(!m.isMesh||!m.geometry?.attributes.position||/Icosahedron|Sphere|Torus|Tube|Cylinder/.test(m.geometry.type))return;
@@ -65,6 +68,7 @@ function store(vs,n,size,c){
  if(a[1]*b[2]===a[2]*b[1]&&a[2]*b[0]===a[0]*b[2]&&a[0]*b[1]===a[1]*b[0]){collapsedTriangles++;return;}
  const key=[xyz.slice(0,3).join(','),xyz.slice(3,6).join(','),xyz.slice(6,9).join(',')].sort().join(';')+';'+colors.get(hex);
  if(faceKeys.has(key)){duplicateTriangles++;return;}faceKeys.add(key);
+ if(c22Face)deltaPages.add(Math.floor(faces.length/PAGE_FACES));
  faces.push([...xyz,colors.get(hex)]);
 }
 // Opt-in overview LOD (paramento wall() with liteLod): see scripts/lod-ligero.mjs.
@@ -106,7 +110,15 @@ for(let i=0;i<faces.length;i++){
 }
 const version=createHash('sha256').update(bytes).digest('hex').slice(0,12);
 await writeFile(root+'/modelo-ligero.bin',bytes);
-await writeFile(root+'/modelo-ligero.json',JSON.stringify({version,scale:.05,triangles:faces.length,actualTriangles,originalTriangles,collapsedTriangles,duplicateTriangles,lod:{walls:lodWalls,openings:lodOpenings},palette,url:'levantamiento/modelo-ligero.bin?v='+version,worldSha256:createHash('sha256').update(source).digest('hex'),limits:'Vista simplificada; las plantas y sus patios se conservan. El detalle permanece en el recorrido 3D.'}));
+// Keep the original published URL for existing readers of the 20-byte format.
+// The current viewer fetches one payload, choosing the reversible page format.
+const packed=packFacePages(bytes,deltaPages);
+const packedHash=createHash('sha256').update(packed.bytes).digest('hex');
+const mobileFile='modelo-ligero-movil.bin';
+await writeFile(root+'/'+mobileFile,packed.bytes);
+const mobile={format:'delta-caras-v1',url:'levantamiento/'+mobileFile+'?v='+packedHash.slice(0,12),sha256:packedHash,pages:packed.pages};
+
+await writeFile(root+'/modelo-ligero.json',JSON.stringify({version,mobile,scale:.05,triangles:faces.length,actualTriangles,originalTriangles,collapsedTriangles,duplicateTriangles,lod:{walls:lodWalls,openings:lodOpenings},palette,url:'levantamiento/modelo-ligero.bin?v='+version,worldSha256:createHash('sha256').update(source).digest('hex'),limits:'Vista simplificada; las plantas y sus patios se conservan. El detalle permanece en el recorrido 3D.'}));
 const buildings=[];for(const col of columns(data)){
  const b=col.building,progress=b.visualProgress;let camera=null;
  if(progress?.manifest){const rec=JSON.parse(await readFile('public/'+progress.manifest));const cam=rec.camera||rec.current?.camera;camera=cam?{target:cam.target||cam.center,span:cam.span}:null;}
