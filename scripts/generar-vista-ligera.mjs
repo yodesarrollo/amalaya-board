@@ -26,6 +26,10 @@ const collect=m=>{
   const pts=[];for(let i=0;i<p.count;i++)pts.push(new R.Vector3().fromBufferAttribute(p,i).applyMatrix4(mat));
   for(let i=0;i<idx.length;i+=3){const vs=[pts[idx[i]],pts[idx[i+1]],pts[idx[i+2]]];if(vs.some(v=>!v.toArray().every(Number.isFinite))||(!buildingFace&&vs.every(v=>v.y>35))||vs.every(v=>v.y<-.2))continue;
    const n=vs[1].clone().sub(vs[0]).cross(vs[2].clone().sub(vs[0])),size=n.length();if(size<.005)continue;originalTriangles++;
+   // Facade ornaments in a 5 cm overview need their street-facing surface.
+   // The close-up walk uses their full mesh with its sides, reveals and backs.
+   const front=m.userData.liteFront;
+   if(front&&n.x*front[0]+n.z*front[1]<size*.70)continue;
    // Overview LOD roof: only the upward cap; its underside and edges hide behind the walls.
    if(m.userData.lite==='top'&&n.y/size<.999)continue;
    // Overview LOD boxes (parapets, rooftop equipment): no underside, no sliver ends.
@@ -65,7 +69,29 @@ function lodFaces(o){
 }
 world.traverse(collect);
 const actualTriangles=faces.length,concept=R.createConcept();world.add(concept);world.updateMatrixWorld(true);concept.traverse(collect);
-const bytes=Buffer.alloc(faces.length*20);for(let i=0;i<faces.length;i++){for(let j=0;j<9;j++)bytes.writeInt16LE(faces[i][j],i*20+j*2);bytes.writeUInt16LE(faces[i][9],i*20+18);}
+// Consecutive triangles often share vertices. Keep a shared vertex in the
+// same byte slots to improve transfer compression. Cyclic rotations preserve
+// winding, face order, quantized coordinates and already-baked lighting.
+const bytes=Buffer.alloc(faces.length*20);
+let previous=null;
+for(let i=0;i<faces.length;i++){
+ const face=faces[i];
+ let offset=0,best=0;
+ if(previous){
+  for(const rotation of [0,3,6]){
+   let matches=0;
+   for(const j of [0,3,6]){
+    const k=(rotation+j)%9;
+    if(previous[j]===face[k]&&previous[j+1]===face[k+1]&&previous[j+2]===face[k+2])matches++;
+   }
+   if(matches>best){best=matches;offset=rotation;}
+  }
+ }
+ const ordered=Array.from({length:9},(_,j)=>face[(offset+j)%9]);
+ for(let j=0;j<9;j++)bytes.writeInt16LE(ordered[j],i*20+j*2);
+ bytes.writeUInt16LE(face[9],i*20+18);
+ previous=ordered;
+}
 const version=createHash('sha256').update(bytes).digest('hex').slice(0,12);
 await writeFile(root+'/modelo-ligero.bin',bytes);
 await writeFile(root+'/modelo-ligero.json',JSON.stringify({version,scale:.05,triangles:faces.length,actualTriangles,originalTriangles,collapsedTriangles,duplicateTriangles,lod:{walls:lodWalls,openings:lodOpenings},palette,url:'levantamiento/modelo-ligero.bin?v='+version,worldSha256:createHash('sha256').update(source).digest('hex'),limits:'Vista simplificada; las plantas y sus patios se conservan. El detalle permanece en el recorrido 3D.'}));

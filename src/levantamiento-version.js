@@ -1,2 +1,2 @@
 // Cache version of the actual 3D world.
-export const VERSION_LEVANTAMIENTO = 'e3ec43209194';
+export const VERSION_LEVANTAMIENTO = '84a0894ba033';
