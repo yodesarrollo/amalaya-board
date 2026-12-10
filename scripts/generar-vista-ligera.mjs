@@ -7,25 +7,37 @@ import {columns,cellInfo} from '../src/seguimiento3d-model.js';
 import {crearMundoLigero} from './mundo-ligero.mjs';
 const root='public/levantamiento',{R,world,source}=await crearMundoLigero(root);
 const data=JSON.parse(await readFile('public/seguimiento-3d.json','utf8'));
-const buildingOwners=data.blocks.flatMap(b=>b.buildings).filter(b=>!b.publicSpace).map(b=>b.modelReference?.owner).filter(Boolean).concat(['OB-01 · cubierta','La Barra Hidalgo']);
+const buildingOwners=data.blocks.flatMap(b=>b.buildings).filter(b=>!b.publicSpace).flatMap(b=>b.modelReference?.owners||[b.modelReference?.owner]).filter(Boolean).concat('OB-01 · cubierta');
 world.updateMatrixWorld(true);const faces=[],palette=[],colors=new Map();let originalTriangles=0;const faceKeys=new Set();let collapsedTriangles=0,duplicateTriangles=0;
 const visibleChain=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
 const collect=m=>{
  if(m.userData.liteLod&&visibleChain(m))lodFaces(m);
  if(m.userData.lite==='skip')return;
  if(!m.isMesh||!m.geometry?.attributes.position||/Icosahedron|Sphere|Torus|Tube|Cylinder/.test(m.geometry.type))return;
- let buildingFace=false,reviewedFrontage=false;
- for(let p=m;p;p=p.parent){if(!p.visible)return;if(p.userData.frontageId)reviewedFrontage=true;if(buildingOwners.some(name=>p.name.startsWith(name)))buildingFace=true;}
+ let buildingFace=false,reviewedFrontage=false,ownerId;
+ for(let p=m;p;p=p.parent){if(!p.visible)return;ownerId??=p.userData.buildingId;if(p.userData.frontageId)reviewedFrontage=true;if(buildingOwners.some(name=>p.name.startsWith(name)))buildingFace=true;}
  // Structural surfaces keep every triangle; grilles and trim may simplify in the overview.
  if(reviewedFrontage)buildingFace=/^Paramento · (muro|cubierta|base|cierre)/.test(m.name);
  buildingFace=(buildingFace||m.userData.liteStructural===true)&&!m.isInstancedMesh;
- const p=m.geometry.attributes.position;if(p.count>15000)return;
- const idx=m.geometry.index?.array||Array.from({length:p.count},(_,i)=>i),mats=Array.isArray(m.material)?m.material:[m.material],mat=m.matrixWorld.clone(),instance=mat.clone();
+ // Sample the ordinary arches on the 5 cm overview grid. The walk uses the
+ // original curves; the crown is a separate mesh and retains its own profile.
+ let geometry=m.geometry;
+ if(ownerId==='EB-SW'&&geometry.type==='ExtrudeGeometry'&&
+    (m.name==='Paramento · muro con vanos reales'||m.name==='Paramento · cierre retranqueado')){
+  const {shapes,options}=geometry.parameters;
+  geometry=new geometry.constructor(shapes,{...options,curveSegments:5});
+ }
+ const p=geometry.attributes.position;if(p.count>15000)return;
+ const idx=geometry.index?.array||Array.from({length:p.count},(_,i)=>i),mats=Array.isArray(m.material)?m.material:[m.material],mat=m.matrixWorld.clone(),instance=mat.clone();
  for(let k=0;k<(m.isInstancedMesh?m.count:1);k++){
   if(m.isInstancedMesh){m.getMatrixAt(k,instance);mat.multiplyMatrices(m.matrixWorld,instance);}else mat.copy(m.matrixWorld);
   const pts=[];for(let i=0;i<p.count;i++)pts.push(new R.Vector3().fromBufferAttribute(p,i).applyMatrix4(mat));
   for(let i=0;i<idx.length;i+=3){const vs=[pts[idx[i]],pts[idx[i+1]],pts[idx[i+2]]];if(vs.some(v=>!v.toArray().every(Number.isFinite))||(!buildingFace&&vs.every(v=>v.y>35))||vs.every(v=>v.y<-.2))continue;
    const n=vs[1].clone().sub(vs[0]).cross(vs[2].clone().sub(vs[0])),size=n.length();if(size<.005)continue;originalTriangles++;
+   // Only the underside where the four EB-SW groups rest on the ground.
+   // Their visible plinth edges and recessed entrances remain in the overview.
+   if(ownerId==='EB-SW'&&(m.name==='Paramento · muro con vanos reales'||m.name.startsWith('Paramento · base '))&&
+      n.y/size<-.999&&vs.every(v=>v.y<.051))continue;
    // Facade ornaments in a 5 cm overview need their street-facing surface.
    // The close-up walk uses their full mesh with its sides, reveals and backs.
    const front=m.userData.liteFront;
@@ -37,7 +49,7 @@ const collect=m=>{
    // Keep building wall/roof faces even when small: dropping these opens holes.
    // Only unrelated/instanced decoration may use the area simplification.
    if(!buildingFace&&!m.name.startsWith('Planta física · ')&&!m.userData.visualFit&&size<1)continue;
-   const group=m.geometry.groups.find(g=>i>=g.start&&i<g.start+g.count),material=mats[group?.materialIndex||0];if(material?.visible===false)continue;
+   const group=geometry.groups.find(g=>i>=g.start&&i<g.start+g.count),material=mats[group?.materialIndex||0];if(material?.visible===false)continue;
    store(vs,n,size,material?.color?.getHex()??0xc3bcab);
   }
  }

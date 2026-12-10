@@ -12,7 +12,10 @@ import {applyStreetRound} from '../public/levantamiento/calzadas-refinement.js';
 export async function crearMundoLigero(root='public/levantamiento'){
  const source=await readFile(root+'/world.js','utf8');
  const raw=source.replace(/^import[^\n]*\n/gm,'').replace(/\nimport[^\n]*\n/gm,'').replace(/export \{[^\n]+\};/,'').replace('Up(c), c;','c;');
- const R=new Function('applyIsc58Refinement','applyEbSwRefinement','applyPlanRoundRefinement','applyStreetRoundRefinement','applySidewalkRoundRefinement','applyPlanReviewRefinement','applySheetPlanRefinement',raw+'\nreturn {createWorld:Fp,createConcept:Hp,Vector3:U};')(applyIsc58,applyEbSw,applyPlanRound,applyStreetRound,applySidewalkRound,applyPlanReview,applySheetPlan);
+ // The exported overview draws details on a 5 cm grid. The live walk continues
+ // to use the dimensions in the source packets.
+ const applyOverviewSheetPlan=(world,colliders,runtime)=>applySheetPlan(world,colliders,{...runtime,overviewExport:true});
+ const R=new Function('applyIsc58Refinement','applyEbSwRefinement','applyPlanRoundRefinement','applyStreetRoundRefinement','applySidewalkRoundRefinement','applyPlanReviewRefinement','applySheetPlanRefinement',raw+'\nreturn {createWorld:Fp,createConcept:Hp,Vector3:U};')(applyIsc58,applyEbSw,applyPlanRound,applyStreetRound,applySidewalkRound,applyPlanReview,applyOverviewSheetPlan);
  const originalFetch=globalThis.fetch;let world;try{globalThis.fetch=async url=>({ok:true,json:async()=>JSON.parse(await readFile(root+'/'+url))});world=await R.createWorld('',undefined,'pilot');}finally{globalThis.fetch=originalFetch;}
  return {R,world,source};
 }

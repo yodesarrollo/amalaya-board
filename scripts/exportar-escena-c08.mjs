@@ -39,9 +39,16 @@ world.traverse(m=>{
 const {writeFile}=await import('node:fs/promises');
 const tracking=JSON.parse(await readFile('public/seguimiento-3d.json','utf8'));
 const buildings=tracking.blocks.flatMap(b=>b.buildings).filter(b=>block.buildingIds.includes(b.id)).map(b=>{
- let owner;world.traverse(o=>{if(!owner&&o.name.startsWith(b.modelReference.owner))owner=o});
- if(!owner)return {id:b.id,owner:b.modelReference.owner,missing:true};const box=new R.Box3().setFromObject(owner);
- return {id:b.id,owner:owner.name,min:box.min.toArray(),max:box.max.toArray(),height:box.max.y-box.min.y};
+ const {owner,owners}=b.modelReference;
+ const prefixes=owners||[owner],groups=[];
+ for(const prefix of prefixes){
+  let group;world.traverse(o=>{if(!group&&o.name.startsWith(prefix))group=o});
+  if(!group)return {id:b.id,owner:prefix,missing:true};
+  groups.push(group);
+ }
+ const box=new R.Box3();
+ for(const group of groups)box.union(new R.Box3().setFromObject(group));
+ return {id:b.id,owner:groups[0].name,...(owners?{owners:groups.map(g=>g.name)}:{}),min:box.min.toArray(),max:box.max.toArray(),height:box.max.y-box.min.y};
 });
 await writeFile(process.argv[2],JSON.stringify({block:block.id,worldSha256:sheetHash(source),bounds,buildings,blockDetails:world.userData.paramento.blockDetails,triangles,colliders:world.userData.navigationColliders.map(c=>({min:c.min.toArray(),max:c.max.toArray(),buildingId:c.buildingId,blockDetail:c.blockDetail}))}));
 console.log('Escena '+block.id+': '+triangles.length+' triángulos reales');
