@@ -65,3 +65,5 @@ python3 herramientas/blender/render-revision.py /tmp/escena-c30.json public/leva
 ```
 
 El visor de caminata conserva en su archivo OSM las huellas 499759374 (banco) y 1533334038 (biblioteca). Su generador de contexto omite ambas al extruir geometría y colisiones, porque cada una ya tiene un edificio modelado sobre esa misma huella. La masa rectangular adicional ocultaba la carpintería y obstruía los accesos del banco al nivel de la calle.
+
+En el encuentro de R-003/P04–P05 con C24, el visor omitió además la extrusión contextual del way OSM 499760720. La misma fuente ya tiene el dueño 65/CH-GA-OXXO y 195 cajas de colisión sobre su planta histórica ajustada. El rectángulo genérico, ampliado 0,45 m por lado, llegaba a una posición de la calle a 6,60 m del polígono OSM. La huella del edificio vecino, sus fachadas y sus colisiones propias se conservan.

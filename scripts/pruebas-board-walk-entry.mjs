@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Vector3} from 'three';
-import {enterBoardPoint} from '../public/levantamiento/sector-visor.js';
+import {enterBoardPoint,shouldBuildOsmContextMass} from '../public/levantamiento/sector-visor.js';
 import {createCollisionIndex,blocked,moveSafely} from '../public/levantamiento/walk-navigation.js';
 import {createWorld} from '../public/levantamiento/world.js';
 const oldFetch=globalThis.fetch;let world;try{globalThis.fetch=async url=>({ok:true,json:async()=>JSON.parse(await readFile('public/levantamiento/'+url))});world=await createWorld('',undefined,'pilot',{overview:true});}finally{globalThis.fetch=oldFetch;}
@@ -50,3 +50,11 @@ for(const bay of bays){
 }
 assert(blocked(index,bankPoint(22,.40)),'El paño central conserva su colisión');
 console.log('C30: dos accesos de Serdán abren hasta el vidrio. El muro entre ambos conserva su masa.');
+
+// R-003/P04–P05 grazed the padded box of a second OSM extrusion in the walking viewer.
+const streetPoint={x:52.43208,y:.08,z:-74.74948};
+assert.equal(shouldBuildOsmContextMass(499760720),false);
+assert.equal(blocked(index,streetPoint),false,'R-003/P04–P05 debe quedar libre');
+const shopIndex=createCollisionIndex(colliders.filter(c=>c.buildingId==='CH-GA-OXXO'));
+assert(blocked(shopIndex,{x:63.8,y:.08,z:-90.97}),'El interior de 65 conserva su propia colisión');
+console.log('R-003/P04–P05 libre; el dueño de 65 conserva su colisión interior.');

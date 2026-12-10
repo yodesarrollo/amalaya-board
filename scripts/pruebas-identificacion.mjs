@@ -79,7 +79,7 @@ const contextBuildings = viewerContext.elements.filter(way =>
   way.type === 'way' && way.tags?.building && way.geometry?.length >= 4);
 const restoredAnchors = new Map([
   ['B1-08', 1503656715], ['B1-09', 1503656715],
-  ['CH-YG-BBVA', 499759374], ['CH-YG-BIB', 1533334038],
+  ['CH-YG-BBVA', 499759374], ['CH-YG-BIB', 1533334038], ['CH-GA-OXXO', 499760720],
 ]);
 for (const [id, sourceWay] of restoredAnchors) {
   const point = anchors.points[id] || assignments.assignments.find(a => a.buildingId === id).pointLocal;

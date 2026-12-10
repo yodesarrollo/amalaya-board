@@ -4368,4 +4368,4 @@ import { applySheetPlan as applySheetPlanRefinement } from "../../sheet-plan-ref
 
 import { installWalkingNavigation } from "../../walk-navigation.js?v=bb936ac8c9e3";
 
-import { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass } from "../../sector-visor.js?v=3c81473dc63c";
+import { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass } from "../../sector-visor.js?v=1309b6acfeb9";
