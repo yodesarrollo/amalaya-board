@@ -27,6 +27,21 @@ assert(moveSafely(index,start,0,2).z>=start.z+1.9,'El punto de Hidalgo deja avan
 console.log('C04: ancla H02 intacta, entrada de Hidalgo libre y paso hacia el sur.');
 
 const routes=JSON.parse(await readFile('public/recorrido/rutas.json','utf8')).rutas;
+const obregonRoute=routes.find(r=>r.id==='R-001');
+const p05=obregonRoute.puntos.find(p=>p.orden===5);
+const p06=obregonRoute.puntos.find(p=>p.orden===6);
+assert.deepEqual([p05.id,p05.lat,p05.lng],['133OIriRrcYkbV0Y2VCPng',29.0759512,-110.9546564]);
+const obregon={x:(p05.lng+110.9547151)*97200,y:.08,z:(29.076115-p05.lat)*110950};
+camera.position.set(obregon.x,1.74,obregon.z);
+enterBoardPoint({camera,point:obregon,previous,yaw:0,mode:'walk',colliders,notify:()=>{}});
+assert.deepEqual([camera.position.x,camera.position.z],[obregon.x,obregon.z]);
+const dx=(p06.lng-p05.lng)*97200,dz=(p05.lat-p06.lat)*110950,distance=Math.hypot(dx,dz);
+for(const step of [-2,2]){
+ const next=moveSafely(index,obregon,step*dx/distance,step*dz/distance);
+ assert(Math.hypot(next.x-obregon.x-step*dx/distance,next.z-obregon.z-step*dz/distance)<.001);
+}
+console.log('C20: punto R-001/P05 y marcha sobre el eje de Obregón en ambos sentidos.');
+
 const p03=routes.find(r=>r.id==='R-003').puntos.find(p=>p.orden===3);
 assert.deepEqual([p03.id,p03.lat,p03.lng],['2MNg6Xk9_yV3lqEALqRg4Q',29.0771196,-110.9542297]);
 const serdan={x:(p03.lng+110.9547151)*97200,z:(29.076115-p03.lat)*110950};

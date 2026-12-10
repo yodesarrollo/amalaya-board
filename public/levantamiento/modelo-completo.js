@@ -11,7 +11,8 @@ let identification=null,visibleLabelHits=[],entryBlock=null;
 const labelTap=createLabelTap();
 const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>[link,link.getAttribute('href')]);
 function setDetailedWalk(block){
- const walk=block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
+ const walk=block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
+  block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
   block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null;
  for(const [link,fallback] of detailedWalkLinks)link.href=walk||fallback;
 }

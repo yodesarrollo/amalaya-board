@@ -1,4 +1,8 @@
-import {CORREDOR_OBREGON_20261026} from './corredor-obregon-20261026.js?v=0b3a3165be8d';
+import {C20_35} from './c20-35-data.js?v=563ea0f0cc15';
+import {C20_36} from './c20-36-data.js?v=57df9e463bd8';
+import {C20_37} from './c20-37-data.js?v=e46d139220a8';
+import {C20_38} from './c20-38-data.js?v=0edcac4e9b66';
+import {C20_39} from './c20-39-data.js?v=e059d24b67f0';
 import {BLOQUE1_SERDAN} from './bloque1-serdan-20261026.js?v=25a7d7b95b21';
 // C08 · cuadra 1 (10-nov-2026): fotos de calle de dic-2023 + aérea; un módulo por edificio.
 import {C08_1} from './c08-01-data.js?v=4ba633a613bc';
@@ -169,7 +173,7 @@ CUADRA_DETAILS.push(C28_51);
 // congelada, en bloque1-serdan-20261026.js) quedan sin cambio. Sustituye a serdan-aproximado-data.js (registro).
 CUADRA_DETAILS.push(C24_59,C24_60,C24_61,C24_62,C24_63);
 
-CUADRA_DETAILS.push(...CORREDOR_OBREGON_20261026);
+for(const packet of [C20_35,C20_36,C20_37,C20_38,C20_39])CUADRA_DETAILS.push({...packet,preserveUnownedColliders:true});
 CUADRA_DETAILS.push(...BLOQUE1_SERDAN);
 
 // C21 · cuadra 10 (10-nov-2026): fotos del recorrido R-002 y aérea; 40 B3-01 retrazado por secciones

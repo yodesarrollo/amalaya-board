@@ -17,7 +17,9 @@ export function applyObregonApprox(world){
  const Mesh=template.constructor,Box=template.geometry.constructor,report=[];
  const mats=new Map();const mat=c=>{if(!mats.has(c)){const m=template.material.clone();for(const k of Object.keys(m))if(m[k]?.isTexture)m[k]=null;m.color.set(c);m.transparent=false;m.opacity=1;m.side=2;mats.set(c,m);}return mats.get(c)};
  for(const p of OBREGON_APROXIMADO){
-  const owner=world.getObjectByName('Planta física · '+p.id);if(!owner?.geometry?.parameters?.shapes)throw Error('Obregón: falta huella '+p.id);
+  const owner=world.getObjectByName('Planta física · '+p.id);
+  if(owner?.userData.blockReview==='C20'&&owner.userData.frontageId==='cuadra-'+p.id)continue;
+  if(!owner?.geometry?.parameters?.shapes)throw Error('Obregón: falta huella '+p.id);
   const ring=owner.geometry.parameters.shapes.getPoints().map(v=>[v.x,-v.y]);if(ring.length>1&&Math.hypot(ring[0][0]-ring.at(-1)[0],ring[0][1]-ring.at(-1)[1])<1e-6)ring.pop();
   const a=ring[p.edge],b=ring[(p.edge+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
   // The exterior normal is chosen by pointing from the building centroid toward the street (north).

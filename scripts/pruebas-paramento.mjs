@@ -65,8 +65,14 @@ for(const [id,x,z] of [['C2-06',12,40],['C2-07',37,40]]){
  const m=world.getObjectByName('Planta física · '+id),expected=SHEET_PLANS.find(p=>p.id===id).holes;
  assert.deepEqual(m.userData.fittedPlan.holes,expected,id+' preserves the original courtyard boundary');
  assert(!colliders.some(c=>c.containsPoint(new R.Vector3(x,1.6,z))),id+' courtyard has no invisible collision solid');
- const pos=m.geometry.attributes.position,idx=m.geometry.index?.array||Array.from({length:pos.count},(_,i)=>i);
- for(let i=0;i<idx.length;i+=3){const v=[0,1,2].map(j=>new R.Vector3().fromBufferAttribute(pos,idx[i+j]).applyMatrix4(m.matrixWorld));if(v.every(p=>p.y>m.userData.heightMeters))assert(!onTriangle(x,z,v),id+' has no roof face over the open courtyard');}
+ m.traverse(mesh=>{
+  if(!mesh.isMesh||!mesh.geometry?.attributes.position)return;
+  const pos=mesh.geometry.attributes.position,idx=mesh.geometry.index?.array||Array.from({length:pos.count},(_,i)=>i);
+  for(let i=0;i<idx.length;i+=3){
+   const v=[0,1,2].map(j=>new R.Vector3().fromBufferAttribute(pos,idx[i+j]).applyMatrix4(mesh.matrixWorld));
+   if(v.every(p=>p.y>.2))assert(!onTriangle(x,z,v),id+' has no roof face over the open courtyard');
+  }
+ });
 }
 for(const [x,z] of [[-240,55],[-222,55]])assert(!colliders.some(c=>c.containsPoint(new R.Vector3(x,1.6,z))),'Hidalgo open side yards stay clear');
 assert(colliders.some(c=>c.buildingId==='C1-02'&&c.containsPoint(new R.Vector3(-172,5.5,50))),'Obregon western body has the observed second level');
