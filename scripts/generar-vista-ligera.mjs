@@ -11,9 +11,11 @@ const data=JSON.parse(await readFile('public/seguimiento-3d.json','utf8'));
 const buildingOwners=data.blocks.flatMap(b=>b.buildings).filter(b=>!b.publicSpace).flatMap(b=>b.modelReference?.owners||[b.modelReference?.owner]).filter(Boolean).concat('OB-01 · cubierta');
 world.updateMatrixWorld(true);const faces=[],palette=[],colors=new Map();let originalTriangles=0;const faceKeys=new Set();let collapsedTriangles=0,duplicateTriangles=0;
 const visibleChain=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
-const deltaPages=new Set();let c22Face=false;
+const packedBuildings=new Set(['C3-01','C3-02','C3-03','B3-02','B3-03','EB-NE','EB-SE']);
+const deltaPages=new Set();let packFace=false;
 const collect=m=>{
- c22Face=false;for(let p=m;p;p=p.parent)if(['C3-01','C3-02','C3-03'].includes(p.userData.buildingId)){c22Face=true;break;}
+ packFace=false;
+ for(let p=m;p;p=p.parent)if(packedBuildings.has(p.userData.buildingId)){packFace=true;break;}
  if(m.userData.liteLod&&visibleChain(m))lodFaces(m);
  if(m.userData.lite==='skip')return;
  if(!m.isMesh||!m.geometry?.attributes.position||/Icosahedron|Sphere|Torus|Tube|Cylinder/.test(m.geometry.type))return;
@@ -68,7 +70,7 @@ function store(vs,n,size,c){
  if(a[1]*b[2]===a[2]*b[1]&&a[2]*b[0]===a[0]*b[2]&&a[0]*b[1]===a[1]*b[0]){collapsedTriangles++;return;}
  const key=[xyz.slice(0,3).join(','),xyz.slice(3,6).join(','),xyz.slice(6,9).join(',')].sort().join(';')+';'+colors.get(hex);
  if(faceKeys.has(key)){duplicateTriangles++;return;}faceKeys.add(key);
- if(c22Face)deltaPages.add(Math.floor(faces.length/PAGE_FACES));
+ if(packFace)deltaPages.add(Math.floor(faces.length/PAGE_FACES));
  faces.push([...xyz,colors.get(hex)]);
 }
 // Opt-in overview LOD (paramento wall() with liteLod): see scripts/lod-ligero.mjs.

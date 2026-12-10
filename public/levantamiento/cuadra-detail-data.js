@@ -337,3 +337,8 @@ CUADRA_DETAILS.push({block:'C23',evidence:'recorrido-R002-P01-P02',buildings:[],
 // binario se compara cara a cara).
 const SIN_LOD=['D1-05','D1-06','D1-07','D1-03','D1-04','C1-12','C1-13','D1-08','D2-01'];
 for(const k of CUADRA_DETAILS)for(const b of k.buildings)if(b.liteLod===undefined&&!SIN_LOD.includes(b.id))b.liteLod=true;
+
+import { C23_48 } from './c23-48-data.js?v=886bd5101b88';
+import { C23_49 } from './c23-49-data.js?v=ca1a21b58590';
+import { C23_50 } from './c23-50-data.js?v=60e7d9bb6f2b';
+CUADRA_DETAILS.push(C23_48, C23_49, C23_50);
