@@ -12,6 +12,7 @@ const labelTap=createLabelTap();
 const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>[link,link.getAttribute('href')]);
 function setDetailedWalk(block){
  const walk=block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
+  block==='C21'?'levantamiento/visor/?cuadra=C21&route=R-002&waypoint=5&view=street&movement=walk&clean=1&heading=180':
   block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
   block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null;
  for(const [link,fallback] of detailedWalkLinks)link.href=walk||fallback;
@@ -81,9 +82,9 @@ function historicalNotice(id){if(id==='B1-03')$('detail').append(sotoNotice());}
 function focusLabel(label){
  if(label.unlocated||label.y===null)return;
  showFacadeNote(label.id);
- if(entryBlock?.buildingIds.includes(label.id)&&new URL(location.href).searchParams.get('cuadra')===entryBlock.id){
-  $('building').value=label.id;
-  updateSelection(label.id,true);
+ if(entryBlock?.buildingIds.includes(label.parentId)&&new URL(location.href).searchParams.get('cuadra')===entryBlock.id){
+  $('building').value=label.parentId;
+  updateSelection(label.parentId,label.id);
  }
  target=[label.x,0,label.z];span=55;canvas.dataset.focusLabel=label.id;
  $('detail').textContent=`${label.n} · ${label.name} · ${label.address?.direccion||'Dirección por verificar'}`;
@@ -120,7 +121,7 @@ if(params.get('host')==='1'){
  const panel=$('building-panel');const reportPanel=()=>parent.postMessage({type:'amalaya:panel',open:panel.open},location.origin);
  panel.addEventListener('toggle',reportPanel);reportPanel();
 }
-function updateSelection(id,fromLabel=false){
+function updateSelection(id,labelId){
  const url=new URL(location.href);
  if(id){
   if(url.searchParams.has('cuadra')&&!entryBlock?.buildingIds.includes(id)){
@@ -130,7 +131,7 @@ function updateSelection(id,fromLabel=false){
   url.searchParams.set('edificio',id);
  }else url.searchParams.delete('edificio');
  const state={...history.state};
- if(fromLabel)state.amalayaLabel=id;
+ if(labelId)state.amalayaLabel=labelId;
  else delete state.amalayaLabel;
  history.replaceState(state,'',url.pathname+url.search);
  setDetailedWalk(url.searchParams.get('cuadra'));
@@ -192,8 +193,8 @@ async function load(){
   if(entryBlock&&(!selected||entryBlock.buildingIds.includes(selected))){
    if(selected){
     canvas.dataset.focusBlock=entryBlock.id;
-    if(previousLabel===selected){
-     const label=identification?.find(block=>block.id===entryBlock.id)?.labels.find(item=>item.id===selected);
+    if(previousLabel){
+     const label=identification?.find(block=>block.id===entryBlock.id)?.labels.find(item=>item.id===previousLabel&&item.parentId===selected);
      if(label)focusLabel(label);
     }
    }else focusBlock(entryBlock);

@@ -1614,7 +1614,13 @@
           },
           "planReviewStatus": "closed-visual-approximation",
           "modelReference": {
-            "owner": "Club Obregón · tres alas",
+            "owner": "La Barra Hidalgo ·",
+            "owners": [
+              "La Barra Hidalgo ·",
+              "Club Obregón · frente contiguo",
+              "El Colegio · remate",
+              "El Colegio · acceso"
+            ],
             "modelUrl": "modelo-completo.html?edificio=EB-SW"
           },
           "action1PreviousState": {

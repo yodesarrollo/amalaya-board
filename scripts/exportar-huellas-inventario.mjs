@@ -31,7 +31,9 @@ const tracking=JSON.parse(await readFile('public/seguimiento-3d.json'));
 const targets=tracking.blocks.flatMap(b=>b.buildings).filter(b=>!b.publicSpace&&!SHEET_PLANS.some(p=>p.id===b.id));
 const entries=[];world.updateMatrixWorld(true);
 for(const b of targets){
- const prefixes=b.id==='OB-01'?['OB-01 · cubierta']:b.id==='EB-SW'?['La Barra Hidalgo','Club Obregón',...(world.userData.paramento?['El Colegio · remate','El Colegio · acceso']:[])]:[b.modelReference.owner];
+ let prefixes=b.modelReference.owners||[b.modelReference.owner];
+ if(b.id==='OB-01')prefixes=['OB-01 · cubierta'];
+ if(b.id==='EB-SW'&&!world.userData.paramento)prefixes=['La Barra Hidalgo','Club Obregón'];
  if(b.id==='ISC-58'&&world.userData.paramento)prefixes.push('ISC-58 · ala este del frente');
  const owners=prefixes.map(prefix=>{let found;world.traverse(o=>{if(!found&&o.name.startsWith(prefix))found=o});return found}).filter(Boolean);
  if(owners.length!==prefixes.length)throw Error('Ambiguous model owners '+b.id);

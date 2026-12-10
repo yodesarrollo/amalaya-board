@@ -1,7 +1,8 @@
+import {addC21BarraCrown} from './c21-42-crown.js?v=17eebe1805b5';
 import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=ebda05b2b885';
 import {PARAMENTO_SIDEWALKS} from './paramento-sidewalks.js?v=e340a4ae2ece';
 import {footprintColliderCells} from './isc58-refinement.js?v=76eca0365d35';
-import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=8799f1f7ec59';
+import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=2c7c8bdc85c8';
 import {applyObregonApprox} from './obregon-aproximado-data.js?v=007ebc27ff03';
 import {addC113SouthRail} from './c1-13-barandal.js';
 import {fachada as fachadaFabrica} from './fabrica-fachadas.js?v=3b7f2a768403';
@@ -64,6 +65,7 @@ export function registro82(p){
 
 // Uses the scene's own constructors, including in the preserved compiled viewer.
 export function applyParamento(world,colliders,R){
+ const overview=R.overviewExport===true;
  if(world.userData.paramento)return world.userData.paramento;
  let template,boxTemplate,bufferTemplate;
  world.traverse(o=>{if(!bufferTemplate&&o.geometry?.type==='BufferGeometry')bufferTemplate=o.geometry;if(!template&&o.geometry?.type==='ExtrudeGeometry'&&o.geometry.parameters.shapes?.getPoints)template=o;if(!boxTemplate&&o.geometry?.type==='BoxGeometry')boxTemplate=o;});
@@ -171,6 +173,11 @@ export function applyParamento(world,colliders,R){
   const face=shape([[0,0],[length,0],[length,height],[0,height]]);
   const opening=bay=>bay.rect?shape([[bay.x-bay.w/2,bay.b],[bay.x+bay.w/2,bay.b],[bay.x+bay.w/2,bay.b+bay.h],[bay.x-bay.w/2,bay.b+bay.h]]):arch(bay.x,bay.w,bay.h,bay.b);
   for(const bay of bays)face.holes.push(opening(bay));
+  const oculus=({x,y,r})=>{const disk=new Shape();disk.absarc(x,y,r,0,2*Math.PI,false);return disk};
+  for(const eye of details.oculi||[]){
+   if(![eye.x,eye.y,eye.r].every(Number.isFinite)||eye.r<=0||eye.x-eye.r<0||eye.x+eye.r>length||eye.y-eye.r<0||eye.y+eye.r>height)throw Error('Paramento: óculo fuera de fachada');
+   face.holes.push(oculus(eye));
+  }
   const shell=mesh(extrude(face,.22,details.curveSegments),color,g,'Paramento · muro con vanos reales');shell.position.z=-.22;if(details.feature)feature(shell,details.feature);
   for(const bay of bays){
    if(bay.storefront){
@@ -254,9 +261,11 @@ export function applyParamento(world,colliders,R){
    if(!bay.rect){const trim=arch(bay.x,bay.w+.34,bay.h+.22,Math.max(0,bay.b-.08));trim.holes.push(opening(bay));
     const surround=mesh(extrude(trim,.09,details.curveSegments),bay.archFrameColor||'#e3dfcf',g,'Paramento · moldura de arco');surround.position.z=.005;}
    if(!bay.portico&&!bay.blind&&!bay.noBars){
-    const barHeight=bay.fullBars?bay.h:bay.h-bay.w/2,barWidth=details.liteExact?.075:.025;
+    const barHeight=bay.fullBars?bay.h:bay.h-bay.w/2,barWidth=details.wideGrilles?.075:.025;
     for(let x=bay.x-bay.w/2+.13;x<bay.x+bay.w/2;x+=.23)block(g,x,bay.b+barHeight/2,bay.frontBars?.12:-.08,barWidth,barHeight,barWidth,bay.barColor||'#131c22','Paramento · reja');
-    if(bay.fullBars&&!bay.noCrossBars)for(let y=bay.b+.4;y<bay.b+bay.h;y+=.45)block(g,bay.x,y,bay.frontBars?.13:-.065,bay.w,details.liteExact?.075:.022,details.liteExact?.075:.022,bay.barColor||'#131c22','Paramento · travesaño de reja');
+    // Keep a sub-cell crossbar visible after rounding both edges to 5 cm.
+    const crossbarHeight=details.wideGrilles?.075:overview&&details.liteExact?.06:.022;
+    if(bay.fullBars&&!bay.noCrossBars)for(let y=bay.b+.4;y<bay.b+bay.h;y+=.45)block(g,bay.x,y,bay.frontBars?.13:-.065,bay.w,crossbarHeight,details.wideGrilles?.075:.022,bay.barColor||'#131c22','Paramento · travesaño de reja');
     if(bay.door)block(g,bay.x,bay.h/2,-.04,.04,bay.h,.04,'#8e8a74','Paramento · encuentro de hojas');
    }
   }
@@ -272,7 +281,14 @@ export function applyParamento(world,colliders,R){
     const lo=bay.x-bay.w/2-.02,hi=bay.x+bay.w/2+.02;
     spans=spans.flatMap(([a,b])=>hi<=a||lo>=b?[[a,b]]:[[a,Math.max(a,lo)],[Math.min(b,hi),b]].filter(([x,y])=>y-x>.02));
    }
-   for(const [a,b] of spans)block(g,(a+b)/2,band.y,.02,b-a,band.h,band.d,band.color,band.label?'Paramento · '+band.label:'Paramento · banda de fachada');
+   for(const [a,b] of spans){
+    const eyes=(band.perforated?details.oculi||[]:[]).filter(eye=>eye.x-eye.r>=a&&eye.x+eye.r<=b&&eye.y-eye.r>=band.y-band.h/2&&eye.y+eye.r<=band.y+band.h/2);
+    if(eyes.length){
+     const panel=shape([[a,band.y-band.h/2],[b,band.y-band.h/2],[b,band.y+band.h/2],[a,band.y+band.h/2]]);
+     for(const eye of eyes)panel.holes.push(oculus(eye));
+     const perforated=mesh(extrude(panel,band.d),band.color,g,'Paramento · banda perforada de fachada');perforated.position.z=.02-band.d/2;
+    }else block(g,(a+b)/2,band.y,.02,b-a,band.h,band.d,band.color,band.label?'Paramento · '+band.label:'Paramento · banda de fachada');
+   }
   }
   for(const fin of details.fins||[]){
    if(fin.round){
@@ -502,6 +518,7 @@ export function applyParamento(world,colliders,R){
    for(const c of cells){const b=new R.Box3(new R.Vector3(c.minX,.05,c.minZ),new R.Vector3(c.maxX,f.height,c.maxZ));b.buildingId=p.id;if(f.depth)b.fenceIndex=fenceIndex;colliders.push(b);colliderCount++;}
   }
   for(const w of p.lowWalls||[]){wall(g,w.a,w.b,w.height,w.color);const b=new R.Box3(new R.Vector3(Math.min(w.a[0],w.b[0])-.1,.05,Math.min(w.a[1],w.b[1])-.1),new R.Vector3(Math.max(w.a[0],w.b[0])+.1,w.height+.05,Math.max(w.a[1],w.b[1])+.1));b.buildingId=p.id;b.frontageId=p.part;colliders.push(b);}
+  if(p.id==='EB-SW'&&p.part==='barra')addC21BarraCrown(g,p,{Group,Shape,extrude,mesh});
   result.frontages.push({id:p.id,part:p.part,points:p.points,heightMeters:p.height,colliders:colliderCount,round:p.round||1,sections:p.sections?.map(s=>({part:s.part,points:s.points,height:s.height}))});
  }
  for(const p of FRONT_BUILDINGS)addFront(p);
@@ -601,7 +618,7 @@ export function applyParamento(world,colliders,R){
    const visual=p.roundCorners?roundedFront(plan.points,planFacades,p.roundCorners):{points:plan.points,facades:planFacades};
    const orient=(vp,vf)=>{
     const n=vp.length,reverse=vp.reduce((a,p,i)=>a+p[0]*vp[(i+1)%n][1]-vp[(i+1)%n][0]*p[1],0)>0,points=reverse?[vp[0],...vp.slice(1).reverse()]:vp;
-    const facades=vf.map(f=>{const a=vp[f.edge],b=vp[(f.edge+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const directMesh=f.bays?.some(v=>v.chevrons||v.structuralSlats);return {...f,...(p.liteLod?{liteLod:!directMesh}:{}),edge:reverse?n-1-f.edge:f.edge,liteFeaturePrefix:p.id+'/'+f.edge,clipBands:true,bands:f.reverseBands&&reverse?(f.bands||[]).map(v=>v.x===undefined?v:{...v,x:length-v.x}):f.bands,fins:f.reverseFins&&reverse?(f.fins||[]).map(v=>({...v,x:length-v.x})):f.fins,pediments:f.pediments?.map(v=>({...v,x:reverse?length-v.x:v.x})),bays:(f.bays||[]).map(v=>({...v,frameLeft:reverse?v.frameRight:v.frameLeft,frameRight:reverse?v.frameLeft:v.frameRight,fullBars:!!v.rect,barColor:v.chevrons?v.chevrons.color:p.id==='D1-03'||p.id==='D1-04'||p.id==='C1-13'?v.barColor:p.id==='B2-01'||p.id==='B2-02'?v.barColor||'#bcaa62':undefined,x:reverse?length-v.x:v.x}))}});
+    const facades=vf.map(f=>{const a=vp[f.edge],b=vp[(f.edge+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const directMesh=f.bays?.some(v=>v.chevrons||v.structuralSlats);return {...f,...(p.liteLod?{liteLod:!directMesh}:{}),edge:reverse?n-1-f.edge:f.edge,liteFeaturePrefix:p.id+'/'+f.edge,wideGrilles:packet.block==='C20'&&f.liteExact,clipBands:true,bands:f.reverseBands&&reverse?(f.bands||[]).map(v=>v.x===undefined?v:{...v,x:length-v.x}):f.bands,fins:f.reverseFins&&reverse?(f.fins||[]).map(v=>({...v,x:length-v.x})):f.fins,oculi:f.oculi?.map(v=>({...v,x:reverse?length-v.x:v.x})),pediments:f.pediments?.map(v=>({...v,x:reverse?length-v.x:v.x})),bays:(f.bays||[]).map(v=>({...v,frameLeft:reverse?v.frameRight:v.frameLeft,frameRight:reverse?v.frameLeft:v.frameRight,fullBars:v.fullBars??!!v.rect,barColor:v.chevrons?v.chevrons.color:p.id==='D1-03'||p.id==='D1-04'||p.id==='C1-13'||packet.block==='C21'?v.barColor:p.id==='B2-01'||p.id==='B2-02'?v.barColor||'#bcaa62':undefined,x:reverse?length-v.x:v.x}))}});
     return {points,facades};
    };
    const {points,facades}=orient(visual.points,visual.facades);
