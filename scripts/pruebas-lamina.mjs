@@ -65,7 +65,7 @@ for(const p of SHEET_PLANS){
    const sign=CUADRA_DETAILS.flatMap(k=>k.buildings).find(b=>b.id===p.id)?.roofSign;
    assert(sign&&Math.abs(sign.top-5.08)<.01&&Math.abs(expectedHeight-3.5)<.01,'14 conserva la cubierta y el remate cotejado en W1/W2');
    checkRooftopSign(mesh,sign,expectedHeight,box);
-  }else if(mesh.userData.blockReview==='C02'||p.id==='D1-12')assert(box.max.y>=expectedHeight+.05-.001&&box.max.y<=expectedHeight+1,'Los pretiles y equipos de cubierta son de escala acotada');else if(factory.has(p.id)){const top=Math.max(...factory.get(p.id));assert(box.max.y>=top+.05-.001&&box.max.y<=top+.05+1.3,p.id+': pretiles y equipos de azotea acotados sobre la sección más alta');}else assert(Math.abs(box.max.y-(expectedHeight+.05))<.001);continue;}
+  }else if(mesh.userData.blockReview==='C02'||p.id==='D1-12')assert(box.max.y>=expectedHeight+.05-.001&&box.max.y<=expectedHeight+1,'Los pretiles y equipos de cubierta son de escala acotada');else if(factory.has(p.id)){const top=Math.max(...factory.get(p.id));assert(box.max.y>=top+.05-.001&&box.max.y<=top+.05+1.3,p.id+': pretiles y equipos de azotea acotados sobre la sección más alta');}else if(p.id==='A3-01')assert(Math.abs(box.max.y-(expectedHeight+.55))<.001,'57 conserva el pretil escalonado de +0.50 m sobre la cubierta de 8.20 m');else assert(Math.abs(box.max.y-(expectedHeight+.05))<.001);continue;}
  // ExtrudeGeometry uses group 0 for caps and group 1 for vertical walls.
  // A one-entry material array silently drops every wall at render time.
  for(const group of mesh.geometry.groups){const material=Array.isArray(mesh.material)?mesh.material[group.materialIndex]:mesh.material;assert(material?.visible!==false&&material,p.id+' material visible en cada cara (incluidos muros)');}

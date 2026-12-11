@@ -264,6 +264,15 @@ export function c33StationStatus(position,stationStatus){
  return stationStatus.startsWith('Entre PH-')?'Caminata libre · sin estación cercana':stationStatus;
 }
 
+const c32WalkEntry={
+ id:'C32-P01',
+ name:'Cuadra 20 · entrada simulada por Serdán',
+ lat:29.076894810725552,
+ lon:-110.95602409794239,
+ headingDegrees:258.88819327515455,
+ captureDate:'entrada simulada sin fecha de fotografía',
+};
+
 // Las llegadas de C13 usan el encuadre del visor móvil. Paliza parte desde la calzada digitalizada.
 const c13Stations=new Map([
  ['D1-05',{name:'D1-05 · Fachada norte desde avenida Doctor Paliza',lat:29.0747991,lon:-110.9567727,headingDegrees:239,captureDate:'referencia de diciembre de 2023, punto de revisión estimado'}],
@@ -288,7 +297,7 @@ export function showC13Station(entry) {
 
 export function hasBlockWalkEntry(search){
  const params=new URLSearchParams(search);
- return Boolean(resolveC29WalkEntry(search)||c09WalkEntry(search)||c19WalkEntry(search)||c16WalkCamera(search)||params.get('cuadra')==='C15'||params.get('cuadra')==='C11'||c12WalkStart(params)||getC06WalkEntry(search)||c14WalkReview(search)||params.get('cuadra')==='C17'||params.get('cuadra')==='C18'||c13WalkStation(search)||c33WalkEntry(search));
+ return Boolean(resolveC29WalkEntry(search)||c09WalkEntry(search)||c19WalkEntry(search)||c16WalkCamera(search)||params.get('cuadra')==='C15'||params.get('cuadra')==='C11'||c12WalkStart(params)||getC06WalkEntry(search)||c14WalkReview(search)||params.get('cuadra')==='C17'||params.get('cuadra')==='C18'||c13WalkStation(search)||c33WalkEntry(search)||params.get('cuadra')==='C32');
 }
 
 export function applyBlockWalkEntry(search, ctx){
@@ -431,6 +440,13 @@ export function applyBlockWalkEntry(search, ctx){
   expandRouteBounds([{lat:c33.lat,lng:c33.lon}]);
   setMode('walk',false,true);setAnchor(c33);
   enterBoardPoint({camera,character,point:toLocal(c33),previous,yaw:setYaw(),mode:'walk',colliders,bounds,notify});
+  applyClean();finish();return true;
+ }
+ if(params.get('cuadra')==='C32'){
+  const entry=c32WalkEntry,previous=camera.position.clone();
+  expandRouteBounds([{lat:entry.lat,lng:entry.lon}]);
+  setMode('walk',false,true);setAnchor(entry);
+  enterBoardPoint({camera,character,point:toLocal(entry),previous,yaw:setYaw(),mode:'walk',colliders,bounds,notify});
   applyClean();finish();return true;
  }
  return false;

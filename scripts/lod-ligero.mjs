@@ -24,10 +24,18 @@ export function lodTriangles(w,Vector3){
    for(const v of w.cutouts){if(v.b>=y1||v.b+v.h<=y0)continue;const lo=v.x-v.w/2,hi=v.x+v.w/2;spans=spans.flatMap(([a,b])=>hi<=a||lo>=b?[[a,b]]:[[a,Math.max(a,lo)],[Math.min(b,hi),b]].filter(([l,r])=>r-l>1e-6));}
    for(const [x0,x1] of spans)fan([at(x0,y0,0),at(x1,y0,0),at(x1,y1,0),at(x0,y1,0)],w.color,'muro');
   }
- }else fan([at(0,0,0),at(w.length,0,0),at(w.length,w.height,0),at(0,w.height,0)],w.color,'muro');
+ }else{
+  const rect=(l,b,r,t)=>{if(r>l&&t>b)fan([at(l,b,0),at(r,b,0),at(r,t,0),at(l,t,0)],w.color,'muro');};
+  const portal=w.bays.find(v=>v.liteDepth>0);
+  if(portal){
+   const left=portal.x-portal.w/2,right=portal.x+portal.w/2,top=portal.b+portal.h;
+   rect(0,0,left,w.height);rect(right,0,w.length,w.height);
+   rect(left,0,right,portal.b);rect(left,top,right,w.height);
+  }else rect(0,0,w.length,w.height);
+ }
  const grilleDepth=w.streetProjectionLimit??Infinity;
  for(const v of w.bays){
-  fan(lodOutline(v).map(([x,y])=>at(x,y,LOD_OFFSET)),v.color,'vano');
+  fan(lodOutline(v).map(([x,y])=>at(x,y,v.liteDepth?-v.liteDepth:LOD_OFFSET)),v.color,v.liteDepth?'portal':'vano');
   const strip=(x0,y0,x1,y1,z,color,part)=>fan([at(x0,y0,z),at(x1,y0,z),at(x1,y1,z),at(x0,y1,z)],color,part);
   if(v.cage){
    const {width,bottom,top,depth,railLevels,color,frame,plinth}=v.cage;

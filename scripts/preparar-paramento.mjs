@@ -6,6 +6,7 @@ const root='public/levantamiento';
 let details=await readFile(root+'/cuadra-detail-data.js','utf8');
 details=details.replace(/cuadra-c02-aproximada\.js(?:\?v=[a-f0-9]{12})?/,'cuadra-c02-aproximada.js?v='+sheetHash(await readFile(root+'/cuadra-c02-aproximada.js')).slice(0,12));
 details=details.replace(/bloque1-serdan-20261026\.js(?:\?v=[a-f0-9]{12})?/,'bloque1-serdan-20261026.js?v='+sheetHash(await readFile(root+'/bloque1-serdan-20261026.js')).slice(0,12));
+details=details.replace(/c31-67-69-data\.js(?:\?v=[a-f0-9]{12})?/,'c31-67-69-data.js?v='+sheetHash(await readFile(root+'/c31-67-69-data.js')).slice(0,12));
 // Every per-building packet (c10-84-data.js, c11-89-data.js, …) is invalidated by
 // its own content hash, so a new building never needs another list edit here.
 // Shared facade factory: version it inside each packet first, so a factory change
@@ -32,8 +33,11 @@ for(const consumer of ['modelo-completo.js','sector-visor.js']){
 const modelPage='public/modelo-completo.html',html=await readFile(modelPage,'utf8');
 const modelKey='modelo-completo.js?v='+sheetHash(await readFile(root+'/modelo-completo.js')).slice(0,12);
 await writeFile(modelPage,html.replace(/modelo-completo\.js\?v=[a-f0-9]{12}/,modelKey));
+let c25Facade=await readFile(root+'/fachadas-c25.js','utf8');
+c25Facade=c25Facade.replace(/rotulos-c25\.js(?:\?v=[a-f0-9]{12})?/,'rotulos-c25.js?v='+sheetHash(await readFile(root+'/rotulos-c25.js')).slice(0,12));
+await writeFile(root+'/fachadas-c25.js',c25Facade);
 let runtime=await readFile(root+'/paramento-refinement.js','utf8');
-for(const file of ['paramento-data.js','paramento-sidewalks.js','cuadra-detail-data.js','obregon-aproximado-data.js','fabrica-fachadas.js','c21-42-crown.js','c23-47-fachada.js','c24-64-data.js','c24-65-data.js','c26-56-refinement.js'])runtime=runtime.replace(new RegExp(file.replaceAll('.','\\.')+'(?:\\?v=[a-f0-9]{12})?'),file+'?v='+sheetHash(await readFile(root+'/'+file)).slice(0,12));
+for(const file of ['paramento-data.js','paramento-sidewalks.js','cuadra-detail-data.js','obregon-aproximado-data.js','fabrica-fachadas.js','c21-42-crown.js','c23-47-fachada.js','c24-64-data.js','c24-65-data.js','c26-56-refinement.js','c32-extras.js','fachadas-c25.js','ocultacion-58.js'])runtime=runtime.replace(new RegExp(file.replaceAll('.','\\.')+'(?:\\?v=[a-f0-9]{12})?'),file+'?v='+sheetHash(await readFile(root+'/'+file)).slice(0,12));
 await writeFile(root+'/paramento-refinement.js',runtime);
 let sheet=await readFile(root+'/sheet-plan-refinement.js','utf8');
 sheet=sheet.replace(/sheet-plan-data\.js(?:\?v=[a-f0-9]{12})?/,'sheet-plan-data.js?v='+sheetHash(await readFile(root+'/sheet-plan-data.js')).slice(0,12));

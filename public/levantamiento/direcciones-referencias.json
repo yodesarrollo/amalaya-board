@@ -219,6 +219,12 @@
       "direccion": "Frente sobre Aquiles Serdán, C24",
       "estado": "Observado: escaparates, accesos y faldón frente a Serdán. Estimado: 7,0 m y cara a Abasolo por tipología; cotas de fachada por referencia visual. Función de equipos de azotea por confirmar.",
       "fuente": "https://github.com/yodesarrollo/amalaya-board/blob/3948e7d566b853f756598221dc55d1b4073d48d9/public/levantamiento/evidence/C24/20261110-modelado/ficha.json"
+    },
+    "A1-03": {
+      "nombre": "Centro de Transparencia y Control Interno de ISSSTESON",
+      "direccion": "Calle Pino Suárez esquina avenida Plutarco Elías Calles",
+      "estado": "Ubicación y nombre cotejados. Número exterior sin verificar.",
+      "fuente": "https://isssteson.sonora.gob.mx/images/archivos/DIAGNOSTICO%20UT%20ISSSTESON%202024-2026.pdf#page=6"
     }
   }
 }

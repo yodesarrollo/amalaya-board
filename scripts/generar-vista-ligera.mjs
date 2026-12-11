@@ -12,7 +12,7 @@ const data=JSON.parse(await readFile('public/seguimiento-3d.json','utf8'));
 const buildingOwners=data.blocks.flatMap(b=>b.buildings).filter(b=>!b.publicSpace).flatMap(b=>b.modelReference?.owners||[b.modelReference?.owner]).filter(Boolean).concat('OB-01 · cubierta');
 world.updateMatrixWorld(true);const faces=[],palette=[],colors=new Map();let originalTriangles=0;const faceKeys=new Set();let collapsedTriangles=0,duplicateTriangles=0;
 const visibleChain=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
-const packedBuildings=new Set(['C3-01','C3-02','C3-03','B3-02','B3-03','EB-NE','EB-SE','A1-01','A1-04','A3-02','A3-03','A3-04','A3-05','A3-06','A3-07','A3-08','A3-09','B3-04','CH-GA-OXXO']);
+const packedBuildings=new Set(['C3-01','C3-02','C3-03','B3-02','B3-03','EB-NE','EB-SE','A1-01','A1-04','A3-02','A3-03','A3-04','A3-05','A3-06','A3-07','A3-08','A3-09','B3-04','CH-GA-OXXO','A3-01','SER-HSBC','A2-01','A2-02','A2-03','A2-04','SER-BLEY','SER-SANT','A1-02','A1-03']);
 const deltaPages=new Set();let packFace=false;
 const collect=m=>{
  packFace=false;

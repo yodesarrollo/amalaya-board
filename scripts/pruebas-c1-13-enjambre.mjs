@@ -72,10 +72,20 @@ for(const [group,count,sha256] of [
  ['CH-YG-BBVA',315,'5d236000954a286c140a0fe9ce6680627e8eb3997fdf45baf1defa22dcc4eb80'],
  ['detalle:C30-ISC-center',10,'c9dbb4978198571c52e7d40603877c244b13dea7cef58a778b2969e6fdd03bfa'],
  ['detalle:C30-Serdan-28-33',7,'0da038c4677e7be3140631f5606219750930c19418decb30e2f2270e845f632e'],
- ['detalle:C30-patio-sur-31',15,'fb856ebdbdc33a579f594df36f4990f0c24fa2fdc01019fa49c9f1305593383a']
+ ['detalle:C30-patio-sur-31',15,'fb856ebdbdc33a579f594df36f4990f0c24fa2fdc01019fa49c9f1305593383a'],
+ // M8-40 C31 R2: A2-01..04 y SER-SANT sustituyen la masa heredada por plantas y patios/cercos revisados.
+ ['A2-01',376,'1e0a7b37936938f4591a760c32fb431b161a3c9ba42c0adba2bde61415fe5b27'],
+ ['A2-02',183,'af360124058dd4a2d52638bc8952f21bbda292c28a7b0ba0aaf773b799d4cae0'],
+ ['A2-03',170,'3c92b2d6c3a46b9abfb63c82c902dfe230cc79a55e9971e3c730226c7e476691'],
+ ['A2-04',216,'074e5bf69861e87f8f5616dc20ccce05fbd759d3247cb1f1e4e066b80efbf00a'],
+ ['SER-SANT',203,'249d20a07f4acb82ac41346a29a3fed1477194aa80ee18d9b3a8183c968cc4d1']
 ]){
  assert.deepEqual(current[group],{count,sha256},'Colisión revisada de '+group);
  reviewed.add(group);
+}
+for(const [label,x,z,expected] of [['estacionamiento abierto',-78,-142,false],['bajo techumbre',-76,-165,true],['patio abierto',-48,-161,false]]){
+ const hit=colliders.some(c=>x>=c.min[0]&&x<=c.max[0]&&z>=c.min[2]&&z<=c.max[2]);
+ assert.equal(hit,expected,`Sonda A2-01 (${label}) en [${x}, ${z}]`);
 }
 // Rosales: el cerco de C13 incorpora sus propias cajas. La firma histórica
 // sigue verificando el cuerpo escolar de D1-06 con sus 57 cajas.
