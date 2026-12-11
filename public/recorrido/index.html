@@ -27,7 +27,7 @@ button.on{background:linear-gradient(180deg,#E8C466,#C9A45C 50%,#8F6E2E);color:#
 .form input,.form select{font:inherit;font-size:13px;background:#141010;color:#F2EAD9;border:1px solid rgba(201,164,92,.5);border-radius:8px;padding:8px 10px}
 .form .fila{display:flex;gap:8px}.form .fila select{flex:1}
 body.embed .top{left:10px;top:10px}body.embed .btns{right:10px;top:10px}body.embed .ocultar-embed{display:none}body.embed .mini{display:none}body.embed .slider{width:min(420px,calc(100vw - 40px))}body.embed .brujula{width:38px;height:38px}
-@media (max-width:760px){.mini{display:none}.btns{flex-wrap:wrap;justify-content:flex-end;max-width:62vw}button,a.b,select.b{padding:7px 9px;font-size:11px;min-height:34px}.slider{width:calc(100vw - 32px)}}
+@media (max-width:760px){.mini{display:none}.btns{flex-wrap:wrap;justify-content:flex-end;max-width:62vw}button,a.b,select.b{padding:7px 9px;font-size:11px;min-height:34px}.slider{box-sizing:border-box;width:calc(100vw - 24px);flex-wrap:wrap;gap:7px}.slider input{min-width:0;width:80px}.slider .est{white-space:normal;width:100%;text-align:center}}
 body.portal .top,body.portal .btns{display:none}
 body.portal .slider{box-sizing:border-box;width:min(440px,calc(100vw - 24px));bottom:10px;gap:7px;flex-wrap:wrap}
 body.portal .slider input{min-width:0;width:80px}

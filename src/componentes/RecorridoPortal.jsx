@@ -200,7 +200,7 @@ export default function RecorridoPortal({ board = false, espacios = EMPTY_SPACES
       {!mapReady && !mapLight && !error && mode==='map' && <div className="tour-loading" role="status"><Compass size={32}/><p>{status}</p></div>}
       <div className="tour-caption" hidden={mode==='360'||lightView}>{version==='amalaya' ? (mode==='360'?'Los puntos sin render Amalaya conservan la vista actual.':'Propuesta de estudio: dos estancias con sombra en Plaza Hidalgo.') : 'Geometría provisional · escala calibrada en dos tramos.'}</div>
     </div>
-    <div className="tour-progress" hidden={lightView} aria-hidden="true"><i style={{width:`${((index+1)/(route?.puntos.length||1))*100}%`}}/></div>
+    <div className="tour-progress" hidden={lightView} aria-hidden="true"><i style={{width:`${route?.puntos.length ? Math.min(100, Math.max(0, ((index + 1) / route.puntos.length) * 100)) : 0}%`}}/></div>
     {notice && <p className="tour-notice" role="status">{notice}</p>}
     <div className="tour-controls" hidden={lightView}>
       <label>RECORRIDO<select value={route?.id||''} onChange={e=>{setRouteId(e.target.value);setIndex(0);setObservationId('')}}>{routes.map(r=><option key={r.id} value={r.id}>{r.nombre}</option>)}</select></label>

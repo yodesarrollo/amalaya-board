@@ -1,5 +1,5 @@
 import { useState, useRef, lazy, Suspense } from 'react'
-import { X, Upload, FileText, Download, Plus, Check, Share2, ChevronLeft, ChevronRight, History, ArrowRight } from 'lucide-react'
+import { X, Upload, FileText, Download, Plus, Check, Share2, ChevronLeft, ChevronRight, History, ArrowRight, Box, ExternalLink } from 'lucide-react'
 import { ARTISTAS_SONORA, FUENTE_RECINTO } from '../recintos.js'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
@@ -22,6 +22,7 @@ import { compartirCard } from '../compartir.js'
 
 import { BIBLIOTECA_3D, moduloDeEspacio } from '../modelos3d.js'
 import { MODULOS, zonasDeEspacio } from '../territorio.js'
+import { resolverVinculo3DEspacio, urlIdentificar3D } from '../ficha-cuadra.js'
 const Recintos = lazy(() => import('./Recintos.jsx'))
 const Biblioteca3D = lazy(() => import('./Biblioteca3D.jsx'))
 
@@ -113,6 +114,8 @@ export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguient
       </div>
 
       <ResumenArriba espacio={espacio} />
+
+      <Vinculo3DEspacio espacio={espacio} />
 
       {editable && <DeshacerPropio espacioId={espacio.id} />}
 
@@ -871,6 +874,60 @@ function Confianza({ espacio }) {
     <div className="flex flex-wrap gap-1.5 mt-1" aria-label="Confianza de los datos">
       {chip('m²', c.m2)}{chip('Posición', c.posicion)}
       {c.fuente && <span className="text-[11px] text-terciario self-center">Fuente: {c.fuente}</span>}
+    </div>
+  )
+}
+
+// M9-05: enlace discreto de salida directa al visor 3D (o "Identificar en 3D"
+// si la fila del Sheet aún no declara una cuadra ni un edificio).
+function Vinculo3DEspacio({ espacio }) {
+  if (!espacio) return null
+  const vinculo = resolverVinculo3DEspacio(espacio)
+  if (!vinculo) {
+    return (
+      <div className="flex flex-wrap items-center gap-2 mt-3" aria-label="Vínculo con modelo 3D">
+        <a
+          href={urlIdentificar3D()}
+          target="_blank"
+          rel="noreferrer"
+          className="boton-secundario !px-3 !py-1.5 text-xs inline-flex items-center gap-1.5 text-arena hover:text-marfil"
+          title="Abre el modelo 3D ligero con cuadras y números provisionales"
+        >
+          <Box size={13} aria-hidden="true" />
+          <span>Identificar en 3D</span>
+          <ExternalLink size={11} aria-hidden="true" />
+        </a>
+      </div>
+    )
+  }
+  const etiquetaModelo = vinculo.edificioId
+    ? `Ver ${vinculo.edificioId} en 3D`
+    : `Ver cuadra ${vinculo.cuadraId} en 3D`
+  return (
+    <div className="flex flex-wrap items-center gap-2 mt-3" aria-label="Vínculo con modelo 3D">
+      <a
+        href={vinculo.urlModelo}
+        target="_blank"
+        rel="noreferrer"
+        className="boton-secundario !px-3 !py-1.5 text-xs inline-flex items-center gap-1.5 text-marfil hover:border-oro"
+        title="Abre este espacio en el modelo 3D ligero"
+      >
+        <Box size={13} className="text-oro shrink-0" aria-hidden="true" />
+        <span>{etiquetaModelo}</span>
+        <ExternalLink size={11} aria-hidden="true" />
+      </a>
+      {vinculo.urlCaminar && (
+        <a
+          href={vinculo.urlCaminar}
+          target="_blank"
+          rel="noreferrer"
+          className="boton-secundario !px-3 !py-1.5 text-xs inline-flex items-center gap-1.5 text-arena hover:text-marfil"
+          title={`Abre el recorrido a pie de la cuadra ${vinculo.cuadraId}`}
+        >
+          <span>Caminar {vinculo.cuadraId}</span>
+          <ExternalLink size={11} aria-hidden="true" />
+        </a>
+      )}
     </div>
   )
 }
