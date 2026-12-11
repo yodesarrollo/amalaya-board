@@ -3,7 +3,7 @@ import {C20_36} from './c20-36-data.js?v=57df9e463bd8';
 import {C20_37} from './c20-37-data.js?v=e46d139220a8';
 import {C20_38} from './c20-38-data.js?v=0edcac4e9b66';
 import {C20_39} from './c20-39-data.js?v=e059d24b67f0';
-import {BLOQUE1_SERDAN} from './bloque1-serdan-20261026.js?v=f142d4c41df4';
+import {BLOQUE1_SERDAN} from './bloque1-serdan-20261026.js?v=caf15bdca3d5';
 // C08 · cuadra 1 (10-nov-2026): fotos de calle de dic-2023 + aérea; un módulo por edificio.
 import {C08_1} from './c08-01-data.js?v=4ba633a613bc';
 import {C08_2} from './c08-02-data.js?v=5693528c66b2';
@@ -89,6 +89,12 @@ import {C27_54} from './c27-54-data.js?v=4ae17c830b89';
 import {C27_55} from './c27-55-data.js?v=549d3c9a6e4b';
 import {C33_74} from './c33-74-data.js?v=7eec0f9906d9';
 import {C33_75} from './c33-75-data.js?v=9f2dafe55b8a';
+import {C31_66} from './c31-66-data.js?v=f1be9481140c';
+import {C31_67_69} from './c31-67-69-data.js?v=cee643860015';
+import {C31_70} from './c31-70-data.js?v=3e750162f33c';
+import {C31_71} from './c31-71-data.js?v=6ff3bc8c965e';
+import {C32_72} from './c32-72-data.js?v=630db4b57b1d';
+import {C32_73} from './c32-73-data.js?v=b94c64dfebc1';
 import {C07_06} from './c07-06-data.js?v=9648242ff1b2';
 import {C24_59} from './c24-59-data.js?v=e161ec15c159';
 import {C24_60} from './c24-60-data.js?v=dcaafca6fc39';
@@ -254,6 +260,8 @@ CUADRA_DETAILS.push(C06_82,C06_83);
 // anteriores. El recorrido 3D no cambia; sólo la vista ligera dibuja muros y vanos planos.
 // Los paquetes auditados sin LOD propio quedan excluidos. 79/80 usan su LOD de exportación.
 // El 87 se compara cara a cara con el binario.
+// C31 · cuadra 19 (M8-40 R2) y C32 · cuadra 20 (M8-41 R2).
+CUADRA_DETAILS.push(C31_66,C31_67_69,C31_70,C31_71,C32_72,C32_73);
 const SIN_LOD=['D1-05','D1-06','D1-07','C1-12','C1-13','D1-08','D2-01'];
 for(const k of CUADRA_DETAILS)for(const b of k.buildings)if(b.liteLod===undefined&&!SIN_LOD.includes(b.id))b.liteLod=true;
 

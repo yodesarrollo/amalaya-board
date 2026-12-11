@@ -41,9 +41,12 @@ function setDetailedWalk(block,building=''){
   block==='C21'?'levantamiento/visor/?cuadra=C21&route=R-002&waypoint=5&view=street&movement=walk&clean=1&heading=180':
   block==='C22'?'levantamiento/visor/?route=R-001&waypoint=12&heading=180&movement=walk&clean=1':
   block==='C24'?'levantamiento/visor/?route=R-000&waypoint=4&movement=walk&clean=1':
+  block==='C25'?'levantamiento/visor/?embed=1&character=sonora&route=R-000&waypoint=2&view=street&movement=walk&clean=1&heading=3.5':
   block==='C26'?'levantamiento/visor/?route=R-000&waypoint=6&view=street&movement=walk&heading=46&clean=1':
   block==='C27'?'levantamiento/visor/?route=R-002&waypoint=1&movement=walk&heading=52&clean=1':
   block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
+  block==='C31'?'levantamiento/visor/?route=R-003&waypoint=2&view=street&movement=walk&heading=256&clean=1':
+  block==='C32'?'levantamiento/visor/?cuadra=C32&movement=walk&clean=1&embed=1':
   block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null));
  for(const {link,href,label} of detailedWalkLinks){
   link.href=block==='C23'?link.dataset.c23Walk:walk||href;
@@ -91,6 +94,8 @@ const c09Observations={
 };
 const facadeNotes={
  'A1-01':'74 · Palacio Federal. La foto publicada en 2011 y las postales documentan la arcada, la marquesina, el nivel alto y el coronamiento de Serdán. Cotas y acabados estimados.',
+ 'A1-02':'72 / A1-02 · Rasgos de fachada y pórtico observados en Serdán y Yáñez; altura principal y cotas estimadas.',
+ 'A1-03':'73 / A1-03 · ISSSTESON (Pino Suárez). Tres ejes, dos niveles, rampa con barandal azul y rótulo observados; altura estimada 9.6 m.',
  'A1-04':'75 · La copa y su sombra ocultan el anexo en la aérea. La planta proviene del inventario. La altura, la cubierta y los vanos son estimados.',
  'D1-05':'D1-05 · En Paliza se observan cuatro ventanas con reja y roleos, una puerta y la balaustrada. La ortofoto distingue el paño posterior verdoso. Se estiman la cota y el borde de la cubierta.',
  'D1-06':'D1-06 · Desde Rosales se distinguen la celosía, el cerco y los paños bajo la celosía. Los retranqueos y apoyos parcialmente ocultos son estimados.',

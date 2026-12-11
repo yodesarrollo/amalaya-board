@@ -11,12 +11,6 @@ export const BLOQUE1_SERDAN = [{block:'C25',evidence:'recorrido-Serdan-R000-y-Ga
   sources:['recorrido/hLX5pkq4RdjBOs5Vqpw-Fw.jpg','recorrido/dhZr59FbZyCQKcSB4CJb5w.jpg'],
   facades:[{edge:3,plain:true,bays:[7,16,25,34,43,51].map(x=>({x,w:7,h:3.1,b:.15,rect:true,noBars:true,fillColor:'#4d5f5e'})),bands:[{y:4.35,h:.28,d:.3,color:'#ded7cc'},{y:7.9,h:.32,d:.33,color:'#f5f2e9'}],canopy:{y:3.65,depth:1.0,color:'#a6504d'}}],
   note:'Gran frente blanco con escaparates y marquesina rojiza observado en Woolworth. Huella y medidas aproximadas.'}
-]},{block:'C31',evidence:'recorrido-Garmendia-R003',buildings:[
- {id:'SER-BLEY',height:8.1,color:'#d5d0bf',uncertainty:2.5,
-  sources:['recorrido/jq7F20HIPyBLBgfSjH6baQ.jpg','recorrido/2MNg6Xk9_yV3lqEALqRg4Q.jpg'],
-  facades:[{edge:3,plain:true,bays:[4.0,10.0,16.0].flatMap(x=>[{x,w:1.55,h:2.55,b:.22,rect:true,frameColor:'#c2ae83'},{x,w:1.55,h:1.8,b:5.0,rect:true,frameColor:'#c2ae83'}]),bands:[{y:3.9,h:.24,d:.22,color:'#bfa780'},{y:7.8,h:.2,d:.3,color:'#d8c6a4'}]},
-   {edge:4,plain:true,bays:[4.0,10.0,16.0].flatMap(x=>[{x,w:1.55,h:2.55,b:.22,rect:true,frameColor:'#c2ae83'},{x,w:1.55,h:1.8,b:5.0,rect:true,frameColor:'#c2ae83'}]),bands:[{y:3.9,h:.24,d:.22,color:'#bfa780'},{y:7.8,h:.2,d:.3,color:'#d8c6a4'}]}],
-  note:'Esquina de dos niveles con molduras y rejas observada en Serdán y Garmendia; asociación con el edificio Bley aproximada, sin certificación predial.'}
 ]},{block:'C24',evidence:'recorrido-Serdan-R000',buildings:[
  {id:'CH-GA-OXXO',ownerPrefix:'Huella OSM 499760720',height:5.5,color:'#e6dfd0',uncertainty:2.5,
   preserveFacadeMeshes:true,keepDetails:true,keepGrilles:true,
