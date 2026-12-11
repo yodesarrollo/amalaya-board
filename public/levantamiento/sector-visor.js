@@ -1,4 +1,8 @@
 import {createCollisionIndex,safeSpawn} from './walk-navigation.js';
+import {c19WalkEntry} from './c19-entradas.js';
+import {startC15Walk} from './c15-walk.js';
+
+export {c19WalkEntry, startC15Walk};
 
 // Virtual inspection points from the C29 model, in WGS84 and degrees clockwise from north.
 const c29Entries=new Map([
@@ -8,6 +12,108 @@ const c29Entries=new Map([
 export function resolveC29WalkEntry(search){
  const params=new URLSearchParams(search);
  return params.get('cuadra')==='C29'?c29Entries.get(params.get('edificio'))||null:null;
+}
+
+// C09 viewing positions on the OSM street axes, facing the inventory centroid.
+// 101 is interior: its public approach on Mina does not establish a street frontage.
+const c09Approaches = {
+ 'D2-03': ['Mina', 29.075209467, -110.955275546, 95.2],
+ 'D2-04': ['Juan Álvarez', 29.075274104, -110.954767731, 266.6],
+ 'D2-05': ['Juan Álvarez', 29.075086480, -110.954754991, 266.6],
+ 'D2-06': ['Juan Álvarez', 29.074897177, -110.954742136, 266.6],
+ 'D2-07': ['Mina', 29.074985178, -110.955298980, 95.2],
+ 'D2-08': ['Mina', 29.074807928, -110.955317499, 95.2],
+ 'D2-09': ['Mina · edificio interior', 29.074856231, -110.955312452, 95.2],
+ 'D2-10': ['Felipe Salido', 29.074534371, -110.954989101, 357.9],
+};
+export function c09WalkEntry(search) {
+ const params = new URLSearchParams(search);
+ if (params.get('cuadra') !== 'C09') return null;
+ const id = params.get('edificio') || 'D2-03';
+ if (!Object.hasOwn(c09Approaches, id)) return null;
+ const [name, lat, lon, headingDegrees] = c09Approaches[id];
+ return {id, name, lat, lon, headingDegrees};
+}
+
+// Virtual street cameras from evidence/C16/20261110-modelado/camaras.json.
+const c16WalkCameras={
+ 'D3-16':{id:'garmendia',name:'116 · Garmendia',lat:29.074434063,lon:-110.954194524,headingDegrees:80},
+ 'D3-17':{id:'enrique-quijada',name:'117 · Profesor Enrique Quijada',lat:29.074411530,lon:-110.953756252,headingDegrees:282},
+ block:{id:'felipe-salido',name:'Cuadra 31 · Felipe Salido',lat:29.074586384,lon:-110.953984647,headingDegrees:186}
+};
+export function c16WalkCamera(search){
+ const params=new URLSearchParams(search);
+ if(params.get('cuadra')!=='C16'||params.get('movement')!=='walk')return null;
+ const building=params.get('edificio');
+ return building==='D3-16'||building==='D3-17'?c16WalkCameras[building]:c16WalkCameras.block;
+}
+
+export function hasBlockWalkEntry(search){
+ const params=new URLSearchParams(search);
+ return Boolean(resolveC29WalkEntry(search)||c09WalkEntry(search)||c19WalkEntry(search)||c16WalkCamera(search)||params.get('cuadra')==='C15');
+}
+
+export function applyBlockWalkEntry(search, ctx){
+ const {camera,character,colliders,bounds,notify,setMode,setAnchor,toLocal,setYaw,setPitch,setStarted,clearKeys,expandBoundsZ,dismissIntro,applyClean,finish,degToRad}=ctx;
+ const c29=resolveC29WalkEntry(search);
+ if(c29){
+  const previous=camera.position.clone();
+  setMode('walk',false,true);setAnchor(c29);
+  enterBoardPoint({camera,character,point:toLocal(c29),previous,yaw:setYaw(),mode:'walk',colliders,bounds,notify});
+  document.body.dataset.walkBuilding=c29.id;
+  applyClean();finish();return true;
+ }
+ const c09=c09WalkEntry(search);
+ if(c09){
+  const previous=camera.position.clone();
+  const pt=toLocal(c09);
+  setMode('walk',false,true);setStarted();dismissIntro();
+  camera.position.set(pt.x,camera.position.y,pt.z);
+  const yaw=-degToRad(c09.headingDegrees);setYaw(yaw);setPitch(-0.035);
+  camera.rotation.set(-0.035,yaw,0);
+  notify(c09.id+' · Entrada del modelo desde '+c09.name);
+  enterBoardPoint({camera,character,point:pt,previous,yaw,mode:'walk',colliders,bounds,notify});
+  applyClean();finish();return true;
+ }
+ const c19=c19WalkEntry(search);
+ if(c19){
+  const previous=camera.position.clone();
+  expandBoundsZ(c19.z+38);
+  setMode('walk',false,true);setStarted();dismissIntro();
+  camera.position.set(c19.x,camera.position.y,c19.z);
+  const yaw=-degToRad(c19.headingDegrees);setYaw(yaw);setPitch(-0.035);
+  camera.rotation.set(-0.035,yaw,0);
+  notify(c19.label);
+  enterBoardPoint({camera,character,point:c19,previous,yaw,mode:'walk',colliders,bounds,notify});
+  applyClean();finish();return true;
+ }
+ const c16=c16WalkCamera(search);
+ if(c16){
+  const previous=camera.position.clone();
+  const pt=toLocal(c16);
+  expandBoundsZ(pt.z+38);
+  setMode('walk',false,true);setStarted();clearKeys();dismissIntro();
+  camera.position.set(pt.x,camera.position.y,pt.z);
+  const yaw=-degToRad(c16.headingDegrees);setYaw(yaw);setPitch(-0.035);
+  camera.rotation.set(-0.035,yaw,0);
+  enterBoardPoint({camera,character,point:pt,previous,yaw,mode:'walk',colliders,bounds,notify});
+  applyClean();finish();
+  notify(c16.name+' · cámara de revisión, fachada estimada.');return true;
+ }
+ const params=new URLSearchParams(search);
+ if(params.get('cuadra')==='C15'){
+  startC15Walk(params,entry=>{
+   const previous=camera.position.clone();
+   expandBoundsZ(entry.z+38);
+   setStarted();dismissIntro();setMode('walk',false,true);
+   const yaw=-degToRad(entry.heading);setYaw(yaw);setPitch(-0.035);
+   camera.rotation.set(-0.035,yaw,0);
+   enterBoardPoint({camera,character,point:entry,previous,yaw,mode:'walk',colliders,bounds,notify});
+   applyClean();finish();
+  });
+  return true;
+ }
+ return false;
 }
 
 // These ways already have dedicated geometry. Keep the OSM source available for

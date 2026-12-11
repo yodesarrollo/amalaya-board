@@ -6,12 +6,12 @@
 //
 // La planta de inventario de C2-12 (±3 m, un contorno con dos huecos) no coincidía con el
 // conjunto que muestra la aérea: quedaba corta hacia Sufragio Efectivo y Garmendia y sus huecos
-// no caían sobre los patios. La aérea muestra once cuerpos de un nivel alrededor de un patio
+// no caían sobre los patios. La aérea muestra cuerpos con distintas cubiertas alrededor de un patio
 // central arbolado: cada cuerpo es una sección propia (etapa 07, sólidos y vacíos). El patio
 // central, el patio oscuro, el pozo de luz, el carril de estacionamiento del poniente y la
 // explanada sur quedan abiertos; la planta de inventario se conserva como registro.
 // Trazo a ±1 m sobre la aérea (cuadrícula de 1 m); techos con su color mediano: blancos, techo
-// rojo, ala gris al oriente, lámina gris verdosa y lámina azulada; tinacos en los puntos vistos.
+// rojo, ala gris al oriente, lámina gris verdosa y lámina azulada; puntos oscuros de función indeterminada.
 // Fachadas: tipología «casa de un nivel» sobre Sufragio Efectivo, Garmendia y el carril de
 // estacionamiento; barda con portón donde la lámina gris llega a Garmendia; caras a patios lisas.
 // En esta aérea el sol viene del este: las bandas oscuras al norte son asfalto y no se
@@ -40,8 +40,9 @@ export const C19_106={block:'C19',evidence:'C19/20261110-modelado',buildings:[{
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:11},
  hypothesis:{id:'H106-01',status:'modelado por secciones con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Conjunto de once cuerpos de un nivel alrededor de un patio central arbolado: ala poniente y crujía central de azoteas blancas con tinacos, franja blanca y techo rojo sobre Sufragio Efectivo, ala gris al oriente sobre Garmendia, cuarto y bloque blanco dentro del patio, lámina gris verdosa hasta Garmendia, cuerpo blanco sur, lámina azulada, nave clara al suroeste y un patio oscuro; carril de estacionamiento al poniente y explanada sur abiertos; colores de techo medidos en la aérea.',
-  estimated:'Alturas de 4.0 m por tipología en todas las secciones, contornos a ±1 m, vanos por tipología casa de un nivel en Sufragio Efectivo, Garmendia y el carril de estacionamiento, barda con portón en la lámina gris, color de muro y remates.',
+  observed:'Conjunto con cubiertas blancas, un techo rojizo, un ala gris hacia Garmendia y superficies verdosas y azuladas. Se distinguen un cuarto en el patio, puntos oscuros sobre las cubiertas, el patio central arbolado, el patio oscuro y espacios abiertos en el carril poniente y la explanada sur.',
+  estimated:'Un nivel y altura de 4.0 m estimados por tipología en todas las secciones, contornos a ±1 m, vanos por tipología casa de un nivel en Sufragio Efectivo, Garmendia y el carril de estacionamiento, barda con portón en la lámina gris, color de muro y remates.',
+  interpretation:'Quince puntos oscuros se representan como tinacos. La función y dimensiones de los equipos requieren una toma cercana.',
   unchanged:'Planta de inventario conservada como registro; registro individual de C2-12; vecinos sin cambio.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'106/C2-12: conjunto de once cuerpos alrededor del patio central; aérea + fachada tipológica (sin foto de calle).'}]};

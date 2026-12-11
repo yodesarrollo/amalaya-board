@@ -6,7 +6,7 @@
 //
 // La planta de inventario de D2-24 (±3 m) quedaba unos 3 m al poniente de la azotea:
 // cubría el jardín arbolado sobre Juan Álvarez y parte de las cubiertas del sur. La
-// aérea muestra un cuerpo de azotea blanca de unos 14 × 8 m con seis tinacos, detrás del
+// aérea muestra un cuerpo de azotea blanca de unos 14 × 8 m con seis marcas de equipo, detrás del
 // jardín. Se modela como una sección (como 94/D2-20) trazada a ±1 m sobre la aérea; el
 // jardín queda abierto y la planta de inventario se conserva como registro.
 // Altura: tipológica, 4.0 m (mediana de frentes de un nivel del centro con Street View;
@@ -26,8 +26,9 @@ export const C15_115={block:'C15',evidence:'C15/20261110-modelado',buildings:[{
   roofDetails:[tinaco(11.0,193.8),tinaco(10.9,197.8),tinaco(15.3,195.4),tinaco(19.6,196.8),tinaco(20.7,198.0),tinaco(22.9,193.9)]}],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:1},
  hypothesis:{id:'H115-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Cuerpo de azotea blanca (mediana #e4e0d2) detrás del jardín arbolado de Juan Álvarez, con seis tinacos; cubiertas contiguas al sur fuera del inventario.',
+  observed:'Cuerpo de azotea blanca (mediana #e4e0d2) detrás del jardín arbolado de Juan Álvarez, con seis marcas oscuras sobre la cubierta; cubiertas contiguas al sur fuera del inventario.',
   estimated:'Altura de 4.0 m por tipología, contorno a ±1 m, vanos por tipología casa de un nivel en la cara poniente y color de muro.',
+  inferred:'Las seis piezas de azotea se representan como tinacos. Su función carece de confirmación en foto de detalle.',
   unchanged:'Planta de inventario conservada como registro; registro individual de D2-24; vecinos sin cambio.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'115/D2-24: cuerpo blanco detrás del jardín de Juan Álvarez; aérea + fachada tipológica (sin foto de calle).'}]};

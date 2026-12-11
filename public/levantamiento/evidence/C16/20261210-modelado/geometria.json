@@ -1,0 +1,133 @@
+{
+  "inegi": "2603000013371010",
+  "banqueta_cota_m": 0.09,
+  "diferencia_simetrica_banqueta_malla_traza_m2": 0.0012528226272482822,
+  "edificios": [
+    {
+      "id": "D3-16",
+      "triangulos": 1804,
+      "cuerpos": {
+        "contenido_en_manzana_inegi": true,
+        "area_fuera_inegi_m2": 0.0,
+        "distancia_al_limite_inegi_m": 1.6573111356146137,
+        "distancia_a_banqueta_m": 0.5582059778145512,
+        "area_sobre_banqueta_m2": 0.0,
+        "puntos_mas_proximos_xz": [
+          [
+            57.712,
+            187.619
+          ],
+          [
+            57.165392308947304,
+            187.5058012996986
+          ]
+        ]
+      },
+      "todas_las_mallas": {
+        "contenido_en_manzana_inegi": true,
+        "area_fuera_inegi_m2": 0.0,
+        "distancia_al_limite_inegi_m": 1.5473350105726205,
+        "distancia_a_banqueta_m": 0.4482298188266085,
+        "area_sobre_banqueta_m2": 0.0,
+        "puntos_mas_proximos_xz": [
+          [
+            57.603851318359375,
+            187.59890747070312
+          ],
+          [
+            57.164934724723075,
+            187.50801085736666
+          ]
+        ]
+      },
+      "pares_de_secciones": []
+    },
+    {
+      "id": "D3-17",
+      "triangulos": 1336,
+      "cuerpos": {
+        "contenido_en_manzana_inegi": true,
+        "area_fuera_inegi_m2": 0.0,
+        "distancia_al_limite_inegi_m": 1.4177474881731473,
+        "distancia_a_banqueta_m": 0.3177518277306752,
+        "area_sobre_banqueta_m2": 0.0,
+        "puntos_mas_proximos_xz": [
+          [
+            88.95,
+            176.9
+          ],
+          [
+            89.26294821165996,
+            176.8449578266688
+          ]
+        ]
+      },
+      "todas_las_mallas": {
+        "contenido_en_manzana_inegi": true,
+        "area_fuera_inegi_m2": 0.0,
+        "distancia_al_limite_inegi_m": 1.286601595950367,
+        "distancia_a_banqueta_m": 0.1866059132935543,
+        "area_sobre_banqueta_m2": 0.0,
+        "puntos_mas_proximos_xz": [
+          [
+            89.33898162841797,
+            178.35450744628906
+          ],
+          [
+            89.52276652516414,
+            178.32218286424813
+          ]
+        ]
+      },
+      "pares_de_secciones": [
+        {
+          "a": "117-azotea-norte",
+          "b": "117-cuerpo-medio",
+          "area_comun_m2": 0.0,
+          "longitud_contacto_m": 7.599999999999994
+        },
+        {
+          "a": "117-azotea-norte",
+          "b": "117-losa-gris",
+          "area_comun_m2": 0.0,
+          "longitud_contacto_m": 0.0
+        },
+        {
+          "a": "117-cuerpo-medio",
+          "b": "117-losa-gris",
+          "area_comun_m2": 0.0,
+          "longitud_contacto_m": 0.0
+        }
+      ]
+    }
+  ],
+  "triangulos_edificios": 3140,
+  "pares_edificios": 1,
+  "distancia_minima_entre_edificios_xz_m": 0.7326692837405977,
+  "area_interseccion_entre_edificios_m2": 0.0,
+  "volumen_comun_entre_edificios_m3": 0,
+  "patio_D3_16": {
+    "area_trazada_m2": 25.62999999999993,
+    "cota_de_sondeo_m": 0.1,
+    "area_del_hueco_en_malla_float32_m2": 25.63001014708425,
+    "area_cubierta_del_hueco_en_malla_float32_m2": 0.0,
+    "area_cubierta_por_edificios_m2": 1.117248703150158e-05,
+    "area_cubierta_por_contexto_m2": 0.0,
+    "area_abierta_al_cielo_m2": 25.6299888275129,
+    "porcentaje_abierto": 99.99995640855626,
+    "centroide_xz": [
+      65.02943165561192,
+      182.1818181818182
+    ],
+    "centroide_abierto": true,
+    "centroide_libre_a_altura_1_5_m": true,
+    "area_de_cajas_de_colision_en_patio_a_1_5_m_m2": 0.8960827850877231
+  },
+  "metodo": {
+    "solape": "Proyección XZ de todos los triángulos de los dos propietarios, con accesorios y salientes. Área de intersección cero implica volumen común cero.",
+    "limite": "Prisma vertical del polígono INEGI de manzana. Si la proyección está contenida, el volumen exterior es cero. Este límite de inventario no deslinda predios.",
+    "banqueta": "Distancia euclidiana horizontal al conjunto de triángulos de banqueta C16 en el mundo, con referencia a la traza de ajuste visual. Distancias digitales, sin verificación de campo.",
+    "patio": "Proyección exhaustiva de las caras por encima del piso del patio, recortadas a y ≥ 0.10 m, e intersección con el hole de la ficha. Incluye contexto del mundo detallado en el recorte. Se repite sobre el contorno convertido a Float32 para controlar la deriva del perímetro al pasar de ficha a malla. Las cajas de navegación se evalúan por separado."
+  },
+  "sha256_mallas": "1ddefdcdae1be45b08bf08453509dd3e3126e3649ed29c2aedbf412007160997"
+}

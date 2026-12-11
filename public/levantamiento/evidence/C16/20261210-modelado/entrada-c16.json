@@ -1,0 +1,38 @@
+{
+  "colisionadores": 20585,
+  "entradas": [
+    {
+      "edificio": "D3-16",
+      "camara": "garmendia",
+      "x": 50.59998719995633,
+      "z": 186.49996014996847,
+      "rumbo": 80,
+      "desplazamientosLateralesM": [
+        1,
+        1
+      ]
+    },
+    {
+      "edificio": "D3-17",
+      "camara": "enrique-quijada",
+      "x": 93.20002559963427,
+      "z": 188.99999650027547,
+      "rumbo": 282,
+      "desplazamientosLateralesM": [
+        1,
+        1
+      ]
+    },
+    {
+      "edificio": null,
+      "camara": "felipe-salido",
+      "x": 71.00003160026631,
+      "z": 169.59994520018284,
+      "rumbo": 186,
+      "desplazamientosLateralesM": [
+        1,
+        1
+      ]
+    }
+  ]
+}

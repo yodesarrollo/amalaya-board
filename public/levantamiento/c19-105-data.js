@@ -19,12 +19,14 @@ export const C19_105={block:'C19',evidence:'C19/20261110-modelado',buildings:[{
  // Aristas en el orden de cada sección tal como está escrita (normalizeSections); las de
  // calle salen de scripts/frentes-calle-lib.mjs (banqueta de C19) y se prueban en pruebas-fabrica.
  sections:[
-  seccion('105-frente',[[19,70.06],[26,68.01],[26,73.47],[19,75.51]],'#403929',[{edge:0,tipo:'muro'}])  // techo medido #403929
+  // Junta técnica de 10 cm al poniente: impide que los extremos extruidos entren en 104.
+  seccion('105-frente',[[19.10,70.031],[26,68.01],[26,73.47],[19.10,75.481]],'#403929',[{edge:0,tipo:'muro'}])  // techo medido #403929
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:1},
  hypothesis:{id:'H105-01',status:'modelado por secciones con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Tramo oriental de la franja de Sufragio Efectivo con cubierta oscura, junto a la entrada del carril de estacionamiento con autos.',
-  estimated:'Altura 4.0 m por tipología, contorno a ±1 m, frente como barda con un acceso (portón), color de muro.',
+  observed:'Tramo oriental de la franja de Sufragio Efectivo con superficie oscura, junto a la entrada del carril de estacionamiento con autos.',
+  estimated:'Un nivel y altura de 4.0 m estimados por tipología, contorno a ±1 m, frente como barda con un acceso (portón), color de muro.',
+  interpretation:'Se modeló cubierta continua sobre la superficie oscura. El tipo y continuidad de la cubierta requieren una toma oblicua o de calle.',
   unchanged:'Planta de inventario (±3 m) conservada como registro; el carril de estacionamiento queda abierto; registro individual.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'105/C2-11: frente de Sufragio Efectivo junto al estacionamiento; aérea + fachada tipológica (sin foto de calle).'}]};

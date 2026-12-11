@@ -42,6 +42,16 @@ assert((await readFile('public/seguimiento-ligero.json')).length<100000,'resumen
 // 949,520 bytes / 317,524 gzip con 49 (C18 costó 25,460 / 11,693 por 21 edificios).
 // Si una cuadra se pasa, se simplifica la cuadra (vanos en caras cortas, secciones); no se sube el techo.
 const {CUADRA_DETAILS}=await import('../public/levantamiento/cuadra-detail-data.js');
+const c19=CUADRA_DETAILS.filter(packet=>packet.block==='C19').flatMap(packet=>packet.buildings);
+assert.equal(c19.length,9);
+for(const {id,hypothesis} of c19){
+ const evidence=small.buildings.find(b=>b.id===id)?.evidence;
+ assert(evidence?.observed&&evidence.estimated,`${id}: fuente y estimación en el índice móvil`);
+ for(const field of ['observed','estimated','interpretation'])assert.equal(evidence[field],hypothesis[field],`${id}: ${field}`);
+}
+for(const id of ['C2-10','C2-11','C2-12','D2-11','D2-12']){
+ assert(small.buildings.find(b=>b.id===id)?.evidence?.interpretation,`${id}: hipótesis de cubierta o equipo`);
+}
 const fabrica=CUADRA_DETAILS.flatMap(k=>k.buildings).filter(b=>b.fabrica).length;
 const techo=Math.min(1350000,Math.max(1000000,846000+3500*fabrica)),techoGzip=Math.min(450000,Math.max(325000,277000+1250*fabrica)),gz=gzipSync(transfer).length;
 assert(transfer.length<techo,`geometría completa ${transfer.length} bajo ${techo} (${fabrica} edificios de fábrica)`);

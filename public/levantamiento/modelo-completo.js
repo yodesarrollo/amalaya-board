@@ -1,3 +1,5 @@
+import {c19WalkLink} from './c19-entradas.js';
+import {c15Entry,c15WalkLink} from './c15-walk.js';
 import {expandFacePages} from './delta-caras-v1.js?v=dc499c443d5d';
 import {createDepthFrame,drawDepthFrame} from './depth-raster.js?v=20261007a';
 import { GROUND_REFERENCE } from './ground-reference-data.js';
@@ -14,12 +16,17 @@ const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].m
 function setDetailedWalk(block,building){
  const c29Building=building==='C3-11'?'C3-11':'C3-10';
  const c29=block==='C29'||(!block&&['C3-10','C3-11'].includes(building));
- const walk=c29?`levantamiento/visor/?cuadra=C29&edificio=${c29Building}&view=street&movement=walk&clean=1&embed=1`:
+ const c09Building=/^D2-(?:0[3-9]|10)$/.test(building);
+ const c16Building=building==='D3-16'||building==='D3-17';
+ const walk=c19WalkLink(block,building)||c15WalkLink(block,building)||
+  (c29?`levantamiento/visor/?cuadra=C29&edificio=${c29Building}&view=street&movement=walk&clean=1&embed=1`:
+  (block==='C09'||c09Building)?'levantamiento/visor/?cuadra=C09&movement=walk&clean=1&embed=1'+(c09Building?'&edificio='+building:''):
+  (block==='C16'||c16Building)?'levantamiento/visor/?cuadra=C16&movement=walk&clean=1&embed=1'+(c16Building?'&edificio='+building:''):
   block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
   block==='C21'?'levantamiento/visor/?cuadra=C21&route=R-002&waypoint=5&view=street&movement=walk&clean=1&heading=180':
   block==='C22'?'levantamiento/visor/?route=R-001&waypoint=12&heading=180&movement=walk&clean=1':
   block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
-  block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null;
+  block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null);
  for(const {link,href,label} of detailedWalkLinks){
   link.href=block==='C23'?link.dataset.c23Walk:walk||href;
   link.textContent=block==='C23'?link.dataset.c23Label:label;
@@ -54,12 +61,25 @@ function makeIdentification(registry,assignments,serials,anchors,addresses) {
   });
  })}));
 }
+const c09Observations={
+ 'D2-03':'95 · La aérea muestra una alberca en el patio. Su contorno se estima con ±1 m.',
+ 'D2-04':'96 · La aérea muestra una cubierta clara en la esquina de Sufragio y Juan Álvarez.',
+ 'D2-05':'97 · La aérea muestra una nave de cubierta blanca hacia Juan Álvarez.',
+ 'D2-06':'98 · El inventario registra un patio junto a Juan Álvarez. La aérea no permite delimitar las partes descubiertas.',
+ 'D2-07':'99 · Se distingue la cubierta blanca hacia Mina. El borde del patio es aproximado.',
+ 'D2-08':'100 · El inventario registra un cuerpo bajo en Mina. El modelo representa su frente como barda con acceso estimado.',
+ 'D2-09':'101 · La cubierta queda al interior de la cuadra. La caminata empieza en Mina y la planta permite localizarla.',
+ 'D2-10':'102 · La aérea muestra piezas sobre la cubierta de Felipe Salido. El uso de cuatro piezas como tinacos y una como calentador solar es una hipótesis.'
+};
 const facadeNotes={
  'A2-05':'28 · Dos fotos de Serdán muestran el acceso tras malla, el antepecho y los faldones. El vídeo de El Colegio de Sonora confirma la junta con la biblioteca. El espaciado de la malla y el ancho de la junta son estimados.',
  'CH-YG-BBVA':'32 · Las fotos de Serdán muestran dos accesos con un paño ciego entre ellos. Hacia Yáñez hay tres peldaños y una rampa azul. Hacia el estacionamiento, una rampa corre junto al muro. Sus cotas y los paños laterales son estimados.'
 };
 function showFacadeNote(id){
- const note=$('facade-note');note.textContent=facadeNotes[id]||'';
+ const note=$('facade-note');
+ const observation=c09Observations[id];
+ const c15=c15Entry(id);
+ note.textContent=observation?observation+' Altura estimada '+(id==='D2-08'?'3.2':'4.0')+' ±0.7 m. '+(id==='D2-09'?'Sin frente de calle documentado.':'Fachada tipológica estimada.'):c15?c15.description:(facadeNotes[id]||'');
  note.hidden=!note.textContent;$('status').hidden=!note.hidden;
 }
 function focusBlock(block){

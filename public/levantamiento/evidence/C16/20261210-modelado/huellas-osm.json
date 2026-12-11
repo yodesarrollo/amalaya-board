@@ -1,0 +1,126 @@
+[
+  {
+    "path": "public/levantamiento/data/osm-context.json",
+    "sha256": "b9b907611f5d458b0398f0db7d2c14a431f0f6d23c5268ee76e26d486f41ccfe",
+    "ways": 41,
+    "sections": [
+      {
+        "section": "D3-16",
+        "overlaps": [],
+        "nearestDistanceM": 186.66276,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-azotea-norte",
+        "overlaps": [],
+        "nearestDistanceM": 191.50225,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-cuerpo-medio",
+        "overlaps": [],
+        "nearestDistanceM": 197.07966,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-losa-gris",
+        "overlaps": [],
+        "nearestDistanceM": 204.46892,
+        "nearestWay": 664499024
+      }
+    ]
+  },
+  {
+    "path": "public/levantamiento/data/osm-plaza-hidalgo.json",
+    "sha256": "a38c4d09a4cf3a01f5a5e30f3632791e287f5bd760ad4a969430bc95ba16568c",
+    "ways": 14,
+    "sections": [
+      {
+        "section": "D3-16",
+        "overlaps": [],
+        "nearestDistanceM": 186.66276,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-azotea-norte",
+        "overlaps": [],
+        "nearestDistanceM": 191.50225,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-cuerpo-medio",
+        "overlaps": [],
+        "nearestDistanceM": 197.07966,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-losa-gris",
+        "overlaps": [],
+        "nearestDistanceM": 204.46892,
+        "nearestWay": 664499024
+      }
+    ]
+  },
+  {
+    "path": "public/levantamiento/visor/data/osm-context.json",
+    "sha256": "b9b907611f5d458b0398f0db7d2c14a431f0f6d23c5268ee76e26d486f41ccfe",
+    "ways": 41,
+    "sections": [
+      {
+        "section": "D3-16",
+        "overlaps": [],
+        "nearestDistanceM": 186.66276,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-azotea-norte",
+        "overlaps": [],
+        "nearestDistanceM": 191.50225,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-cuerpo-medio",
+        "overlaps": [],
+        "nearestDistanceM": 197.07966,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-losa-gris",
+        "overlaps": [],
+        "nearestDistanceM": 204.46892,
+        "nearestWay": 664499024
+      }
+    ]
+  },
+  {
+    "path": "public/levantamiento/visor/data/osm-plaza-hidalgo.json",
+    "sha256": "a38c4d09a4cf3a01f5a5e30f3632791e287f5bd760ad4a969430bc95ba16568c",
+    "ways": 14,
+    "sections": [
+      {
+        "section": "D3-16",
+        "overlaps": [],
+        "nearestDistanceM": 186.66276,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-azotea-norte",
+        "overlaps": [],
+        "nearestDistanceM": 191.50225,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-cuerpo-medio",
+        "overlaps": [],
+        "nearestDistanceM": 197.07966,
+        "nearestWay": 664499024
+      },
+      {
+        "section": "117-losa-gris",
+        "overlaps": [],
+        "nearestDistanceM": 204.46892,
+        "nearestWay": 664499024
+      }
+    ]
+  }
+]

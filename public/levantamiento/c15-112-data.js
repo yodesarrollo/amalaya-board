@@ -29,7 +29,7 @@ export const C15_112={block:'C15',evidence:'C15/20261110-modelado',buildings:[{
   // cuerpo sur al paño de la banqueta; el muro diagonal la separa de la cubierta rosada.
   seccion('112-blanco',[[7.9,177.5],[12.5,177.5],[12.5,178.3],[14.9,178.3],[14.9,180.2],[16.5,184.2],[18.2,188.9],[5.9,188.9],[5.9,184.2],[7.9,184.2]],blanco,
    [{edge:0,tipo:'casa',sinPuerta:true},{edge:2,tipo:'casa',sinPuerta:true},{edge:7,tipo:'casa',sinPuerta:true},{edge:9,tipo:'casa',puertas:['centro']}]),
-  // Cubierta rosada (mediana #d4b8aa) con un tinaco en su esquina noreste.
+  // Cubierta rosada (mediana #d4b8aa) con una marca de equipo en su esquina noreste.
   seccion('112-rojo',[[14.9,178.3],[21.0,178.3],[21.0,184.1],[16.5,184.2],[14.9,180.2]],'#d4b8aa',
    [{edge:0,tipo:'casa',puertas:['centro']}],
    [tinaco(20.2,179.3)]),
@@ -39,8 +39,9 @@ export const C15_112={block:'C15',evidence:'C15/20261110-modelado',buildings:[{
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:4},
  hypothesis:{id:'H112-01',status:'modelado por secciones con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Esquina Felipe Salido–Juan Álvarez: azotea blanca en L (cuerpo norte retirado unos 2 m de Juan Álvarez, cuerpo sur al paño), cubierta rosada al oriente separada por un muro diagonal, cubierta clara al sureste, anexo crema y un tinaco; jardín arbolado al sur; colores de techo medidos en la aérea.',
+  observed:'Esquina Felipe Salido–Juan Álvarez: azotea blanca en L (cuerpo norte retirado unos 2 m de Juan Álvarez, cuerpo sur al paño), cubierta rosada al oriente separada por un muro diagonal, cubierta clara al sureste, anexo crema y una marca oscura sobre la cubierta rosada; jardín arbolado al sur; colores de techo medidos en la aérea.',
   estimated:'Alturas de 4.0 m por tipología en las cuatro secciones, contornos a ±1 m, pertenencia de la cubierta rosada, la clara y el anexo crema al registro D2-21 por contigüidad con su planta de inventario, vanos por tipología casa de un nivel y color de muro.',
+  inferred:'La pieza oscura se representa como tinaco. Su función carece de confirmación en foto de detalle.',
   unchanged:'Planta de inventario conservada como registro; registro individual de D2-21; vecinos sin cambio.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'112/D2-21: esquina Felipe Salido–Juan Álvarez en cuatro cuerpos; aérea + fachada tipológica (sin foto de calle).'}]};

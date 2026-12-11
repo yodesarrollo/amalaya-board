@@ -1,0 +1,51 @@
+{
+  "binario_sha256": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+  "unidades": {
+    "D3-16": {
+      "triangulos": 223,
+      "categorias": {
+        "LOD · muro": 30,
+        "LOD · vano": 18,
+        "Paramento · muro y cubierta agrupados": 135,
+        "Cuadra · detalle agrupado": 40
+      }
+    },
+    "D3-17": {
+      "triangulos": 240,
+      "categorias": {
+        "LOD · muro": 36,
+        "LOD · vano": 10,
+        "Paramento · muro y cubierta agrupados": 170,
+        "Cuadra · detalle agrupado": 24
+      }
+    }
+  },
+  "total_triangulos_edificios_C16_en_ligero": 463,
+  "patio_actual": {
+    "sha256": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+    "caras_leidas_mundo": 57657,
+    "cota_m": 1,
+    "patio_declarado": {
+      "area_m2": 25.62999999999993,
+      "sobrepuesta_m2": 0.0,
+      "a_cielo_abierto_m2": 25.62999999999993,
+      "sobrepuesta_por_elemento_m2": {}
+    },
+    "interior_desde_0_30m": {
+      "area_m2": 19.12260526005734,
+      "sobrepuesta_m2": 0.0,
+      "a_cielo_abierto_m2": 19.12260526005734,
+      "sobrepuesta_por_elemento_m2": {}
+    }
+  },
+  "detalle_equivalente_a_recorrido_fusionado": {
+    "triangulos_con_propietario": 3140,
+    "ausentes_en_recorrido": 0,
+    "metodo": "Multiconjunto de triángulos, posición Float32 mundial y color del material."
+  },
+  "tamano_bytes": 1153620,
+  "techo_exclusivo_bytes": 1154000,
+  "gzip_bytes": 386543,
+  "techo_exclusivo_gzip_bytes": 387000,
+  "maximo_crecimiento_gzip_admisible_bytes": 456
+}

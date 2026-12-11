@@ -1,0 +1,57 @@
+{
+  "revisionVisorJS": "fc614aef10228e47f40b3d35ea895ef054e95b0ab321fcdfaf847da5ca3bbc59",
+  "fichasMovilesVerificadas": [
+    "D3-16",
+    "D3-17"
+  ],
+  "viewportCSS": [
+    440,
+    956
+  ],
+  "sha256BinarioLigeroServido": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+  "camarasContrastadas": [
+    {
+      "edificio": "D3-16",
+      "camara": "garmendia",
+      "x": 50.59998719995633,
+      "z": 186.49996014996847,
+      "rumbo": 80,
+      "desplazamientosLateralesM": [
+        1,
+        1
+      ]
+    },
+    {
+      "edificio": "D3-17",
+      "camara": "enrique-quijada",
+      "x": 93.20002559963427,
+      "z": 188.99999650027547,
+      "rumbo": 282,
+      "desplazamientosLateralesM": [
+        1,
+        1
+      ]
+    },
+    {
+      "edificio": null,
+      "camara": "felipe-salido",
+      "x": 71.00003160026631,
+      "z": 169.59994520018284,
+      "rumbo": 186,
+      "desplazamientosLateralesM": [
+        1,
+        1
+      ]
+    }
+  ],
+  "colisionadoresConsulta": 20585,
+  "waysPorArchivo": {
+    "public/levantamiento/data/osm-context.json": 41,
+    "public/levantamiento/data/osm-plaza-hidalgo.json": 14,
+    "public/levantamiento/visor/data/osm-context.json": 41,
+    "public/levantamiento/visor/data/osm-plaza-hidalgo.json": 14
+  },
+  "minimoOSMmetros": 186.66276,
+  "solapesOSM": 0,
+  "notas": "Cámaras virtuales de noviembre, sin atribución de foto de calle. Para las incidencias de render en Chromium véase incidencias/diagnostico.json."
+}

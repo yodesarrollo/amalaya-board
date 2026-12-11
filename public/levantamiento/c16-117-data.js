@@ -6,8 +6,8 @@
 //
 // La planta de inventario de D3-17 (±3 m, un contorno de diez vértices) cubría árboles al
 // poniente (mediana #606850) y una copa oscura al sureste (#242f26). La aérea muestra tres
-// cuerpos: azotea blanca con tres tinacos en la esquina Felipe Salido–Enrique Quijada, un
-// cuerpo beige con dos tinacos al sur y una losa gris al suroeste. Cada cuerpo es una sección
+// cuerpos: azotea blanca con tres objetos de azotea en la esquina Felipe Salido–Enrique Quijada, un
+// cuerpo beige con dos objetos al sur y una losa gris al suroeste. Cada cuerpo es una sección
 // propia (etapa 07, sólidos y vacíos); árboles y patios quedan abiertos. La planta de
 // inventario se conserva como registro. Trazo a ±1 m sobre la aérea (cuadrícula de 1 m).
 // Alturas: tipológicas, 4.0 m en todas las secciones (el inventario no registra cuerpo bajo;
@@ -36,8 +36,9 @@ export const C16_117={block:'C16',evidence:'C16/20261110-modelado',buildings:[{
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:3},
  hypothesis:{id:'H117-01',status:'modelado por secciones con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Tres cuerpos: azotea blanca en L en la esquina Felipe Salido–Enrique Quijada con tres tinacos, cuerpo beige al sur con dos tinacos y losa gris al suroeste; árboles al poniente y copa oscura al sureste que la planta de inventario cubría; colores de techo medidos en la aérea.',
+  observed:'Tres cuerpos: azotea blanca en L en la esquina Felipe Salido–Enrique Quijada con tres objetos oscuros, cuerpo beige al sur con otros dos y losa gris al suroeste; árboles al poniente y copa oscura al sureste que la planta de inventario cubría; colores de techo medidos en la aérea.',
   estimated:'Alturas de 4.0 m por tipología en las tres secciones, contornos a ±1 m, vanos por tipología casa de un nivel en Enrique Quijada y en la cara norte, color de muro; la losa gris se lee como cubierta, como en el inventario.',
+  inferred:'Los cinco objetos de cubierta se representan como tinacos. La aérea permite ubicarlos, pero su función requiere una toma cercana.',
   unchanged:'Planta de inventario conservada como registro; registro individual de D3-17; vecinos sin cambio.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'117/D3-17: tres cuerpos de un nivel entre árboles; aérea + fachada tipológica (sin foto de calle).'}]};

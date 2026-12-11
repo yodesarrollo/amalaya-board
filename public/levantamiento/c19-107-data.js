@@ -5,7 +5,7 @@
 // ajuste-visual/C19.jpg). No hay foto de calle de C19 en el repositorio.
 //
 // Visto en la aérea: sobre Juan Álvarez, cuerpo blanco continuo desde la esquina (franja
-// angosta al frente), un bloque blanco detrás y una cubierta gris con franjas al sur; un tinaco
+// angosta al frente), un bloque blanco detrás y una cubierta gris con franjas al sur; un punto oscuro
 // en la franja del frente. La planta de inventario (±3 m) empezaba 7 m al sur de la esquina y
 // dejaba sobre la calle un hueco que la aérea muestra techado: tres secciones trazadas a ±1 m;
 // el patio oscuro del norte y el jardín arbolado al oriente quedan abiertos.
@@ -27,8 +27,9 @@ export const C19_107={block:'C19',evidence:'C19/20261110-modelado',buildings:[{
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:3},
  hypothesis:{id:'H107-01',status:'modelado por secciones con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Frente continuo de un nivel sobre Juan Álvarez desde la esquina, bloque blanco detrás y cubierta gris con franjas al sur; un tinaco en la franja del frente; patio oscuro al norte y jardín arbolado al oriente.',
-  estimated:'Altura 4.0 m por tipología, contornos a ±1 m, vanos por tipología casa de un nivel sobre Juan Álvarez, color de muro.',
+  observed:'Franja clara sobre Juan Álvarez, con un punto oscuro; cuerpo blanco detrás y cubierta gris con franjas al sur. Se distinguen un patio oscuro al norte y arbolado al oriente.',
+  estimated:'Un nivel y altura de 4.0 m estimados por tipología, contornos a ±1 m, vanos por tipología casa de un nivel sobre Juan Álvarez, color de muro.',
+  interpretation:'Un punto oscuro se representa como tinaco. Su función y dimensiones requieren una toma cercana.',
   unchanged:'Planta de inventario (±3 m) conservada como registro; registro individual; vecinos sin cambio.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'107/D2-11: frente de Juan Álvarez al sur de la esquina; aérea + fachada tipológica (sin foto de calle).'}]};
