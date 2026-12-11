@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "contrato": "portal-contenido-v1",
   "descripcion": "Esquema estricto de contenido editorial autorizable del portal principal de Amalaya (Frente M10 · M10-01). Sólo admite texto plano sin marcado HTML y URLs internas o de despliegue oficial bajo lista blanca. Sujeto a aprobación de Dirección en PM10-01 antes de implementarse en código productivo.",
-  "estadoAprobacion": "propuesta_ola1_pendiente_PM10-01",
+  "estadoAprobacion": "aprobado_PM10-01_opcion_A",
   "politicaSeguridad": {
     "renderizado": "Solo nodos de texto React ({campo}). Prohibido dangerouslySetInnerHTML, innerHTML, document.write, eval y markdown interpretado como HTML.",
     "caracteresProhibidos": "Rechazar caracteres de control ASCII (\\u0000-\\u0008, \\u000B, \\u000C, \\u000E-\\u001F, \\u007F) y secuencias de salto de ruta '..' en URLs.",
@@ -122,7 +122,7 @@
       "maxLength": 40,
       "obligatorio": true,
       "patronUrlSiAplica": null,
-      "valorPorDefecto": "20 octubre 2026",
+      "valorPorDefecto": "11 diciembre 2026",
       "componenteDestino": "src/componentes/SistemaPortal.jsx:14 (.portal-review-date strong)"
     },
     "sistema_nota_alcance": {
@@ -410,7 +410,7 @@
     "sistema_cabecera_eyebrow": "El tablero, visto desde la raíz",
     "sistema_cabecera_titulo": "Así se conecta Amalaya.",
     "sistema_cabecera_descripcion": "Diez áreas, una misma visión. Selecciona una para entender su función, sus dependencias y el trabajo que sigue.",
-    "sistema_fecha_revision": "20 octubre 2026",
+    "sistema_fecha_revision": "11 diciembre 2026",
     "sistema_nota_alcance": "El color evalúa la herramienta, no la aprobación del proyecto. Verde: base funcional. Naranja: trabajo por completar. Rojo: conexión pendiente. La información de cada área se evalúa por separado; no se han auditado aquí los datos privados ni se asigna un porcentaje global.",
     "recorrido_kicker": "HERMOSILLO, SONORA · DISTRITO CULTURAL Y MUSICAL",
     "recorrido_titulo": "Aquí empieza Amalaya.",

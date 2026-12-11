@@ -1,18 +1,37 @@
 import {VERSION_CAMINATA} from '../caminata-version.js'
 import {usarEstadoCaminata} from '../usarEstadoCaminata.js'
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Share2, LocateFixed, Map, PersonStanding, Scan, X, Compass } from 'lucide-react'
 import { rumboRuta, mensajeRecorrido, urlPanorama, PLAN } from '../recorrido-state'
 import '../recorrido.css'
 import { VERSION_LEVANTAMIENTO } from '../levantamiento-version'
+import {
+  PortalProviderActivoContext,
+  cargarContenidoPortalPublico,
+  usarContenidoPortal,
+} from '../portal-contenido-cliente.js'
 const BASE = import.meta.env.BASE_URL
 const HOME = [-110.9542, 29.07615]
 const INITIAL = new URLSearchParams(location.search)
 
 const EMPTY_SPACES = []
 export default function RecorridoPortal({ board = false, espacios = EMPTY_SPACES, onAbrirEspacio, espacioAbierto }) {
+  const { contenido: contenidoContexto } = usarContenidoPortal()
+  const providerActivo = useContext(PortalProviderActivoContext)
+  const [contenidoPublico, setContenidoPublico] = useState(null)
+  const contenido = contenidoPublico || contenidoContexto
+  useEffect(() => {
+    if (board || providerActivo) return
+    const abort = new AbortController()
+    cargarContenidoPortalPublico({ signal: abort.signal }).then((res) => {
+      if (!abort.signal.aborted && res.ok && res.contenido) {
+        setContenidoPublico(res.contenido)
+      }
+    })
+    return () => abort.abort()
+  }, [board, providerActivo])
   const [routes, setRoutes] = useState([]), [observations, setObservations] = useState([])
   const [routeId, setRouteId] = useState(INITIAL.get('ruta') || 'R-001'), [index, setIndex] = useState(4)
   const [observationId, setObservationId] = useState('')
@@ -176,7 +195,7 @@ export default function RecorridoPortal({ board = false, espacios = EMPTY_SPACES
   const step=d=>{setObservationId('');setIndex(i=>Math.max(0,Math.min((route?.puntos.length||1)-1,i+d)))}
   const streetUrl = point ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${point.lat},${point.lng}&heading=${heading}&pitch=0&fov=80` : ''
   return <section className={`tour ${board?'tour-board':''}`} ref={root} aria-label="Recorrido Amalaya">
-    {!board && <header className="tour-heading"><div><p className="tour-kicker">HERMOSILLO, SONORA · DISTRITO CULTURAL Y MUSICAL</p><h1>Aquí empieza <em>Amalaya.</em></h1><p>La memoria del centro. El pulso de lo que viene. Recorre sus calles y descubre el proyecto desde el mismo lugar.</p></div><button className="tour-outline" onClick={()=>setPlan(true)}>Propuesta y próximos pasos <ArrowUpRight size={16}/></button></header>}
+    {!board && <header className="tour-heading"><div><p className="tour-kicker">{contenido.recorrido_kicker}</p><h1>{contenido.recorrido_titulo}</h1><p>{contenido.recorrido_subtitulo}</p></div><button className="tour-outline" onClick={()=>setPlan(true)}>Propuesta y próximos pasos <ArrowUpRight size={16}/></button></header>}
     {!board && <div className="tour-intro"><span><b>04</b> recorridos conectados</span><span><b>37</b> puntos del recorrido 360</span><span><b>3D + 360°</b> una misma ubicación</span><button onClick={share}><Share2 size={15}/> Compartir vista</button></div>}
     {board && <div className="tour-workspace"><label className="tour-space-search">Buscar un espacio<input value={spaceSearch} onChange={e=>setSpaceSearch(e.target.value)} placeholder="Nombre del espacio…"/></label><div className="tour-space-results" aria-label="Espacios del tablero">{espacios.filter(s=>s.nombre.toLocaleLowerCase('es').includes(spaceSearch.toLocaleLowerCase('es'))).map(s=><button key={s.id} aria-pressed={s.id===espacioAbierto} onClick={()=>onAbrirEspacio?.(s.id)}>{s.nombre}</button>)}{espacios.length===0 && <p>No hay espacios disponibles para esta sesión.</p>}</div><div className="tour-layer-toggles"><label><input type="checkbox" checked={showSpaces} onChange={e=>setShowSpaces(e.target.checked)}/>Espacios</label><label><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/>Puntos de recorrido</label><button className="tour-outline" onClick={share}>Compartir recorrido público <Share2 size={14}/></button></div></div>}
     <div className="tour-toolbar">
@@ -208,7 +227,7 @@ export default function RecorridoPortal({ board = false, espacios = EMPTY_SPACES
       <label>OBSERVACIONES<select value={observationId} onChange={e=>setObservationId(e.target.value)}><option value="">Ver desde el recorrido</option>{observations.map(p=><option value={p.id} key={p.id}>{p.id} · {p.name}</option>)}</select></label>
     </div>
     <footer className="tour-footer" hidden={lightView}><span>{point?`${point.lat.toFixed(7)}, ${point.lng.toFixed(7)} · ${heading.toFixed(1)}°`:'WGS84'} · © OpenStreetMap</span><span>{mode==='map'?'Rueda: zoom · arrastra: desplazar · botón derecho: girar':mode==='walk'?'Arrastra para mirar en móvil · controles para caminar · WASD en computadora':'Arrastra para mirar · flechas para avanzar'}</span></footer>
-    {!board && <div className="tour-story"><div><p className="tour-kicker">DEL TERRITORIO A LA EXPERIENCIA</p><h2>Un lugar para encontrarse.<br/><em>Una nueva forma de recorrerlo.</em></h2></div><div><p>Empieza desde arriba. Elige una calle, baja al nivel de la banqueta y abre su registro 360. Cambia entre Actual y Amalaya para revisar la propuesta conservando el punto seleccionado.</p><p className="tour-note">Hoy puedes explorar el levantamiento y un ensayo de sombra en Plaza Hidalgo. Las fachadas son provisionales y la transformación completa se incorporará con el proyecto aprobado.</p><button className="tour-outline" onClick={()=>setPlan(true)}>Conocer el plan de evolución <ArrowUpRight size={16}/></button></div></div>}
+    {!board && <div className="tour-story"><div><p className="tour-kicker">DEL TERRITORIO A LA EXPERIENCIA</p><h2>Un lugar para encontrarse.<br/><em>Una nueva forma de recorrerlo.</em></h2></div><div><p>Empieza desde arriba. Elige una calle, baja al nivel de la banqueta y abre su registro 360. Cambia entre Actual y Amalaya para revisar la propuesta conservando el punto seleccionado.</p><p className="tour-note">{contenido.recorrido_nota_alcance}</p><button className="tour-outline" onClick={()=>setPlan(true)}>Conocer el plan de evolución <ArrowUpRight size={16}/></button></div></div>}
     {plan && <div className="tour-modal" role="dialog" aria-modal="true" aria-label="Propuesta del recorrido"><div><button className="tour-square tour-close" aria-label="Cerrar propuesta" onClick={()=>setPlan(false)} autoFocus><X/></button><p className="tour-kicker">UNA VENTANA AL FUTURO DEL CENTRO</p><h2>Caminar Amalaya<br/><em>antes de construirlo.</em></h2><p>Entrar al territorio, acercarse a una calle y alternar su estado actual con el proyecto. Los mismos puntos conectan la experiencia 3D con el registro 360.</p><div className="tour-plan">{PLAN.map(([n,t,d])=><article key={n}><span>{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div><p className="tour-note">Esta revisión conecta el levantamiento existente y los 37 puntos de ruta. Las 128 observaciones conservan sus coordenadas; no se les asignan panoramas por proximidad. La versión Amalaya es un ensayo de sombra y estancia, pendiente de diseño aprobado.</p><button className="tour-outline" onClick={()=>setPlan(false)}>Volver al territorio</button></div></div>}
   </section>
 }

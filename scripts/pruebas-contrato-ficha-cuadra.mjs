@@ -155,6 +155,10 @@ assert.equal(
 )
 assert.equal(resolverVinculo3DEspacio({ id: 'E-099', nombre: 'Cuadra 10' }, catalogo), null)
 assert.equal(resolverVinculo3DEspacio({ id: 'E-099', cuadra: 'C99', edificio_id: 'NO-EXISTE' }, catalogo), null)
+// Regresiones PR #170: no confundir prefijo de edificio/lote ("Cuadra C1-01") ni ID numérico desnudo ("10") con cuadra
+assert.equal(resolverVinculo3DEspacio({ id: 'E-099', nombre: 'Cuadra C1-01', notas: 'Cuadra C1-01' }, catalogo), null)
+assert.equal(resolverVinculo3DEspacio({ id: '10', nombre: 'Lote diez' }, catalogo), null)
+assert.equal(resolverVinculo3DEspacio({ id: 10, nombre: 'Lote diez' }, catalogo), null)
 
 // Contradicción explícita en catálogo: conserva cuadra válida y no empareja edificio de otra cuadra
 const contradiccion = resolverVinculo3DEspacio({ id: 'E-401', cuadra_id: 'C25', edificio_id: 'D1-08' }, catalogo)

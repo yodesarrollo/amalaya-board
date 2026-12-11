@@ -14,9 +14,10 @@ export const datos={
   {id:'U-001',nombre:'Alejandro Puebla',correo:'admin@ejemplo.mx',rol:'admin',codigo_enmascarado:'••••SIM1',activo:'si',tiene_liga:'si',ultimo_acceso:'2026-09-24T15:10:00Z'},
   {id:'U-002',nombre:'Luis Puebla',correo:'luis@ejemplo.mx',rol:'editor',codigo_enmascarado:'••••SIM2',activo:'si',tiene_liga:'no',ultimo_acceso:'2026-09-20T18:30:00Z'},
   {id:'U-004',nombre:'Máster de prueba',correo:'master@ejemplo.mx',rol:'master',codigo_enmascarado:'••••SIM4',activo:'si',tiene_liga:'no'},
-  {id:'U-003',nombre:'Inversionista de prueba',correo:'',rol:'inversionista',codigo_enmascarado:'••••SIM3',activo:'si',tiene_liga:'no'}],
+  {id:'U-003',nombre:'Inversionista de prueba',correo:'',rol:'inversionista',codigo_enmascarado:'••••SIM3',activo:'si',tiene_liga:'no'},
+  {id:'U-005',nombre:'Visor de prueba',correo:'visor@ejemplo.mx',rol:'visor',codigo_enmascarado:'••••SIM5',activo:'si',tiene_liga:'no'}],
  Espacios:[
-  E('E-001','Foro Amalaya','venue','proyecto',2500,44,40,16,14,'Foro de 1,428 personas de pie / 952 en butacas.'),
+  {...E('E-001','Foro Amalaya','venue','proyecto',2500,44,40,16,14,'Foro de 1,428 personas de pie / 952 en butacas.'),cuadra_id:'C10'},
   {...E('E-002','Área comercial','comercial','idea',2000,62,30,14,12,'Comercio al aire libre, 3-4 pisos.'),zona:'libre'},
   E('E-003','Uso mixto','mixto','idea',2500,26,34,14,12,'Vivienda, oficinas y estudios.'),
   E('E-004','Estacionamiento 1','estacionamiento','negociacion',3000,30,62,14,12,'4 niveles, 300 cajones.'),

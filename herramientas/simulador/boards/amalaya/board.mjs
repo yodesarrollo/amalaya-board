@@ -1,19 +1,53 @@
 // Amalaya (repo yodesarrollo/amalaya-board). El Apps Script real está en
 // apps-script/Code.gs de ese repo; esto imita sus acciones con datos inventados.
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { datos } from './datos.mjs'
 import { renderPrueba } from '../../mosaicos.mjs'
 
 export const base = '/amalaya-board/'
 
 // Credenciales que acepta el servidor falso. SIMULADOR entra como admin;
-// EDITOR1 como editor (para ver lo que un editor NO ve, como el ⚙️).
+// MASTER1 como master; EDITOR1 como editor; VISOR1 como visor; INVERSOR1 como inversionista.
 export const CODIGO = 'SIMULADOR'
 const QUIENES = {
   SIMULADOR: { id: 'U-001', rol: 'admin', nombre: 'Alejandro Puebla' },
-  EDITOR1: { rol: 'editor', nombre: 'Luis Puebla' },
-  INVERSOR1: { rol: 'inversionista', nombre: 'Inversionista de prueba' },
+  EDITOR1: { id: 'U-002', rol: 'editor', nombre: 'Luis Puebla' },
+  INVERSOR1: { id: 'U-003', rol: 'inversionista', nombre: 'Inversionista de prueba' },
+  MASTER1: { id: 'U-004', rol: 'master', nombre: 'Máster de prueba' },
+  VISOR1: { id: 'U-005', rol: 'visor', nombre: 'Visor de prueba' },
 }
 const TABS_INVERSIONISTA = ['Config', 'Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas']
+const TABS_OPERATIVAS = ['Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas', 'Tareas', 'Metas', 'Objetivos', 'Conocimientos', 'Archivos']
+const PESTANAS_POR_ROL = {
+  admin: ['Config', 'Usuarios', ...TABS_OPERATIVAS, 'Historial', 'Versiones'],
+  master: ['Config', ...TABS_OPERATIVAS, 'Historial', 'Versiones'],
+  editor: ['Config', ...TABS_OPERATIVAS, 'Historial'],
+  visor: ['Config', ...TABS_OPERATIVAS, 'Historial'],
+  inversionista: [...TABS_INVERSIONISTA],
+}
+const ESCRITURA_POR_ROL = {
+  admin: ['Config', 'Usuarios', ...TABS_OPERATIVAS],
+  master: [...TABS_OPERATIVAS],
+  editor: [...TABS_OPERATIVAS],
+  visor: [],
+  inversionista: [],
+}
+const TABS_VALIDAS = new Set([
+  'Config', 'Usuarios', ...TABS_OPERATIVAS, 'Historial', 'Versiones', 'Chinches', 'Portal_Revisiones',
+])
+const CAMPOS_SECRETOS = new Set(['codigo_acceso', 'liga_token'])
+
+const ESQUEMA_PORTAL = JSON.parse(
+  readFileSync(new URL('../../../../docs/ESQUEMA-PORTAL-CONTENIDO-V1.json', import.meta.url), 'utf8')
+)
+const MAX_PORTAL_BYTES = 16384
+const CTRL_PROHIBIDOS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/
+const HTML_ETIQUETA = /<\s*\/?\s*[a-z!?]/i
+const PATRON_URL_PERMITIDA = new RegExp(ESQUEMA_PORTAL.politicaSeguridad.patronUrlPermitida)
+const PATRON_IMAGEN_PERMITIDA = new RegExp(ESQUEMA_PORTAL.politicaSeguridad.patronImagenPermitida)
+const ESQUEMAS_URL_PROHIBIDOS = ESQUEMA_PORTAL.politicaSeguridad.esquemasUrlProhibidos || []
+
 let caidaRed = false
 let escriturasPos = 0 // UX-02: cuántas veces se escribió una posición // UX-01: simula que el guardado no llega
 const congeladas = [] // [{fila, foto}] — lo que el servidor real guarda en Drive/Reportes
@@ -30,16 +64,35 @@ const TOKEN_GOOGLE = 'SIM-GOOGLE-ID-TOKEN-0123456789'
 // Google Identity Services falso (se sirve en lugar de accounts.google.com).
 export const locales = [[/accounts\.google\.com\/gsi\/client/, new URL('./gsi-falso.js', import.meta.url).pathname]]
 
-const db = structuredClone(datos)
-// Historial vacío al arrancar; lo llena el servidor falso como el real.
-db.Historial = []
-db.Versiones = []
-db.Metas = []
-db.Chinches = []
-db.Objetivos = []
 // Un render 360 de prueba en el primer punto del recorrido.
 export const PUNTO_CON_RENDER = 'G5UapkZfu_gIeRoydqjPBw'
-db.Archivos.push({ id: 'A-900', espacio_id: PUNTO_CON_RENDER, tipo: 'render360', nombre: 'render-prueba.png', file_id: 'SIM-RENDER', privado: 'si', fecha: '2026-09-24' })
+
+function crearDbInicial() {
+  const estado = structuredClone(datos)
+  // Historial vacío al arrancar; lo llena el servidor falso como el real.
+  estado.Historial = []
+  estado.Versiones = []
+  estado.Metas = []
+  estado.Chinches = []
+  estado.Objetivos = []
+  estado.Portal_Revisiones = []
+  estado.Archivos.push({ id: 'A-900', espacio_id: PUNTO_CON_RENDER, tipo: 'render360', nombre: 'render-prueba.png', file_id: 'SIM-RENDER', privado: 'si', fecha: '2026-09-24' })
+  return estado
+}
+
+let db = crearDbInicial()
+let v = 1
+let portalSeq = 0
+
+export function resetSimulador() {
+  db = crearDbInicial()
+  congeladas.length = 0
+  caidaRed = false
+  escriturasPos = 0
+  v = 1
+  portalSeq = 0
+}
+
 // Antifallos (espejo de vetoUsuarios en Code.gs). La maestra del simulador
 // vive «fuera del Sheet», como la Propiedad CUENTAS_MAESTRAS del real.
 const MAESTRAS = ['admin@ejemplo.mx']
@@ -57,81 +110,521 @@ function vetoUsuarios(quien, key, patch, borrando) {
   if (adminActivo(fila) && (apaga || degrada) && !db.Usuarios.some((u) => u.id !== key && adminActivo(u))) return 'Es el último admin activo.'
   return null
 }
-const anotar = (quien, tab, llave, campo, antes, despues) =>
-  db.Historial.push({ fecha: new Date().toISOString(), usuario: quien.nombre, tab, llave, campo, antes: String(antes ?? ''), despues: String(despues ?? '') })
-let v = 1
+
+const enmascarar = (codigo) => {
+  const s = String(codigo || '')
+  return s.length <= 4 ? '••••' : '••••' + s.slice(-4)
+}
+const redactarValorHistorial = (campo, val) => {
+  if (CAMPOS_SECRETOS.has(campo)) return val ? '••••' : ''
+  return String(val ?? '')
+}
+const redactarResumenFila = (obj) => {
+  const copia = {}
+  for (const [k, val] of Object.entries(obj || {})) {
+    copia[k] = CAMPOS_SECRETOS.has(k) ? (val ? '••••' : '') : val
+  }
+  return JSON.stringify(copia)
+}
+const anotar = (quien, tab, llave, campo, antesVal, despuesVal) =>
+  db.Historial.push({
+    fecha: new Date().toISOString(),
+    usuario: quien.nombre,
+    tab,
+    llave,
+    campo,
+    antes: redactarValorHistorial(campo, antesVal),
+    despues: redactarValorHistorial(campo, despuesVal),
+  })
+
 const prefijo = { Espacios: 'E-', Factores: 'F-', Finanzas_Lineas: 'L-', Rutas: 'R-', Paradas: 'P-', Tareas: 'T-', Conocimientos: 'C-', Archivos: 'A-', Escenarios: 'ESC-', Usuarios: 'U-', Metas: 'M-', Objetivos: 'O-' }
 const llave = (fila) => fila.id ?? fila.clave
+function siguienteId(tab) {
+  const p = prefijo[tab] || ''
+  let max = 0
+  for (const r of db[tab] || []) {
+    const m = String(llave(r) || '').match(/(\d+)\s*$/)
+    if (m) max = Math.max(max, parseInt(m[1], 10))
+  }
+  return p + String(max + 1).padStart(3, '0')
+}
 
-export function servidor(accion, b) {
+function validarEscritura(quien, tab) {
+  if (!tab || !TABS_VALIDAS.has(tab)) return { ok: false, error: 'Pestaña inválida.' }
+  const permitidas = ESCRITURA_POR_ROL[quien.rol] || []
+  if (!permitidas.includes(tab)) return { ok: false, error: `Tu rol no puede escribir en ${tab}.` }
+  return null
+}
+
+function esObjetoPlano(val) {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val)
+}
+
+function validarTextoPlano(val, maxLength, etiqueta, obligatorio) {
+  if (typeof val !== 'string') return `${etiqueta} debe ser texto plano.`
+  if (CTRL_PROHIBIDOS.test(val)) return `${etiqueta} contiene caracteres de control prohibidos.`
+  if (HTML_ETIQUETA.test(val)) return `${etiqueta} no puede contener marcado HTML.`
+  if (obligatorio && !val.trim()) return `${etiqueta} es obligatorio.`
+  if (val.length > maxLength) return `${etiqueta} excede el máximo de ${maxLength} caracteres.`
+  return null
+}
+
+function validarUrlPortal(val, esImagen, maxLength, etiqueta, obligatorio) {
+  if (typeof val !== 'string') return `${etiqueta} debe ser una URL de texto.`
+  if (CTRL_PROHIBIDOS.test(val)) return `${etiqueta} contiene caracteres de control prohibidos.`
+  if (!val.trim()) {
+    return obligatorio ? `${etiqueta} es obligatorio.` : null
+  }
+  if (val.length > maxLength) return `${etiqueta} excede el máximo de ${maxLength} caracteres.`
+  if (val.includes('..')) return `${etiqueta} contiene saltos de ruta prohibidos.`
+  const lower = val.trim().toLowerCase()
+  if (ESQUEMAS_URL_PROHIBIDOS.some((s) => lower.startsWith(s))) {
+    return `${etiqueta} usa un esquema de URL prohibido.`
+  }
+  const patron = esImagen ? PATRON_IMAGEN_PERMITIDA : PATRON_URL_PERMITIDA
+  if (!patron.test(val)) return `${etiqueta} no coincide con la lista blanca de URLs.`
+  return null
+}
+
+function sha256Hex(texto) {
+  return createHash('sha256').update(String(texto), 'utf8').digest('hex')
+}
+
+function validarContenidoPortal(crudo) {
+  let obj = crudo
+  if (typeof obj === 'string') {
+    if (Buffer.byteLength(obj, 'utf8') > MAX_PORTAL_BYTES) {
+      return { ok: false, error: 'El contenido supera el límite de 16384 bytes.' }
+    }
+    try { obj = JSON.parse(obj) } catch { return { ok: false, error: 'El contenido JSON no es válido.' } }
+  }
+  if (!esObjetoPlano(obj)) return { ok: false, error: 'El contenido editorial debe ser un objeto JSON.' }
+
+  const campos = ESQUEMA_PORTAL.campos
+  for (const k of Object.keys(obj)) {
+    if (!Object.hasOwn(campos, k)) return { ok: false, error: `Campo no permitido en esquema: ${k}.` }
+  }
+
+  const limpio = {}
+  for (const [k, spec] of Object.entries(campos)) {
+    const tiene = Object.hasOwn(obj, k) && obj[k] !== undefined && obj[k] !== null
+    if (!tiene) {
+      if (spec.obligatorio) return { ok: false, error: `Falta el campo obligatorio: ${k}.` }
+      continue
+    }
+    const val = obj[k]
+    if (spec.tipo === 'texto_plano') {
+      const err = validarTextoPlano(val, spec.maxLength, k, spec.obligatorio)
+      if (err) return { ok: false, error: err }
+      limpio[k] = val
+    } else if (spec.tipo === 'imagen_url_permitida') {
+      const err = validarUrlPortal(val, true, spec.maxLength, k, spec.obligatorio)
+      if (err) return { ok: false, error: err }
+      limpio[k] = val
+    } else if (spec.tipo === 'lista_tarjetas_destacadas' || spec.tipo === 'lista_enlaces_destacados') {
+      if (!Array.isArray(val)) return { ok: false, error: `${k} debe ser una lista.` }
+      if (val.length > spec.maxItems) return { ok: false, error: `${k} excede el máximo de ${spec.maxItems} elementos.` }
+      const listaLimpia = []
+      for (let i = 0; i < val.length; i++) {
+        const item = val[i]
+        if (!esObjetoPlano(item)) return { ok: false, error: `${k}[${i}] debe ser un objeto.` }
+        for (const sk of Object.keys(item)) {
+          if (!Object.hasOwn(spec.subcampos, sk)) return { ok: false, error: `${k}[${i}] contiene subcampo no permitido: ${sk}.` }
+        }
+        const itemLimpio = {}
+        for (const [sk, subSpec] of Object.entries(spec.subcampos)) {
+          const tieneSub = Object.hasOwn(item, sk) && item[sk] !== undefined && item[sk] !== null
+          if (!tieneSub) {
+            if (subSpec.obligatorio) return { ok: false, error: `Falta ${k}[${i}].${sk}.` }
+            continue
+          }
+          const subVal = item[sk]
+          const err = subSpec.tipo === 'url_permitida'
+            ? validarUrlPortal(subVal, false, subSpec.maxLength, `${k}[${i}].${sk}`, subSpec.obligatorio)
+            : validarTextoPlano(subVal, subSpec.maxLength, `${k}[${i}].${sk}`, subSpec.obligatorio)
+          if (err) return { ok: false, error: err }
+          itemLimpio[sk] = subVal
+        }
+        listaLimpia.push(itemLimpio)
+      }
+      if (JSON.stringify(listaLimpia).length > spec.maxLength) {
+        return { ok: false, error: `${k} excede la longitud serializada máxima de ${spec.maxLength}.` }
+      }
+      limpio[k] = listaLimpia
+    } else if (spec.tipo === 'lista_textos_planos') {
+      if (!Array.isArray(val)) return { ok: false, error: `${k} debe ser una lista de textos.` }
+      if (val.length > spec.maxItems) return { ok: false, error: `${k} excede el máximo de ${spec.maxItems} elementos.` }
+      const listaLimpia = []
+      for (let i = 0; i < val.length; i++) {
+        const err = validarTextoPlano(val[i], spec.itemMaxLength, `${k}[${i}]`, true)
+        if (err) return { ok: false, error: err }
+        listaLimpia.push(val[i])
+      }
+      if (JSON.stringify(listaLimpia).length > spec.maxLength) {
+        return { ok: false, error: `${k} excede la longitud serializada máxima de ${spec.maxLength}.` }
+      }
+      limpio[k] = listaLimpia
+    } else {
+      return { ok: false, error: `Tipo de campo no soportado en esquema: ${spec.tipo}.` }
+    }
+  }
+
+  const json = JSON.stringify(limpio)
+  if (Buffer.byteLength(json, 'utf8') > MAX_PORTAL_BYTES) {
+    return { ok: false, error: 'El contenido supera el límite de 16384 bytes.' }
+  }
+  return { ok: true, contenido: limpio, json, sha256: sha256Hex(json) }
+}
+
+function accPortalContenidoPublico() {
+  const publicables = db.Portal_Revisiones.filter((r) => r.estado === 'publicada' || r.estado === 'restaurada')
+  if (!publicables.length) return { ok: true, publicado: false, contenido: null }
+  const activa = publicables.reduce((best, r) => (Number(r.version_seq) > Number(best.version_seq) ? r : best))
+  if (sha256Hex(activa.contenido_json) !== activa.contenido_sha256) {
+    return { ok: true, publicado: false, contenido: null }
+  }
+  const validacion = validarContenidoPortal(activa.contenido_json)
+  if (!validacion.ok) return { ok: true, publicado: false, contenido: null }
+  return {
+    ok: true,
+    publicado: true,
+    schemaVersion: ESQUEMA_PORTAL.schemaVersion,
+    revision_id: activa.id,
+    version_seq: Number(activa.version_seq),
+    publicado_en: activa.publicado_en,
+    contenido_sha256: activa.contenido_sha256,
+    contenido: validacion.contenido,
+  }
+}
+
+export function servidor(accion, b = {}) {
+  const body = b && typeof b === 'object' ? b : {}
   if (accion === 'ping') return { ok: true, servicio: 'amalaya-board (simulado)', google_client_id: 'simulador.apps.googleusercontent.com' }
   if (accion === 'google') {
-    return b.id_token === TOKEN_GOOGLE
+    return body.id_token === TOKEN_GOOGLE
       ? { ok: true, codigo: CODIGO, rol: 'admin', nombre: 'Alejandro Puebla' }
       : { ok: false, error: 'Tu cuenta de Google no tiene acceso a Amalaya. Pídeselo a Alejandro.' }
   }
   if (accion === 'peticiones') return { ok: true, rutas: db.Rutas, paradas: db.Paradas }
   if (accion === 'ligaPorCorreo') return { ok: true, mensaje: '(simulado) Si tu correo está registrado, tu liga va en camino.' }
-  const quien = QUIENES[b.codigo]
+  if (accion === 'portalContenidoPublico') return accPortalContenidoPublico()
+
+  const codigo = String(body.codigo || '').trim()
+  const quien = codigo && Object.hasOwn(QUIENES, codigo) ? QUIENES[codigo] : null
   if (!quien) return { ok: false, error: 'El código no es válido. Revísalo o pide uno nuevo.' }
-  const esAdmin = quien.rol === 'admin'
+
   switch (accion) {
     case 'login': return { ok: true, ...quien }
     case 'getAll': {
-      if (esAdmin) {
-        const Usuarios = db.Usuarios.map((u) => ({ ...u, maestra: esMaestra(u.correo) ? 'si' : 'no', yo: u.id === quien.id ? 'si' : 'no' }))
-        return { ok: true, v, datos: { ...db, Usuarios }, rol: quien.rol }
+      if (body.v !== undefined && body.v !== null && String(body.v) === String(v)) {
+        return { ok: true, sinCambios: true, v }
       }
       if (quien.rol === 'inversionista') {
         const ultima = congeladas[congeladas.length - 1]
-        if (ultima) return { ok: true, v, datos: ultima.foto, rol: quien.rol, congelada: { id: ultima.fila.id, fecha: ultima.fila.fecha, nombre: ultima.fila.nombre, cifras: ultima.cifras } }
-        return { ok: true, v, datos: Object.fromEntries(TABS_INVERSIONISTA.map((t) => [t, db[t]])), rol: quien.rol }
+        if (ultima) return { ok: true, v, datos: structuredClone(ultima.foto), rol: quien.rol, congelada: { id: ultima.fila.id, fecha: ultima.fila.fecha, nombre: ultima.fila.nombre, cifras: ultima.cifras } }
+        return { ok: true, v, datos: structuredClone(Object.fromEntries(TABS_INVERSIONISTA.map((t) => [t, db[t]]))), rol: quien.rol }
       }
-      const { Usuarios, Versiones, ...resto } = db
-      return { ok: true, v, datos: resto, rol: quien.rol }
+      const pestanas = PESTANAS_POR_ROL[quien.rol] || []
+      const salida = {}
+      for (const tab of pestanas) {
+        if (tab === 'Usuarios') {
+          salida.Usuarios = db.Usuarios.map((u) => {
+            const { codigo_acceso, liga_token, ...limpio } = u
+            return {
+              ...limpio,
+              codigo_enmascarado: limpio.codigo_enmascarado || enmascarar(codigo_acceso),
+              tiene_liga: limpio.tiene_liga || (String(liga_token || '').length >= 4 ? 'si' : 'no'),
+              maestra: esMaestra(u.correo) ? 'si' : 'no',
+              yo: u.id === quien.id ? 'si' : 'no',
+            }
+          })
+        } else if (tab === 'Historial') {
+          const hist = db.Historial
+          salida.Historial = structuredClone(hist.length > 300 ? hist.slice(hist.length - 300) : hist)
+        } else {
+          salida[tab] = structuredClone(db[tab] || [])
+        }
+      }
+      return { ok: true, v, datos: salida, rol: quien.rol }
     }
     case 'chinche': {
-      if (!db.Chinches.some((c) => c.id === b.chinche?.id)) db.Chinches.push({ ...b.chinche, quien: quien.nombre, estado: 'nueva' })
-      return { ok: true, id: b.chinche?.id }
+      if (!['admin', 'master', 'editor', 'visor'].includes(quien.rol)) {
+        return { ok: false, error: 'Tu rol no clava chinches.' }
+      }
+      const c = body.chinche || {}
+      const id = String(c.id || '').slice(0, 60)
+      if (!id || !String(c.texto || '').trim()) return { ok: false, error: 'La chinche llegó vacía.' }
+      if (db.Chinches.some((x) => x.id === id)) return { ok: true, id, repetida: true }
+      db.Chinches.push({ ...c, id, quien: quien.nombre, estado: 'nueva' })
+      return { ok: true, id }
     }
     case 'congelarReporte': {
       if (!['admin', 'master'].includes(quien.rol)) return { ok: false, error: 'Solo admin o máster pueden congelar el reporte.' }
       const foto = structuredClone(Object.fromEntries(TABS_INVERSIONISTA.map((t) => [t, db[t]])))
       const fila = { id: 'V-' + String(db.Versiones.length + 1).padStart(3, '0'), fecha: new Date().toISOString(), usuario: quien.nombre, nombre: 'amalaya-reporte-simulado.json', file_id: 'SIM-V' + (db.Versiones.length + 1), notas: '' }
-      db.Versiones.push(fila); congeladas.push({ fila, foto, cifras: b.cifras || null })
+      db.Versiones.push(fila); congeladas.push({ fila, foto, cifras: body.cifras || null })
       return { ok: true, fila, v: ++v }
     }
     case 'verVersion': {
-      const c = congeladas.find((x) => x.fila.id === b.id)
-      return c ? { ok: true, datos: c.foto, version: { id: c.fila.id, fecha: c.fila.fecha, nombre: c.fila.nombre, cifras: c.cifras } } : { ok: false, error: 'No se encontró esa versión.' }
+      if (!['admin', 'master'].includes(quien.rol)) return { ok: false, error: 'Tu rol no puede abrir versiones.' }
+      const c = congeladas.find((x) => x.fila.id === body.id)
+      return c ? { ok: true, datos: structuredClone(c.foto), version: { id: c.fila.id, fecha: c.fila.fecha, nombre: c.fila.nombre, cifras: c.cifras } } : { ok: false, error: 'No se encontró esa versión.' }
     }
     case 'guardar': {
       if (caidaRed) return { ok: false, error: 'Sin conexión (simulada).' }
-      if (b.tab === 'Espacios' && b.patch && 'pos_x' in b.patch) escriturasPos++
-      if (b.tab === 'Usuarios') { const veto = vetoUsuarios(quien, b.key, b.patch || {}, false); if (veto) return { ok: false, error: veto } }
-      const fila = db[b.tab]?.find((x) => llave(x) === b.key)
+      const permiso = validarEscritura(quien, body.tab)
+      if (permiso) return permiso
+      if (!body.key) return { ok: false, error: 'Falta la llave de la fila.' }
+      if (!esObjetoPlano(body.patch)) return { ok: false, error: 'El parche no tiene el formato esperado.' }
+      if (body.tab === 'Espacios' && 'pos_x' in body.patch) escriturasPos++
+      if (body.tab === 'Usuarios') { const veto = vetoUsuarios(quien, body.key, body.patch, false); if (veto) return { ok: false, error: veto } }
+      const fila = db[body.tab]?.find((x) => llave(x) === body.key)
       if (!fila) return { ok: false, error: 'No se encontró la fila.' }
-      if (b.esperado) { const d = Object.keys(b.esperado).filter((k) => String(fila[k]) !== String(b.esperado[k])); if (d.length) return { ok: false, conflicto: true, error: 'Alguien más cambió ' + d.join(', ') + ' después de ti; no se deshizo para no pisar su cambio.' } }
-      for (const [k, val] of Object.entries(b.patch)) if (String(fila[k]) !== String(val)) anotar(quien, b.tab, b.key, k, fila[k], val)
-      Object.assign(fila, b.patch); return { ok: true, key: b.key, v: ++v }
+      if (body.esperado) { const d = Object.keys(body.esperado).filter((k) => String(fila[k]) !== String(body.esperado[k])); if (d.length) return { ok: false, conflicto: true, error: 'Alguien más cambió ' + d.join(', ') + ' después de ti; no se deshizo para no pisar su cambio.' } }
+      const campoLlave = body.tab === 'Config' ? 'clave' : 'id'
+      for (const [k, val] of Object.entries(body.patch)) {
+        if (k === campoLlave) continue
+        if (String(fila[k] ?? '') !== String(val ?? '')) anotar(quien, body.tab, body.key, k, fila[k], val)
+        fila[k] = val
+      }
+      return { ok: true, key: body.key, v: ++v }
     }
     case 'crear': {
-      const fila = { id: prefijo[b.tab] + String(db[b.tab].length + 1).padStart(3, '0'), ...b.fila }
-      db[b.tab].push(fila); anotar(quien, b.tab, fila.id, '(fila nueva)', '', JSON.stringify(fila)); return { ok: true, fila, v: ++v }
+      const permiso = validarEscritura(quien, body.tab)
+      if (permiso) return permiso
+      const filaIn = esObjetoPlano(body.fila) ? body.fila : {}
+      const campoLlave = body.tab === 'Config' ? 'clave' : 'id'
+      const key = String(filaIn[campoLlave] || '').trim() || (body.tab === 'Config' ? '' : siguienteId(body.tab))
+      if (!key) return { ok: false, error: 'Falta la llave de la fila.' }
+      if (db[body.tab].some((x) => llave(x) === key)) return { ok: false, error: `Ya existe una fila con la llave «${key}».` }
+      const fila = { ...filaIn, [campoLlave]: key }
+      db[body.tab].push(fila)
+      anotar(quien, body.tab, key, '(fila nueva)', '', redactarResumenFila(fila))
+      return { ok: true, fila: structuredClone(fila), v: ++v }
     }
     case 'borrar': {
-      if (b.tab === 'Usuarios') { const veto = vetoUsuarios(quien, b.key, {}, true); if (veto) return { ok: false, error: veto } }
-      const previa = db[b.tab].find((x) => llave(x) === b.key)
-      db[b.tab] = db[b.tab].filter((x) => llave(x) !== b.key)
-      anotar(quien, b.tab, b.key, '(fila borrada)', JSON.stringify(previa || {}), ''); return { ok: true, v: ++v }
+      const permiso = validarEscritura(quien, body.tab)
+      if (permiso) return permiso
+      if (!body.key) return { ok: false, error: 'Falta la llave de la fila.' }
+      if (body.tab === 'Usuarios') { const veto = vetoUsuarios(quien, body.key, {}, true); if (veto) return { ok: false, error: veto } }
+      const previa = db[body.tab].find((x) => llave(x) === body.key)
+      if (!previa) return { ok: false, error: 'No se encontró la fila.' }
+      db[body.tab] = db[body.tab].filter((x) => llave(x) !== body.key)
+      anotar(quien, body.tab, body.key, '(fila borrada)', redactarResumenFila(previa), '')
+      return { ok: true, v: ++v }
     }
-    case 'nuevoCodigo': return { ok: true, codigo: 'SIM-NUEVO1', v: ++v }
-    case 'generarLiga': return { ok: true, liga: 'https://yodesarrollo.github.io/amalaya-board/?t=SIMULADOR', v: ++v }
-    case 'revocarLiga': case 'respaldoAhora': case 'instalarRespaldo': return { ok: true, v }
-    case 'verArchivo':
-      if (b.file_id === 'SIM-RENDER') return { ok: true, nombre: 'render-prueba.png', mime: 'image/png', base64: renderPrueba().toString('base64') }
+    case 'nuevoCodigo':
+      if (quien.rol !== 'admin') return { ok: false, error: 'Solo un admin puede generar códigos.' }
+      return { ok: true, codigo: 'SIM-NUEVO1', v: ++v }
+    case 'generarLiga':
+      if (quien.rol !== 'admin') return { ok: false, error: 'Solo un admin puede generar ligas.' }
+      return { ok: true, liga: 'https://yodesarrollo.github.io/amalaya-board/?t=SIMULADOR', v: ++v }
+    case 'revocarLiga':
+      if (quien.rol !== 'admin') return { ok: false, error: 'Solo un admin puede revocar ligas.' }
+      return { ok: true, v }
+    case 'respaldoAhora':
+      if (quien.rol !== 'admin') return { ok: false, error: 'Solo un admin puede generar respaldos.' }
+      return { ok: true, respaldo: 'amalaya-respaldo-simulado.json', v }
+    case 'instalarRespaldo':
+      if (quien.rol !== 'admin') return { ok: false, error: 'Solo un admin puede activar el respaldo.' }
+      return { ok: true, v }
+    case 'verArchivo': {
+      const fileId = String(body.file_id || '').trim()
+      const reg = db.Archivos.find((a) => String(a.file_id) === fileId)
+      if (!reg) return { ok: false, error: '(simulado) Ese archivo de Drive no existe en el simulador.' }
+      const permitidos = String(reg.tipo) === 'render360' ? ['admin', 'master', 'editor', 'visor'] : ['admin', 'master', 'editor']
+      if (!permitidos.includes(quien.rol)) return { ok: false, error: 'Tu rol no puede abrir documentos.' }
+      if (fileId === 'SIM-RENDER') return { ok: true, nombre: 'render-prueba.png', mime: 'image/png', base64: renderPrueba().toString('base64') }
       return { ok: false, error: '(simulado) Ese archivo de Drive no existe en el simulador.' }
-    case 'subirArchivo': return { ok: false, error: '(simulado) Los archivos de Drive no existen en el simulador.' }
+    }
+    case 'subirArchivo':
+      if (!['admin', 'master', 'editor'].includes(quien.rol)) return { ok: false, error: 'Tu rol no puede subir archivos.' }
+      return { ok: false, error: '(simulado) Los archivos de Drive no existen en el simulador.' }
+    case 'portalListarRevisiones': {
+      if (!['editor', 'master', 'admin'].includes(quien.rol)) {
+        return { ok: false, error: 'Tu rol no puede consultar revisiones del portal.' }
+      }
+      const ordenadas = [...db.Portal_Revisiones].sort((a, b) => Number(b.version_seq) - Number(a.version_seq))
+      return { ok: true, revisiones: structuredClone(ordenadas) }
+    }
+    case 'portalGuardarBorrador': {
+      if (!['editor', 'master', 'admin'].includes(quien.rol)) {
+        return { ok: false, error: 'Tu rol no puede guardar borradores del portal.' }
+      }
+      const crudo = body.contenido !== undefined ? body.contenido : body.contenido_json
+      const val = validarContenidoPortal(crudo)
+      if (!val.ok) return { ok: false, error: val.error }
+      const revId = String(body.id || body.revision_id || '').trim()
+      const ahora = new Date().toISOString()
+      if (!revId) {
+        const seq = db.Portal_Revisiones.reduce((m, r) => Math.max(m, Number(r.version_seq) || 0), 0) + 1
+        const nueva = {
+          id: 'PR-' + String(++portalSeq).padStart(3, '0'),
+          version_seq: seq,
+          estado: 'borrador',
+          contenido_json: val.json,
+          contenido_sha256: val.sha256,
+          autor_id: quien.id,
+          autor_nombre: quien.nombre,
+          creado_en: ahora,
+          revisor_id: '',
+          revisor_nombre: '',
+          revisado_en: '',
+          motivo_revision: '',
+          publicado_en: '',
+          restaurada_de_id: '',
+        }
+        db.Portal_Revisiones.push(nueva)
+        return { ok: true, revision: structuredClone(nueva), id: nueva.id, version_seq: nueva.version_seq, estado: nueva.estado, contenido_sha256: nueva.contenido_sha256, v: ++v }
+      }
+      const fila = db.Portal_Revisiones.find((r) => r.id === revId)
+      if (!fila) return { ok: false, error: 'No se encontró la revisión.' }
+      if (fila.estado === 'publicada' || fila.estado === 'restaurada') {
+        return { ok: false, error: 'Las revisiones publicadas o restauradas son inmutables.' }
+      }
+      fila.estado = 'borrador'
+      fila.contenido_json = val.json
+      fila.contenido_sha256 = val.sha256
+      fila.autor_id = quien.id
+      fila.autor_nombre = quien.nombre
+      fila.creado_en = ahora
+      fila.revisor_id = ''
+      fila.revisor_nombre = ''
+      fila.revisado_en = ''
+      fila.motivo_revision = ''
+      fila.publicado_en = ''
+      return { ok: true, revision: structuredClone(fila), id: fila.id, version_seq: fila.version_seq, estado: fila.estado, contenido_sha256: fila.contenido_sha256, v: ++v }
+    }
+    case 'portalEnviarRevision': {
+      if (!['editor', 'master', 'admin'].includes(quien.rol)) {
+        return { ok: false, error: 'Tu rol no puede enviar revisiones del portal.' }
+      }
+      const revId = String(body.id || body.revision_id || '').trim()
+      const fila = db.Portal_Revisiones.find((r) => r.id === revId)
+      if (!fila) return { ok: false, error: 'No se encontró la revisión.' }
+      if (fila.estado !== 'borrador') return { ok: false, error: 'Solo se puede enviar a revisión un borrador.' }
+      const shaEnviado = String(body.contenido_sha256 || '').trim()
+      if (!shaEnviado || shaEnviado !== fila.contenido_sha256) {
+        return { ok: false, error: 'El resumen SHA-256 no coincide con el borrador almacenado.' }
+      }
+      const val = validarContenidoPortal(fila.contenido_json)
+      if (!val.ok || val.sha256 !== fila.contenido_sha256) {
+        return { ok: false, error: 'El borrador almacenado no cumple el esquema vigente.' }
+      }
+      fila.estado = 'en_revision'
+      return { ok: true, revision: structuredClone(fila), id: fila.id, estado: fila.estado, contenido_sha256: fila.contenido_sha256, v: ++v }
+    }
+    case 'portalAprobar': {
+      if (!['master', 'admin'].includes(quien.rol)) {
+        return { ok: false, error: 'Solo máster o admin pueden aprobar revisiones.' }
+      }
+      const revId = String(body.id || body.revision_id || '').trim()
+      const fila = db.Portal_Revisiones.find((r) => r.id === revId)
+      if (!fila) return { ok: false, error: 'No se encontró la revisión.' }
+      if (fila.estado !== 'en_revision') return { ok: false, error: 'La revisión debe estar en estado en_revision.' }
+      if (String(quien.id) === String(fila.autor_id)) {
+        return { ok: false, error: 'Quien redactó la revisión no puede aprobarla.' }
+      }
+      const shaEnviado = String(body.contenido_sha256 || '').trim()
+      if (!shaEnviado || shaEnviado !== fila.contenido_sha256) {
+        return { ok: false, error: 'El resumen SHA-256 no coincide con la revisión vigente.' }
+      }
+      const val = validarContenidoPortal(fila.contenido_json)
+      if (!val.ok || val.sha256 !== fila.contenido_sha256) {
+        return { ok: false, error: 'La revisión no cumple el esquema vigente.' }
+      }
+      fila.estado = 'aprobada'
+      fila.revisor_id = quien.id
+      fila.revisor_nombre = quien.nombre
+      fila.revisado_en = new Date().toISOString()
+      fila.motivo_revision = ''
+      return { ok: true, revision: structuredClone(fila), id: fila.id, estado: fila.estado, contenido_sha256: fila.contenido_sha256, v: ++v }
+    }
+    case 'portalRechazar': {
+      if (!['master', 'admin'].includes(quien.rol)) {
+        return { ok: false, error: 'Solo máster o admin pueden rechazar revisiones.' }
+      }
+      const revId = String(body.id || body.revision_id || '').trim()
+      const fila = db.Portal_Revisiones.find((r) => r.id === revId)
+      if (!fila) return { ok: false, error: 'No se encontró la revisión.' }
+      if (fila.estado !== 'en_revision') return { ok: false, error: 'La revisión debe estar en estado en_revision.' }
+      if (String(quien.id) === String(fila.autor_id)) {
+        return { ok: false, error: 'Quien redactó la revisión no puede rechazarla.' }
+      }
+      if (body.contenido_sha256 !== undefined && String(body.contenido_sha256).trim() !== fila.contenido_sha256) {
+        return { ok: false, error: 'El resumen SHA-256 no coincide con la revisión vigente.' }
+      }
+      const motivo = String(body.motivo_revision ?? body.motivo ?? '').trim()
+      if (motivo.length < 5) return { ok: false, error: 'El motivo de rechazo debe tener al menos 5 caracteres.' }
+      const errMotivo = validarTextoPlano(motivo, 300, 'motivo_revision', true)
+      if (errMotivo) return { ok: false, error: errMotivo }
+      fila.estado = 'rechazada'
+      fila.revisor_id = quien.id
+      fila.revisor_nombre = quien.nombre
+      fila.revisado_en = new Date().toISOString()
+      fila.motivo_revision = motivo
+      return { ok: true, revision: structuredClone(fila), id: fila.id, estado: fila.estado, v: ++v }
+    }
+    case 'portalPublicar': {
+      if (!['master', 'admin'].includes(quien.rol)) {
+        return { ok: false, error: 'Solo máster o admin pueden publicar revisiones.' }
+      }
+      const revId = String(body.id || body.revision_id || '').trim()
+      const fila = db.Portal_Revisiones.find((r) => r.id === revId)
+      if (!fila) return { ok: false, error: 'No se encontró la revisión.' }
+      if (fila.estado !== 'aprobada') return { ok: false, error: 'Solo se puede publicar una revisión aprobada.' }
+      const shaEnviado = String(body.contenido_sha256 || '').trim()
+      if (!shaEnviado || shaEnviado !== fila.contenido_sha256) {
+        return { ok: false, error: 'El resumen SHA-256 no coincide con la revisión aprobada.' }
+      }
+      const val = validarContenidoPortal(fila.contenido_json)
+      if (!val.ok || val.sha256 !== fila.contenido_sha256) {
+        return { ok: false, error: 'La revisión no cumple el esquema vigente.' }
+      }
+      fila.estado = 'publicada'
+      fila.publicado_en = new Date().toISOString()
+      anotar(quien, 'Portal_Revisiones', fila.id, 'estado', 'aprobada', 'publicada')
+      return { ok: true, revision: structuredClone(fila), id: fila.id, estado: fila.estado, contenido_sha256: fila.contenido_sha256, v: ++v }
+    }
+    case 'portalRestaurar': {
+      if (!['master', 'admin'].includes(quien.rol)) {
+        return { ok: false, error: 'Solo máster o admin pueden restaurar revisiones.' }
+      }
+      const revId = String(body.id || body.revision_id || body.restaurada_de_id || '').trim()
+      const origen = db.Portal_Revisiones.find((r) => r.id === revId)
+      if (!origen) return { ok: false, error: 'No se encontró la revisión origen.' }
+      if (origen.estado !== 'publicada' && origen.estado !== 'restaurada') {
+        return { ok: false, error: 'Solo se puede restaurar una revisión publicada o restaurada.' }
+      }
+      if (body.contenido_sha256 !== undefined && String(body.contenido_sha256).trim() !== origen.contenido_sha256) {
+        return { ok: false, error: 'El resumen SHA-256 no coincide con la revisión origen.' }
+      }
+      const val = validarContenidoPortal(origen.contenido_json)
+      if (!val.ok || val.sha256 !== origen.contenido_sha256) {
+        return { ok: false, error: 'La revisión origen tiene contenido o SHA-256 inválido.' }
+      }
+      const ahora = new Date().toISOString()
+      const seq = db.Portal_Revisiones.reduce((m, r) => Math.max(m, Number(r.version_seq) || 0), 0) + 1
+      const nueva = {
+        id: 'PR-' + String(++portalSeq).padStart(3, '0'),
+        version_seq: seq,
+        estado: 'restaurada',
+        contenido_json: origen.contenido_json,
+        contenido_sha256: origen.contenido_sha256,
+        autor_id: origen.autor_id || quien.id,
+        autor_nombre: origen.autor_nombre || quien.nombre,
+        creado_en: ahora,
+        revisor_id: quien.id,
+        revisor_nombre: quien.nombre,
+        revisado_en: ahora,
+        motivo_revision: '',
+        publicado_en: ahora,
+        restaurada_de_id: origen.id,
+      }
+      db.Portal_Revisiones.push(nueva)
+      anotar(quien, 'Portal_Revisiones', nueva.id, '(fila restaurada)', origen.id, nueva.id)
+      return { ok: true, revision: structuredClone(nueva), id: nueva.id, version_seq: nueva.version_seq, estado: nueva.estado, restaurada_de_id: origen.id, contenido_sha256: nueva.contenido_sha256, v: ++v }
+    }
     default: return { ok: false, error: 'Acción no reconocida: ' + accion }
   }
 }

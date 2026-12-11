@@ -200,7 +200,7 @@ function validarEdificioEnCatalogo(candidato, indices, { estricto = false } = {}
 
 function extraerCuadraDeTexto(texto, indices) {
   if (typeof texto !== 'string' || !texto.trim()) return null
-  const m = texto.match(/\bcuadra\s*[:=]?\s*(c\s*0*\d{1,2})\b/i)
+  const m = texto.match(/\bcuadra\s*[:=]?\s*(c\s*0*\d{1,2})\b(?!\s*-)/i)
   return m ? validarCuadraEnCatalogo(m[1], indices) : null
 }
 
@@ -252,7 +252,10 @@ export function resolverVinculo3DEspacio(espacio, catalogo = null) {
     }
   }
 
-  if (!cuadraId) cuadraId = validarCuadraEnCatalogo(espacio.id, indices)
+  const idTexto = String(espacio.id || '').trim()
+  if (!cuadraId && /^c\s*0*\d{1,2}$/i.test(idTexto)) {
+    cuadraId = validarCuadraEnCatalogo(idTexto, indices)
+  }
   if (!edificioId) edificioId = validarEdificioEnCatalogo(espacio.id, indices, { estricto: true })
 
   if (!cuadraId) {

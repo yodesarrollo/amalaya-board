@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { usarDialogo } from '../usarDialogo.js'
 import { HelpCircle, X } from 'lucide-react'
 import { BASE } from '../config.js'
+import { usarContenidoPortal } from '../portal-contenido-cliente.js'
 
 // ============================================================
 // «?» por sección: explica SOLO la pantalla en que estás, con su GIF
@@ -90,11 +91,26 @@ export function Bato({ tamano = 44 }) {
 }
 
 export default function AyudaPantalla({ seccion }) {
+  const { contenido } = usarContenidoPortal()
   const [abierta, setAbierta] = useState(false)
   const refAyuda = usarDialogo(abierta, () => setAbierta(false))
   const [conBato, setConBato] = useState(() => !batoApagado())
   const a = AYUDA_PANTALLA[seccion]
   if (!a) return null
+  let lineas = a.lineas
+  if (
+    seccion === 'mapa' &&
+    Array.isArray(contenido?.ayuda_editorial_mapa) &&
+    contenido.ayuda_editorial_mapa.length > 0
+  ) {
+    lineas = contenido.ayuda_editorial_mapa
+  } else if (
+    seccion === 'ayuda' &&
+    typeof contenido?.ayuda_editorial_portal === 'string' &&
+    contenido.ayuda_editorial_portal.trim().length > 0
+  ) {
+    lineas = [contenido.ayuda_editorial_portal.trim(), ...a.lineas.slice(1)]
+  }
   return (
     <>
       <button
@@ -117,7 +133,7 @@ export default function AyudaPantalla({ seccion }) {
               <button className="text-arena hover:text-marfil p-1" onClick={() => setAbierta(false)} aria-label="Cerrar ayuda"><X size={18} /></button>
             </div>
             <ul className="mt-3 space-y-1.5">
-              {a.lineas.map((l, i) => (
+              {lineas.map((l, i) => (
                 <li key={i} className="text-arena text-sm leading-relaxed pl-4 relative">
                   <span className="absolute left-0 top-2 w-1.5 h-1.5 rounded-full bg-oro" />{l}
                 </li>
