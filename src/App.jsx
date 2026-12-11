@@ -100,7 +100,7 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
 
   return <>
     <Encabezado onInicio={()=>navigate('mapa')} onVistaPrevia={onVistaPrevia} vistaPreviaActiva={vistaPreviaActiva}>
-      {secciones.some(({id}) => id === 'mapa') && <PortalRecorrido seleccion={seleccionRecorrido} />}
+      {secciones.some(({id}) => id === 'mapa') && <PortalRecorrido seleccion={seleccionRecorrido} etiqueta={contenido.cabecera_boton_recorrido} />}
     </Encabezado>
     <PortalShell sections={secciones} section={seccion} onNavigate={navigate} help={<AyudaPantalla seccion={seccion} />}>
       <main id="portal-contenido" tabIndex="-1" className="portal-content">

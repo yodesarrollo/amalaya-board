@@ -39,7 +39,7 @@ Puedes editar únicamente **textos e enlaces seguros** autorizados del portal (`
 2. Arriba del portal aparecerá una banda bien visible que dice **"Vista previa no publicada · PR-XXX"**.
    - Lo que ves ahí **sólo lo ves tú en esta sesión** (`?preview_revision=PR-XXX`), el público sigue viendo la versión oficial.
 3. Usa el selector **"Escritorio (1366 px)"** y **"Celular (440 px)"** dentro del editor para comprobar que los títulos y botones no se corten ni desborden.
-4. Para volver a ver lo que ve el público real, toca **"Salir de vista previa"**.
+4. Para volver a ver lo que ve el público real, toca **"Volver al portal publicado"**.
 
 ---
 
@@ -57,7 +57,7 @@ Puedes editar únicamente **textos e enlaces seguros** autorizados del portal (`
 3. Elige una de las dos opciones:
    - **Si necesita correcciones:** escribe el motivo (mínimo 5 letras, ej. *"Acortar título del recorrido para celular"*) y toca **"Rechazar"**. La revisión pasa a **`rechazada`** sin tocar el portal público. Quien redacta puede editarla de nuevo y reenviarla.
    - **Si está lista:** toca **"Aprobar"**. La revisión queda en estado **`aprobada`**, amarrada exactamente a ese texto (por su firma digital SHA-256).
-4. Para que salga al público: sobre la revisión **`aprobada`**, toca **"Publicar ahora"**.
+4. Para que salga al público: sobre la revisión **`aprobada`**, toca **"Publicar"** y luego **"Confirmar publicación"**.
    - El estado cambia a **`publicada`** y cualquier visitante que abra el portal verá la nueva versión.
 
 ---

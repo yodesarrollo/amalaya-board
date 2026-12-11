@@ -464,7 +464,7 @@ function bytesUtf8(texto) {
 }
 
 function validarUrlPermitida(url, esImagen) {
-  if (url.includes('..') || /%2e%2e/i.test(url)) {
+  if (url.includes('..') || /%2e%2e|%2e\.|\.%2e/i.test(url)) {
     return 'No se permiten saltos de ruta ("..") en las URLs.'
   }
   if (/^(javascript:|data:|vbscript:|file:|\/\/|http:\/\/)/i.test(url)) {

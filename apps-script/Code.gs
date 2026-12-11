@@ -1624,7 +1624,7 @@ function validarUrlPortal(raw, esImagen, maxLength, obligatorio, nombreCampo) {
   if (s.length > maxLength) {
     return { ok: false, error: 'La URL ' + nombreCampo + ' excede ' + maxLength + ' caracteres.' };
   }
-  if (s.indexOf('..') !== -1 || /%2e%2e/i.test(s)) {
+  if (s.indexOf('..') !== -1 || /%2e%2e|%2e\.|\.%2e/i.test(s)) {
     return { ok: false, error: 'La URL ' + nombreCampo + ' contiene secuencias de salto de ruta prohibidas.' };
   }
   const re = esImagen

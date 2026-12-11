@@ -270,7 +270,7 @@
   .portal-editor-body{padding:14px}
   .portal-editor-subgrid,.portal-editor-mock-extras{grid-template-columns:1fr}
   .portal-editor-actions,.portal-editor-actions-right,.portal-editor-preview-toolbar{flex-direction:column;align-items:stretch;width:100%;margin-left:0}
-  .portal-editor-btn-primary,.portal-editor-btn-secondary,.portal-editor-btn-danger{width:100%}
+  .portal-editor-btn-primary,.portal-editor-btn-secondary,.portal-editor-btn-danger{width:100%;white-space:normal;text-align:center}
   .portal-editor-select-label{flex-direction:column;align-items:stretch}
   .portal-editor-select-label select{width:100%}
   .portal-editor-device-toggle{display:grid;grid-template-columns:1fr 1fr}
