@@ -1,5 +1,5 @@
 import { applyVisualFit } from './ajuste-visual-refinement.js?v=fd5fcd992137';
-import { applyParamento } from './paramento-refinement.js?v=ff5fb2a008dd';
+import { applyParamento } from './paramento-refinement.js?v=5b8b2faf3f1b';
 import { applyGroundReference } from './ground-reference-refinement.js?v=46dad659fe0a';
 import { applyStreetBatch50 } from './street-batch50-refinement.js?v=9300d223f642';
 import { SHEET_PLANS } from './sheet-plan-data.js?v=9ae568697dde';

@@ -11,7 +11,7 @@ const boardStart='function cv(){if(!P_)return;let e=P_';
 const boardStartNew='function cv(){if(!P_)return;let boardPrevious=$.position.clone();let e=P_';
 const boardEnd='La referencia Street View abre fuera del modelo.`),Tv()}function lv';
 const boardEndNew='La referencia Street View abre fuera del modelo.`),enterBoardPoint({camera:$,character:Ug,point:t,previous:boardPrevious,yaw:E_,mode:k_,colliders:Hg,bounds:H_,notify:xv}),Tv()}function lv';
-const sectorImport=h=>'\nimport { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass, hasBlockWalkEntry, applyBlockWalkEntry } from "../../sector-visor.js?v='+h.slice(0,12)+'";\n';
+const sectorImport=h=>'\nimport { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass, hasBlockWalkEntry, applyBlockWalkEntry, c33StationStatus } from "../../sector-visor.js?v='+h.slice(0,12)+'";\n';
 // Start at the existing H02 photo anchor only after the public scene has assembled its colliders.
 const worldReady='window.dispatchEvent(new Event("amalaya:world-ready"));';
 export const C04_WALK_START={id:'H02',name:'Cuadra 06 · bulevar Miguel Hidalgo',lat:29.075781,lon:-110.957122,headingDegrees:170,captureDate:'diciembre de 2023'};
@@ -22,6 +22,7 @@ const prevBlockInit='applyBlockWalkEntry(location.search,{camera:$,character:Ug,
 const blockInit='applyBlockWalkEntry(location.search,{camera:$,character:Ug,colliders:Hg,bounds:H_,notify:xv,setMode:yv,setAnchor:uv,toLocal:$u,setYaw:v=>v===undefined?E_:(E_=v),setPitch:v=>D_=v,setStarted:()=>O_=!0,clearKeys:()=>Vg.clear(),expandBoundsZ:z=>H_.maxZ=Math.max(H_.maxZ,z),expandRouteBounds:pts=>U_(pts),eyeHeight:()=>_v(),dismissIntro:()=>document.getElementById("intro").classList.add("is-dismissed"),applyClean:()=>{if(mg(location.search).cleanView)document.body.classList.add("clean-inspection")},finish:()=>{Sv(!1);Tv()},degToRad:Et.degToRad});';
 const stationUpdate='r_.textContent!==g&&(r_.textContent=g)';
 const c14StationUpdate='g=r_.dataset.c14Camera||g;'+stationUpdate;
+const blockStationUpdate='g=c33StationStatus(i,r_.dataset.c14Camera||g);'+stationUpdate;
 const c17Query='new URLSearchParams(location.search).get("cuadra")==="C17"';
 const startDraw='}),Ev()}if(kv(),';
 const startC17Draw=`}),${c17Query}?window.addEventListener("amalaya:world-ready",Ev,{once:true}):Ev()}if(kv(),`;
@@ -33,9 +34,9 @@ const touchC04=`Ig||(!Fg||${c04Query})&&mg(window.location.search).cleanView`;
 const touchC29=`Ig||(!Fg||${c04Query}||${c29Entry})&&mg(window.location.search).cleanView`;
 const touchBlocks=`Ig||(!Fg||${c04Query}||hasBlockWalkEntry(location.search))&&mg(window.location.search).cleanView`;
  export function removeViewerSectorHook(source){
- const m=source.match(/\nimport \{ ensureViewerSector(?:, enterBoardPoint)?(?:, shouldBuildOsmContextMass)?(?:, resolveC29WalkEntry)?(?:, hasBlockWalkEntry, applyBlockWalkEntry)? \} from "\.\.\/\.\.\/sector-visor\.js\?v=[a-f0-9]{12}";\n$/);
+ const m=source.match(/\nimport \{ ensureViewerSector(?:, enterBoardPoint)?(?:, shouldBuildOsmContextMass)?(?:, resolveC29WalkEntry)?(?:, hasBlockWalkEntry, applyBlockWalkEntry)?(?:, c33StationStatus)? \} from "\.\.\/\.\.\/sector-visor\.js\?v=[a-f0-9]{12}";\n$/);
  if(!m)return source;
- source=source.slice(0,-m[0].length).replace(startC17Draw,startDraw).replace(c14StationUpdate,stationUpdate).replace(restoredContextGuard,contextGuard).replace(c04Init+blockInit+worldReady,worldReady).replace(c04Init+prevBlockInit+worldReady,worldReady).replace(c04Init+c29Init+worldReady,worldReady).replace(c04Init+worldReady,worldReady)
+ source=source.slice(0,-m[0].length).replace(startC17Draw,startDraw).replace(blockStationUpdate,stationUpdate).replace(c14StationUpdate,stationUpdate).replace(restoredContextGuard,contextGuard).replace(c04Init+blockInit+worldReady,worldReady).replace(c04Init+prevBlockInit+worldReady,worldReady).replace(c04Init+c29Init+worldReady,worldReady).replace(c04Init+worldReady,worldReady)
   .replace(touchBlocks,touchWalk).replace(touchC29,touchWalk).replace(touchC04,touchWalk);
  if(source.includes('enterBoardPoint({')){if(source.split(boardStartNew).length!==2||source.split(boardEndNew).length!==2)throw Error('Viewer board: unknown hook');source=source.replace(boardStartNew,boardStart).replace(boardEndNew,boardEnd)}
  if(source.split(sectorCall+sectorAnchor).length!==2)throw Error('Viewer sector: unknown hook');
@@ -44,7 +45,7 @@ const touchBlocks=`Ig||(!Fg||${c04Query}||hasBlockWalkEntry(location.search))&&m
 export function refineViewerSector(input,moduleHash){
  const base=removeViewerSectorHook(input);
  if(!/^(?:[a-f0-9]{12}|[a-f0-9]{64})$/.test(moduleHash)||[contextGuard,sectorAnchor,boardStart,boardEnd,worldReady,touchWalk,stationUpdate,startDraw].some(anchor=>base.split(anchor).length!==2))throw Error('Viewer sector: invalid baseline');
- return base.replace(startDraw,startC17Draw).replace(stationUpdate,c14StationUpdate).replace(contextGuard,restoredContextGuard).replace(sectorAnchor,sectorCall+sectorAnchor).replace(boardStart,boardStartNew).replace(boardEnd,boardEndNew).replace(worldReady,c04Init+blockInit+worldReady).replace(touchWalk,touchBlocks)+sectorImport(moduleHash);
+ return base.replace(startDraw,startC17Draw).replace(stationUpdate,blockStationUpdate).replace(contextGuard,restoredContextGuard).replace(sectorAnchor,sectorCall+sectorAnchor).replace(boardStart,boardStartNew).replace(boardEnd,boardEndNew).replace(worldReady,c04Init+blockInit+worldReady).replace(touchWalk,touchBlocks)+sectorImport(moduleHash);
 }
 const changes=[
  ['Ig&&(Ug=new Eg(Ng,$,Hg)', 'installWalkingNavigation(Eg,{colliders:Hg,bounds:H_,notify:xv});Ig&&(Ug=new Eg(Ng,$,Hg)'],

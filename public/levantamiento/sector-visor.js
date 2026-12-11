@@ -225,6 +225,45 @@ export function abrirCaminataC18(query,enter) {
  document.body.append(detail);
 }
 
+// Street review points on the corresponding OSM centerlines, facing each owner.
+const c33StreetEntries={
+ // Rosales: midpoint of segment [5,6] of way 1128404333.
+ 'A1-01':{name:'74 · Rosales',lat:29.07725655,lon:-110.9571779,headingDegrees:79},
+ // Plutarco Elías Calles: 66% along segment [0,1] of way 1294811486.
+ 'A1-04':{name:'75 · Plutarco Elías Calles',lat:29.07762492,lon:-110.956792122,headingDegrees:171}
+};
+// Sale a los ejes de calzada, con rumbo hacia la arista 4 o el encuentro 4/5.
+const c33SerdanEntries={
+ serdan:{name:'74 · Aquiles Serdán',lat:29.07674612,lon:-110.95672664,headingDegrees:349.5},
+ esquina:{name:'74 · Rosales y Aquiles Serdán',lat:29.07667621,lon:-110.9570432002,headingDegrees:33.1},
+};
+
+export function c33WalkEntry(search){
+ const params=new URLSearchParams(search);
+ if(params.get('cuadra')!=='C33')return null;
+ const id=params.get('edificio')||'A1-01';
+ if(!Object.hasOwn(c33StreetEntries,id))return null;
+ const point=params.get('punto');
+ const street=id==='A1-01'&&Object.hasOwn(c33SerdanEntries,point)
+  ? c33SerdanEntries[point] : c33StreetEntries[id];
+ return {...street,id,captureDate:'posición modelada sobre el eje de calzada'};
+}
+
+const currentC33Entry=typeof location==='undefined'?null:c33WalkEntry(location.search);
+let previousC33Stop;
+export function c33StationStatus(position,stationStatus){
+ if(!currentC33Entry)return stationStatus;
+ const distance=entry=>Math.hypot((entry.lon-position.lon)*97200,(entry.lat-position.lat)*110950);
+ const stop=distance(currentC33Entry)<20?currentC33Entry:Object.values(c33StreetEntries).find(entry=>distance(entry)<20);
+ if(stop!==previousC33Stop){
+  const tour=document.querySelector('.route-tour');
+  if(tour)tour.style.display=stop?'none':'';
+  previousC33Stop=stop;
+ }
+ if(stop)return 'C33 · '+stop.name+' · vista estimada';
+ return stationStatus.startsWith('Entre PH-')?'Caminata libre · sin estación cercana':stationStatus;
+}
+
 // Las llegadas de C13 usan el encuadre del visor móvil. Paliza parte desde la calzada digitalizada.
 const c13Stations=new Map([
  ['D1-05',{name:'D1-05 · Fachada norte desde avenida Doctor Paliza',lat:29.0747991,lon:-110.9567727,headingDegrees:239,captureDate:'referencia de diciembre de 2023, punto de revisión estimado'}],
@@ -249,7 +288,7 @@ export function showC13Station(entry) {
 
 export function hasBlockWalkEntry(search){
  const params=new URLSearchParams(search);
- return Boolean(resolveC29WalkEntry(search)||c09WalkEntry(search)||c19WalkEntry(search)||c16WalkCamera(search)||params.get('cuadra')==='C15'||params.get('cuadra')==='C11'||c12WalkStart(params)||getC06WalkEntry(search)||c14WalkReview(search)||params.get('cuadra')==='C17'||params.get('cuadra')==='C18'||c13WalkStation(search));
+ return Boolean(resolveC29WalkEntry(search)||c09WalkEntry(search)||c19WalkEntry(search)||c16WalkCamera(search)||params.get('cuadra')==='C15'||params.get('cuadra')==='C11'||c12WalkStart(params)||getC06WalkEntry(search)||c14WalkReview(search)||params.get('cuadra')==='C17'||params.get('cuadra')==='C18'||c13WalkStation(search)||c33WalkEntry(search));
 }
 
 export function applyBlockWalkEntry(search, ctx){
@@ -384,6 +423,14 @@ export function applyBlockWalkEntry(search, ctx){
   expandRouteBounds([{lat:c13.lat,lng:c13.lon}]);
   setMode('walk',false,true);setAnchor(c13);
   enterBoardPoint({camera,character,point:toLocal(c13),previous,yaw:setYaw(),mode:'walk',colliders,bounds,notify});
+  applyClean();finish();return true;
+ }
+ const c33=c33WalkEntry(search);
+ if(c33){
+  const previous=camera.position.clone();
+  expandRouteBounds([{lat:c33.lat,lng:c33.lon}]);
+  setMode('walk',false,true);setAnchor(c33);
+  enterBoardPoint({camera,character,point:toLocal(c33),previous,yaw:setYaw(),mode:'walk',colliders,bounds,notify});
   applyClean();finish();return true;
  }
  return false;

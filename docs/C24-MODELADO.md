@@ -59,3 +59,9 @@ node scripts/exportar-escena-c08.mjs /tmp/escena.json C24
 python3 scripts/renderizar-evidencia-paramento.py /tmp/escena.json /tmp/vistas-c24 public/levantamiento/evidence/C24/20261110-modelado/camaras.json
 python3 herramientas/blender/render-revision.py /tmp/escena.json public/levantamiento/evidence/C24/20261110-modelado/camaras-blender.json /tmp/blender-c24
 ```
+
+## Revisión R2 (M8-39 · 59–65)
+
+- **59–63 (`c24-59..63-data.js`):** ajustados sobre las panorámicas de Serdán (`R-000`) manteniendo las plantas de inventario, el pasaje abierto de `61/A3-05` y el acceso retranqueado de `62/A3-06` (`liteLod: false` en el frente observado para preservar sus recortes y detalles delanteros en el binario ligero).
+- **64/A3-08 (`c24-64-data.js`):** cierra el relieve exterior sobre Chihuahua (portones, puerta y rejas altas según `R-002/P02`) y añade la cara lateral hacia Abasolo como estimación tipológica, preservando intactos malla nativa, patio y colisiones.
+- **65/CH-GA-OXXO (`bloque1-serdan-20261026.js` + `c24-65-data.js`):** completa los frentes perimetrales del volumen OSM y añade por separado la fachada acristalada del acceso `OXXO` sobre Serdán (con rótulo) como vinculación predial hipotética sin alterar la firma de colisión congelada (`195` celdas).

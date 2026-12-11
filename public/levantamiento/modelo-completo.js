@@ -17,7 +17,9 @@ const labelTap=createLabelTap();
 const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>({link,href:link.getAttribute('href'),label:link.textContent}));
 const c14Building=id=>/^D2-(16|17|18|19|20)$/.test(id);
 const c13Ids=new Set(['D1-05','D1-06','D1-07']);
+const c33Buildings=new Set(['A1-01','A1-04']);
 function setDetailedWalk(block,building=''){
+ const c33Building=c33Buildings.has(building)?building:null;
  const c29Building=building==='C3-11'?'C3-11':'C3-10';
  const c29=block==='C29'||(!block&&['C3-10','C3-11'].includes(building));
  const c09Building=/^D2-(?:0[3-9]|10)$/.test(building);
@@ -25,6 +27,7 @@ function setDetailedWalk(block,building=''){
  const c14=block==='C14'||(!block&&c14Building(building));
  const c13=c13Ids.has(building)?building:block==='C13'?'D1-05':null;
  const walk=c19WalkLink(block,building)||c15WalkLink(block,building)||enlaceC18(block,building)||
+  ((block==='C33'||c33Building)?`levantamiento/visor/?cuadra=C33&edificio=${c33Building||'A1-01'}&movement=walk&clean=1&embed=1`:
   (c14?`levantamiento/visor/?cuadra=C14${c14Building(building)?'&edificio='+building:''}&movement=walk&clean=1&embed=1`:
   (block==='C17'||building==='D3-18')?'levantamiento/visor/?cuadra=C17&edificio=D3-18&movement=walk&clean=1&embed=1':
   c13?`levantamiento/visor/?cuadra=C13&edificio=${c13}&movement=walk&clean=1&embed=1`:
@@ -37,8 +40,11 @@ function setDetailedWalk(block,building=''){
   block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
   block==='C21'?'levantamiento/visor/?cuadra=C21&route=R-002&waypoint=5&view=street&movement=walk&clean=1&heading=180':
   block==='C22'?'levantamiento/visor/?route=R-001&waypoint=12&heading=180&movement=walk&clean=1':
+  block==='C24'?'levantamiento/visor/?route=R-000&waypoint=4&movement=walk&clean=1':
+  block==='C26'?'levantamiento/visor/?route=R-000&waypoint=6&view=street&movement=walk&heading=46&clean=1':
+  block==='C27'?'levantamiento/visor/?route=R-002&waypoint=1&movement=walk&heading=52&clean=1':
   block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
-  block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null);
+  block==='C04'?'levantamiento/visor/?cuadra=C04&movement=walk&clean=1&embed=1':null));
  for(const {link,href,label} of detailedWalkLinks){
   link.href=block==='C23'?link.dataset.c23Walk:walk||href;
   link.textContent=block==='C23'?link.dataset.c23Label:label;
@@ -84,6 +90,8 @@ const c09Observations={
  'D2-10':'102 · La aérea muestra piezas sobre la cubierta de Felipe Salido. El uso de cuatro piezas como tinacos y una como calentador solar es una hipótesis.'
 };
 const facadeNotes={
+ 'A1-01':'74 · Palacio Federal. La foto publicada en 2011 y las postales documentan la arcada, la marquesina, el nivel alto y el coronamiento de Serdán. Cotas y acabados estimados.',
+ 'A1-04':'75 · La copa y su sombra ocultan el anexo en la aérea. La planta proviene del inventario. La altura, la cubierta y los vanos son estimados.',
  'D1-05':'D1-05 · En Paliza se observan cuatro ventanas con reja y roleos, una puerta y la balaustrada. La ortofoto distingue el paño posterior verdoso. Se estiman la cota y el borde de la cubierta.',
  'D1-06':'D1-06 · Desde Rosales se distinguen la celosía, el cerco y los paños bajo la celosía. Los retranqueos y apoyos parcialmente ocultos son estimados.',
  'D1-07':'D1-07 · En Pedro Moreno se observan las estrías verticales, la manija derecha y los cabios del alero. El vuelo es estimado. En la ortofoto se lee el patio suroeste.',

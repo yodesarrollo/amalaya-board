@@ -1,0 +1,240 @@
+{
+  "folio": "M8-42",
+  "cuadra": 21,
+  "inegi": "2603000013352024",
+  "baseGit": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "unidades": [
+    {
+      "numero": 74,
+      "id": "A1-01",
+      "incertidumbrePlantaM": 3.5,
+      "observado": "Cubierta clara con remate largo de cuatro faldones, otro volumen al sur y grupos de manchas sobre la azotea.",
+      "estimado": "Altura nominal, anclaje y subida de ambos remates, siete equipos sin función identificada y 23 vanos de fachada.",
+      "triangulosDetalle": 1632,
+      "triangulosBinarioLigero": 152,
+      "cotasModeloM": [
+        0.05,
+        7.5
+      ],
+      "distanciasHorizontalesModeloM": {
+        "otraUnidad": 3.62273,
+        "banqueta": 0.710939,
+        "banquetaPoligonoFuente": 0.710941,
+        "limiteManzanaINEGI": 0.754646,
+        "vecinoModeladoExterno": 27.524098,
+        "otraPlantaLaminaExterna": 27.52409,
+        "huellaOSM": 27.145473
+      }
+    },
+    {
+      "numero": 75,
+      "id": "A1-04",
+      "incertidumbrePlantaM": 3,
+      "observado": "El registro delimita el anexo. El mosaico muestra arbolado y sombra sobre la huella.",
+      "estimado": "Altura nominal, geometría y material de la cubierta, cuatro ventanas y un cierre.",
+      "triangulosDetalle": 388,
+      "triangulosBinarioLigero": 20,
+      "cotasModeloM": [
+        0.05,
+        6.25
+      ],
+      "distanciasHorizontalesModeloM": {
+        "otraUnidad": 3.62273,
+        "banqueta": 6.648573,
+        "banquetaPoligonoFuente": 6.64857,
+        "limiteManzanaINEGI": 6.897963,
+        "vecinoModeladoExterno": 29.630763,
+        "otraPlantaLaminaExterna": 29.630767,
+        "huellaOSM": 15.771305
+      }
+    }
+  ],
+  "fuentesSha256": {
+    "public/levantamiento/calco/referencia.webp": "ef453bbe2db667f3916e718133b81210e7ff53a51b67c412941a613f5288a074",
+    "public/levantamiento/ajuste-visual/C33.jpg": "a799b73d6900836efa89a7ac3ddeac8e138cdf03fce272212f47af936aa6f031",
+    "public/levantamiento/ajuste-visual/cuadras.json": "a931062a2b6de0755592719c1e3f628734729e761e1a437f31b5dc0af1a2316e",
+    "public/levantamiento/cuadras/C33-inventario.jpg": "af3497b222d1aaad4d218ea982137a4e632e8271c1f2f4cd80f2722aae050769",
+    "public/levantamiento/ajuste-visual/C33-modelo.jpg": "9f712ea444514cc833727defe02a517c55a80b65d3c598f548b5fbb914c14fcf",
+    "public/levantamiento/sheet-plan-data.js": "9ae568697dde4a4c780a54b0e76ff3255ecadd9ca6b2605fe0f01b53aacaf30f",
+    "public/levantamiento/cuadras.json": "ae35907f3c2d34a8383b9dba51f5b68dc6e4d86fcf4d132b3b354b0126025a83",
+    "public/recorrido/puntos.json": "233cc0ad10ca1023a6c466d7a94d9a73dc57848fb91e92d65be161e9d34b9ba1",
+    "public/recorrido/rutas.json": "23fff937e208d67c5a59b9d960ee1aadbcd7207346eaf16f27918b6812b9676f",
+    "public/recorrido/panorama-ligero.js": "cd080e9e82c8b4ecc54eb623ef6a4219e03db307bb6a5736d20761ca657ce989",
+    "public/levantamiento/evidence/A1-01/20261006-02-registro.json": "8cd9df4d4ceab21bd10622cd7a257fcb147d3f39b8080aa0e8bf01b3d414775e",
+    "public/levantamiento/evidence/A1-04/20261006-02-registro.json": "d2b2624d3e354ede7d668c48c4ef62dbfb15e759583154149175d096c99e7518",
+    "public/recorrido/0c9XB0mGl_CMcjUub6TyIA.jpg": "c63ca165c7dc587e7f073fb611dfafdf1cc0ae1c276dd5e52ee7defc5da1570e",
+    "public/recorrido/133OIriRrcYkbV0Y2VCPng.jpg": "17771531734d50aa78b9167a68fa21969ebd3f8c2bb03cdd46b9f329e4ea87cf",
+    "public/recorrido/2MNg6Xk9_yV3lqEALqRg4Q.jpg": "711338f5bb73993855919073f171c088a0d4ab55fc510c19415417cdc43a7228",
+    "public/recorrido/2ojGIDTgBIX4RS3Ok9mgkA.jpg": "33f21259cc0f3b48d4a9dee4169e9c2b7c23de70e5d5842366fbfdc2288a4bd8",
+    "public/recorrido/3rqimX26IJci58-J4i455A.jpg": "b2c584f2cb55eb0d343d9aba0d112cdbd96939fda7fc6cee83e5546380d4a34c",
+    "public/recorrido/4DxYkyu4zzPEg4vuIzKx-g.jpg": "ea5ba194dc683bd8fb1eb169f162f6116bf8906ebc2737735deae84eca9a545d",
+    "public/recorrido/5FAUCdPN0bi6PQuYj_IQOA.jpg": "095150ea0b3780b48045beb1d6d887deb872e6e344e5693f5f1a41dd4b0e764f",
+    "public/recorrido/77G-ooH2G6Dx2QbnJ20OAQ.jpg": "81975e2f7b1d38e72c339dc2b95a83ab9f5abf68572f52ea9eb1f8bbb415c83b",
+    "public/recorrido/Apyr0uKeZr_XWmfLfLeBjQ.jpg": "647926706b3597bedb0f32b615fd22c1225116cfc4b93a8aa14343fde0d50802",
+    "public/recorrido/Cf-Fao4eemggYJRuetSx3w.jpg": "5e877c88ba6c8e6cc5c8a2fa8f9900361076e3e08eb735f67c739331baa00245",
+    "public/recorrido/D5wZYiwv_zEQZVFIh9f9cA.jpg": "b766da9c4d7e95868257a58f851dd6a6fdcf5d247c2ed93d15625cd5e577c436",
+    "public/recorrido/DcZ8cdodG5cYJlnY4i-aQg.jpg": "2f11bd1b352e9cc169e83885d77775e8b6603799f21b11c603ad60569810610c",
+    "public/recorrido/G5UapkZfu_gIeRoydqjPBw.jpg": "f700783aa83547ddfb7697b2e15bde7ae571bd211cf82740104ee3914e04fb85",
+    "public/recorrido/GWbXoFnCNeQH_VhqWDnnrQ.jpg": "0d2f5803bbcf3125f385c4cc855167524fb7321490f5978b0475912255a1afd6",
+    "public/recorrido/GXCIvmIJXDdWRJaeI9vlXQ.jpg": "4e5f244e2881abd0c75346d6b4169b56baa6c4bf70b0a3466fbdc03c7009b869",
+    "public/recorrido/H7TCsJ7n1evd_55YFl-aug.jpg": "4284f19cce10d8161c3c30fcc5cae4e300d292eeb15535406f1c0a1cebcc1cd8",
+    "public/recorrido/HpzPBwYFESn1j9oDknI3hw.jpg": "c67d2322d1c1fc0618270ea7e9c0bbdbad3ddc4597f8b33795e6f34acfd373f4",
+    "public/recorrido/Io_SPFymRXGaYeN3dHbdlg.jpg": "4bdcdfc1baf185e5eb59f86c2421a4f07548f3b0b7561314733bf44724a762e1",
+    "public/recorrido/J0kW2gdYZKWviUu-UvbTOg.jpg": "b77258c4985cb1e1a0e8adb0a5faec7abf448548b08e2deb23cf4705dbe0bd56",
+    "public/recorrido/Kuwk3mZuIWZ2RDonhuaV9A.jpg": "059713e7398d020fb70869fe7bc72f40485a0931c4b4d22f87c5347caa997aa6",
+    "public/recorrido/MRytS_xq5CoXCsOT5hEbPw.jpg": "154b949284bbb00bb2f3edb94fb881b23d0afa5151e26f533a60e412400a3fd0",
+    "public/recorrido/MtTpU1NWETczZgzdClblwg.jpg": "f78bb949207e552589b9438e51187868edb36bee875ad336368e1103f3cbcc51",
+    "public/recorrido/OfevGEazeoHcizXAeZ0pWQ.jpg": "b090f85ee377053beee6f6d25dc85c9730ede9dfe6fb72ba611e2b2fc714b6e6",
+    "public/recorrido/Q-1EPMRJQAS7noIGDzpR4A.jpg": "6667d11bfca620ed4bb636e2fb5708ed5a5197ab4cdb1ee683c8017484195f69",
+    "public/recorrido/Qr8oDbAjuVbJnIJg-alGgQ.jpg": "ecd0d894e0fa48d8f48b1687d756964f8eb95fde5be08ea81d3291ce5b240a39",
+    "public/recorrido/SlbKXpoh3cRypOn6CYySwg.jpg": "ce4e17a382efceda7e27d622f157564846440933a30c62c77734b50c6e763f5c",
+    "public/recorrido/Szfjj9vwKLVdbw6QT5xtjw.jpg": "d2e75f8734f9787720333118f4c66e313901be6085da07e9ebc1e925b27143c0",
+    "public/recorrido/TMvGKzSUcJSVhkTRRxjHIA.jpg": "5790a4f2a7878e2ced6a1d0efc424b648eda7b41d84603a7a8f4ba550cb889d6",
+    "public/recorrido/TgahlLYkg_dqqZBDqpEYNQ.jpg": "bb2ab6d73c80d1aeaab30af6f3ef9e0b02c300ddc7f99c740fcfac169c38a57a",
+    "public/recorrido/Wp3YHqBDgSnEhCDJ-r4nZA.jpg": "c2333e7022e3c86dd5f504a1aad228e0fba74714c51fc32aeb7e7b9f9881b400",
+    "public/recorrido/XLuGJnj_XmtAuKd4eXeTDw.jpg": "371c799d09c090cc1be4360528ddccf32ac6987d94cd9d6cea3780df45fc4f43",
+    "public/recorrido/Y-FW8ND9zbnLF5l6UIWcHw.jpg": "1f17556ae7a7e338acf805814431ae24d5764a444621ea22397b2e8d0caac91e",
+    "public/recorrido/_W5xlEapZ70CzhSCL7yiGw.jpg": "608814b237eb0050dcaa87e6bb96ea0eeeb893faf4a1960e0a0e36757a62e550",
+    "public/recorrido/alYsfrD3GsmusqDduOPDog.jpg": "9d71e8b6283237f1ed4777eae46f88c95d86256a3ed0cd55a65e1da449f970f7",
+    "public/recorrido/c_zMMTJvaks8XyIRT6mJCQ.jpg": "13cdee6f5fb0a0ac7a478430b10a93138ee986cf801784fdcfa62f55cabf7c02",
+    "public/recorrido/cjTHuFQqgbHlqPDeYtUDaQ.jpg": "62708c4a15b07825f5fd939424f627791a5af6afa48fa36195c8ce23c087e54b",
+    "public/recorrido/dhZr59FbZyCQKcSB4CJb5w.jpg": "94c6eae92de9288ec24221ecc4c95bcc5d842424c7635646a7fe03dcaaf56d4c",
+    "public/recorrido/ev61pl7bibNDOn39INM-4Q.jpg": "5c781a7424ccf4cf4114e37fb1aa7563877ed2965b74677769e3dafc458dc449",
+    "public/recorrido/fmtBtDfyhlcpDwVXEfKYcw.jpg": "e4061ebd1c20ded6b50212e639973b84a9a63ae29852ddea58817faba92e7c78",
+    "public/recorrido/h45BeWMtTog-TgjPTSYn6g.jpg": "7cc232bdf2ad46a9b6379e0e5aa530c02d5a5da4f55fc27e92d612b346d15546",
+    "public/recorrido/h7Ur5HsLG4Jz2V7_ePx7zQ.jpg": "a1e1ed31da1b1636e2b9e4616a4f67ff048ed6ff15b56dcd2eb4be37012f9acb",
+    "public/recorrido/hLX5pkq4RdjBOs5Vqpw-Fw.jpg": "97e1d5c9d0696cffdc4e0dfc440eb5c6126285788d7d72a63e60ad2e07483b23",
+    "public/recorrido/jq7F20HIPyBLBgfSjH6baQ.jpg": "5d748e9a1dca382d76cb50bb5dbcb6423ca2ad88ba9c4af48b914481ce55751f",
+    "public/recorrido/kvThuvZHnPY0bB-quNNqWg.jpg": "5d589f931189bdb4ee939c88eb627930d4b25460f6b6e02998e919d05e753b6c",
+    "public/recorrido/kwpqUP9tZmmjDfiFDIJbsg.jpg": "d285265c062063e2141173dda0cf5a32c914db73f3d71664d05809fc24ac08aa",
+    "public/recorrido/lKsrvsfkAzaSnxEQUwrxfA.jpg": "0af11e82fda2fc2bb2530d3b793a17e2a6cc66653d738c0c86ac9b52d2c9b63f",
+    "public/recorrido/lYkbkN5HLT-6YQS4vIsd2g.jpg": "fd5c259b6ad5771a699f4eb3f5dfaef288d499024519e5654bcb5580d2416d67",
+    "public/recorrido/lkwoj4UK5iKKI8Gi9D0E0Q.jpg": "98e92566dd340861d39d6d298171aa3ef939c356449a88f0686a00fc32171704",
+    "public/recorrido/m8xVPsgRmAum3mCww91OOQ.jpg": "f9e6e3a825c7b43495709adc89fece69874ff8942d11176e98d59b28a1a10e98",
+    "public/recorrido/mxEvNEtgLgOSxKsRFwCiHg.jpg": "b60eb6d29725e39f826acf1a6d48267207865b82a039a4c264931c293917ecd7",
+    "public/recorrido/nRi6H48db68OZrlzAj_BrQ.jpg": "1e5cfda51a8fad512d6307ba91fb54ac1f92692902b11e53f9140bf31eba967d",
+    "public/recorrido/oPeLVib1XctGRnpbg4mQDA.jpg": "ace6008f5b7e57e277a2455cbddab7ef29cba4f8e498d7dc058cdc6ba5f348d2",
+    "public/recorrido/pLpyFk8PLd9vgJz2YSZCmg.jpg": "fa498b27c4f8c6e499e4e67efaaea2fea8c2ddf2731f5a1ce9866eea3c5f685d",
+    "public/recorrido/qU0XiVpeIHZyTixjEBUfgg.jpg": "da1cded1a8158f5ae52b0e6870e9b4cbb52928c8c82bd0250d9f63718cb5b4df",
+    "public/recorrido/rgjklAAPPcOxEB4RX95K1w.jpg": "1dde0979b494c622b3a63797241765a0244d7ac2bb24bb1365aab88665a0530b",
+    "public/recorrido/so9h7jFxMM5qB1cmB-UwXg.jpg": "b64e3fe79f7d09080aa5baa1866f010ccd6f4935725bcbf36dbd19abacf7532b",
+    "public/recorrido/tNYb-MC3X0rg9R1waYcY6Q.jpg": "51766a797434f8426a392aa5fefdae724c856db8abdfe4f1fdb21e2e37d322d1",
+    "public/recorrido/tpv4y1ErCEndgDHFQBOV6w.jpg": "b8b3db5f296d03882a03a8cc59bcb3bbda0b3c26d8e84d32e341953a8616cd43",
+    "public/recorrido/uBq2wouFEgN5EkwgS-KpnQ.jpg": "6b84f36aa60b9482e5686ff4b9b502107ad26fafe9fda9b78760170007acd20d",
+    "public/recorrido/wgpwXS6VA0MdLRF6oSqDBA.jpg": "cbd63ed1a0a930379d4794073206a00b8915fd10ca21ede2de6f3b4328a6a2f9",
+    "public/recorrido/xKQNROLj9VMiBGpjotie5A.jpg": "023f4143a51c50ec75356d5024e048857960bec1fe9e8a0b71ea0aa69bbb8536",
+    "public/recorrido/yiypNpljHNv3oHw3QCdiZA.jpg": "a3582581cc89e5bad9da56f76531899a3eb982b7c726885dc01962ff3e5ee472",
+    "public/recorrido/ywXPe_aoOm7HUa9l5NTdfg.jpg": "730bc04e01a7737813b3c45ed9ac14a82581cb178a0e3eb4f8e5771655e2c6e3"
+  },
+  "cotejoAereo": "cotejo-aereo.jpg",
+  "fechasMosaico": [
+    "2024-01-13",
+    "2024-01-16"
+  ],
+  "panoramas": {
+    "total": 63,
+    "conEstacion": 39,
+    "sinEstacion": 24,
+    "fotografiasFrontalesAtribuidas": 0
+  },
+  "solapesConVecinos": 0,
+  "comprobacionAzotea74": {
+    "numeroPiezas": 9,
+    "paresExaminados": 36,
+    "cotaSuperiorLosaM": 6.25,
+    "piezas": {
+      "H74-R01": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 11.140401,
+        "baseM": 6.25,
+        "cotaMaxM": 7.5
+      },
+      "H74-R02": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 9.356642,
+        "baseM": 6.25,
+        "cotaMaxM": 7.1
+      },
+      "E01": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 10.114972,
+        "baseM": 6.25,
+        "cotaMaxM": 6.75
+      },
+      "E02": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 8.99744,
+        "baseM": 6.25,
+        "cotaMaxM": 6.75
+      },
+      "E03": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 8.117115,
+        "baseM": 6.25,
+        "cotaMaxM": 6.75
+      },
+      "E04": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 11.154612,
+        "baseM": 6.25,
+        "cotaMaxM": 6.75
+      },
+      "E05": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 11.770786,
+        "baseM": 6.25,
+        "cotaMaxM": 6.75
+      },
+      "E06": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 2.345111,
+        "baseM": 6.25,
+        "cotaMaxM": 6.75
+      },
+      "E07": {
+        "triangulosSobreLosa": 10,
+        "margenAlBordeDeLosaM": 2.236628,
+        "baseM": 6.25,
+        "cotaMaxM": 6.75
+      }
+    },
+    "paresQueSeSuperponenEnPlanta": 0,
+    "separacionMinima": {
+      "par": [
+        "H74-R01",
+        "E05"
+      ],
+      "m": 0.253585
+    }
+  },
+  "escenaSHA256": "3038280c52065b050eee2e778ab925937d36d1b7f46eb37c9ff335ee2731a7af",
+  "camaras": [
+    "74-aerea",
+    "74-frente",
+    "74-esquina",
+    "75-aerea",
+    "75-frente",
+    "75-esquina",
+    "C33-conjunto"
+  ],
+  "binarioLigeroSHA256": "5219b7e92cfe69f8513caeed4e6278942b7a411ecc79efef1688aa75c7479060",
+  "alcance": "Revisión del Alfil. Distancias sobre el modelo y la manzana INEGI. Sin deslinde parcelario ni fotografías frontales atribuibles.",
+  "id": "C33",
+  "nombre": "Calle Rosales / Calle Pino Suárez",
+  "edificios": {
+    "74": "A1-01",
+    "75": "A1-04"
+  },
+  "fecha": "2026-12-09",
+  "autor": "Alfil · productor M8-42",
+  "worldSha256": "d3b8d19a45f45306d669769b48a69ea68322916f0cc542f095ea2b00043305c6",
+  "archivos": {
+    "74-comparativa-aerea.jpg": "3f0eebf70ee8c76dbaff7a4acd7044a7d2dfb581f484135d36106bcc8afbabc5",
+    "74-esquina-comparativa.jpg": "abc6a7861719da5f37df26983d79dec0ec82ab95bc8ddf5181bb8cfbd4716e7a",
+    "74-frente-comparativa.jpg": "85b406553e8f823804b8b3a629fdf3b315e452acbfcd7905217e056dc477fc55",
+    "75-comparativa-aerea.jpg": "e64d815723cb882afa8a60c6a1d344f4da7deb7975086bbeafc495423f683a55",
+    "75-esquina-comparativa.jpg": "c0cad2c2e374522ccb4cdec32b0839833cf70acce078593b72af02ef27e183ad",
+    "75-frente-comparativa.jpg": "5f1f2de76bd636ecddac1a3a2e4b1c07ca906734213a1fa236cb0e5b46211156",
+    "cotejo-aereo.jpg": "0744aae4242b1c10a28066921d49b265b4a0290443dbec5b37389f976602a313"
+  }
+}

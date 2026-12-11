@@ -3,7 +3,7 @@ import {C20_36} from './c20-36-data.js?v=57df9e463bd8';
 import {C20_37} from './c20-37-data.js?v=e46d139220a8';
 import {C20_38} from './c20-38-data.js?v=0edcac4e9b66';
 import {C20_39} from './c20-39-data.js?v=e059d24b67f0';
-import {BLOQUE1_SERDAN} from './bloque1-serdan-20261026.js?v=25a7d7b95b21';
+import {BLOQUE1_SERDAN} from './bloque1-serdan-20261026.js?v=f142d4c41df4';
 // C08 · cuadra 1 (10-nov-2026): fotos de calle de dic-2023 + aérea; un módulo por edificio.
 import {C08_1} from './c08-01-data.js?v=4ba633a613bc';
 import {C08_2} from './c08-02-data.js?v=5693528c66b2';
@@ -85,12 +85,16 @@ import {C30_32} from './c30-32-data.js?v=60cc2a13baf3';
 import {C30_33} from './c30-33-data.js?v=4581c8709b44';
 import {C21_40} from './c21-40-data.js?v=8d0a246c4ef0';
 import {C21_41} from './c21-41-data.js?v=1ade0098604f';
+import {C27_54} from './c27-54-data.js?v=4ae17c830b89';
+import {C27_55} from './c27-55-data.js?v=549d3c9a6e4b';
+import {C33_74} from './c33-74-data.js?v=7eec0f9906d9';
+import {C33_75} from './c33-75-data.js?v=9f2dafe55b8a';
 import {C07_06} from './c07-06-data.js?v=9648242ff1b2';
-import {C24_59} from './c24-59-data.js?v=9691937a6aa3';
-import {C24_60} from './c24-60-data.js?v=3ef53b1cf229';
-import {C24_61} from './c24-61-data.js?v=8f0e61805f5b';
-import {C24_62} from './c24-62-data.js?v=b389144344fb';
-import {C24_63} from './c24-63-data.js?v=57d086d996df';
+import {C24_59} from './c24-59-data.js?v=e161ec15c159';
+import {C24_60} from './c24-60-data.js?v=dcaafca6fc39';
+import {C24_61} from './c24-61-data.js?v=83df483fdd4d';
+import {C24_62} from './c24-62-data.js?v=e8d431eebd93';
+import {C24_63} from './c24-63-data.js?v=7392748fc128';
 // C05 · cuadra 5 (10-nov-2026): fotos de calle (dic-2023, mar-2025, ene-2026) + aérea; un módulo por edificio.
 import {C05_14} from './c05-14-data.js?v=6ada820234d5';
 import {C05_15} from './c05-15-data.js?v=096fbfeb9ab9';
@@ -181,11 +185,13 @@ CUADRA_DETAILS.push(C04_23,C04_24,C04_25);
 CUADRA_DETAILS.push(C07_06);
 // C28 · cuadra 13 (10-nov-2026): foto de calle R-001 + aérea; 51 en tres cuerpos con terraza en la azotea.
 CUADRA_DETAILS.push(C28_51);
+// C27 · cuadra 15 (M8-36 R2): 54/A3-09 y 55/B3-04.
+CUADRA_DETAILS.push({block:'C27',evidence:'M8-36/R2',buildings:[...C27_54.buildings,...C27_55.buildings]});
 // C29 · cuadra 14: frente norte de 52 en R-001, cubierta de 53 en la aérea.
 CUADRA_DETAILS.push(C29_52,C29_53);
-// C24 · cuadra 18 (10-nov-2026): fotos del recorrido sobre Serdán; 59–63 sobre su planta de inventario.
-// 64/A3-08 (constructor propio en paramento-refinement.js) y 65/CH-GA-OXXO (huella OSM con firma de colisión
-// congelada, en bloque1-serdan-20261026.js) quedan sin cambio. Sustituye a serdan-aproximado-data.js (registro).
+// C24 · cuadra 18 (10-nov-2026 / M8-39 R2): fotos del recorrido sobre Serdán; 59–63 sobre su planta de inventario.
+// 64/A3-08 se coteja en su constructor de fachada, manteniendo el patio nativo.
+// 65 preserva la huella y colisiones; el acceso OXXO queda representado por separado.
 CUADRA_DETAILS.push(C24_59,C24_60,C24_61,C24_62,C24_63);
 
 for(const packet of [C20_35,C20_36,C20_37,C20_38,C20_39])CUADRA_DETAILS.push({...packet,preserveUnownedColliders:true});
@@ -196,6 +202,11 @@ CUADRA_DETAILS.push(...BLOQUE1_SERDAN);
 // C21 · cuadra 10 (10-nov-2026): fotos del recorrido R-002 y aérea; 40 B3-01 retrazado por secciones
 // (rojo, blanco y amarillo sobre Chihuahua) y 41 EB-NW con su modelo de octubre más techo y equipos.
 CUADRA_DETAILS.push(C21_40,C21_41);
+// C33 · cuadra 21 (M8-42 R2): Palacio Federal (74/A1-01) y anexo (75/A1-04).
+CUADRA_DETAILS.push({
+ block:'C33',orderLabel:21,evidence:'C33/20261210-modelado',preserveUnownedColliders:true,
+ buildings:[C33_74,C33_75],
+});
 // C05 · cuadra 5 (10-nov-2026): 18 fotos de Street View de Obregón, Rosales y Pino Suárez + aérea;
 // sustituye el paquete aproximado de C05 (cuadra-c05-aproximada.js, conservado como registro) y la
 // construcción de ronda 2 de C1-02 (frente adelantado, Bar La Verbena); 1912 de dos niveles en C1-04.
