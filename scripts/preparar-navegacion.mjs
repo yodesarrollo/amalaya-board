@@ -15,6 +15,7 @@ const sectorImport=h=>'\nimport { ensureViewerSector, enterBoardPoint, shouldBui
 // Start at the existing H02 photo anchor only after the public scene has assembled its colliders.
 const worldReady='window.dispatchEvent(new Event("amalaya:world-ready"));';
 export const C04_WALK_START={id:'H02',name:'Cuadra 06 · bulevar Miguel Hidalgo',lat:29.075781,lon:-110.957122,headingDegrees:170,captureDate:'diciembre de 2023'};
+export const C11_WALK_START={id:'D1-12',name:'Edificio 89 · Bavispe',lat:29.0740423,lon:-110.9557832,headingDegrees:0,captureDate:'diciembre de 2023'};
 const c04Query='new URLSearchParams(location.search).get("cuadra")==="C04"';
 const c04Init=`if(${c04Query}){let entry=${JSON.stringify(C04_WALK_START)},previous=$.position.clone();yv("walk",!1,!0);uv(entry);enterBoardPoint({camera:$,character:Ug,point:$u(entry),previous,yaw:E_,mode:k_,colliders:Hg,bounds:H_,notify:xv});if(mg(location.search).cleanView)document.body.classList.add("clean-inspection");Sv(!1);Tv()}`;
 const blockInit='applyBlockWalkEntry(location.search,{camera:$,character:Ug,colliders:Hg,bounds:H_,notify:xv,setMode:yv,setAnchor:uv,toLocal:$u,setYaw:v=>v===undefined?E_:(E_=v),setPitch:v=>D_=v,setStarted:()=>O_=!0,clearKeys:()=>Vg.clear(),expandBoundsZ:z=>H_.maxZ=Math.max(H_.maxZ,z),dismissIntro:()=>document.getElementById("intro").classList.add("is-dismissed"),applyClean:()=>{if(mg(location.search).cleanView)document.body.classList.add("clean-inspection")},finish:()=>{Sv(!1);Tv()},degToRad:Et.degToRad});';

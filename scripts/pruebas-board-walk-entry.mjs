@@ -101,3 +101,41 @@ const c28Path=[c28Camera('obregon'),c28Start,c28East(c28Start),c28East(c28North)
 testC28Path(c28Path);
 testC28Path(c28Path.toReversed());
 console.log('C28: P14 y P01 libres. Trayecto de prueba transitable frente a Obregón y por Abasolo.');
+
+// The C11 card uses the documented panorama south of building 89 on Bavispe.
+const {C11_WALK_START:bavispe}=await import('./preparar-navegacion.mjs');
+const cameras89=JSON.parse(await readFile('public/levantamiento/evidence/D1-12/20261110-modelado/camaras.json'));
+const photo89=cameras89.find(([id])=>id==='foto-streetview');
+assert.deepEqual([bavispe.lat,bavispe.lon,bavispe.headingDegrees],photo89.slice(1,4));
+const bavispePoint={x:(bavispe.lon+110.9547151)*97200,y:.08,z:(29.076115-bavispe.lat)*110950};
+camera.position.set(bavispePoint.x,1.74,bavispePoint.z);
+enterBoardPoint({camera,point:bavispePoint,previous,yaw:0,mode:'walk',colliders,notify:()=>{}});
+assert.deepEqual([camera.position.x,camera.position.z],[bavispePoint.x,bavispePoint.z]);
+assert(!blocked(index,bavispePoint),'Bavispe: entrada exterior libre');
+for(const dx of [-2,2]){
+ const next=moveSafely(index,bavispePoint,dx,0);
+ assert(Math.abs(next.x-bavispePoint.x-dx)<.001,'Bavispe: dos metros libres por sentido');
+}
+console.log('C11: cámara histórica del 89 en Bavispe y dos metros de marcha en ambos sentidos.');
+
+// Both C12 building links use their attributed north photo and allow a real step.
+const {c12WalkStart}=await import('../public/levantamiento/sector-visor.js');
+for (const id of ['D1-03','D1-04']) {
+ const params=new URLSearchParams({cuadra:'C12',edificio:id});
+ const entry=c12WalkStart(params), file='public/levantamiento/evidence/'+id+'/20261028-calidad-r2.json';
+ const reference=JSON.parse(await readFile(file)).sources.find(source=>source.side==='norte');
+ assert.deepEqual([entry.id,entry.lat,entry.lon,entry.headingDegrees],[id,...reference.camera,reference.heading]);
+ const origin={x:(entry.lon+110.9547151)*97200,y:.08,z:(29.076115-entry.lat)*110950};
+ camera.position.set(origin.x,1.74,origin.z);
+ enterBoardPoint({camera,character:null,point:origin,previous,yaw:-entry.headingDegrees*Math.PI/180,
+  mode:'walk',colliders,notify:()=>{}});
+ const start={x:camera.position.x,y:.08,z:camera.position.z};
+ assert(!blocked(index,start));
+ const radians=entry.headingDegrees*Math.PI/180;
+ const next=moveSafely(index,start,Math.sin(radians),-Math.cos(radians));
+ assert(Math.hypot(next.x-start.x,next.z-start.z)>.99,id+' debe permitir avanzar un metro');
+ console.log(JSON.stringify({id,origin,start,driftM:Math.hypot(start.x-origin.x,start.z-origin.z),next}));
+}
+assert.equal(c12WalkStart(new URLSearchParams('cuadra=C12')).id,'D1-03');
+assert.equal(c12WalkStart(new URLSearchParams('cuadra=C12&edificio=D1-05')),null);
+assert.equal(c12WalkStart(new URLSearchParams('cuadra=C13&edificio=D1-04')),null);

@@ -1,0 +1,282 @@
+{
+  "base": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "unidad_de_trabajo": "M8-45 · 24/C06",
+  "laminas": [
+    {
+      "unidad": "C1-12",
+      "inventario_m845": 82,
+      "numero_historico": 81,
+      "lado": "sur",
+      "fuente": "public/levantamiento/evidence/C1-12/81-sur-202312.jpg",
+      "sha256_fuente": "f96347ec5fb8c4dc0807e1e17e9ff6c738e3cd096497d9b51617754f9d90e3b2",
+      "credito": "Google Street View",
+      "fecha": "Diciembre de 2023",
+      "panorama": "uKHxHjmKzg4qC-Chphee8A",
+      "render": "blender/renders/C1-12-sur.png",
+      "sha256_render": "287e623110d6138741b5294d2e06f3c018afd0b4e06208bcb066cc9e665b063b",
+      "observado": "El acceso despejado interrumpe el cerramiento de malla. Detrás se ve la cercha blanca; los vehículos ocultan parte del fondo.",
+      "lectura_y_limite": "La malla y la cercha enmarcan el acceso al patio. Se estimaron los apoyos. El paño ciego del vecino oriental se ve turquesa en el modelo y gris en la foto.",
+      "pose": "orientación comparable; intrínsecos fotográficos no calibrados",
+      "lamina": "82-C1-12-sur.jpg",
+      "sha256_lamina": "62d8ff61fc7a3cbac91b4a484676a9ebd64cdbc913d24679167314794f96cbaa",
+      "parametros_render": {
+        "lat": 29.0751575,
+        "lon": -110.9559716,
+        "rumbo_grados": 0,
+        "fovh_grados": 85,
+        "inclinacion_grados": 0,
+        "altura_ojo_m": 2.5,
+        "calibrada": false
+      }
+    },
+    {
+      "unidad": "C1-12",
+      "inventario_m845": 82,
+      "numero_historico": 81,
+      "lado": "oeste",
+      "fuente": "public/levantamiento/evidence/C1-12/81-oeste-202503.jpg",
+      "sha256_fuente": "2cbdb96ea262996e1f0e84cdcde24fd9bf5f37cd177e49335fdcbdf1d547d95d",
+      "credito": "Google Street View",
+      "fecha": "Marzo de 2025",
+      "panorama": "xwTlxVohnHcUyZ2NsiDldQ",
+      "render": "blender/renders/C1-12-oeste.png",
+      "sha256_render": "61f6421a7d0587d2d0b01e837466e3ff0a58e2181162f3e4f8124b5fa4693148",
+      "observado": "Desde poniente se distinguen la esquina del cuerpo bajo, su muro liso y la cubierta ligera con apoyos detrás del cerramiento.",
+      "lectura_y_limite": "La posición relativa del cuerpo bajo y la cubierta permite revisar la esquina. El poste de la calle y los autos pertenecen al contexto fotográfico.",
+      "pose": "orientación comparable; intrínsecos fotográficos no calibrados",
+      "lamina": "82-C1-12-oeste.jpg",
+      "sha256_lamina": "1946f31aaebaabab41ff8b38d96835ed7b91358c676ef3f117376a648854d556",
+      "parametros_render": {
+        "lat": 29.0753849,
+        "lon": -110.9561838,
+        "rumbo_grados": 90,
+        "fovh_grados": 85,
+        "inclinacion_grados": 0,
+        "altura_ojo_m": 2.5,
+        "calibrada": false
+      }
+    },
+    {
+      "unidad": "C1-12",
+      "inventario_m845": 82,
+      "numero_historico": 81,
+      "lado": "norte",
+      "fuente": "public/levantamiento/evidence/C1-12/81-norte-202312.jpg",
+      "sha256_fuente": "540f61b59eaef2cf15bc29c0521dbad00d74dd3ea5116ddbc4ed33dcfdeaf62d",
+      "credito": "Google Street View",
+      "fecha": "Diciembre de 2023",
+      "panorama": "k5xaqmQQYWeAKH44cnL0PA",
+      "render": "blender/renders/C1-12-norte-contexto.png",
+      "sha256_render": "950d5faf67dfd0df92d785b8b4ed58e346e8a63f9f725842bfc82635d34af286",
+      "observado": "A la izquierda se ve la puerta de lámina oscura. La ventana pequeña tiene dos paños. También se aprecia una caja sobre el muro, a la derecha.",
+      "lectura_y_limite": "El modelo representa la puerta y el vano. La malla nativa tiene cuatro herrajes de 2.5 cm de alto. En el ligero ocupan dos celdas en altura; la foto no permite identificar esas piezas.",
+      "pose": "Desplazamiento de 5.1 m al este y 1.7 m al norte desde la estación nominal de la foto. El encuadre nominal del modelo queda al poniente de ambos vanos.",
+      "lamina": "82-C1-12-norte.jpg",
+      "sha256_lamina": "a8a26f61b1d2e51ec41f557d709cecb8dda7a59344032525ab2485dfc395e9e9",
+      "parametros_render": {
+        "lat": 29.075449222217216,
+        "lon": -110.95598063086419,
+        "rumbo_grados": 180,
+        "fovh_grados": 80,
+        "inclinacion_grados": -4,
+        "altura_ojo_m": 2.2,
+        "calibrada": false
+      },
+      "render_en_estacion_nominal": "blender/renders/C1-12-norte.png",
+      "sha256_render_nominal": "e216fa6ba2e1ecee7ff5f4f1e5fd43fa17a530b2f17a501dfa06a5b9ab41612b",
+      "fuente_diferencia_binario": "pruebas/candidato/delta-binario.json",
+      "criterio_herraje": "4 herrajes nativos de 0.025 m de alto; representación ligera cuantizada sobre 2 celdas verticales de 0.05 m por pieza a partir de ocho triángulos. Su escala ilustrativa no representa una medición en foto."
+    },
+    {
+      "unidad": "C1-12",
+      "inventario_m845": 82,
+      "numero_historico": 81,
+      "lado": "aerea",
+      "fuente": "public/levantamiento/calco/referencia.webp",
+      "sha256_fuente": "ef453bbe2db667f3916e718133b81210e7ff53a51b67c412941a613f5288a074",
+      "credito": "Esri / Vantor",
+      "fecha": "Registros 2024-01-13 / 2024-01-16 que intersectan el área; sin asignación por píxel.",
+      "panorama": null,
+      "render": "blender/renders/C1-12-aerea.png",
+      "sha256_render": "88f9083fd2ae799a1123b1dc0f3f14a9b8c31a2272f2995fd836c3a06d973918",
+      "observado": "Una cubierta clara pequeña y el paño más ancho de lámina se distinguen al norte y al centro. El frente sur queda abierto, con vehículos visibles.",
+      "lectura_y_limite": "El patio sur queda abierto. La cubierta norte del modelo es continua; la mancha oscura de la aérea no permite distinguir sombra, hueco o cambio de material.",
+      "pose": "Norte arriba; proyección de los extremos del marco ortográfico al mosaico Web Mercator. Incertidumbre heredada de las plantas ±3 m.",
+      "ventana_px_xyxy_referencia": [
+        611.7412323467433,
+        1255.3299333304167,
+        734.4826388396323,
+        1342.4795487970114
+      ],
+      "centro_xz_m": [
+        -123.8,
+        87
+      ],
+      "ancho_modelo_m": 32,
+      "fuente_georreferenciacion": "public/levantamiento/calco/cuadras-2d.json; public/levantamiento/sector-visor.js",
+      "lamina": "82-C1-12-aerea.jpg",
+      "sha256_lamina": "c27f14b4149fab31282bbc90913810d4ca87223d9f7556cbb12c7a9954e3d614",
+      "parametros_render": {
+        "tipo": "ortografica cenital norte arriba",
+        "ancho_m": 32,
+        "centro_x_z_mundo": [
+          -123.8,
+          87.0
+        ]
+      }
+    },
+    {
+      "unidad": "C1-13",
+      "inventario_m845": 83,
+      "numero_historico": 82,
+      "lado": "sur",
+      "fuente": "public/levantamiento/evidence/C1-13/20261029-ola1/82-sur-fuente-202312.jpg",
+      "sha256_fuente": "0dd8e829de337398229330c2bb8235aac48dfe72eec3b79a782307d4235fbef2",
+      "credito": "Google Street View",
+      "fecha": "Diciembre de 2023",
+      "panorama": "ia1FQIrplW8gDlrhfmmECg",
+      "render": "blender/renders/C1-13-sur.png",
+      "sha256_render": "e361ecc4e7d8115d0b0f688b53f37a14663050d9898653fdfe3e12491a0d1689",
+      "observado": "Sobre los vanos rectangulares hay semicírculos de color. El barandal superior, la cornisa y el zócalo siguen el frente hasta el giro de la esquina.",
+      "lectura_y_limite": "Se leen las rejas, los semicírculos y el barandal; el muro aparece más saturado que en la foto. Alturas, radio y dimensiones de la herrería son estimados.",
+      "pose": "orientación comparable; intrínsecos fotográficos no calibrados",
+      "lamina": "83-C1-13-sur.jpg",
+      "sha256_lamina": "c929c10dc7875d8d092c4768b30911595380faf633d521765f75e355c7c9d22b",
+      "parametros_render": {
+        "lat": 29.0752061,
+        "lon": -110.9557688,
+        "rumbo_grados": 0,
+        "fovh_grados": 93,
+        "inclinacion_grados": 7,
+        "altura_ojo_m": 2.5,
+        "calibrada": false
+      }
+    },
+    {
+      "unidad": "C1-13",
+      "inventario_m845": 83,
+      "numero_historico": 82,
+      "lado": "esquina",
+      "fuente": "public/levantamiento/evidence/C1-13/20261029-ola1/82-sur-fuente-202312.jpg",
+      "sha256_fuente": "0dd8e829de337398229330c2bb8235aac48dfe72eec3b79a782307d4235fbef2",
+      "credito": "Google Street View",
+      "fecha": "Diciembre de 2023",
+      "panorama": "ia1FQIrplW8gDlrhfmmECg",
+      "render": "blender/renders/C1-13-esquina.png",
+      "sha256_render": "8dcc2c71a068eabdd20767887eefa7198920d5da617deccfb55bbc5947928e53",
+      "observado": "La toma del sur alcanza la esquina: se aprecia la curva de la cornisa y el extremo del barandal. El vehículo tapa parte del arranque inferior.",
+      "lectura_y_limite": "Una vista oblicua elevada abre la lectura del giro y del lateral. La foto es la misma del frente sur; el ángulo y la altura de esta cámara son diferentes.",
+      "pose": "Cámara elevada de modelo; la foto sur contiene la misma esquina. Perspectivas diferentes.",
+      "lamina": "83-C1-13-esquina.jpg",
+      "sha256_lamina": "39f260d9059bd52ad8340fdc7196f1a184776abf8be3229adb076a0628646807",
+      "parametros_render": {
+        "lat": 29.07512,
+        "lon": -110.95561,
+        "rumbo_grados": 320,
+        "fovh_grados": 70,
+        "inclinacion_grados": -10,
+        "altura_ojo_m": 8,
+        "calibrada": false
+      }
+    },
+    {
+      "unidad": "C1-13",
+      "inventario_m845": 83,
+      "numero_historico": 82,
+      "lado": "este",
+      "fuente": "public/levantamiento/evidence/C1-13/20261029-ola1/82-este-fuente-202312.jpg",
+      "sha256_fuente": "ab851282a93087b2122e60dab6c4f90ec8ea11a53eccf409e74b234ad1e78072",
+      "credito": "Google Street View",
+      "fecha": "Diciembre de 2023",
+      "panorama": "ebEx3iq6XSZir3JGDhOr-A",
+      "render": "blender/renders/C1-13-este-contexto.png",
+      "sha256_render": "c1cf9018a4a9839e3757622a3013ff170633f5f20802eea89b9910078e0d857e",
+      "observado": "En este tramo los arcos tienen profundidad. Se aprecia la moldura sobre las jambas, una pilastra y la continuidad del zócalo morado.",
+      "lectura_y_limite": "Para leer el zócalo y la pilastra, la cámara del modelo retrocede 5 m hacia el este. El conteo total de vanos y su profundidad siguen estimados.",
+      "pose": "5 m al este de la estación nominal. Rumbo 270°, FOVh 82°, inclinación +4° y altura 2.5 m. La pose nominal del modelo recorta un solo arco.",
+      "render_en_estacion_nominal": "blender/renders/C1-13-este.png",
+      "sha256_render_nominal": "19462cca0fee6479b4c77f1e5d389d53aa5d00e8ccdd43360ab92c631017217f",
+      "lamina": "83-C1-13-este.jpg",
+      "sha256_lamina": "3299ce6aacc87d6e52c3d6b8626e25398ca2411ee9c0ed4dddca0a7dfb30e3ba",
+      "parametros_render": {
+        "lat": 29.075346,
+        "lon": -110.95565075967079,
+        "rumbo_grados": 270,
+        "fovh_grados": 82,
+        "inclinacion_grados": 4,
+        "altura_ojo_m": 2.5,
+        "calibrada": false
+      }
+    },
+    {
+      "unidad": "C1-13",
+      "inventario_m845": 83,
+      "numero_historico": 82,
+      "lado": "aerea",
+      "fuente": "public/levantamiento/calco/referencia.webp",
+      "sha256_fuente": "ef453bbe2db667f3916e718133b81210e7ff53a51b67c412941a613f5288a074",
+      "credito": "Esri / Vantor",
+      "fecha": "Registros 2024-01-13 / 2024-01-16 que intersectan el área; sin asignación por píxel.",
+      "panorama": null,
+      "render": "blender/renders/C1-13-aerea.png",
+      "sha256_render": "fe43e103530b92bcbeed96f977c7f67ccdd3707a90e07f72dd176e2d00e66554",
+      "observado": "Al oriente de la cuadra se ve una cubierta clara con divisiones transversales. Las sombras y el desfase visual del borde sur limitan la atribución por paño.",
+      "lectura_y_limite": "El modelo tiene una cubierta continua y conserva el giro del frente sur. La fuente muestra divisiones; su posición, relieve y función quedan pendientes de atribución.",
+      "pose": "Norte arriba; proyección de los extremos del marco ortográfico al mosaico Web Mercator. Incertidumbre heredada de las plantas ±3 m.",
+      "ventana_px_xyxy_referencia": [
+        675.7969038598239,
+        1238.7650787979364,
+        806.2096482589841,
+        1331.3615743741393
+      ],
+      "centro_xz_m": [
+        -106.1,
+        83.4
+      ],
+      "ancho_modelo_m": 34,
+      "fuente_georreferenciacion": "public/levantamiento/calco/cuadras-2d.json; public/levantamiento/sector-visor.js",
+      "lamina": "83-C1-13-aerea.jpg",
+      "sha256_lamina": "52307af9761e5065c14343ad412300fbe1cb13798a8e5cda01347dfaa0dd729a",
+      "parametros_render": {
+        "tipo": "ortografica cenital norte arriba",
+        "ancho_m": 34,
+        "centro_x_z_mundo": [
+          -106.1,
+          83.4
+        ]
+      }
+    }
+  ],
+  "otros_cotejos": [
+    {
+      "ruta": "public/levantamiento/ajuste-visual/C06.jpg",
+      "sha256": "f83fff2caa82ad3e8964469b51de7ad784191426eb59782702ff3ed8c0c393e7"
+    },
+    {
+      "ruta": "public/levantamiento/cuadras/C06-inventario.jpg",
+      "sha256": "fcbe88f7dd1a99b183d2b4c74e9920d82313129250f1b28c4c5670f0c23aa95b"
+    },
+    {
+      "ruta": "public/levantamiento/calco/cuadras-2d.json",
+      "sha256": "d62db62282f343c16f1cfa3941b584e50859b5002f7240a5920df280e0a1e520"
+    },
+    {
+      "ruta": "public/levantamiento/evidence/C1-12/81-norte-202312.jpg",
+      "sha256": "540f61b59eaef2cf15bc29c0521dbad00d74dd3ea5116ddbc4ed33dcfdeaf62d"
+    },
+    {
+      "ruta": "public/recorrido/puntos.json",
+      "sha256": "233cc0ad10ca1023a6c466d7a94d9a73dc57848fb91e92d65be161e9d34b9ba1"
+    },
+    {
+      "ruta": "public/recorrido/rutas.json",
+      "sha256": "23fff937e208d67c5a59b9d960ee1aadbcd7207346eaf16f27918b6812b9676f"
+    },
+    {
+      "ruta": "public/levantamiento/data/amalaya-observations.json",
+      "sha256": "d70c874cc9ea43bfd5ebf21806028e7ea7cd6c7ab2e2a72086893985325233b3"
+    }
+  ],
+  "alcance": "Fotos atribuidas por ID y lado. C1-12, esquina occidental visible en la toma oeste. C1-13, la toma sur muestra la esquina sureste y el arranque del giro. La toma este es lateral parcial. Ninguna de las poses de calle es una restitución métrica.",
+  "recorridos": "Metadatos locales de R-000 a R-003 cotejados. La cámara más próxima de esas rutas al punto interior (-115,86) es R-001/P01, a unos 66 m; se emplearon las capturas de frente del archivo histórico."
+}

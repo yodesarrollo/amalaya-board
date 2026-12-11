@@ -14,11 +14,23 @@ for(const file of new Set([...details.matchAll(/'\.\/(c\d{2}-\d{2,3}-data\.js)/g
  const packet=await readFile(root+'/'+file,'utf8'),versioned=packet.replace(/'\.\/fabrica-fachadas\.js(?:\?v=[a-f0-9]{12})?'/g,"'./"+factoryVersion+"'");
  if(versioned!==packet)await writeFile(root+'/'+file,versioned);
 }
+const packetKeys=new Map();
 for(const file of new Set([...details.matchAll(/'\.\/(c\d{2}-\d{2,3}-data\.js)/g)].map(m=>m[1]))){
+ const key=file+'?v='+sheetHash(await readFile(root+'/'+file)).slice(0,12);
+ packetKeys.set(file,key);
  const pattern=new RegExp(file.replaceAll('.','\\.')+'(?:\\?v=[a-f0-9]{12})?');
- details=details.replace(pattern,file+'?v='+sheetHash(await readFile(root+'/'+file)).slice(0,12));
+ details=details.replace(pattern,key);
 }
 await writeFile(root+'/cuadra-detail-data.js',details);
+// The lightweight viewer and walking sector also consume the C06 review stations.
+for(const consumer of ['modelo-completo.js','sector-visor.js']){
+ const path=root+'/'+consumer,source=await readFile(path,'utf8');
+ const versioned=source.replace(/(c\d{2}-\d{2,3}-data\.js)(?:\?v=[a-f0-9]{12})?/g,(reference,file)=>packetKeys.get(file)||reference);
+ if(versioned!==source)await writeFile(path,versioned);
+}
+const modelPage='public/modelo-completo.html',html=await readFile(modelPage,'utf8');
+const modelKey='modelo-completo.js?v='+sheetHash(await readFile(root+'/modelo-completo.js')).slice(0,12);
+await writeFile(modelPage,html.replace(/modelo-completo\.js\?v=[a-f0-9]{12}/,modelKey));
 let runtime=await readFile(root+'/paramento-refinement.js','utf8');
 for(const file of ['paramento-data.js','paramento-sidewalks.js','cuadra-detail-data.js','obregon-aproximado-data.js','fabrica-fachadas.js','c21-42-crown.js','c23-47-fachada.js'])runtime=runtime.replace(new RegExp(file.replaceAll('.','\\.')+'(?:\\?v=[a-f0-9]{12})?'),file+'?v='+sheetHash(await readFile(root+'/'+file)).slice(0,12));
 await writeFile(root+'/paramento-refinement.js',runtime);

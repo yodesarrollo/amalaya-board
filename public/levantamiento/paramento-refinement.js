@@ -3,7 +3,7 @@ import {addC21BarraCrown} from './c21-42-crown.js?v=17eebe1805b5';
 import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=ebda05b2b885';
 import {PARAMENTO_SIDEWALKS} from './paramento-sidewalks.js?v=e340a4ae2ece';
 import {footprintColliderCells} from './isc58-refinement.js?v=76eca0365d35';
-import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=e7b77fcb2c3f';
+import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=04f0dbbe5ced';
 import {applyObregonApprox} from './obregon-aproximado-data.js?v=007ebc27ff03';
 import {addC113SouthRail} from './c1-13-barandal.js';
 import {fachada as fachadaFabrica} from './fabrica-fachadas.js?v=3b7f2a768403';
@@ -61,7 +61,28 @@ export function registro82(p){
  // the three observed local features; their progression is approximate.
  const eastNear=[{...east[0],x:6.05}];
  const eastFar=[{...east[1],x:3.2},{...east[2],x:6.7}];
- return {...p,facades:p.facades.map(f=>f.edge===3?{...f,c113Side:'este',bays:eastNear}:f.edge===4?{...f,c113Side:'este',bays:eastFar,bands:[...(f.bands||[]),{x:3.2,w:1.0,y:5.93,h:.12,d:.20,color:purple}],reverseBands:true,localizeFins:true,reverseFins:true,fins:[...(f.fins||[]),{x:4.9,b:.7,h:4.47,w:.28,d:.12,color:purple}]}:f.edge===2?{...f,c113Side:'sur',bays:south}:f)};
+ // Apply the photographed imposts at the springline of the existing arches.
+ const imposts=bays=>bays.flatMap(bay=>[-1,1].flatMap(side=>{
+  const x=bay.x+side*(bay.w/2+.13),spring=bay.b+bay.h-bay.w/2;
+  return [
+   {x,y:spring-.09,w:.30,h:.08,d:.16,color:purple,feature:'C1-13/Molduras de jambas este'},
+   {x,y:spring,w:.38,h:.10,d:.22,color:'#6e5073',feature:'C1-13/Molduras de jambas este'},
+  ];
+ }));
+ const pilaster={x:4.9,b:.7,h:4.47,w:.28,d:.12,color:purple};
+ const capital=[
+  {y:5.08,w:.40,h:.12,d:.17,color:purple},
+  {y:5.19,w:.53,h:.10,d:.24,color:'#6e5073'},
+  {y:5.28,w:.65,h:.08,d:.29,color:purple},
+ ].map(tier=>({...tier,x:pilaster.x,feature:'C1-13/Coronación de pilastra este'}));
+ return {...p,facades:p.facades.map(f=>{
+  if(f.edge===2)return {...f,c113Side:'sur',bays:south};
+  if(f.edge===3)return {...f,c113Side:'este',bays:eastNear,reverseBands:true,bands:[...(f.bands||[]),...imposts(eastNear)]};
+  if(f.edge===4)return {...f,c113Side:'este',bays:eastFar,reverseBands:true,
+   bands:[...(f.bands||[]),{x:3.2,w:1.0,y:5.93,h:.12,d:.20,color:purple},...imposts(eastFar),...capital],
+   localizeFins:true,reverseFins:true,fins:[...(f.fins||[]),pilaster]};
+  return f;
+ })};
 }
 
 // Uses the scene's own constructors, including in the preserved compiled viewer.
@@ -119,6 +140,67 @@ export function applyParamento(world,colliders,R){
  function block(parent,x,y,z,w,h,d,color,name){const m=mesh(new Box(w,h,d),color,parent,name);m.position.set(x,y,z);return m;}
  function rod(parent,a,b,width,color,name){const delta=new R.Vector3(...b).sub(new R.Vector3(...a)),length=delta.length();if(length<1e-5)return;
   const m=block(parent,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,length,width,width,color,name);m.quaternion.setFromUnitVectors(new R.Vector3(1,0,0),delta.normalize());return m;}
+ function observedGrille(wall,bay){
+  const group=new Group();
+  wall.add(group);
+  if(bay.cage){
+   const {width,bottom,top,depth,barCount,railLevels,color,frame,plinth}=bay.cage;
+   const half=width/2;
+   const profile=[[-half,.07],[-half+.045,depth*.79],[-half+.16,depth],
+                  [half-.16,depth],[half-.045,depth*.79],[half,.07]];
+   const pointOnFront=x=>{
+    const i=profile.findIndex(([px])=>px>=x);
+    if(i===0)return profile[0][1];
+    const [ax,az]=profile[i-1],[bx,bz]=profile[i];
+    return az+(bz-az)*(x-ax)/(bx-ax);
+   };
+   const outline=[
+    [bay.x-half-.04,0],...profile.map(([x,z])=>[bay.x+x,z+(plinth.depth-depth)]),
+    [bay.x+half+.04,0]
+   ];
+   const sill=extrude(shape(outline.map(([x,z])=>[x,-z])),plinth.height);
+   sill.rotateX(-Math.PI/2);
+   mesh(sill,plinth.color,group,'Base de jaula');
+   for(const sign of [-1,1]){
+    block(group,bay.x+sign*(frame.width-frame.thickness)/2,frame.top/2,.023,
+      frame.thickness,frame.top,.049,frame.color,'Marco oscuro');
+   }
+   block(group,bay.x,frame.top-frame.thickness/2,.024,frame.width,frame.thickness,.05,frame.color,'Marco oscuro');
+   for(const y of railLevels){
+    for(let i=1;i<profile.length;i++){
+     const [a,b]=profile.slice(i-1,i+1);
+     rod(group,[bay.x+a[0],y,a[1]],[bay.x+b[0],y,b[1]],.026,color,'Travesaños de jaula');
+    }
+   }
+   for(let i=0;i<barCount;i++){
+    const u=-half+i*width/(barCount-1),x=bay.x+u,z=pointOnFront(u);
+    const finial=i===(barCount-1)/2?.195:.115;
+    block(group,x,(bottom+top+finial)/2,z,.021,top+finial-bottom,.021,color,'Barrotes de jaula');
+    const crown=shape([[x-.024,top+finial-.046],[x,top+finial+.018],
+                       [x+.024,top+finial-.046],[x,top+finial-.06]]);
+    mesh(extrude(crown,.018),color,group,'Coronamiento de jaula').position.z=z-.009;
+   }
+  }else{
+   const {rows,color}=bay.horizontalGrille,pitch=bay.h/(rows+1);
+   for(let i=1;i<=rows;i++){
+    block(group,bay.x,bay.b+i*pitch,-.065,bay.w,.023,.025,color,'Barras horizontales');
+    if(i===rows)continue;
+    const cy=bay.b+(i+.5)*pitch;
+    const circle=(r)=>Array.from({length:12},(_,j)=>{
+     const angle=j*Math.PI/6;
+     return [bay.x+r*Math.cos(angle),cy+r*1.15*Math.sin(angle)];
+    });
+    const loop=shape(circle(pitch*.45));
+    loop.holes.push(shape(circle(pitch*.32)));
+    mesh(extrude(loop,.017),color,group,'Aros centrales').position.z=-.067;
+   }
+  }
+  // The overview emits its own quantized silhouette from the same bay data.
+  for(const m of group.children){
+   m.userData.lite='skip';
+   m.userData.liteFeature='D1-12/Bavispe/'+m.name;
+  }
+ }
  function facetedFeature(parent,xyz,indices,color,label){
   const geo=new bufferTemplate.constructor();
   geo.setAttribute('position',new bufferTemplate.attributes.position.constructor(xyz,3));
@@ -181,7 +263,10 @@ export function applyParamento(world,colliders,R){
    if(![eye.x,eye.y,eye.r].every(Number.isFinite)||eye.r<=0||eye.x-eye.r<0||eye.x+eye.r>length||eye.y-eye.r<0||eye.y+eye.r>height)throw Error('Paramento: óculo fuera de fachada');
    face.holes.push(oculus(eye));
   }
-  const shell=mesh(extrude(face,.22,details.curveSegments),color,g,'Paramento · muro con vanos reales');shell.position.z=-.22;if(details.feature)feature(shell,details.feature);
+  const shell=mesh(extrude(face,.22,details.curveSegments),color,g,'Paramento · muro con vanos reales');
+  const liteSetback=overview&&bays.length?(details.liteWallSetback??0):0;
+  shell.position.z=-.22-liteSetback;
+  if(details.feature)feature(shell,details.feature);
   for(const bay of bays){
    if(bay.storefront){
     storefront(g,bay,color);
@@ -236,7 +321,11 @@ export function applyParamento(world,colliders,R){
       rod(g,from,[bay.x+radius*.86*Math.cos(angle),spring+radius*.86*Math.sin(angle),z+.08],.075,color,'Paramento · radios del abanico');
     }
    }
-   if(bay.mullion)block(g,bay.x,bay.b+bay.h/2,.13,.075,bay.h,.045,bay.frameColor,'Paramento · marco rectangular parteluz');
+   if(bay.mullion){
+    const {w=.075,d=.045,z=.13,color=bay.frameColor,feature}=bay.mullion;
+    const mullion=block(g,bay.x,bay.b+bay.h/2,z,w,bay.h,d,color,'Paramento · marco rectangular parteluz');
+    if(feature)mullion.userData.liteFeature=feature;
+   }
    if(bay.infillHeight)block(g,bay.x,bay.b+bay.infillHeight/2,-.025,bay.w,bay.infillHeight,.10,color,'Paramento · cierre de vano tapiado');
    if(bay.chainLink){
     chainLink(g,bay,bay.chainLink,'malla de Serdán');
@@ -276,13 +365,15 @@ export function applyParamento(world,colliders,R){
    }else if(bay.shutter)for(let y=bay.b+.16;y<bay.b+bay.h-.08;y+=.16)block(g,bay.x,y,-.10,bay.w,.018,.025,'#bdc1bb','Paramento · lama de portón');
    if(!bay.rect){const trim=arch(bay.x,bay.w+.34,bay.h+.22,Math.max(0,bay.b-.08));trim.holes.push(opening(bay));
     const surround=mesh(extrude(trim,.09,details.curveSegments),bay.archFrameColor||'#e3dfcf',g,'Paramento · moldura de arco');surround.position.z=.005;}
-   if(!bay.portico&&!bay.blind&&!bay.noBars){
+   if(bay.cage||bay.horizontalGrille)observedGrille(g,bay);
+   else if(!bay.portico&&!bay.blind&&!bay.noBars){
     const barHeight=bay.fullBars?bay.h:bay.h-bay.w/2,barWidth=bay.barWidth??(details.wideGrilles?.075:.025);
     const grilleSetback=details.grilleSetback??0;
-    for(let x=bay.x-bay.w/2+.13;x<bay.x+bay.w/2;x+=.23)block(g,x,bay.b+barHeight/2,(bay.frontBars?.12:-.08)-grilleSetback,barWidth,barHeight,barWidth,bay.barColor||'#131c22','Paramento · reja');
+    const barDepth=bay.frontBars?(bay.barProjection??.12):-.08;
+    for(let x=bay.x-bay.w/2+.13;x<bay.x+bay.w/2;x+=.23)block(g,x,bay.b+barHeight/2,barDepth-grilleSetback,barWidth,barHeight,barWidth,bay.barColor||'#131c22','Paramento · reja');
     // Keep a sub-cell crossbar visible after rounding both edges to 5 cm.
     const crossbarHeight=details.wideGrilles?.075:overview&&details.liteExact&&!details.liteFullMesh?.06:.022;
-    if(bay.fullBars&&!bay.noCrossBars)for(let y=bay.b+.4;y<bay.b+bay.h;y+=.45)block(g,bay.x,y,(bay.frontBars?.13:-.065)-grilleSetback,bay.w,crossbarHeight,details.wideGrilles?.075:.022,bay.barColor||'#131c22','Paramento · travesaño de reja');
+    if(bay.fullBars&&!bay.noCrossBars)for(let y=bay.b+.4;y<bay.b+bay.h;y+=.45)block(g,bay.x,y,(bay.frontBars?barDepth+.01:-.065)-grilleSetback,bay.w,crossbarHeight,details.wideGrilles?.075:.022,bay.barColor||'#131c22','Paramento · travesaño de reja');
     if(bay.fanBars&&!bay.noBars){
      const radius=bay.w/2,cy=bay.b+bay.h-radius;
      for(let i=1;i<8;i++){const angle=Math.PI*i/8;rod(g,[bay.x,cy,-.075],[bay.x+radius*Math.cos(angle),cy+radius*Math.sin(angle),-.075],bay.fanBarWidth??.055,bay.barColor||'#131c22','Paramento · reja abanico');}
@@ -315,7 +406,10 @@ export function applyParamento(world,colliders,R){
      const panel=shape([[a,band.y-band.h/2],[b,band.y-band.h/2],[b,band.y+band.h/2],[a,band.y+band.h/2]]);
      for(const eye of eyes)panel.holes.push(oculus(eye));
      const perforated=mesh(extrude(panel,depth),band.color,g,'Paramento · banda perforada de fachada');perforated.position.z=.02-depth/2;
-    }else block(g,(a+b)/2,band.y,.02,b-a,band.h,depth,band.color,band.label?'Paramento · '+band.label:'Paramento · banda de fachada');
+    }else{
+     const relief=block(g,(a+b)/2,band.y,.02,b-a,band.h,depth,band.color,band.label?'Paramento · '+band.label:'Paramento · banda de fachada');
+     if(band.feature)relief.userData.liteFeature=band.feature;
+    }
    }
   }
   if(eave)for(const strip of details.foldedEdge.fascia){
@@ -428,7 +522,7 @@ export function applyParamento(world,colliders,R){
   if(details.liteLod&&!details.liteExact&&!pitched&&!details.liteOpeningsExact){
    g.traverse(m=>{if(m.isMesh&&/^Paramento · (muro con vanos reales|cierre)/.test(m.name))m.userData.lite='skip';});
    if(details.occludedInLite)return g;
-   g.userData.liteLod={length,height,color,bays:bays.map(v=>({x:v.x,w:v.w,h:v.h,b:v.b,rect:!!v.rect,...(v.upperGrille?{upperGrille:v.upperGrille}:{}),...(v.overviewGrille?{overviewGrille:v.overviewGrille,frameWidth:v.frameWidth,frameColor:v.frameColor}:{}),...(v.infillHeight?{infill:v.infillHeight}:{}),color:v.screen?v.screen.color:v.portico||v.blind?(v.fillColor||color):v.open?'#262e32':(v.fillColor||(v.wood?'#59472f':'#262e32'))}))};
+   g.userData.liteLod={length,height,color,bays:bays.map(v=>({x:v.x,w:v.w,h:v.h,b:v.b,rect:!!v.rect,...(v.upperGrille?{upperGrille:v.upperGrille}:{}),...(v.overviewGrille?{overviewGrille:v.overviewGrille,frameWidth:v.frameWidth,frameColor:v.frameColor}:{}),...(v.cage?{cage:v.cage}:{}),...(v.horizontalGrille?{horizontalGrille:v.horizontalGrille}:{}),...(v.infillHeight?{infill:v.infillHeight}:{}),color:v.screen?v.screen.color:v.portico||v.blind?(v.fillColor||color):v.open?'#262e32':(v.fillColor||(v.wood?'#59472f':'#262e32'))}))};
   }
   return g;
  }
@@ -473,7 +567,7 @@ export function applyParamento(world,colliders,R){
     const f=section.facades.find(f=>f.edge===i),a=section.points[i],b=section.points[(i+1)%section.points.length];
     const details=f||(p.liteLod?{liteLod:true}:{});
     const foldedEdge=folded?{profile:folded.edgeProfile(a,b),fascia:i<3?folded.fascia:[]}:undefined;
-    wall(g,a,b,section.height,section.color,f?.bays||[],f&&!f.plain?(f.cornice||true):false,foldedEdge?{...details,foldedEdge}:details);
+    wall(g,a,b,section.height,f?.wallColor??section.color,f?.bays||[],f&&!f.plain?(f.cornice||true):false,foldedEdge?{...details,foldedEdge}:details);
    }
    // Existing courtyard rings remain open. Their unobserved inner walls stay plain.
    if(!section.openCanopy)for(const hole of section.holes||[])for(let i=0;i<hole.length;i++)wall(g,hole[i],hole[(i+1)%hole.length],section.height,section.color,[],false,p.liteLod?{liteLod:true}:{});
@@ -659,7 +753,8 @@ export function applyParamento(world,colliders,R){
    // Opt-in patios seen in the aerial (e.g. a pool courtyard the inventory covered):
    // `holes` replaces the registered holes; points stay those of the registered plan.
    const plan=item.holes?{points:registered.points,holes:item.holes}:registered;
-   const p=item.id==='C1-13'?registro82({...item,points:plan.points}):item;
+   const walkPacket=item.preserveWalkGeometry&&!R.overviewExport?{...item,liteLod:false}:item;
+   const p=item.id==='C1-13'?registro82({...walkPacket,points:plan.points}):walkPacket;
    // normalizeSections: each section is its own solid (patios are the gaps between
    // sections), so the registered footprint keeps its holes as inventory record only.
    if(plan.holes?.length&&((p.sections&&!p.normalizeSections)||p.gableRise))throw Error('Cuadra: courtyard sections require explicit hole support '+p.id);
@@ -670,7 +765,7 @@ export function applyParamento(world,colliders,R){
    const visual=p.roundCorners?roundedFront(plan.points,planFacades,p.roundCorners):{points:plan.points,facades:planFacades};
    const orient=(vp,vf)=>{
     const n=vp.length,reverse=vp.reduce((a,p,i)=>a+p[0]*vp[(i+1)%n][1]-vp[(i+1)%n][0]*p[1],0)>0,points=reverse?[vp[0],...vp.slice(1).reverse()]:vp;
-    const facades=vf.map(f=>{const a=vp[f.edge],b=vp[(f.edge+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const directMesh=f.bays?.some(v=>v.chevrons||v.structuralSlats);return {...f,...(p.liteLod?{liteLod:!directMesh}:{}),edge:reverse?n-1-f.edge:f.edge,liteFeaturePrefix:p.id+'/'+f.edge,wideGrilles:packet.block==='C20'&&f.liteExact,liteFullMesh:packet.block==='C23'&&f.liteExact,clipBands:true,bands:f.reverseBands&&reverse?(f.bands||[]).map(v=>v.x===undefined?v:{...v,x:length-v.x}):f.bands,fins:f.reverseFins&&reverse?(f.fins||[]).map(v=>({...v,x:length-v.x})):f.fins,oculi:f.oculi?.map(v=>({...v,x:reverse?length-v.x:v.x})),pediments:f.pediments?.map(v=>({...v,x:reverse?length-v.x:v.x})),bays:(f.bays||[]).map(v=>({...v,frameLeft:reverse?v.frameRight:v.frameLeft,frameRight:reverse?v.frameLeft:v.frameRight,fullBars:v.fullBars??!!v.rect,barColor:v.overviewGrille?v.overviewGrille.color:v.chevrons?v.chevrons.color:p.id==='D1-03'||p.id==='D1-04'||p.id==='C1-13'||packet.block==='C21'?v.barColor:p.id==='B2-01'||p.id==='B2-02'?v.barColor||'#bcaa62':undefined,x:reverse?length-v.x:v.x}))}});
+    const facades=vf.map(f=>{const a=vp[f.edge],b=vp[(f.edge+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const directMesh=f.bays?.some(v=>p.preserveWalkGeometry||v.chevrons||v.structuralSlats);return {...f,...(p.liteLod?{liteLod:!directMesh}:{}),edge:reverse?n-1-f.edge:f.edge,liteFeaturePrefix:p.id+'/'+f.edge,wideGrilles:packet.block==='C20'&&f.liteExact,liteFullMesh:packet.block==='C23'&&f.liteExact,clipBands:true,bands:f.reverseBands&&reverse?(f.bands||[]).map(v=>v.x===undefined?v:{...v,x:length-v.x}):f.bands,fins:f.reverseFins&&reverse?(f.fins||[]).map(v=>({...v,x:length-v.x})):f.fins,oculi:f.oculi?.map(v=>({...v,x:reverse?length-v.x:v.x})),pediments:f.pediments?.map(v=>({...v,x:reverse?length-v.x:v.x})),bays:(f.bays||[]).map(v=>({...v,frameLeft:reverse?v.frameRight:v.frameLeft,frameRight:reverse?v.frameLeft:v.frameRight,fullBars:v.fullBars??!!v.rect,barColor:v.overviewGrille?v.overviewGrille.color:v.chevrons?v.chevrons.color:p.id==='D1-03'||p.id==='D1-04'||p.id==='C1-13'||packet.block==='C21'?v.barColor:p.id==='B2-01'||p.id==='B2-02'?v.barColor||'#bcaa62':undefined,x:reverse?length-v.x:v.x}))}});
     return {points,facades};
    };
    const {points,facades}=orient(visual.points,visual.facades);
@@ -704,6 +799,18 @@ export function applyParamento(world,colliders,R){
    // extrusion templates. Explicit per-building PBR must not inherit metalness
    // from that arbitrary first mesh, or mutate materials shared with neighbours.
    if(p.surfaceMaterial){const ownMaterials=new Map();added.traverse(m=>{if(!m.isMesh||Array.isArray(m.material))return;const original=m.material;let own=ownMaterials.get(original);if(!own){own=original.clone();for(const key of ['metalness','roughness'])if(p.surfaceMaterial[key]!==undefined)own[key]=p.surfaceMaterial[key];ownMaterials.set(original,own);}m.material=own;});}
+   if(overview&&p.keepGrillesOverview){
+    added.updateWorldMatrix(true,true);
+    added.traverse(m=>{
+     if(m.name!=='Paramento · reja')return;
+     const {width,height}=m.geometry.parameters;
+     m.scale.x=Math.max(1,.10/width);
+     m.scale.y=Math.max(1,.10/height);
+     const normal=new R.Vector3(0,0,1).transformDirection(m.matrixWorld);
+     m.userData.liteFeature=p.id+'/herrajes de ventana norte';
+     m.userData.liteFront=[normal.x,normal.z];
+    });
+   }
    entry.batches.push({id:p.id,...compact(added,!!p.keepDetails,!!p.keepGrilles)});entry.buildings.push({id:p.id,height:p.height,uncertainty:p.uncertainty,sources:p.sources,note:p.note});
   }
   for(const lot of packet.openLots||[]){

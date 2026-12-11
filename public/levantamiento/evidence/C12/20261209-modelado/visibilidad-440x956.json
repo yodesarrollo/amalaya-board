@@ -1,0 +1,264 @@
+{
+  "resolucion": [
+    440,
+    956
+  ],
+  "binario_sha256": "f706a12e37372795583e82da5a779dcc0dd6a605e5ef8fee69fa860432919261",
+  "escenario": "actual",
+  "triangulos": 57227,
+  "metodo": "Color horneado y coordenadas cuantizadas de cada triángulo del edificio completo. Proyección de cámara perspectiva con FOV horizontal, recorte al plano cercano y prueba de profundidad inversa por píxel contra toda la escena actual. Conteo a tamaño físico de 440 × 956 sin interpolación.",
+  "vistas": [
+    {
+      "camara": "CAM-79-norte",
+      "ojo_x_y_z_m": [
+        -150.79607999968516,
+        2.5,
+        123.70925000024383
+      ],
+      "direccion": [
+        1.2246467991473532e-16,
+        0,
+        1
+      ],
+      "fov_horizontal_grados": 85,
+      "rasgos_objetivo_pixeles": {
+        "D1-03/vidrio1": 2538,
+        "D1-03/perfiles": 2938,
+        "D1-03/bandaAzul": 2564,
+        "D1-03/bandaAmarilla": 4497
+      },
+      "todos_los_rasgos_visibles_pixeles": {
+        "D1-03/bandaAmarilla": 4497,
+        "D1-03/bandaAzul": 2564,
+        "D1-03/perfiles": 2938,
+        "D1-03/vidrio4": 2559,
+        "D1-03/vidrio3": 2566,
+        "D1-03/puerta": 283,
+        "D1-03/vidrio2": 2579,
+        "D1-03/vidrio1": 2538
+      },
+      "limites_visibles_px": {
+        "D1-03/bandaAmarilla": [
+          63,
+          379,
+          234,
+          420
+        ],
+        "D1-03/bandaAzul": [
+          235,
+          399,
+          381,
+          450
+        ],
+        "D1-03/perfiles": [
+          92,
+          441,
+          337,
+          523
+        ],
+        "D1-03/vidrio4": [
+          93,
+          443,
+          324,
+          466
+        ],
+        "D1-03/vidrio3": [
+          93,
+          464,
+          324,
+          480
+        ],
+        "D1-03/puerta": [
+          330,
+          472,
+          336,
+          512
+        ],
+        "D1-03/vidrio2": [
+          93,
+          482,
+          324,
+          501
+        ],
+        "D1-03/vidrio1": [
+          93,
+          494,
+          324,
+          522
+        ]
+      }
+    },
+    {
+      "camara": "CAM-79-este",
+      "ojo_x_y_z_m": [
+        -141.00803999925802,
+        2.5,
+        143.97981500022928
+      ],
+      "direccion": [
+        -1,
+        0,
+        1.8369701987210297e-16
+      ],
+      "fov_horizontal_grados": 85,
+      "rasgos_objetivo_pixeles": {
+        "D1-03/rejaEste": 26872,
+        "D1-03/jambasEste": 37294
+      },
+      "todos_los_rasgos_visibles_pixeles": {
+        "D1-03/jambasEste": 37294,
+        "D1-03/rejaEste": 26872
+      },
+      "limites_visibles_px": {
+        "D1-03/jambasEste": [
+          203,
+          225,
+          439,
+          862
+        ],
+        "D1-03/rejaEste": [
+          226,
+          227,
+          422,
+          859
+        ]
+      }
+    },
+    {
+      "camara": "CAM-79-este-reja",
+      "ojo_x_y_z_m": [
+        -132.00803999925802,
+        2.5,
+        143.97981500022928
+      ],
+      "direccion": [
+        -1,
+        0,
+        1.8369701987210297e-16
+      ],
+      "fov_horizontal_grados": 85,
+      "rasgos_objetivo_pixeles": {
+        "D1-03/rejaEste": 2402,
+        "D1-03/jambasEste": 1086
+      },
+      "todos_los_rasgos_visibles_pixeles": {
+        "D1-03/bandaAmarilla": 20,
+        "D1-03/jambasEste": 1086,
+        "D1-03/rejaEste": 2402,
+        "D1-04/jambasAltas": 35,
+        "D1-04/panelAzul": 192,
+        "D1-04/vanosAltos2": 120,
+        "D1-04/vanosAltos1": 170,
+        "D1-04/rejaPorton": 49,
+        "D1-04/jambasPorton": 3
+      },
+      "limites_visibles_px": {
+        "D1-03/bandaAmarilla": [
+          428,
+          409,
+          428,
+          428
+        ],
+        "D1-03/jambasEste": [
+          218,
+          451,
+          408,
+          519
+        ],
+        "D1-03/rejaEste": [
+          225,
+          451,
+          407,
+          518
+        ],
+        "D1-04/jambasAltas": [
+          0,
+          458,
+          38,
+          469
+        ],
+        "D1-04/panelAzul": [
+          48,
+          458,
+          58,
+          475
+        ],
+        "D1-04/vanosAltos2": [
+          0,
+          459,
+          11,
+          468
+        ],
+        "D1-04/vanosAltos1": [
+          22,
+          459,
+          38,
+          468
+        ],
+        "D1-04/rejaPorton": [
+          49,
+          479,
+          57,
+          491
+        ],
+        "D1-04/jambasPorton": [
+          48,
+          491,
+          51,
+          491
+        ]
+      }
+    },
+    {
+      "camara": "CAM-80-norte",
+      "ojo_x_y_z_m": [
+        -182.71655999976133,
+        2.5,
+        165.6816349999911
+      ],
+      "direccion": [
+        0.49999999999999994,
+        0,
+        0.8660254037844387
+      ],
+      "fov_horizontal_grados": 75,
+      "rasgos_objetivo_pixeles": {
+        "D1-04/rejaPorton": 1066,
+        "D1-04/jambasPorton": 607,
+        "D1-04/panelAzul": 8752
+      },
+      "todos_los_rasgos_visibles_pixeles": {
+        "D1-04/panelAzul": 8752,
+        "D1-04/juntasOeste": 451,
+        "D1-04/jambasPorton": 607,
+        "D1-04/rejaPorton": 1066
+      },
+      "limites_visibles_px": {
+        "D1-04/panelAzul": [
+          95,
+          381,
+          200,
+          468
+        ],
+        "D1-04/juntasOeste": [
+          216,
+          415,
+          314,
+          488
+        ],
+        "D1-04/jambasPorton": [
+          100,
+          481,
+          197,
+          543
+        ],
+        "D1-04/rejaPorton": [
+          102,
+          481,
+          193,
+          543
+        ]
+      }
+    }
+  ]
+}

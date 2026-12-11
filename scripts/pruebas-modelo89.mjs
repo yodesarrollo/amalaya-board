@@ -1,5 +1,5 @@
 // 89/D1-12 · cuadra 26: modelado con foto documentada y formas estimadas.
-// Comprueba identidad, planta y patios conservados, vecinos y colisiones ajenas
+// Comprueba identidad, planta, patio menor reanclado, vecinos y colisiones ajenas
 // intactos, frentes visibles desde la calle y el módulo observado dentro de la toma.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -20,9 +20,13 @@ assert.equal(item.facades[0].bays.length,0,'Colindancia oriente sin vanos invent
 // Módulo observado: en la arista 5, centrado en 18.92 m y dentro de lo que ve la toma.
 assert.equal(OBSERVADO_89.edge,5);assert.equal(OBSERVADO_89.pano,'wCAjZTaNz6Qt4POhDordqw');
 const sur=item.facades.find(f=>f.edge===5).bays,observados=sur.filter(v=>Math.abs(v.x-OBSERVADO_89.x)<=OBSERVADO_89.ancho/2);
-assert(observados.some(v=>v.frontBars&&v.b<1.5),'Ventana baja con reja saliente en el tramo observado');
-assert(observados.some(v=>!v.noBars&&!v.frontBars&&v.b>3),'Vano alto enrejado en el tramo observado');
-assert(observados.filter(v=>v.noBars&&v.w===v.h).length>=2,'Nichos cuadrados en el tramo observado');
+const baja=observados.find(v=>v.cage),alta=observados.find(v=>v.horizontalGrille);
+assert(baja?.frontBars&&baja.cage.bottom===baja.cage.plinth.height&&baja.cage.top>baja.b+baja.h,'La jaula llega a su base y tiene remate encima de la ventana baja');
+assert(alta&&alta.b>baja.cage.frame.top&&alta.horizontalGrille.rows>=3,'Reja alta de barras horizontales y aros');
+const nichos=observados.filter(v=>v.noBars&&v.b<baja.b+baja.h);
+assert.equal(nichos.length,2,'Dos nichos a la altura del vano bajo');
+assert(nichos[0].x<baja.x&&nichos[1].x>baja.x&&nichos.every(v=>v.w===v.h&&v.b>=baja.b));
+assert.equal(observados.filter(v=>v.noBars&&v.b>baja.cage.frame.top).length,1,'Orificio aislado arriba');
 assert.equal(observados.filter(v=>v.frontBars).length,1,'Una sola ventana baja dentro de los ~7 m vistos');
 for(const v of observados)assert(v.b+v.h<4.93,'Todo lo observado cabe en la altura visible de la toma');
 for(const f of item.facades)for(const v of f.bays){assert.equal(v.open===true,false,'Sin accesos ni pasos inventados');assert(v.rect);}
@@ -49,7 +53,10 @@ try{
  const prior=before.getObjectByName('Planta física · '+ID),current=after.getObjectByName('Planta física · '+ID);
  assert(prior&&current,'Propietario conservado');
  const plan=current.userData.fittedPlan,base=prior.userData.fittedPlan;
- assert.deepEqual(plan.points,base.points,'Planta efectiva conservada');assert.deepEqual(plan.holes,base.holes,'Dos patios conservados');
+ assert.deepEqual(plan.points,base.points,'Contorno exterior conservado');
+ assert.deepEqual(plan.holes[0],base.holes[0],'Patio mayor conservado');
+ assert.notDeepEqual(plan.holes[1],base.holes[1],'Patio menor reanclado');
+ assert.deepEqual(plan.holes,item.holes,'El constructor adopta los dos anillos de la revisión');
  assert.equal(plan.points.length,6);assert.equal(plan.holes.length,2);
  const propias=colisiones(after,true);assert(propias.length>0,'El conjunto sigue siendo sólido');
  for(const [min,max] of propias){assert(Math.abs(max[1]-6.25)<.01,'Altura provisional 6.2 m');}
@@ -63,6 +70,9 @@ try{
   for(const v of f.bays){const ray=new Raycaster(new Vector3(a[0]+u[0]*v.x+out[0]*1.2,.05+v.b+v.h/2,a[1]+u[1]*v.x+out[1]*1.2),new Vector3(-out[0],0,-out[1]),0,2.5),hit=ray.intersectObject(after,true)[0];
    assert(hit&&belongs(hit.object),'Vano visible desde la calle en arista '+f.edge+' x='+v.x);rayos++;}
  }
- current.traverse(m=>{if(!m.isMesh)return;assert.equal(m.material.metalness,0);assert.equal(m.material.roughness,.95);for(const attr of Object.values(m.geometry.attributes))assert(Array.from(attr.array).every(Number.isFinite));});
+ assert.equal(rayos,72,'Se conservan los 72 vanos físicos');
+ const meshes=new Set();
+ current.traverse(m=>{if(!m.isMesh)return;meshes.add(m.name);assert.equal(m.material.metalness,0);assert.equal(m.material.roughness,.95);for(const attr of Object.values(m.geometry.attributes))assert(Array.from(attr.array).every(Number.isFinite));});
+ for(const name of ['Base de jaula','Marco oscuro','Barrotes de jaula','Coronamiento de jaula','Barras horizontales','Aros centrales'])assert(meshes.has(name),name+' en el modelo detallado');
  console.log(JSON.stringify({pass:true,id:ID,vanos:item.facades.reduce((s,f)=>s+f.bays.length,0),observados:observados.length,rayos,colisionesPropias:propias.length,colisionesAjenasSHA:hash(colisiones(after,false)),ajenoSHA:vecinos}));
 }finally{CUADRA_DETAILS.splice(0,CUADRA_DETAILS.length,...saved);globalThis.fetch=oldFetch;}

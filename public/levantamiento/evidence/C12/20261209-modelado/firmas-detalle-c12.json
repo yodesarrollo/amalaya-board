@@ -1,0 +1,24 @@
+{
+  "base": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "metodo": "createWorld sin fusión territorial. Por propietario, JSON compacto de cada triángulo en (x,y,z) con color fuente; ordenar las líneas, unir con LF sin LF final, SHA-256. Exportar los dos árboles con scripts/exportar-c12.mjs. Los hashes verifican igualdad geométrica y cromática del detalle caminable.",
+  "firmasBase": {
+    "D1-03": {
+      "triangulos": 5724,
+      "sha256": "4bf046518b41008872d1930120cc45f0e93c356ff47376fda860ee446cb63eb9"
+    },
+    "D1-04": {
+      "triangulos": 1520,
+      "sha256": "232b210e0e86b8a8feeacbc702f7868ab5c8ea13fe07682b804ca2377e31e3c6"
+    }
+  },
+  "firmasCandidato": {
+    "D1-03": {
+      "triangulos": 5724,
+      "sha256": "4bf046518b41008872d1930120cc45f0e93c356ff47376fda860ee446cb63eb9"
+    },
+    "D1-04": {
+      "triangulos": 1520,
+      "sha256": "232b210e0e86b8a8feeacbc702f7868ab5c8ea13fe07682b804ca2377e31e3c6"
+    }
+  }
+}

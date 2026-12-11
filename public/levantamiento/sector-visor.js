@@ -1,3 +1,5 @@
+import {C06_82} from './c06-82-data.js?v=31ae14f51970';
+import {C06_83} from './c06-83-data.js?v=944360f12e85';
 import {createCollisionIndex,safeSpawn} from './walk-navigation.js';
 import {c19WalkEntry} from './c19-entradas.js';
 import {startC15Walk} from './c15-walk.js';
@@ -48,13 +50,79 @@ export function c16WalkCamera(search){
  return building==='D3-16'||building==='D3-17'?c16WalkCameras[building]:c16WalkCameras.block;
 }
 
+export const C11_WALK_START={id:'D1-12',name:'Edificio 89 · Bavispe',lat:29.0740423,lon:-110.9557832,headingDegrees:0,captureDate:'diciembre de 2023'};
+
+// North photo stations from the individual 20261028-calidad-r2 camera manifests.
+const c12Stations=new Map([
+ ['D1-03',{id:'D1-03',name:'Llantera · frente norte',lat:29.075,lon:-110.9562665,headingDegrees:180,captureDate:'marzo de 2025'}],
+ ['D1-04',{id:'D1-04',name:'Estacionamiento · acceso norte',lat:29.0746217,lon:-110.9565949,headingDegrees:150,captureDate:'mayo de 2024'}],
+]);
+export function c12WalkStart(params){
+ const p=typeof params==='string'?new URLSearchParams(params):params;
+ if(p.get('cuadra')!=='C12')return null;
+ return c12Stations.get(p.get('edificio')||'D1-03')||null;
+}
+export function presentC12Station(panel,entry){
+ const st=document.getElementById('station-status');if(st)st.style.display='none';
+ const details=document.createElement('details');
+ const summary=document.createElement('summary');summary.textContent='C12 · '+entry.id;
+ const link=document.createElement('a');link.href='../../sector-amalaya/';link.textContent='Elegir otro recorrido';
+ details.append(summary,document.createTextNode(entry.name+' · '+entry.captureDate+' '),link);
+ panel.replaceChildren(details);panel.style.width='auto';panel.setAttribute('aria-label','Estación de revisión de C12');
+}
+
+const c06Buildings=[C06_82.buildings[0],C06_83.buildings[0]];
+export function getC06WalkEntry(search){
+ const params=new URLSearchParams(search);
+ if(params.get('cuadra')!=='C06')return null;
+ const id=params.get('edificio')||'C1-12';
+ return c06Buildings.find(building=>building.id===id)?.walkEntry||null;
+}
+function showC06EntryReference(){
+ const entry=getC06WalkEntry(location.search);
+ const tour=document.querySelector('.route-tour');
+ if(!entry||!tour||!document.body.classList.contains('clean-inspection'))return;
+ const building=c06Buildings.find(b=>b.id===entry.id);
+ const frontSource=building.sources.find(source=>source.includes('-sur-'));
+ const panel=document.createElement('nav');panel.className='route-tour';panel.setAttribute('aria-label','Referencia de la entrada C06');
+ const back=document.createElement('a');back.href='../../modelo-completo.html?cuadra=C06&edificio='+entry.id;back.textContent='← '+entry.id+' · '+entry.name;
+ const photo=document.createElement('a');photo.href=new URL(frontSource,import.meta.url);photo.target='_blank';photo.rel='noopener noreferrer';photo.textContent='Foto del punto de entrada · '+entry.captureDate;
+ panel.append(back,photo);tour.style.display='none';tour.before(panel);
+}
+if(typeof window!=='undefined')window.addEventListener('amalaya:world-ready',showC06EntryReference,{once:true});
+
 export function hasBlockWalkEntry(search){
  const params=new URLSearchParams(search);
- return Boolean(resolveC29WalkEntry(search)||c09WalkEntry(search)||c19WalkEntry(search)||c16WalkCamera(search)||params.get('cuadra')==='C15');
+ return Boolean(resolveC29WalkEntry(search)||c09WalkEntry(search)||c19WalkEntry(search)||c16WalkCamera(search)||params.get('cuadra')==='C15'||params.get('cuadra')==='C11'||c12WalkStart(params)||getC06WalkEntry(search));
 }
 
 export function applyBlockWalkEntry(search, ctx){
  const {camera,character,colliders,bounds,notify,setMode,setAnchor,toLocal,setYaw,setPitch,setStarted,clearKeys,expandBoundsZ,dismissIntro,applyClean,finish,degToRad}=ctx;
+ const params=new URLSearchParams(search);
+ if(params.get('cuadra')==='C11'){
+  const entry=C11_WALK_START,previous=camera.position.clone(),pt=toLocal(entry);
+  expandBoundsZ(pt.z+38);
+  setMode('walk',false,true);setAnchor(entry);
+  enterBoardPoint({camera,character,point:pt,previous,yaw:setYaw(),mode:'walk',colliders,bounds,notify});
+  applyClean();finish();return true;
+ }
+ const c12=c12WalkStart(params);
+ if(c12){
+  const previous=camera.position.clone(),pt=toLocal(c12);
+  expandBoundsZ(pt.z+38);
+  setMode('walk',false,true);setAnchor(c12);
+  enterBoardPoint({camera,character,point:pt,previous,yaw:setYaw(),mode:'walk',colliders,bounds,notify});
+  const tour=document.querySelector('.route-tour');if(tour)presentC12Station(tour,c12);
+  applyClean();finish();return true;
+ }
+ const c06=getC06WalkEntry(search);
+ if(c06){
+  const previous=camera.position.clone(),pt=toLocal(c06);
+  expandBoundsZ(pt.z+38);
+  setMode('walk',false,true);setAnchor(c06);
+  enterBoardPoint({camera,character,point:pt,previous,yaw:setYaw(),mode:'walk',colliders,bounds,notify});
+  applyClean();finish();return true;
+ }
  const c29=resolveC29WalkEntry(search);
  if(c29){
   const previous=camera.position.clone();
@@ -100,9 +168,9 @@ export function applyBlockWalkEntry(search, ctx){
   applyClean();finish();
   notify(c16.name+' · cámara de revisión, fachada estimada.');return true;
  }
- const params=new URLSearchParams(search);
- if(params.get('cuadra')==='C15'){
-  startC15Walk(params,entry=>{
+ const c15Params=new URLSearchParams(search);
+ if(c15Params.get('cuadra')==='C15'){
+  startC15Walk(c15Params,entry=>{
    const previous=camera.position.clone();
    expandBoundsZ(entry.z+38);
    setStarted();dismissIntro();setMode('walk',false,true);
