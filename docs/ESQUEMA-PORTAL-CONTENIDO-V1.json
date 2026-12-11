@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "contrato": "portal-contenido-v1",
+  "descripcion": "Esquema estricto de contenido editorial autorizable del portal principal de Amalaya (Frente M10 · M10-01). Sólo admite texto plano sin marcado HTML y URLs internas o de despliegue oficial bajo lista blanca. Sujeto a aprobación de Dirección en PM10-01 antes de implementarse en código productivo.",
+  "estadoAprobacion": "propuesta_ola1_pendiente_PM10-01",
+  "politicaSeguridad": {
+    "renderizado": "Solo nodos de texto React ({campo}). Prohibido dangerouslySetInnerHTML, innerHTML, document.write, eval y markdown interpretado como HTML.",
+    "caracteresProhibidos": "Rechazar caracteres de control ASCII (\\u0000-\\u0008, \\u000B, \\u000C, \\u000E-\\u001F, \\u007F) y secuencias de salto de ruta '..' en URLs.",
+    "esquemasUrlProhibidos": [
+      "javascript:",
+      "data:",
+      "vbscript:",
+      "file:",
+      "//",
+      "http://"
+    ],
+    "patronUrlPermitida": "^(/amalaya-board/|\\./|https://yodesarrollo\\.github\\.io/amalaya-board/)[^\\s<>\"'\\\\]*$",
+    "patronImagenPermitida": "^(/amalaya-board/|\\./|https://yodesarrollo\\.github\\.io/amalaya-board/)[a-zA-Z0-9_./-]+\\.(webp|jpg|jpeg|png)$",
+    "antiInyeccionSheets": "En apps-script/Code.gs la pestaña Portal_Revisiones blinda columnas con formato texto '@' y valida contenido_json contra este esquema y tamaño máximo de payload (16384 bytes) antes de persistir.",
+    "politicaCareta": "Compatible con scripts/pruebas-careta.mjs y scripts/verificar-publicacion.mjs: cero datos reales de predios o socios, cero credenciales, cero modificación de paleta WCAG ni activos 3D compilados (worldSha256).",
+    "fallbackFailClosed": "Si el servidor no responde, falla la red o el JSON recibido incumple el esquema, el frontend mantiene src/portal-contenido-default.js sin errores de render."
+  },
+  "campos": {
+    "cabecera_subtitulo_titulo": {
+      "tipo": "texto_plano",
+      "maxLength": 60,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Tablero del proyecto",
+      "componenteDestino": "src/componentes/Acceso.jsx:33 (.portal-brand-caption strong)"
+    },
+    "cabecera_subtitulo_ubicacion": {
+      "tipo": "texto_plano",
+      "maxLength": 60,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Hermosillo · Sonora",
+      "componenteDestino": "src/componentes/Acceso.jsx:33 (.portal-brand-caption small)"
+    },
+    "cabecera_boton_recorrido": {
+      "tipo": "texto_plano",
+      "maxLength": 32,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Recorrido 3D",
+      "componenteDestino": "src/componentes/PortalRecorrido.jsx:32,36"
+    },
+    "cabecera_boton_acceso": {
+      "tipo": "texto_plano",
+      "maxLength": 32,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Mi espacio",
+      "componenteDestino": "src/componentes/Acceso.jsx:33 (.portal-login-button span)"
+    },
+    "acceso_eyebrow": {
+      "tipo": "texto_plano",
+      "maxLength": 40,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Acceso personal",
+      "componenteDestino": "src/componentes/Acceso.jsx:33 (.portal-login-sheet .portal-eyebrow)"
+    },
+    "acceso_titulo": {
+      "tipo": "texto_plano",
+      "maxLength": 60,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Tu espacio de trabajo.",
+      "componenteDestino": "src/componentes/Acceso.jsx:33 (.portal-login-sheet h2)"
+    },
+    "acceso_intro": {
+      "tipo": "texto_plano",
+      "maxLength": 180,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Retoma el proyecto con tus herramientas, tus permisos y la información de tu equipo.",
+      "componenteDestino": "src/componentes/Acceso.jsx:33 (.portal-login-intro)"
+    },
+    "acceso_aviso_privacidad": {
+      "tipo": "texto_plano",
+      "maxLength": 200,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "La información de trabajo conserva sus permisos. Tu liga y tu código son personales; no los compartas.",
+      "componenteDestino": "src/componentes/Acceso.jsx:33 (.portal-login-privacy)"
+    },
+    "aviso_demo": {
+      "tipo": "texto_plano",
+      "maxLength": 240,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Demostración: los datos de negocio son ficticios y no se guardan cambios. El Observatorio y el seguimiento conservan sus fuentes públicas.",
+      "componenteDestino": "src/App.jsx:101 (.portal-demo-note)"
+    },
+    "sistema_cabecera_eyebrow": {
+      "tipo": "texto_plano",
+      "maxLength": 60,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "El tablero, visto desde la raíz",
+      "componenteDestino": "src/componentes/SistemaPortal.jsx:14 (.portal-system-head .portal-eyebrow)"
+    },
+    "sistema_cabecera_titulo": {
+      "tipo": "texto_plano",
+      "maxLength": 80,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Así se conecta Amalaya.",
+      "componenteDestino": "src/componentes/SistemaPortal.jsx:14 (.portal-system-head h1)"
+    },
+    "sistema_cabecera_descripcion": {
+      "tipo": "texto_plano",
+      "maxLength": 220,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Diez áreas, una misma visión. Selecciona una para entender su función, sus dependencias y el trabajo que sigue.",
+      "componenteDestino": "src/componentes/SistemaPortal.jsx:14 (.portal-system-head p)"
+    },
+    "sistema_fecha_revision": {
+      "tipo": "texto_plano",
+      "maxLength": 40,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "20 octubre 2026",
+      "componenteDestino": "src/componentes/SistemaPortal.jsx:14 (.portal-review-date strong)"
+    },
+    "sistema_nota_alcance": {
+      "tipo": "texto_plano",
+      "maxLength": 420,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "El color evalúa la herramienta, no la aprobación del proyecto. Verde: base funcional. Naranja: trabajo por completar. Rojo: conexión pendiente. La información de cada área se evalúa por separado; no se han auditado aquí los datos privados ni se asigna un porcentaje global.",
+      "componenteDestino": "src/componentes/SistemaPortal.jsx:14 (.portal-explainer p)"
+    },
+    "recorrido_kicker": {
+      "tipo": "texto_plano",
+      "maxLength": 80,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "HERMOSILLO, SONORA · DISTRITO CULTURAL Y MUSICAL",
+      "componenteDestino": "src/componentes/RecorridoPortal.jsx:179 (.tour-heading .tour-kicker)"
+    },
+    "recorrido_titulo": {
+      "tipo": "texto_plano",
+      "maxLength": 80,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Aquí empieza Amalaya.",
+      "componenteDestino": "src/componentes/RecorridoPortal.jsx:179 (.tour-heading h1)"
+    },
+    "recorrido_subtitulo": {
+      "tipo": "texto_plano",
+      "maxLength": 200,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "La memoria del centro. El pulso de lo que viene. Recorre sus calles y descubre el proyecto desde el mismo lugar.",
+      "componenteDestino": "src/componentes/RecorridoPortal.jsx:179 (.tour-heading p:last-child)"
+    },
+    "recorrido_nota_alcance": {
+      "tipo": "texto_plano",
+      "maxLength": 280,
+      "obligatorio": true,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Hoy puedes explorar el levantamiento y un ensayo de sombra en Plaza Hidalgo. Las fachadas son provisionales y la transformación completa se incorporará con el proyecto aprobado.",
+      "componenteDestino": "src/componentes/RecorridoPortal.jsx:211 (.tour-story .tour-note)"
+    },
+    "inicio_bienvenida_eyebrow": {
+      "tipo": "texto_plano",
+      "maxLength": 60,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Amalaya · Tierra Sonora",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-welcome .portal-eyebrow)"
+    },
+    "inicio_ubicacion_publica": {
+      "tipo": "texto_plano",
+      "maxLength": 60,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Centro de Hermosillo",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-welcome > span:last-child)"
+    },
+    "inicio_hero_kicker": {
+      "tipo": "texto_plano",
+      "maxLength": 60,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Tu punto de partida",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-hero-copy .portal-kicker)"
+    },
+    "inicio_hero_titulo": {
+      "tipo": "texto_plano",
+      "maxLength": 80,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Un distrito. Todo conectado.",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-hero-copy h1)"
+    },
+    "inicio_hero_descripcion": {
+      "tipo": "texto_plano",
+      "maxLength": 240,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Explora el territorio, da forma al proyecto y sigue la conversación. Cada herramienta tiene un lugar; cada decisión, su contexto.",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-hero-copy p)"
+    },
+    "inicio_hero_cta_primario": {
+      "tipo": "texto_plano",
+      "maxLength": 40,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Explorar territorio",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-hero-actions .portal-primary)"
+    },
+    "inicio_hero_cta_secundario": {
+      "tipo": "texto_plano",
+      "maxLength": 40,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Entender el tablero",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-hero-actions .portal-text-button)"
+    },
+    "inicio_hero_tarjeta_etiqueta": {
+      "tipo": "texto_plano",
+      "maxLength": 40,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "01 / Territorio",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-territory-preview .portal-preview-top span)"
+    },
+    "inicio_hero_tarjeta_imagen_url": {
+      "tipo": "imagen_url_permitida",
+      "maxLength": 160,
+      "obligatorio": false,
+      "patronUrlSiAplica": "^(/amalaya-board/|\\./|https://yodesarrollo\\.github\\.io/amalaya-board/)[a-zA-Z0-9_./-]+\\.(webp|jpg|jpeg|png)$",
+      "valorPorDefecto": "/amalaya-board/lamina-zona-nucleo.jpg",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-territory-preview img src)"
+    },
+    "inicio_hero_tarjeta_imagen_alt": {
+      "tipo": "texto_plano",
+      "maxLength": 120,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Lámina conceptual de la zona núcleo de Amalaya",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-territory-preview img alt)"
+    },
+    "inicio_hero_tarjeta_titulo": {
+      "tipo": "texto_plano",
+      "maxLength": 80,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Centro histórico, Hermosillo",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-preview-caption span)"
+    },
+    "inicio_hero_tarjeta_descargo": {
+      "tipo": "texto_plano",
+      "maxLength": 120,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Visión conceptual · no representa obra ejecutada",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-preview-caption small)"
+    },
+    "inicio_acceso_nota": {
+      "tipo": "texto_plano",
+      "maxLength": 240,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Las áreas de trabajo conservan el acceso personal. Puedes explorar el territorio, el Observatorio y el mapa del sistema sin entrar.",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-access-note)"
+    },
+    "inicio_pie_texto": {
+      "tipo": "texto_plano",
+      "maxLength": 100,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Amalaya · Territorio, cultura y comunidad.",
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-home-footer > span)"
+    },
+    "tarjetas_destacadas": {
+      "tipo": "lista_tarjetas_destacadas",
+      "maxItems": 4,
+      "maxLength": 1600,
+      "obligatorio": true,
+      "patronUrlSiAplica": "^(/amalaya-board/|\\./|https://yodesarrollo\\.github\\.io/amalaya-board/)[^\\s<>\"'\\\\]*$",
+      "subcampos": {
+        "id": {
+          "tipo": "texto_plano",
+          "maxLength": 24,
+          "obligatorio": true
+        },
+        "eyebrow": {
+          "tipo": "texto_plano",
+          "maxLength": 60,
+          "obligatorio": true
+        },
+        "titulo": {
+          "tipo": "texto_plano",
+          "maxLength": 60,
+          "obligatorio": true
+        },
+        "descripcion": {
+          "tipo": "texto_plano",
+          "maxLength": 180,
+          "obligatorio": true
+        },
+        "url": {
+          "tipo": "url_permitida",
+          "maxLength": 160,
+          "obligatorio": true,
+          "patronUrlSiAplica": "^(/amalaya-board/|\\./|https://yodesarrollo\\.github\\.io/amalaya-board/)[^\\s<>\"'\\\\]*$"
+        }
+      },
+      "valorPorDefecto": [
+        {
+          "id": "observatorio",
+          "eyebrow": "La conversación pública",
+          "titulo": "Observatorio",
+          "descripcion": "Portadas, publicaciones y relaciones con evidencia.",
+          "url": "/amalaya-board/?seccion=observatorio"
+        },
+        {
+          "id": "sistema",
+          "eyebrow": "La vista completa",
+          "titulo": "Mapa del sistema",
+          "descripcion": "Qué existe, cómo se conecta y cuál es el siguiente paso.",
+          "url": "/amalaya-board/?seccion=sistema"
+        }
+      ],
+      "componenteDestino": "src/componentes/PortalInicio.jsx:8 (.portal-feature-row)"
+    },
+    "enlaces_destacados": {
+      "tipo": "lista_enlaces_destacados",
+      "maxItems": 6,
+      "maxLength": 1200,
+      "obligatorio": true,
+      "patronUrlSiAplica": "^(/amalaya-board/|\\./|https://yodesarrollo\\.github\\.io/amalaya-board/)[^\\s<>\"'\\\\]*$",
+      "subcampos": {
+        "id": {
+          "tipo": "texto_plano",
+          "maxLength": 32,
+          "obligatorio": true
+        },
+        "etiqueta": {
+          "tipo": "texto_plano",
+          "maxLength": 60,
+          "obligatorio": true
+        },
+        "url": {
+          "tipo": "url_permitida",
+          "maxLength": 160,
+          "obligatorio": true,
+          "patronUrlSiAplica": "^(/amalaya-board/|\\./|https://yodesarrollo\\.github\\.io/amalaya-board/)[^\\s<>\"'\\\\]*$"
+        }
+      },
+      "valorPorDefecto": [
+        {
+          "id": "recorrido-ligero",
+          "etiqueta": "Abrir recorrido 3D →",
+          "url": "/amalaya-board/explorar.html?ligero=1&integrado=1"
+        },
+        {
+          "id": "corte-capas",
+          "etiqueta": "Abrir el corte por capas →",
+          "url": "/amalaya-board/capas/index.html"
+        },
+        {
+          "id": "seguimiento-cuadras",
+          "etiqueta": "Revisar cuadras",
+          "url": "./seguimiento-3d.html"
+        }
+      ],
+      "componenteDestino": "index.html:31 (#boot-screen), src/preview-recorrido.jsx:6 (.public-nav)"
+    },
+    "ayuda_editorial_mapa": {
+      "tipo": "lista_textos_planos",
+      "maxItems": 8,
+      "maxLength": 1400,
+      "itemMaxLength": 180,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": [
+        "Entra en 2D y se levanta en 3D; toca en cualquier parte para saltar la entrada.",
+        "Las 5 rayitas de cada espacio son su avance: idea, negociación, proyecto, obra, operando.",
+        "«Espacios» abre la lista con buscador; toca uno para volar hacia él y abrir su ficha.",
+        "«Mover espacios» (editor en adelante): arrastra un rótulo a su lugar y se guarda al soltar.",
+        "«Rutas» → elige una → «Trazar (toca el mapa)» y ve tocando el mapa punto por punto."
+      ],
+      "componenteDestino": "src/componentes/AyudaPantalla.jsx:27-37 (AYUDA_PANTALLA.mapa.lineas)"
+    },
+    "ayuda_editorial_portal": {
+      "tipo": "texto_plano",
+      "maxLength": 200,
+      "obligatorio": false,
+      "patronUrlSiAplica": null,
+      "valorPorDefecto": "Aquí está la guía completa. En cada sección, el «?» explica solo esa pantalla.",
+      "componenteDestino": "src/componentes/AyudaPantalla.jsx:67-70 (AYUDA_PANTALLA.ayuda.lineas[0])"
+    }
+  },
+  "valoresPorDefecto": {
+    "cabecera_subtitulo_titulo": "Tablero del proyecto",
+    "cabecera_subtitulo_ubicacion": "Hermosillo · Sonora",
+    "cabecera_boton_recorrido": "Recorrido 3D",
+    "cabecera_boton_acceso": "Mi espacio",
+    "acceso_eyebrow": "Acceso personal",
+    "acceso_titulo": "Tu espacio de trabajo.",
+    "acceso_intro": "Retoma el proyecto con tus herramientas, tus permisos y la información de tu equipo.",
+    "acceso_aviso_privacidad": "La información de trabajo conserva sus permisos. Tu liga y tu código son personales; no los compartas.",
+    "aviso_demo": "Demostración: los datos de negocio son ficticios y no se guardan cambios. El Observatorio y el seguimiento conservan sus fuentes públicas.",
+    "sistema_cabecera_eyebrow": "El tablero, visto desde la raíz",
+    "sistema_cabecera_titulo": "Así se conecta Amalaya.",
+    "sistema_cabecera_descripcion": "Diez áreas, una misma visión. Selecciona una para entender su función, sus dependencias y el trabajo que sigue.",
+    "sistema_fecha_revision": "20 octubre 2026",
+    "sistema_nota_alcance": "El color evalúa la herramienta, no la aprobación del proyecto. Verde: base funcional. Naranja: trabajo por completar. Rojo: conexión pendiente. La información de cada área se evalúa por separado; no se han auditado aquí los datos privados ni se asigna un porcentaje global.",
+    "recorrido_kicker": "HERMOSILLO, SONORA · DISTRITO CULTURAL Y MUSICAL",
+    "recorrido_titulo": "Aquí empieza Amalaya.",
+    "recorrido_subtitulo": "La memoria del centro. El pulso de lo que viene. Recorre sus calles y descubre el proyecto desde el mismo lugar.",
+    "recorrido_nota_alcance": "Hoy puedes explorar el levantamiento y un ensayo de sombra en Plaza Hidalgo. Las fachadas son provisionales y la transformación completa se incorporará con el proyecto aprobado.",
+    "inicio_bienvenida_eyebrow": "Amalaya · Tierra Sonora",
+    "inicio_ubicacion_publica": "Centro de Hermosillo",
+    "inicio_hero_kicker": "Tu punto de partida",
+    "inicio_hero_titulo": "Un distrito. Todo conectado.",
+    "inicio_hero_descripcion": "Explora el territorio, da forma al proyecto y sigue la conversación. Cada herramienta tiene un lugar; cada decisión, su contexto.",
+    "inicio_hero_cta_primario": "Explorar territorio",
+    "inicio_hero_cta_secundario": "Entender el tablero",
+    "inicio_hero_tarjeta_etiqueta": "01 / Territorio",
+    "inicio_hero_tarjeta_imagen_url": "/amalaya-board/lamina-zona-nucleo.jpg",
+    "inicio_hero_tarjeta_imagen_alt": "Lámina conceptual de la zona núcleo de Amalaya",
+    "inicio_hero_tarjeta_titulo": "Centro histórico, Hermosillo",
+    "inicio_hero_tarjeta_descargo": "Visión conceptual · no representa obra ejecutada",
+    "inicio_acceso_nota": "Las áreas de trabajo conservan el acceso personal. Puedes explorar el territorio, el Observatorio y el mapa del sistema sin entrar.",
+    "inicio_pie_texto": "Amalaya · Territorio, cultura y comunidad.",
+    "tarjetas_destacadas": [
+      {
+        "id": "observatorio",
+        "eyebrow": "La conversación pública",
+        "titulo": "Observatorio",
+        "descripcion": "Portadas, publicaciones y relaciones con evidencia.",
+        "url": "/amalaya-board/?seccion=observatorio"
+      },
+      {
+        "id": "sistema",
+        "eyebrow": "La vista completa",
+        "titulo": "Mapa del sistema",
+        "descripcion": "Qué existe, cómo se conecta y cuál es el siguiente paso.",
+        "url": "/amalaya-board/?seccion=sistema"
+      }
+    ],
+    "enlaces_destacados": [
+      {
+        "id": "recorrido-ligero",
+        "etiqueta": "Abrir recorrido 3D →",
+        "url": "/amalaya-board/explorar.html?ligero=1&integrado=1"
+      },
+      {
+        "id": "corte-capas",
+        "etiqueta": "Abrir el corte por capas →",
+        "url": "/amalaya-board/capas/index.html"
+      },
+      {
+        "id": "seguimiento-cuadras",
+        "etiqueta": "Revisar cuadras",
+        "url": "./seguimiento-3d.html"
+      }
+    ],
+    "ayuda_editorial_mapa": [
+      "Entra en 2D y se levanta en 3D; toca en cualquier parte para saltar la entrada.",
+      "Las 5 rayitas de cada espacio son su avance: idea, negociación, proyecto, obra, operando.",
+      "«Espacios» abre la lista con buscador; toca uno para volar hacia él y abrir su ficha.",
+      "«Mover espacios» (editor en adelante): arrastra un rótulo a su lugar y se guarda al soltar.",
+      "«Rutas» → elige una → «Trazar (toca el mapa)» y ve tocando el mapa punto por punto."
+    ],
+    "ayuda_editorial_portal": "Aquí está la guía completa. En cada sección, el «?» explica solo esa pantalla."
+  }
+}
