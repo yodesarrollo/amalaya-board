@@ -68,7 +68,7 @@ Portal_Revisiones: {
 
 ### 2.2 Blindaje de hoja y exclusión de escritura genérica
 
-1. **`blindarColumnas()`:** agregar todas las columnas de texto/hash/JSON (`version_seq`, `contenido_json`, `contenido_sha256`, `creado_en`, `revisado_en`, `motivo_revision`, `publicado_en`) con formato `@` para evitar reinterpretación de fechas o ejecución de fórmulas en Sheets.
+1. **`blindarColumnas()` y `sanitizarValor()`:** agregar todas las columnas de texto/hash/JSON (`version_seq`, `contenido_json`, `contenido_sha256`, `autor_nombre`, `creado_en`, `revisor_nombre`, `revisado_en`, `motivo_revision`, `publicado_en`) con formato `@` en `blindarColumnas()` para evitar reinterpretación de fechas o ejecución de fórmulas en Sheets, y aplicar `sanitizarValor()` a todas las columnas de texto de `Portal_Revisiones` al escribir filas.
 2. **Fuera de `ESCRITURA_POR_ROL`:** igual que `Historial`, `Versiones` y `Chinches` (`Code.gs:165-166`), `Portal_Revisiones` queda **excluida de `accGuardar`, `accCrear` y `accBorrar`**. Ningún rol (ni siquiera `admin`) puede alterar filas vía `guardar`/`crear`/`borrar`.
 3. **Fuera de `PESTANAS_POR_ROL` de lectura masiva:** `visor` e `inversionista` no reciben `Portal_Revisiones` en `getAll`. La lectura autenticada pasa por `portalListarRevisiones` restringida a `['admin', 'master', 'editor']`.
 
