@@ -13,7 +13,7 @@ import {C10_85} from './c10-85-data.js?v=dc70a8b0a7a0';
 import {C10_86} from './c10-86-data.js?v=12963b0dd445';
 import {C10_87} from './c10-87-data.js?v=88b083a06801';
 import {C10_88} from './c10-88-data.js?v=a080426f30e7';
-import {C11_89} from './c11-89-data.js?v=be483411c276';
+import {C11_89} from './c11-89-data.js?v=3befd817f3e1';
 import {C14_90} from './c14-90-data.js?v=b04f6d6ff9ce';
 import {C14_91} from './c14-91-data.js?v=6db41f02496b';
 import {C14_92} from './c14-92-data.js?v=19a80efa7f83';
@@ -100,6 +100,10 @@ import {C05_18} from './c05-18-data.js?v=37ba07b5d19d';
 import {C05_19} from './c05-19-data.js?v=f2f0ba75b483';
 import {C05_20} from './c05-20-data.js?v=6f6ccd30a550';
 import {C28_51} from './c28-51-data.js?v=5b608cc8adc0';
+import {C12_79} from './c12-79-data.js?v=17e6fcf6c4fa';
+import {C12_80} from './c12-80-data.js?v=bdcb4a8d753e';
+import {C06_82} from './c06-82-data.js?v=31ae14f51970';
+import {C06_83} from './c06-83-data.js?v=944360f12e85';
 import {C29_52} from './c29-52-data.js?v=1211f2467b61';
 import {C29_53} from './c29-53-data.js?v=51d6873963fd';
 
@@ -282,64 +286,14 @@ CUADRA_DETAILS.push({block:'C23',evidence:'recorrido-R002-P01-P02',buildings:[],
  }]});
 }
 
-// 79/80/81: public street views 2023–2026; dimensions remain visual estimates.
-{
- const blue='#3b6297',cream='#dedfd7',steel='#b5bdb7';
- const glazing=x=>[.72,1.52,2.32,3.12].map((b,row)=>({x,w:1.73,h:.72,b,rect:true,noBars:true,frameWidth:.045,frameColor:steel,fillColor:['#526e70','#46666c','#607f82','#789393'][row]}));
- const bands=[{y:4.4,h:.16,d:.16,color:'#9a9f94'},{y:4.85,h:.18,d:.16,color:'#9a9f94'},{y:5.6,h:1.05,d:.08,color:blue}];
- CUADRA_DETAILS.push({block:'C12',evidence:'79-81-20261028',buildings:[{
-  id:'D1-03',keepGrilles:true,roundCorners:{0:2.8,1:3.0,2:1.1},height:6.2,color:cream,roofColor:'#ddd9ca',uncertainty:3,keepDetails:true,
-  sources:['ajuste-visual/C12.jpg','evidence/D1-03/79-norte-202503.jpg','evidence/D1-03/79-oeste-202503.jpg','evidence/D1-03/79-este-202503.jpg'],
-  facades:[
-   {edge:0,plain:true,bands,bays:[...glazing(13.4),...glazing(15.3),...glazing(17.2),...glazing(19.1),{x:11.5,w:1.05,h:2.8,b:.05,rect:true,noBars:true,door:true,fillColor:'#4b676d',frameColor:steel}]},
-   {edge:1,plain:true,bands:[...bands.filter(b=>b.y<5),{y:5.6,h:1.05,d:.08,color:'#d6bd59'}],bays:[...glazing(1.15),...glazing(3.1),...glazing(5.1)]},
-   {edge:2,plain:true,bays:[{x:6.8,w:10.2,h:2.9,b:.7,rect:true,noCrossBars:true,barColor:blue,recess:.65,revealColor:'#b8bcb3',fillColor:'#343e40'}]},
-   {edge:3,plain:true,bays:[]},{edge:4,plain:true,bays:[]},{edge:5,plain:true,bands,bays:[]}
-  ],
-  note:'79/D1-03: llantera observada, esquina acristalada con perfilería, franjas azul/amarilla, lateral oriental enrejado y muro blanco. Se conservan seis anclajes de referencia y altura nominal6.2m; esquinas visuales redondeadas hacia dentro de la envolvente, con ventanería en cuatro franjas. Curvatura estimada, no medida. Sin inventar interiores ni publicidad textual.'
- },{
-  id:'D1-04',keepGrilles:true,height:6.2,color:'#d9dad2',roofColor:'#d8d9d0',uncertainty:3,keepDetails:true,
-  sources:['ajuste-visual/C12.jpg','evidence/D1-04/80-oeste-202601.jpg','evidence/D1-04/80-este-202312.jpg','evidence/D1-04/80-norte-202405.jpg'],
-  facades:[
-   {edge:0,plain:true,reverseFins:true,fins:[.12,5.50].map(x=>({x,b:.05,h:6.12,w:.20,d:.20,color:'#e4e2d9'})),bands:[{y:4.35,h:3.1,w:4.5,d:.12,color:'#387b9f'},{y:6.1,h:.16,d:.26,color:'#e3e2d6'},{y:2.6,h:.16,d:.23,color:'#c4c5b9'}],bays:[{x:2.8,w:4.3,h:2.3,b:.05,rect:true,noCrossBars:true,barColor:'#3a4142',recess:.45,revealColor:'#b8b9b0',frameColor:'#c7c8bd',frameWidth:.06,fillColor:'#444e4b'}]},
-   {edge:1,plain:true,bands:[{y:3.5,h:.24,d:.18,color:'#bfbfb2'},{y:6.08,h:.2,d:.15,color:'#c7c9ba'}],bays:Array.from({length:9},(_,i)=>({x:2.4+i*3.9,w:2.8,h:1.8,b:3.85,rect:true,noBars:true,recess:.5,revealColor:'#aaa99b',frameColor:'#c8c8bd',frameWidth:.055,fillColor:i%3===0?'#46504b':'#555e53'}))},
-   {edge:2,plain:true,bays:[]},
-   {edge:3,plain:true,bands:[{y:.22,h:.4,d:.04,color:'#aeb0a5'},{y:2.1,h:.09,d:.13,color:'#b7b9ae'},{y:4.6,h:.09,d:.13,color:'#b7b9ae'},{y:6.12,h:.12,d:.16,color:'#cdcec3'}],bays:[]}
-  ],
-  note:'80/D1-04: ala del estacionamiento con muro occidental ciego, juntas horizontales, portón norte y panel azul; al este se observan vanos altos desde vía pública. Cuatro anclajes/altura nominal6.2m conservados. Marcos, jambas profundas y remates diferenciados; conteo y proporciones de módulos estimados, no confirmados por la toma oriental obstruida; planta baja oriental oculta conservada neutra. No se atribuye propiedad ni dirección desde el rótulo de cámara.'
- }]});
-}
-{
- const q=[[-132.987,80.28],[-118.908,76.899],[-114.476,94.062],[-130.119,97.182]],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),at=(u,v)=>mix(mix(q[0],q[1],u),mix(q[3],q[2],u),v),rect=(v0,v1)=>[at(0,v0),at(0,v1),at(1,v1),at(1,v0)];
- CUADRA_DETAILS.push({block:'C06',evidence:'79-81-20261028',buildings:[{
-  id:'C1-12',height:3.6,color:'#bdbeb5',roofColor:'#a6aaa6',uncertainty:3,keepDetails:true,facades:[],
-  sources:['ajuste-visual/C06.jpg','evidence/C1-12/81-oeste-202503.jpg','evidence/C1-12/81-sur-202312.jpg','evidence/C1-12/81-norte-202312.jpg'],
-  sections:[
-   {part:'81-cuerpo-callejon',points:rect(0,.28),height:3.3,color:'#bcbdb4',roofColor:'#a6aaa6',facades:[{edge:3,plain:true,bands:[{y:3.22,h:.16,d:.17,color:'#555e60'}],bays:[{x:2.8,w:1.5,h:2.65,b:.05,rect:true,noBars:true,fillColor:'#404e58',frameColor:'#4c565b'},{x:6.2,w:1.05,h:.55,b:1.8,rect:true,frameColor:'#3c4549'}]}]},
-   {part:'81-cubierta-estacionamiento',points:rect(.28,.60),height:3.6,color:'#a4aaa4',roofColor:'#a4aaa4',openCanopy:true,detailedSteel:true,facades:[]}
-  ],
-  yardSurface:{points:rect(.28,1),color:'#b0aa99'},
-  fences:[{a:at(0,.28),b:at(0,1),height:2.3,diamond:true},{a:at(0,1),b:at(.25,1),height:2.3,diamond:true},{a:at(.72,1),b:at(1,1),height:2.3,diamond:true}],
-  note:'81/C1-12: se retira la caja sólida de6.2m; cuerpo bajo norte, cubierta metálica sobre apoyos y patio de estacionamiento con acceso sur observado. Fracciones internas y alturas3.3/3.6m estimadas, contorno registral conservado. Cerco romboidal con marcos, cerchas de dos cordones y diagonales, correas y nervaduras de lámina; sin autos ni concertina; no es validación de accesibilidad o uso público. Cubierta/fachadas con fuentes2023/2025, fecha aérea desconocida.'
- }]});
-}
-
-// 82 / C1-13: proportions are visual estimates; the original footprint remains the reference.
-{
- const turquoise='#8ddbd4',purple='#60405f';
- const bands=[{y:.35,h:.7,d:.04,color:purple},{y:5.25,h:.16,d:.04,color:purple},{y:5.85,h:.16,d:.04,color:purple},{y:6.08,h:.16,d:.04,color:purple}];
- CUADRA_DETAILS.push({block:'C06',evidence:'C1-13/20261029-ola1',buildings:[{
-  id:'C1-13',height:6.2,color:turquoise,roofColor:'#bcbcb2',uncertainty:3,keepDetails:true,keepGrilles:true,roundCorners:{3:1.4},
-  sources:['ajuste-visual/C06.jpg','evidence/C1-13/20261029-ola1/82-sur-fuente-202312.jpg','evidence/C1-13/20261029-ola1/82-este-fuente-202312.jpg'],
-  facades:[{edge:0,plain:true,bays:[]},{edge:1,plain:true,bays:[]},{edge:2,plain:true,bays:[],bands},{edge:3,plain:true,bays:[],bands},{edge:4,plain:true,bays:[],bands}],
-  note:'82/C1-13: masa turquesa con zócalo y cornisas morados, esquina suroriental redondeada hacia dentro de la huella histórica. Contorno de cinco puntos ajustado a calle, altura nominal 6.2 m e incertidumbre ±3 m conservadas; radios y bandas estimados visualmente, no medidos. Lateral este visto parcialmente: ubicación de detalles y cubierta posterior sin verificar; sin inferir predio ni interior.'
- }]});
-}
+// La posición del paquete conserva el orden de los propietarios auditados.
+CUADRA_DETAILS.push(C12_79,C12_80);
+CUADRA_DETAILS.push(C06_82,C06_83);
 // Al final, después de todos los paquetes. Vista ligera del celular (D3, aprobada el 10-nov-2026): LOD también para los paquetes
 // anteriores. El recorrido 3D no cambia; sólo la vista ligera dibuja muros y vanos planos.
-// Quedan fuera 76–83 (firmas de geometría auditadas de 82 y sus siete vecinos) y 87 (su
-// binario se compara cara a cara).
-const SIN_LOD=['D1-05','D1-06','D1-07','D1-03','D1-04','C1-12','C1-13','D1-08','D2-01'];
+// Los paquetes auditados sin LOD propio quedan excluidos. 79/80 usan su LOD de exportación.
+// El 87 se compara cara a cara con el binario.
+const SIN_LOD=['D1-05','D1-06','D1-07','C1-12','C1-13','D1-08','D2-01'];
 for(const k of CUADRA_DETAILS)for(const b of k.buildings)if(b.liteLod===undefined&&!SIN_LOD.includes(b.id))b.liteLod=true;
 
 import { C23_48 } from './c23-48-data.js?v=886bd5101b88';

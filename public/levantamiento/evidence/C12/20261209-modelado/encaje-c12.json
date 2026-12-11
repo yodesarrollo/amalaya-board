@@ -1,0 +1,112 @@
+{
+  "unidades": "metros y m² en x este / z sur del visor",
+  "fecha_base_osm": "2026-09-29T04:49:08Z",
+  "numero_huellas_osm_unicas_en_ambas_capturas": 46,
+  "referencia_aerea_sha256": "ef453bbe2db667f3916e718133b81210e7ff53a51b67c412941a613f5288a074",
+  "alcance": "Distancias planimétricas del modelo desde las plantas; guarnición y propiedad sin levantamiento. El contraste OSM abarca los dos extractos del repositorio.",
+  "unidades_c12": {
+    "D1-03": {
+      "planta_original_m2": 568.918748,
+      "planta_vigente_m2": 333.095876,
+      "anclajes_vigentes": [
+        [
+          -167.58502,
+          147.70856
+        ],
+        [
+          -151.60345,
+          134.72798
+        ],
+        [
+          -144.72531,
+          132.47049
+        ],
+        [
+          -141.69084,
+          145.45106
+        ],
+        [
+          -156.05402,
+          155.89197
+        ],
+        [
+          -164.34825,
+          152.78792
+        ]
+      ],
+      "pct_inegi_original": {
+        "C05": 12.745849,
+        "C12": 54.745601
+      },
+      "pct_inegi_vigente": {
+        "C12": 94.331672
+      },
+      "fuera_suelo_ajustado_m2": 0.0,
+      "fuera_inegi_c12_m2": 18.880966,
+      "a_banqueta_m": 0.12,
+      "a_calzada_m": 0.527065,
+      "solape_banqueta_m2": 0.0,
+      "solape_calzada_m2": 0.0,
+      "way_osm_mas_cercano": 1503656715,
+      "a_esa_huella_osm_m": 130.068293
+    },
+    "D1-04": {
+      "planta_original_m2": 244.879279,
+      "planta_vigente_m2": 244.879279,
+      "anclajes_vigentes": [
+        [
+          -177.568,
+          174.357
+        ],
+        [
+          -172.093,
+          173.057
+        ],
+        [
+          -166.097,
+          209.723
+        ],
+        [
+          -172.615,
+          214.143
+        ]
+      ],
+      "pct_inegi_original": {
+        "C12": 100.0
+      },
+      "pct_inegi_vigente": {
+        "C12": 100.0
+      },
+      "fuera_suelo_ajustado_m2": 0.0,
+      "fuera_inegi_c12_m2": 0.0,
+      "a_banqueta_m": 0.126344,
+      "a_calzada_m": 1.226344,
+      "solape_banqueta_m2": 0.0,
+      "solape_calzada_m2": 0.0,
+      "way_osm_mas_cercano": 658985695,
+      "a_esa_huella_osm_m": 95.789153
+    }
+  },
+  "inventario_efectivo": {
+    "world_sha256": "b9417c62bcda0283d34e9ab0a6920ddc354e5de6f3c4408d8ee38bc662ed8198",
+    "total_plantas": 139,
+    "D1-03": {
+      "plantas_contrastadas": 138,
+      "solape_m2": 0,
+      "vecino_mas_cercano": "D1-08",
+      "distancia_m": 11.593896
+    },
+    "D1-04": {
+      "plantas_contrastadas": 138,
+      "solape_m2": 0,
+      "vecino_mas_cercano": "D1-06",
+      "distancia_m": 20.879926
+    }
+  },
+  "interpretacion": {
+    "D1-03": "El ajuste existente excluye la sombra al noroeste de la cubierta. Los seis anclajes se conservan. La intersección con C05 pasó de 12.75% a cero.",
+    "D1-04": "La cubierta clara de Esri aparece unos 4–5 m al este de la planta de suelo del visor. Las vistas norte y oeste muestran el muro junto a la banqueta arbolada. Se conservan los cuatro anclajes auditados hasta disponer de un punto de control en suelo."
+  },
+  "distancia_entre_plantas_m": 21.698312,
+  "solape_entre_plantas_m2": 0.0
+}

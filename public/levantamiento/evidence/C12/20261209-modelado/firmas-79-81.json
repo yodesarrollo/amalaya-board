@@ -1,0 +1,27 @@
+{
+  "base": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "reach": "Escena caminable de la base y de la revisión; coordenadas y color de caras cuantizadas del binario servido mediante HTTP local.",
+  "base_binario_sha256": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+  "candidato_binario_sha256": "f706a12e37372795583e82da5a779dcc0dd6a605e5ef8fee69fa860432919261",
+  "rasgos_iguales": 19,
+  "hash_mallas_igual": {
+    "D1-03": "1a41d2f62245957f7ea3184400f1b5893e82e3caec4707db8271616b0f42d5aa",
+    "D1-04": "dd0a3f45832b966cedcb78eb8037bf84733faf67a7f9e4dc0a0b1e853d04f763",
+    "C1-12": "ef383ab43373c9ab3ff10102739532307f62bd61a342603887a849c04491c80c"
+  },
+  "cajas_iguales": {
+    "D1-03": {
+      "count": 132,
+      "sha256": "6c72e8d47096ec42c5cf268788d74dc8613ff973dd887bbc9cee270947b1c3ff"
+    },
+    "D1-04": {
+      "count": 205,
+      "sha256": "b6727317f7bf36755d4494fea3ecf7b33ed6973cf803915cf9d5687873a4e92d"
+    },
+    "C1-12": {
+      "count": 107,
+      "sha256": "be9163cffa227a9799235c20b689c9fad932b7adcd792f4ca235c852c7d17569"
+    }
+  },
+  "alcance": "La igualdad se refiere a los tres exteriores caminables comprobados y a los 19 rasgos móviles seleccionados. La comparación de caras no determina por sí sola su visibilidad desde una cámara."
+}

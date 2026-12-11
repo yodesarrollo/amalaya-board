@@ -48,6 +48,12 @@ for(const b of targets){
  });triangles.push(...ownTriangles);parts.push({owner:owner.name,triangles:ownTriangles});}
  entries.push({id:b.id,owners:owners.map(o=>o.name),triangles,parts});
 }
-const plans=SHEET_PLANS.map(p=>{const owner=world.getObjectByName('Planta física · '+p.id),fit=owner.userData.fittedPlan;return {...p,points:fit?.points||p.points,holes:fit?.holes||p.holes,owner:owner.name};});
+const plans=SHEET_PLANS.map(plan=>{
+  const name='Planta física · '+plan.id;
+  const owner=world.getObjectByName(name)||world.getObjectByName(name+' · recinto abierto');
+  assert(owner,'Falta propietario de inventario '+plan.id);
+  const fitted=owner.userData.fittedPlan;
+  return {...plan,points:fitted?.points||plan.points,holes:fitted?.holes||plan.holes,owner:owner.name};
+});
 await writeFile(process.argv[2]||'/tmp/amalaya-inventory-envelopes.json',JSON.stringify({worldSha256:sheetHash(source),plans,entries}));
 console.log('Exported '+entries.length+' legacy building envelopes');

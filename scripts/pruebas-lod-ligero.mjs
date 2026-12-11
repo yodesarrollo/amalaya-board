@@ -6,10 +6,8 @@ import {readFile} from 'node:fs/promises';
 import {Vector3,Color} from 'three';
 import {crearMundoLigero} from './mundo-ligero.mjs';
 import {lodTriangles,LOD_OFFSET} from './lod-ligero.mjs';
-import {comprobarPortalC28} from './pruebas-portal-b3-05.mjs';
 const root='public/levantamiento/';
 const bytes=await readFile(root+'modelo-ligero.bin'),meta=JSON.parse(await readFile(root+'modelo-ligero.json'));
-comprobarPortalC28(bytes,meta);
 const key=(v,color)=>[v.slice(0,3).join(','),v.slice(3,6).join(','),v.slice(6,9).join(',')].sort().join(';')+';'+color;
 const actual=new Set(),actualTriangles=[];
 for(let i=0;i<bytes.length;i+=20){
@@ -17,8 +15,8 @@ for(let i=0;i<bytes.length;i+=20){
  actual.add(key(xyz,meta.palette[bytes.readUInt16LE(i+18)]));actualTriangles.push(xyz);
 }
 // Same shading and 5 cm quantization as generar-vista-ligera.mjs.
-const quantized=(vs,hex)=>{
- const n=vs[1].clone().sub(vs[0]).cross(vs[2].clone().sub(vs[0])),size=n.length();if(size<.005)return null;
+const quantized=(vs,hex,minimum=.005)=>{
+ const n=vs[1].clone().sub(vs[0]).cross(vs[2].clone().sub(vs[0])),size=n.length();if(size<minimum)return null;
  const shade=.68+.32*Math.abs((n.x*-.3+n.y+n.z*.25)/(size*1.074));
  const color='#'+[(hex>>16)&255,(hex>>8)&255,hex&255].map(v=>Math.round(v*shade).toString(16).padStart(2,'0')).join('');
  const v=vs.flatMap(p=>p.toArray().map(x=>Math.round(x/.05))),a=[0,1,2].map(j=>v[3+j]-v[j]),b=[0,1,2].map(j=>v[6+j]-v[j]);
@@ -142,7 +140,7 @@ const quantized=(vs,hex)=>{
  assert.equal(meta.lod?.walls,owners.reduce((s,o)=>s+o.userData.liteLod.length,0),'Muros LOD declarados en el binario');
  const report=[];
  for(const owner of owners){
-  const id=owner.userData.buildingId,lodKeys=new Set();let lodFaces=0,skipped=0,openings=0;
+  const id=owner.userData.buildingId,lodKeys=new Set(),grilleParts=new Set();let lodFaces=0,skipped=0,openings=0;
   for(const w of owner.userData.liteLod){
    assert(w.length>0&&w.height>0&&w.matrix.length===16&&w.matrix.every(Number.isFinite),id+': muro LOD válido');
    for(const v of w.bays){openings++;
@@ -153,8 +151,10 @@ const quantized=(vs,hex)=>{
    const e=w.matrix,normal=new Vector3(e[8],e[9],e[10]).normalize();
    for(const t of lodTriangles(w,Vector3)){
     if(t.part==='vano'){const origin=new Vector3(e[12],e[13],e[14]);assert(Math.abs(t.vs[0].clone().sub(origin).dot(normal)-LOD_OFFSET)<1e-6,id+': panel 6 cm al frente');}
-    const k=quantized(t.vs,new Color(t.color).getHex());if(!k)continue;
+    const grille=t.part.startsWith('reja-');
+    const k=quantized(t.vs,new Color(t.color).getHex(),grille?1e-6:.005);if(!k)continue;
     assert(actual.has(k),id+': cara LOD ausente del binario ('+t.part+')');lodFaces++;lodKeys.add(k);
+    if(grille)grilleParts.add(t.part);
    }
   }
   // Perforated shells, recessed fills and hidden floor slabs stay in the walk, but
@@ -168,6 +168,10 @@ const quantized=(vs,hex)=>{
     const k=quantized(vs,hex);if(n.y/size>=.999){roofCap+=size/2;if(k){assert(actual.has(k),id+': tapa de cubierta ausente de la vista ligera');roofKept++;}}
     else if(k)assert(!actual.has(k),id+': canto o fondo de cubierta presente en la vista ligera');}}
   assert(roofCap>1&&roofKept>0,id+': área de cubierta conservada');
+  if(id==='D1-12'){
+   assert.equal(openings,72);
+   for(const part of ['reja-baja-base','reja-baja-marco','reja-baja-barras','reja-baja-corona','reja-alta-barras','reja-alta-aros'])assert(grilleParts.has(part),'C11: falta '+part);
+  }
   for(const m of boxMeshes){const p=m.geometry.attributes.position,hex=m.material.color.getHex();
    for(let i=0;i<p.count;i+=3){const vs=[0,1,2].map(j=>new Vector3().fromBufferAttribute(p,i+j).applyMatrix4(m.matrixWorld)),n=vs[1].clone().sub(vs[0]).cross(vs[2].clone().sub(vs[0])),size=n.length(),k=quantized(vs,hex);if(!k)continue;
     if(n.y/size<-.999||size<.05)assert(!actual.has(k),id+': fondo de pretil o equipo presente en la vista ligera');}}

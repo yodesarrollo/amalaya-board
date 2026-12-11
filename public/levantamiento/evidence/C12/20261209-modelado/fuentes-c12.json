@@ -1,0 +1,164 @@
+{
+  "base": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "aerea": {
+    "ruta": "public/levantamiento/calco/referencia.webp",
+    "atribucion": "Esri, Vantor",
+    "sha256": "ef453bbe2db667f3916e718133b81210e7ff53a51b67c412941a613f5288a074",
+    "captura": "13 y 16 de enero de 2024 según dos registros intersectantes; sin fecha individual por píxel.",
+    "proyeccion": "scripts/ajuste-visual-evidencias.py · Web Mercator Z19, x este/z sur"
+  },
+  "recorrido": {
+    "fotos_jpg": 63,
+    "estaciones_con_coordenadas_en_puntos_y_rutas": 39,
+    "archivos_restantes_revisados_en_hoja_de_contactos": 24,
+    "conclusion": "Las seis fuentes individuales (tres por unidad) cuentan con fecha, posición y rumbo. Los recorridos georreferenciados más próximos discurren al noreste de C12 y las vistas restantes no aportan un frente mejor atribuido."
+  },
+  "unidades": [
+    {
+      "id": "D1-03",
+      "numero": 79,
+      "fotografias": [
+        {
+          "path": "public/levantamiento/evidence/D1-03/79-oeste-202503.jpg",
+          "sha256": "a5b52b9a49b627dea7c1d047c4e1d952b97f60eab6525120803a90410812f756",
+          "panorama": "1Y2a2mU5CnwQUOaGB5gLkw",
+          "lado": "oeste",
+          "fecha": "2025-03",
+          "camera_latlon": [
+            29.0747457,
+            -110.9565514
+          ],
+          "rumbo_grados": 70
+        },
+        {
+          "path": "public/levantamiento/evidence/D1-03/79-norte-202503.jpg",
+          "sha256": "86357b49e868f98e55fc1aee6609698d002a256bc1ce89cff0ebef91c5c6d238",
+          "panorama": "rOXSs4J7mVdvYPvbaWQrVQ",
+          "lado": "norte",
+          "fecha": "2025-03",
+          "camera_latlon": [
+            29.075,
+            -110.9562665
+          ],
+          "rumbo_grados": 180
+        },
+        {
+          "path": "public/levantamiento/evidence/D1-03/79-este-202503.jpg",
+          "sha256": "d01e9b3519bfe38f9ef193c507b7859a84ff6efc4b1df53ee267d011e615a407",
+          "panorama": "coVzdC4ZX_47TncIkXF3Pw",
+          "lado": "este",
+          "fecha": "2025-03",
+          "camera_latlon": [
+            29.0748173,
+            -110.9561658
+          ],
+          "rumbo_grados": 270
+        }
+      ],
+      "cercana_indizada": {
+        "ruta": "R-001",
+        "numero": 1,
+        "pano": "G5UapkZfu_gIeRoydqjPBw",
+        "distancia_al_promedio_de_anclajes_m": 136.9
+      }
+    },
+    {
+      "id": "D1-04",
+      "numero": 80,
+      "fotografias": [
+        {
+          "path": "public/levantamiento/evidence/D1-04/80-oeste-202601.jpg",
+          "sha256": "716fa1b1142cfeddd1af7edcfbd2de029e698c45a44f1a8acd0e3953298be67c",
+          "panorama": "Dk0LrJJWuF3FSSzwMSBitg",
+          "lado": "oeste",
+          "fecha": "2026-01",
+          "camera_latlon": [
+            29.0744058,
+            -110.9566431
+          ],
+          "rumbo_grados": 90
+        },
+        {
+          "path": "public/levantamiento/evidence/D1-04/80-este-202312.jpg",
+          "sha256": "91377652fe7ff8257130ec4df3befe798bb5637a5639d40ce9103ab79eec36e1",
+          "panorama": "az4pViLi2LFcexpQeybQeQ",
+          "lado": "este",
+          "fecha": "2023-12",
+          "camera_latlon": [
+            29.074462,
+            -110.9560097
+          ],
+          "rumbo_grados": 270
+        },
+        {
+          "path": "public/levantamiento/evidence/D1-04/80-norte-202405.jpg",
+          "sha256": "fd2c680fd888a9273b1e791ab324058a255145f62fdf4992c4d9023539d77d3a",
+          "panorama": "ILLHrxA2spQqpSfayjYRrw",
+          "lado": "norte",
+          "fecha": "2024-05",
+          "camera_latlon": [
+            29.0746217,
+            -110.9565949
+          ],
+          "rumbo_grados": 150
+        }
+      ],
+      "cercana_indizada": {
+        "ruta": "R-001",
+        "numero": 1,
+        "pano": "G5UapkZfu_gIeRoydqjPBw",
+        "distancia_al_promedio_de_anclajes_m": 187.5
+      }
+    }
+  ],
+  "placas": [
+    {
+      "archivo": "79-cenital.jpg",
+      "sha256": "3b8b1e8d8582f2f542f647e95a798b94c138309ca3160e93e3d2bfff45cc68c7",
+      "render": "CAM-79-cenital.jpg",
+      "sha256_render": "2f96f06bad00fce29788e6c1218b88d2c141f6029b003443f89964c9273a6c08"
+    },
+    {
+      "archivo": "79-este.jpg",
+      "sha256": "f65e1d42adc5d987a6f847e715dd896aa813cd383dd9bf02f1c3698c53d56eca",
+      "render": "CAM-79-este-reja.jpg",
+      "sha256_render": "075239714264feb20948b957a3e7ad9877191f31595ba6337aa1ae5a346d75b1"
+    },
+    {
+      "archivo": "79-norte.jpg",
+      "sha256": "b73bcd585874daaf597b9522bdb30c5e74cab8544ead62d6d7016423a471d11d",
+      "render": "CAM-79-norte.jpg",
+      "sha256_render": "4089633fa4498c31f757b2a39b0256be1a4ff2ce9fcca475964b152f5af74c6a"
+    },
+    {
+      "archivo": "79-oeste.jpg",
+      "sha256": "3844399752ff11cfcc23bf346a6510da9f94bf418c9c6f06b3d84ed6b09dd400",
+      "render": "CAM-79-oeste.jpg",
+      "sha256_render": "102c71fd736e21a79b2ac313eb644ccdca7a9a46799327a3ee736343e32f16f5"
+    },
+    {
+      "archivo": "80-cenital.jpg",
+      "sha256": "80df00377515c23b8aa78dbe82553c4c7c73ab103b0dcd5523001fe131441cbe",
+      "render": "CAM-80-cenital.jpg",
+      "sha256_render": "99f5a374ce59eb634729133c2c4daa868d09bc717c6dd867c5fd6ce63d4f4f3d"
+    },
+    {
+      "archivo": "80-este.jpg",
+      "sha256": "eecb605624a1788b64c84ebd567adc11e92266720b2f3b8eee4f7cb4c6099112",
+      "render": "CAM-80-este.jpg",
+      "sha256_render": "00127793522b4d62c0617500a3fa706f32e038b2193a0275f2329e1fb716b128"
+    },
+    {
+      "archivo": "80-norte.jpg",
+      "sha256": "04f0cbb1a52313905f4ae26badd75d4d5ae10b3cba115bae0d43e7fe89d95e1c",
+      "render": "CAM-80-norte.jpg",
+      "sha256_render": "ab43eb28b84423d686ac5e01d1dca3e7a217845f9c5a66bfae1ee34b7216e463"
+    },
+    {
+      "archivo": "80-oeste.jpg",
+      "sha256": "cf5ee77277a422888df278ea17c327730fefbefc7680bf10d60c2de4aa8c5133",
+      "render": "CAM-80-oeste.jpg",
+      "sha256_render": "d8e73d8745166820c311e311277d05bba5eb3e98fa8705f1ce42baf9353e215c"
+    }
+  ]
+}

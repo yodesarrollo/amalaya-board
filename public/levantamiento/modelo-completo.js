@@ -19,7 +19,10 @@ function setDetailedWalk(block,building){
  const c09Building=/^D2-(?:0[3-9]|10)$/.test(building);
  const c16Building=building==='D3-16'||building==='D3-17';
  const walk=c19WalkLink(block,building)||c15WalkLink(block,building)||
-  (c29?`levantamiento/visor/?cuadra=C29&edificio=${c29Building}&view=street&movement=walk&clean=1&embed=1`:
+  ((block==='C11'||building==='D1-12')?'levantamiento/visor/?cuadra=C11&edificio=D1-12&movement=walk&clean=1&embed=1':
+  (block==='C12'||building==='D1-03'||building==='D1-04')?'levantamiento/visor/?cuadra=C12&edificio='+(building==='D1-04'?'D1-04':'D1-03')+'&movement=walk&clean=1&embed=1':
+  (block==='C06'||building==='C1-12'||building==='C1-13')?'levantamiento/visor/?cuadra=C06&edificio='+(building==='C1-13'?'C1-13':'C1-12')+'&movement=walk&clean=1&embed=1':
+  c29?`levantamiento/visor/?cuadra=C29&edificio=${c29Building}&view=street&movement=walk&clean=1&embed=1`:
   (block==='C09'||c09Building)?'levantamiento/visor/?cuadra=C09&movement=walk&clean=1&embed=1'+(c09Building?'&edificio='+building:''):
   (block==='C16'||c16Building)?'levantamiento/visor/?cuadra=C16&movement=walk&clean=1&embed=1'+(c16Building?'&edificio='+building:''):
   block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
@@ -72,6 +75,7 @@ const c09Observations={
  'D2-10':'102 · La aérea muestra piezas sobre la cubierta de Felipe Salido. El uso de cuatro piezas como tinacos y una como calentador solar es una hipótesis.'
 };
 const facadeNotes={
+ 'D1-12':'89 · 11 Bavispe. Jaula hasta la base, marco oscuro, reja alta con aros y nichos cotejados con Street View de diciembre de 2023. Cotas y frentes restantes estimados. Patio menor interpretado de la ortofoto.',
  'A2-05':'28 · Dos fotos de Serdán muestran el acceso tras malla, el antepecho y los faldones. El vídeo de El Colegio de Sonora confirma la junta con la biblioteca. El espaciado de la malla y el ancho de la junta son estimados.',
  'CH-YG-BBVA':'32 · Las fotos de Serdán muestran dos accesos con un paño ciego entre ellos. Hacia Yáñez hay tres peldaños y una rampa azul. Hacia el estacionamiento, una rampa corre junto al muro. Sus cotas y los paños laterales son estimados.'
 };

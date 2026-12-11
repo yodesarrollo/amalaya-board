@@ -78,9 +78,10 @@ function store(vs,n,size,c){
 let lodWalls=0,lodOpenings=0;
 function lodFaces(o){
  for(const w of o.userData.liteLod){
-  for(const {vs,color} of lodTriangles(w,R.Vector3)){
+  for(const {vs,color,part} of lodTriangles(w,R.Vector3)){
    if(vs.some(v=>!v.toArray().every(Number.isFinite)))continue;
-   const n=vs[1].clone().sub(vs[0]).cross(vs[2].clone().sub(vs[0])),size=n.length();if(size<.005)continue;
+   const n=vs[1].clone().sub(vs[0]).cross(vs[2].clone().sub(vs[0])),size=n.length();
+   if(size<(part?.startsWith('reja-')?1e-6:.005))continue;
    originalTriangles++;store(vs,n,size,new Color(color).getHex());
   }
   lodWalls++;lodOpenings+=w.bays.length;

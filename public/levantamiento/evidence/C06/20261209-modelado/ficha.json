@@ -1,0 +1,220 @@
+{
+  "folio": "M8-45",
+  "cuadra": "C06",
+  "orden_ola": 24,
+  "inegi": "2603000013352020",
+  "base": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "mundo_sha256": "7195db3366b132fc695e8fb29de07edd9783c0ac9b7678524506fbe7e73e16b0",
+  "calidad": "Entrega local del Alfil, pendiente de dictamen independiente",
+  "unidades": [
+    {
+      "clave": "C1-12",
+      "numero_en_tarjeta": 82,
+      "numero_en_tablero": 81,
+      "triangulos_completos": 2924,
+      "sha256_malla": "2c05d7eb245f725169cd9d4c5245f0511bea4968b390c7ad8ee74b25fbb38fca",
+      "colisiones": {
+        "count": 107,
+        "sha256": "be9163cffa227a9799235c20b689c9fad932b7adcd792f4ca235c852c7d17569"
+      }
+    },
+    {
+      "clave": "C1-13",
+      "numero_en_tarjeta": 83,
+      "numero_en_tablero": 82,
+      "triangulos_completos": 5180,
+      "sha256_malla": "4fd6c0a82ae958ce64a54767994534dc0bcd7f1d60b1ed2a2c5ff616ba03b2f9",
+      "colisiones": {
+        "count": 114,
+        "sha256": "049b50ea74b169cd9a8f9302caf68b8e42f289e767cdd42aee9af13976e411a4"
+      }
+    }
+  ],
+  "par_edificios": {
+    "solapes_volumetricos": 0,
+    "separacion_horizontal_m": 2.974595702624902
+  },
+  "fuentes_y_camaras": "fuentes-y-camaras.json",
+  "encaje": "C06-encaje.png",
+  "binario_ligero": {
+    "scale": 0.05,
+    "actualTriangles": 57665,
+    "totalTriangles": 57689,
+    "sha256": "f13698702370545cfbe005e5445ddd71000611466f1bd53e9e8e7999a052308c",
+    "bytes": 1153780,
+    "gzip": 386565,
+    "gzipLimit": 387000,
+    "gzipMargin": 435,
+    "summaryBytes": 79409
+  },
+  "ventana_norte": [
+    {
+      "centerXYZ": [
+        -124.53384399414062,
+        1.862500011920929,
+        78.33229446411133
+      ],
+      "boundsXYZ": [
+        [
+          -124.58538055419922,
+          -124.48230743408203
+        ],
+        [
+          1.8125,
+          1.912500023841858
+        ],
+        [
+          78.30846405029297,
+          78.35612487792969
+        ]
+      ],
+      "faceKeys": [
+        "-2490,36,1566;-2490,38,1566;-2492,38,1567",
+        "-2490,36,1566;-2492,36,1567;-2492,38,1567"
+      ]
+    },
+    {
+      "centerXYZ": [
+        -124.75748443603516,
+        1.862500011920929,
+        78.3859977722168
+      ],
+      "boundsXYZ": [
+        [
+          -124.80902099609375,
+          -124.70594787597656
+        ],
+        [
+          1.8125,
+          1.912500023841858
+        ],
+        [
+          78.36216735839844,
+          78.40982818603516
+        ]
+      ],
+      "faceKeys": [
+        "-2494,36,1567;-2494,38,1567;-2496,38,1568",
+        "-2494,36,1567;-2496,36,1568;-2496,38,1568"
+      ]
+    },
+    {
+      "centerXYZ": [
+        -124.98112487792969,
+        1.862500011920929,
+        78.43970489501953
+      ],
+      "boundsXYZ": [
+        [
+          -125.03266143798828,
+          -124.9295883178711
+        ],
+        [
+          1.8125,
+          1.912500023841858
+        ],
+        [
+          78.41587829589844,
+          78.46353149414062
+        ]
+      ],
+      "faceKeys": [
+        "-2499,36,1568;-2499,38,1568;-2501,38,1569",
+        "-2499,36,1568;-2501,36,1569;-2501,38,1569"
+      ]
+    },
+    {
+      "centerXYZ": [
+        -125.20476531982422,
+        1.862500011920929,
+        78.49341201782227
+      ],
+      "boundsXYZ": [
+        [
+          -125.25630187988281,
+          -125.15322875976562
+        ],
+        [
+          1.8125,
+          1.912500023841858
+        ],
+        [
+          78.4695816040039,
+          78.51724243164062
+        ]
+      ],
+      "faceKeys": [
+        "-2503,36,1569;-2503,38,1569;-2505,38,1570",
+        "-2503,36,1569;-2505,36,1570;-2505,38,1570"
+      ]
+    }
+  ],
+  "estaciones_sur": [
+    {
+      "id": "C1-12",
+      "photo": {
+        "id": "C1-12",
+        "name": "Patio occidental · frente sur",
+        "lat": 29.0751575,
+        "lon": -110.9559716,
+        "headingDegrees": 0,
+        "captureDate": "diciembre de 2023"
+      },
+      "anchorXZ": {
+        "x": -122.13179999967565,
+        "z": 106.23462500021557
+      },
+      "start": {
+        "x": -122.13179999967565,
+        "y": 0.08,
+        "z": 106.23462500021557
+      },
+      "end": {
+        "x": -122.13179999967565,
+        "y": 0.08,
+        "z": 104.23462500021569
+      },
+      "distanceMetres": 1.9999999999998863,
+      "spawnCorrectionMetres": 0
+    },
+    {
+      "id": "C1-13",
+      "photo": {
+        "id": "C1-13",
+        "name": "Fachada turquesa · frente sur",
+        "lat": 29.0752061,
+        "lon": -110.9557688,
+        "headingDegrees": 0,
+        "captureDate": "diciembre de 2023"
+      },
+      "anchorXZ": {
+        "x": -102.4196399999937,
+        "z": 100.84245500026992
+      },
+      "start": {
+        "x": -102.4196399999937,
+        "y": 0.08,
+        "z": 100.84245500026992
+      },
+      "end": {
+        "x": -102.4196399999937,
+        "y": 0.08,
+        "z": 98.84245500027004
+      },
+      "distanceMetres": 1.9999999999998863,
+      "spawnCorrectionMetres": 0
+    }
+  ],
+  "archivos": {
+    "82-C1-12-aerea.jpg": "c27f14b4149fab31282bbc90913810d4ca87223d9f7556cbb12c7a9954e3d614",
+    "82-C1-12-norte.jpg": "a8a26f61b1d2e51ec41f557d709cecb8dda7a59344032525ab2485dfc395e9e9",
+    "82-C1-12-oeste.jpg": "1946f31aaebaabab41ff8b38d96835ed7b91358c676ef3f117376a648854d556",
+    "82-C1-12-sur.jpg": "62d8ff61fc7a3cbac91b4a484676a9ebd64cdbc913d24679167314794f96cbaa",
+    "83-C1-13-aerea.jpg": "52307af9761e5065c14343ad412300fbe1cb13798a8e5cda01347dfaa0dd729a",
+    "83-C1-13-esquina.jpg": "39f260d9059bd52ad8340fdc7196f1a184776abf8be3229adb076a0628646807",
+    "83-C1-13-este.jpg": "3299ce6aacc87d6e52c3d6b8626e25398ca2411ee9c0ed4dddca0a7dfb30e3ba",
+    "83-C1-13-sur.jpg": "c929c10dc7875d8d092c4768b30911595380faf633d521765f75e355c7c9d22b",
+    "C06-encaje.png": "1269521dade7574b2a12519e903f48a3e334f1982aeb89a858a84e5513aec7a4",
+    "fuentes-y-camaras.json": "f470435298cc7af3e323d18619ea179a1a852313a5e13329440864c7f35d9cfb"
+  }
+}

@@ -4364,8 +4364,8 @@ import { applySidewalkRound as applySidewalkRoundRefinement } from "../../banque
 
 import { applyPlanReview as applyPlanReviewRefinement } from "../../plan-review-refinement.js?v=eb8d22536cb3";
 
-import { applySheetPlan as applySheetPlanRefinement } from "../../sheet-plan-refinement.js?v=bc32e5a88615";
+import { applySheetPlan as applySheetPlanRefinement } from "../../sheet-plan-refinement.js?v=36081ec70fe5";
 
 import { installWalkingNavigation } from "../../walk-navigation.js?v=bb936ac8c9e3";
 
-import { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass, hasBlockWalkEntry, applyBlockWalkEntry } from "../../sector-visor.js?v=68dc4be91fe8";
+import { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass, hasBlockWalkEntry, applyBlockWalkEntry } from "../../sector-visor.js?v=00374a1cea52";

@@ -1,0 +1,292 @@
+{
+  "units": {
+    "D1-03": {
+      "plan": {
+        "area_m2": 333.0958761987996,
+        "outsideBlock_m2": 0.0,
+        "sidewalk_m": 0.1199999998925114,
+        "road_m": 0.5270648206422516,
+        "sidewalkIntersection_m2": 0.0,
+        "roadIntersection_m2": 0.0
+      },
+      "allMesh": {
+        "area_m2": 334.65936997484545,
+        "outsideBlock_m2": 0.0,
+        "sidewalk_m": 0.11999688896649266,
+        "road_m": 0.5270670261018175,
+        "sidewalkIntersection_m2": 0.0,
+        "roadIntersection_m2": 0.0
+      },
+      "triangles": 5724,
+      "blenderTriangles": 5724
+    },
+    "D1-04": {
+      "plan": {
+        "area_m2": 244.87927900000113,
+        "outsideBlock_m2": 0.0,
+        "sidewalk_m": 0.12634421857420286,
+        "road_m": 1.2263442185742042,
+        "sidewalkIntersection_m2": 0.0,
+        "roadIntersection_m2": 0.0
+      },
+      "allMesh": {
+        "area_m2": 253.85189915623357,
+        "outsideBlock_m2": 0.0,
+        "sidewalk_m": 0.026716357788764813,
+        "road_m": 1.126716357788766,
+        "sidewalkIntersection_m2": 0.0,
+        "roadIntersection_m2": 0.0
+      },
+      "triangles": 1520,
+      "blenderTriangles": 1520
+    }
+  },
+  "meshSeparation_m": 21.468191387333874,
+  "unitPairsChecked": 1,
+  "interBuildingVolumetricOverlaps": 0,
+  "method": "Unión GEOS de proyecciones XZ de todos los triángulos visibles por propietario. La separación horizontal positiva excluye solape volumétrico entre 79 y 80. No clasifica encuentros constructivos internos.",
+  "terrain": "ajuste-visual/cuadras.json: independentBlockBoundaries.C12, surfaces.C12 y surfaces.vial; suelo del modelo, no deslinde ni distancia medida en campo.",
+  "cameras": [
+    {
+      "name": "CAM-79-oeste",
+      "positionBlender_m": [
+        -178.48835999938615,
+        -151.92383500003893,
+        2.5
+      ],
+      "directionBlender": [
+        0.9396926207859083,
+        0.3420201433256688,
+        0
+      ],
+      "fov_deg": 85,
+      "source": {
+        "file": "79-oeste-202503.jpg",
+        "date": "2025-03",
+        "side": "oeste",
+        "pano": "1Y2a2mU5CnwQUOaGB5gLkw",
+        "camera": [
+          29.0747457,
+          -110.9565514
+        ],
+        "heading": 70
+      },
+      "pitch_deg": 0,
+      "eyeEstimate_m": 2.5,
+      "limits": "GPS y rumbo documentados; FOV y ojo aproximados. Sin registro óptico."
+    },
+    {
+      "name": "CAM-79-norte",
+      "positionBlender_m": [
+        -150.79607999968516,
+        -123.70925000024383,
+        2.5
+      ],
+      "directionBlender": [
+        1.2246467991473532e-16,
+        -1.0,
+        0
+      ],
+      "fov_deg": 85,
+      "source": {
+        "file": "79-norte-202503.jpg",
+        "date": "2025-03",
+        "side": "norte",
+        "pano": "rOXSs4J7mVdvYPvbaWQrVQ",
+        "camera": [
+          29.075,
+          -110.9562665
+        ],
+        "heading": 180
+      },
+      "pitch_deg": 0,
+      "eyeEstimate_m": 2.5,
+      "limits": "GPS y rumbo documentados; FOV y ojo aproximados. Sin registro óptico."
+    },
+    {
+      "name": "CAM-79-este",
+      "positionBlender_m": [
+        -141.00803999925802,
+        -143.97981500022928,
+        2.5
+      ],
+      "directionBlender": [
+        -1.0,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "fov_deg": 85,
+      "source": {
+        "file": "79-este-202503.jpg",
+        "date": "2025-03",
+        "side": "este",
+        "pano": "coVzdC4ZX_47TncIkXF3Pw",
+        "camera": [
+          29.0748173,
+          -110.9561658
+        ],
+        "heading": 270
+      },
+      "pitch_deg": 0,
+      "eyeEstimate_m": 2.5,
+      "limits": "GPS y rumbo documentados; FOV y ojo aproximados. Sin registro óptico."
+    },
+    {
+      "name": "CAM-79-este-reja",
+      "positionBlender_m": [
+        -132.00803999925802,
+        -143.97981500022928,
+        2.5
+      ],
+      "directionBlender": [
+        -1.0,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "fov_deg": 85,
+      "source": {
+        "file": "79-este-202503.jpg",
+        "date": "2025-03",
+        "side": "este",
+        "pano": "coVzdC4ZX_47TncIkXF3Pw",
+        "camera": [
+          29.0748173,
+          -110.9561658
+        ],
+        "heading": 270
+      },
+      "pitch_deg": 0,
+      "eyeEstimate_m": 2.5,
+      "setback_m": 9,
+      "limits": "Vista de control a 9 m detrás del GPS original, mismo rumbo."
+    },
+    {
+      "name": "CAM-79-cenital",
+      "positionBlender_m": [
+        -154.63792999999998,
+        -144.18123,
+        75
+      ],
+      "directionBlender": [
+        0,
+        0,
+        -1
+      ],
+      "ortho_m": 42.74420099999995
+    },
+    {
+      "name": "CAM-80-oeste",
+      "positionBlender_m": [
+        -187.40159999925936,
+        -189.63574000005787,
+        2.5
+      ],
+      "directionBlender": [
+        1.0,
+        6.123233995736766e-17,
+        0
+      ],
+      "fov_deg": 85,
+      "source": {
+        "file": "80-oeste-202601.jpg",
+        "date": "2026-01",
+        "side": "oeste",
+        "pano": "Dk0LrJJWuF3FSSzwMSBitg",
+        "camera": [
+          29.0744058,
+          -110.9566431
+        ],
+        "heading": 90
+      },
+      "pitch_deg": 0,
+      "eyeEstimate_m": 2.5,
+      "limits": "GPS y rumbo documentados; FOV y ojo aproximados. Sin registro óptico."
+    },
+    {
+      "name": "CAM-80-este",
+      "positionBlender_m": [
+        -125.83511999944221,
+        -183.40035000011258,
+        2.5
+      ],
+      "directionBlender": [
+        -1.0,
+        -1.8369701987210297e-16,
+        0
+      ],
+      "fov_deg": 85,
+      "source": {
+        "file": "80-este-202312.jpg",
+        "date": "2023-12",
+        "side": "este",
+        "pano": "az4pViLi2LFcexpQeybQeQ",
+        "camera": [
+          29.074462,
+          -110.9560097
+        ],
+        "heading": 270
+      },
+      "pitch_deg": 0,
+      "eyeEstimate_m": 2.5,
+      "limits": "GPS y rumbo documentados; FOV y ojo aproximados. Sin registro óptico."
+    },
+    {
+      "name": "CAM-80-norte",
+      "positionBlender_m": [
+        -182.71655999976133,
+        -165.6816349999911,
+        2.5
+      ],
+      "directionBlender": [
+        0.49999999999999994,
+        -0.8660254037844387,
+        0
+      ],
+      "fov_deg": 75,
+      "source": {
+        "file": "80-norte-202405.jpg",
+        "date": "2024-05",
+        "side": "norte",
+        "pano": "ILLHrxA2spQqpSfayjYRrw",
+        "camera": [
+          29.0746217,
+          -110.9565949
+        ],
+        "heading": 150
+      },
+      "pitch_deg": 0,
+      "eyeEstimate_m": 2.5,
+      "limits": "GPS y rumbo documentados; FOV y ojo aproximados. Sin registro óptico."
+    },
+    {
+      "name": "CAM-80-cenital",
+      "positionBlender_m": [
+        -171.8325,
+        -193.6,
+        75
+      ],
+      "directionBlender": [
+        0,
+        0,
+        -1
+      ],
+      "ortho_m": 74.98195000000001
+    },
+    {
+      "name": "CAM-C12-isometrica",
+      "positionBlender_m": [
+        -235,
+        -90,
+        72
+      ],
+      "directionBlender": [
+        76.0,
+        -82.0,
+        -70.0
+      ],
+      "ortho_m": 106
+    }
+  ],
+  "blender": "4.3.2",
+  "coordinates": "Three (este,altura,sur) a Blender (este,norte,altura), metros"
+}

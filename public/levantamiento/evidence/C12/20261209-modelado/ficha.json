@@ -1,0 +1,27 @@
+{
+  "cuadra": "C12",
+  "folio": "M8-44",
+  "base": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "unidades": [
+    "79/D1-03",
+    "80/D1-04"
+  ],
+  "archivos": {
+    "79-cenital.jpg": "3b8b1e8d8582f2f542f647e95a798b94c138309ca3160e93e3d2bfff45cc68c7",
+    "79-este.jpg": "f65e1d42adc5d987a6f847e715dd896aa813cd383dd9bf02f1c3698c53d56eca",
+    "79-norte.jpg": "b73bcd585874daaf597b9522bdb30c5e74cab8544ead62d6d7016423a471d11d",
+    "79-oeste.jpg": "3844399752ff11cfcc23bf346a6510da9f94bf418c9c6f06b3d84ed6b09dd400",
+    "80-cenital.jpg": "80df00377515c23b8aa78dbe82553c4c7c73ab103b0dcd5523001fe131441cbe",
+    "80-este.jpg": "eecb605624a1788b64c84ebd567adc11e92266720b2f3b8eee4f7cb4c6099112",
+    "80-norte.jpg": "04f0cbb1a52313905f4ae26badd75d4d5ae10b3cba115bae0d43e7fe89d95e1c",
+    "80-oeste.jpg": "cf5ee77277a422888df278ea17c327730fefbefc7680bf10d60c2de4aa8c5133",
+    "encaje-c12.jpg": "5fe43b02f1358fd9f95520c99f969fb757a3955072cffebe99ded6e7941708a8",
+    "encaje-c12.json": "86c4f34a075329b8a8aad9f1e8218614b80f60f8176cc66da42e078ee9066b4a",
+    "firmas-79-81.json": "fae17a73ca465fc9dd2d463e322458a0f4a280e13dfe71c3a93673599c94b58c",
+    "firmas-detalle-c12.json": "333eaecffaa2ff58268df85b7e1a35a7ba5e3930c80195bcb1813f781f8a6f09",
+    "fuentes-c12.json": "1b6f8214615f9bb0fa02e8f74eb015c159b46923024b994771468634b771ef06",
+    "mediciones-c12.json": "ee08fcfe14d3b1c3102f16996282ead024b45f4af3a1fa7359583069ecd4ce82",
+    "movil.json": "dfdd447848c64cbf6f1c8f4bc8702aa38dc3a8a693f504233a6ecc457e5afa97",
+    "visibilidad-440x956.json": "b435192e17d30f6b457cc5f64b56c891c25d6480aec856754694094df73a0b80"
+  }
+}

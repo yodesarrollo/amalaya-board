@@ -17,7 +17,6 @@ export function lodOutline(v){
 export function lodTriangles(w,Vector3){
  const e=w.matrix,at=(x,y,z)=>new Vector3(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]);
  const out=[],fan=(pts,color,part)=>{for(let i=1;i<pts.length-1;i++)out.push({vs:[pts[0],pts[i],pts[i+1]],color,part});};
- const rect=(x0,y0,x1,y1,z,color,part)=>fan([at(x0,y0,z),at(x1,y0,z),at(x1,y1,z),at(x0,y1,z)],color,part);
  if(w.cutouts?.length){
   const ys=[0,w.height,...w.cutouts.flatMap(v=>[v.b,v.b+v.h])].filter(y=>y>=0&&y<=w.height).sort((a,b)=>a-b),levels=[...new Set(ys)];
   for(let j=0;j<levels.length-1;j++){
@@ -27,28 +26,41 @@ export function lodTriangles(w,Vector3){
   }
  }else fan([at(0,0,0),at(w.length,0,0),at(w.length,w.height,0),at(0,w.height,0)],w.color,'muro');
  for(const v of w.bays){
-  const grille=v.overviewGrille,left=v.x-v.w/2,right=v.x+v.w/2,top=v.b+v.h;
-  if(grille){
-   // One continuous light surround, seen behind the projecting opening panel.
-   const fw=v.frameWidth;
-   rect(left-fw,v.b-fw,right+fw,top+fw,.015,v.frameColor,'marco');
-  }
   fan(lodOutline(v).map(([x,y])=>at(x,y,LOD_OFFSET)),v.color,'vano');
-  if(v.upperGrille){
-   const panel=v.upperGrille,bottom=v.b+panel.sill,upper=bottom+panel.h,start=v.x-panel.w/2;
-   rect(start,bottom,start+panel.w,upper,.12,panel.backColor,'paño de puerta');
-   for(let i=1;i<=panel.bars;i++){
-    const x=start+i*panel.w/(panel.bars+1);
-    rect(x-panel.barWidth/2,bottom,x+panel.barWidth/2,upper,.19,panel.barColor,'barrote de puerta');
+  const strip=(x0,y0,x1,y1,z,color,part)=>fan([at(x0,y0,z),at(x1,y0,z),at(x1,y1,z),at(x0,y1,z)],color,part);
+  if(v.cage){
+   const {width,bottom,top,depth,railLevels,color,frame,plinth}=v.cage;
+   const left=v.x-width/2,right=v.x+width/2;
+   strip(left-.04,0,right+.04,plinth.height,plinth.depth,plinth.color,'reja-baja-base');
+   const outside=v.x-frame.width/2,inside=v.x+frame.width/2;
+   strip(outside,0,outside+frame.thickness,frame.top,.10,frame.color,'reja-baja-marco');
+   strip(inside-frame.thickness,0,inside,frame.top,.10,frame.color,'reja-baja-marco');
+   strip(outside,frame.top-frame.thickness,inside,frame.top,.10,frame.color,'reja-baja-marco');
+   for(const y of railLevels)strip(left,y-.028,right,y+.028,depth,color,'reja-baja-barras');
+   // Sample the real cage below 5 cm resolution. Keep the centre finial taller.
+   for(let i=0;i<=10;i++){
+    const x=left+(right-left)*i/10;
+    strip(x-.028,bottom,x+.028,top,depth,color,'reja-baja-barras');
+    const rise=i===5?.195:.115;
+    fan([at(x-.035,top,depth),at(x+.035,top,depth),at(x,top+rise,depth)],color,'reja-baja-corona');
    }
   }
-  if(grille){
-   for(let i=1;i<grille.columns;i++){
-    const x=left+v.w*i/grille.columns;
-    rect(x-grille.barWidth/2,v.b,x+grille.barWidth/2,top,.14,grille.color,'barrote');
+  if(v.horizontalGrille){
+   const {rows,color}=v.horizontalGrille,pitch=v.h/(rows+1);
+   for(let i=1;i<=rows;i++){
+    const y=v.b+i*pitch;
+    strip(v.x-v.w/2,y-.024,v.x+v.w/2,y+.024,.12,color,'reja-alta-barras');
    }
-   const y=v.b+.64*v.h;
-   rect(left,y-grille.railHeight/2,right,y+grille.railHeight/2,.145,grille.color,'travesaño');
+   // On the 5 cm grid a thinner ring would collapse. Sample four open rings,
+   // retaining the alternating horizontal rhythm and the central axis.
+   for(let i=1;i<rows;i+=2){
+    const y=v.b+(i+.5)*pitch;
+    const ringPoint=(step,radius)=>at(v.x+radius*Math.cos(step*Math.PI/4),
+      y+radius*Math.sin(step*Math.PI/4),.16);
+    for(let step=0;step<8;step++)fan([
+     ringPoint(step,.039),ringPoint(step,.093),ringPoint(step+1,.093),ringPoint(step+1,.039)
+    ],color,'reja-alta-aros');
+   }
   }
  }
  return out;

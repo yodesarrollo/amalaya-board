@@ -23,7 +23,7 @@ const serials=JSON.parse(await readFile(root+'/identificadores-provisionales.jso
 const tracking=JSON.parse(await readFile('public/seguimiento-3d.json'));
 const buildings=tracking.blocks.flatMap(b=>b.buildings);
 const owners={};for(const n of [76,77,78,79,80,81,82,83]){const id=Object.keys(serials.numbers).find(id=>serials.numbers[id]===n);const b=buildings.find(b=>b.id===id);assert(b?.modelReference?.owner,`Falta identidad ${n}`);let found=[];world.traverse(o=>{if(o.name.startsWith(b.modelReference.owner))found.push(o)});assert.equal(found.length,1,`Propietario ${n}`);owners[n]={id,object:found[0]};}
-function signature(owner){const records=[];owner.traverse(o=>{const p=o.geometry?.attributes?.position;if(!p)return;const mats=(Array.isArray(o.material)?o.material:[o.material]).map(m=>({color:m?.color?.getHex(),visible:m?.visible,opacity:m?.opacity}));records.push({name:o.name,matrix:o.matrixWorld.elements,positions:Array.from(p.array),index:o.geometry.index?Array.from(o.geometry.index.array):null,groups:o.geometry.groups,material:mats});});const box=new R.Box3().setFromObject(owner);return {meshes:records.length,bounds:[box.min.toArray(),box.max.toArray()],sha256:hash(records)};}
+function signature(owner,omit=new Set()){const records=[];owner.traverse(o=>{const p=o.geometry?.attributes?.position;if(!p||omit.has(o.name))return;const mats=(Array.isArray(o.material)?o.material:[o.material]).map(m=>({color:m?.color?.getHex(),visible:m?.visible,opacity:m?.opacity}));records.push({name:o.name,matrix:o.matrixWorld.elements,positions:Array.from(p.array),index:o.geometry.index?Array.from(o.geometry.index.array):null,groups:o.geometry.groups,material:mats});});const box=new R.Box3().setFromObject(owner);return {meshes:records.length,bounds:[box.min.toArray(),box.max.toArray()],sha256:hash(records)};}
 const colliders=world.userData.navigationColliders.map(c=>({min:c.min.toArray(),max:c.max.toArray(),buildingId:c.buildingId,blockDetail:c.blockDetail}));
 const summary={worldSha256:hash(source),colliders:{count:colliders.length,sha256:hash(colliders)},otherColliders:{count:colliders.filter(c=>c.buildingId!=='C1-13').length,sha256:hash(colliders.filter(c=>c.buildingId!=='C1-13'))},owners:Object.fromEntries(Object.entries(owners).map(([n,v])=>[n,{id:v.id,...signature(v.object)}]))};
 if(process.argv.includes('--baseline')){console.log(JSON.stringify(summary,null,2));process.exit(0);}
@@ -38,6 +38,12 @@ const base=JSON.parse(await readFile(BASE_FIRMAS,'utf8'));
 assert.deepEqual(base.legacy,{count:16142,sha256:'194713b1ecadadd8269b7c492c5242909a897a47f57fe4e8d6b988b0d77be98d'},'La base por edificio reproduce el congelado de 99a0490');
 const reviewed=new Set(['C1-13','D1-09','D1-12',...CUADRA_DETAILS.flatMap(k=>k.buildings).filter(b=>b.fabrica).map(b=>b.id)]);
 const current=firmas(colliders);
+// The R2 façade relief is visual only. These signatures freeze R1's 221 boxes in order.
+for(const [id,count,sha256] of [
+ ['C1-12',107,'be9163cffa227a9799235c20b689c9fad932b7adcd792f4ca235c852c7d17569'],
+ ['C1-13',114,'049b50ea74b169cd9a8f9302caf68b8e42f289e767cdd42aee9af13976e411a4'],
+])assert.deepEqual(current[id],{count,sha256},`${id} conserva cada colisionador de R1`);
+
 // B1-03 conserva sus 118 cajas en la referencia histórica. El predio actual debe quedar libre.
 assert.deepEqual(base.groups['B1-03'], {
   count:118, sha256:'054944591d5b8d6c498e69ba3300e185eaea73cfdb72c7a01fb6d30cfa73d663'
@@ -73,7 +79,10 @@ for(const [group,count,sha256] of [
 for(const [k,v] of Object.entries(base.groups))if(!reviewed.has(k))assert.deepEqual(current[k],v,'Los colisionadores ajenos al 82/84/89 y a la fábrica difieren de 99a0490: '+k);
 for(const k of Object.keys(current))assert(k in base.groups||reviewed.has(k),'Grupo de colisión nuevo sin revisión: '+k);
 for(const [x,y,z] of [[-123,1.6,96],[-123,1.6,91],[-124,1.6,86.5]])assert(!world.userData.navigationColliders.some(c=>c.containsPoint(new R.Vector3(x,y,z))),`El acceso o patio del 81 queda bloqueado: ${x},${z}`);
-for(const n of [76,77,78,79,80,81,83])assert.deepEqual(summary.owners[n],BASELINE.owners[n],`Geometría o materiales del edificio ${n} cambiaron`);
+for(const n of [76,77,78,79,80,83])assert.deepEqual(summary.owners[n],BASELINE.owners[n],`Geometría o materiales del edificio ${n} cambiaron`);
+const northFeatures=new Set(['Parteluz norte','Caja adosada norte','Conducto norte']);
+assert.deepEqual({id:owners[81].id,...signature(owners[81].object,northFeatures)},BASELINE.owners[81],
+ 'C1-12 conserva su malla histórica fuera del relieve añadido al norte');
 // Project actual 82 faces onto the independently recorded road triangles. This
 // checks footprint overlaps, not curb clearance, measured dimensions or walkability.
 const roads=VISUAL_FIT.surfaces.filter(s=>s.kind==='road').flatMap(s=>Array.from({length:s.triangles.length/6},(_,i)=>Array.from({length:3},(_,j)=>s.triangles.slice(i*6+j*2,i*6+j*2+2))));
@@ -81,7 +90,16 @@ let tested=0,roadOverlap=0;owners[82].object.traverse(m=>{if(!m.isMesh||!m.geome
 const meta=JSON.parse(await readFile(root+'/modelo-ligero.json')),bytes=await readFile(root+'/modelo-ligero.bin');assert.equal(meta.worldSha256,hash(source),'Regenerar el ligero del mundo actual');assert.equal(bytes.length,meta.triangles*20);assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0,12),meta.version,'Binario ligero incoherente');
 const key=xyz=>[xyz.slice(0,3).join(','),xyz.slice(3,6).join(','),xyz.slice(6,9).join(',')].sort().join(';');
 const lite=new Set();for(let i=0;i<meta.triangles;i++)lite.add(key(Array.from({length:9},(_,j)=>bytes.readInt16LE(i*20+j*2))));
-function detail(pattern){let meshes=0,total=0,found=0;owners[82].object.traverse(m=>{if(!m.isMesh||!pattern.test(m.name)||!m.geometry?.attributes.position)return;meshes++;const p=m.geometry.attributes.position,idx=m.geometry.index?.array||Array.from({length:p.count},(_,i)=>i);for(let i=0;i<idx.length;i+=3){const xyz=[0,1,2].flatMap(j=>new R.Vector3().fromBufferAttribute(p,idx[i+j]).applyMatrix4(m.matrixWorld).toArray().map(x=>Math.round(x/meta.scale)));const a=[0,1,2].map(j=>xyz[3+j]-xyz[j]),b=[0,1,2].map(j=>xyz[6+j]-xyz[j]);if(a[1]*b[2]===a[2]*b[1]&&a[2]*b[0]===a[0]*b[2]&&a[0]*b[1]===a[1]*b[0])continue;total++;if(lite.has(key(xyz)))found++;}});return {meshes,total,found};}
+function detail(owner,pattern){let meshes=0,total=0,found=0;owner.traverse(m=>{if(!m.isMesh||!pattern.test(m.name)||!m.geometry?.attributes.position)return;meshes++;const p=m.geometry.attributes.position,idx=m.geometry.index?.array||Array.from({length:p.count},(_,i)=>i);for(let i=0;i<idx.length;i+=3){const xyz=[0,1,2].flatMap(j=>new R.Vector3().fromBufferAttribute(p,idx[i+j]).applyMatrix4(m.matrixWorld).toArray().map(x=>Math.round(x/meta.scale)));const a=[0,1,2].map(j=>xyz[3+j]-xyz[j]),b=[0,1,2].map(j=>xyz[6+j]-xyz[j]);if(a[1]*b[2]===a[2]*b[1]&&a[2]*b[0]===a[0]*b[2]&&a[0]*b[1]===a[1]*b[0])continue;total++;if(lite.has(key(xyz)))found++;}});return {meshes,total,found};}
 // Names are intentionally explicit; change only when the 82 producer supplies stable names.
-if(process.argv.includes('--detalles'))for(const [name,pattern] of [['barandal',/barandal/i],['reja sur',/reja.*sur/i],['reja este',/reja.*este/i],['arco este',/arco este/i],['arco pintado sur',/arco pintado sur/i],['pilastra este',/pilastra este/i]]){const result=detail(pattern);assert(result.meshes>0&&result.total>0&&result.found>0,`${name}: no se encontró geometría real en el ligero: ${JSON.stringify(result)}`);console.log(name,result);}
-console.log('Colisionadores y siete vecinos preservados. Presencia de detalle no equivale a visibilidad; revisar calle, esquina y aérea.');
+if(process.argv.includes('--detalles'))for(const [name,pattern] of [['barandal',/barandal/i],['reja sur',/reja.*sur/i],['reja este',/reja.*este/i],['arco este',/arco este/i],['arco pintado sur',/arco pintado sur/i],['pilastra este',/pilastra este/i]]){const result=detail(owners[82].object,pattern);assert(result.meshes>0&&result.total>0&&result.found>0,`${name}: no se encontró geometría real en el ligero: ${JSON.stringify(result)}`);console.log(name,result);}
+if(process.argv.includes('--detalles')){
+ const r2=[...Array.from(northFeatures,name=>[owners[81].object,name]),
+  ...['Molduras de jambas este','Coronación de pilastra este'].map(name=>[owners[82].object,name])];
+ for(const [owner,name] of r2){
+  const result=detail(owner,new RegExp('^'+name+'$'));
+  assert(result.meshes>0&&result.total>0&&result.found===result.total,`${name}: relieve incompleto en el ligero: ${JSON.stringify(result)}`);
+  console.log(name,result);
+ }
+}
+console.log('Colisionadores y geometría de referencia cotejados; revisar también las vistas de calle, esquina y aérea.');

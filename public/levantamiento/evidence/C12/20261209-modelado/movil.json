@@ -1,0 +1,53 @@
+{
+  "viewport": [
+    440,
+    956
+  ],
+  "browser": "158.0.8127.0",
+  "results": [
+    {
+      "unit": "D1-03",
+      "selection": "D1-03",
+      "href": "levantamiento/visor/?cuadra=C12&movement=walk&clean=1&embed=1&edificio=D1-03",
+      "modelBytes": 1145020,
+      "modelSha256": "f706a12e37372795583e82da5a779dcc0dd6a605e5ef8fee69fa860432919261",
+      "note": "79 · Las fotos de marzo de 2025 muestran la esquina acristalada, las franjas azul y amarilla y la reja oriental. La altura de 6.20 m, la curva y el ajuste del contorno son estimaciones.",
+      "coordinate": [
+        29.075,
+        -110.9562665
+      ],
+      "heading": "S 180°",
+      "mode": "CAMINAR · WASD / RATÓN · F CAMBIA A VUELO",
+      "stationDriftM": 0,
+      "defaultStationVisible": false,
+      "afterWalking": [
+        29.0749934,
+        -110.9562665
+      ],
+      "displacementM": 0.7322699998855597,
+      "errors": []
+    },
+    {
+      "unit": "D1-04",
+      "selection": "D1-04",
+      "href": "levantamiento/visor/?cuadra=C12&movement=walk&clean=1&embed=1&edificio=D1-04",
+      "modelBytes": 1145020,
+      "modelSha256": "f706a12e37372795583e82da5a779dcc0dd6a605e5ef8fee69fa860432919261",
+      "note": "80 · Las fotos muestran el muro occidental con juntas, el portón y panel azul al norte y vanos altos al este. La altura de 6.20 m, las proporciones y las partes ocultas son estimaciones.",
+      "coordinate": [
+        29.0746217,
+        -110.9565949
+      ],
+      "heading": "S 150°",
+      "mode": "CAMINAR · WASD / RATÓN · F CAMBIA A VUELO",
+      "stationDriftM": 0,
+      "defaultStationVisible": false,
+      "afterWalking": [
+        29.0746161,
+        -110.9565912
+      ],
+      "displacementM": 0.7178993465322846,
+      "errors": []
+    }
+  ]
+}
