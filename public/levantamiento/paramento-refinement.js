@@ -3,7 +3,7 @@ import {addC21BarraCrown} from './c21-42-crown.js?v=17eebe1805b5';
 import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=ebda05b2b885';
 import {PARAMENTO_SIDEWALKS} from './paramento-sidewalks.js?v=e340a4ae2ece';
 import {footprintColliderCells} from './isc58-refinement.js?v=76eca0365d35';
-import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=d59159cec9fc';
+import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=e7b77fcb2c3f';
 import {applyObregonApprox} from './obregon-aproximado-data.js?v=007ebc27ff03';
 import {addC113SouthRail} from './c1-13-barandal.js';
 import {fachada as fachadaFabrica} from './fabrica-fachadas.js?v=3b7f2a768403';
@@ -278,10 +278,11 @@ export function applyParamento(world,colliders,R){
     const surround=mesh(extrude(trim,.09,details.curveSegments),bay.archFrameColor||'#e3dfcf',g,'Paramento · moldura de arco');surround.position.z=.005;}
    if(!bay.portico&&!bay.blind&&!bay.noBars){
     const barHeight=bay.fullBars?bay.h:bay.h-bay.w/2,barWidth=bay.barWidth??(details.wideGrilles?.075:.025);
-    for(let x=bay.x-bay.w/2+.13;x<bay.x+bay.w/2;x+=.23)block(g,x,bay.b+barHeight/2,bay.frontBars?.12:-.08,barWidth,barHeight,barWidth,bay.barColor||'#131c22','Paramento · reja');
+    const grilleSetback=details.grilleSetback??0;
+    for(let x=bay.x-bay.w/2+.13;x<bay.x+bay.w/2;x+=.23)block(g,x,bay.b+barHeight/2,(bay.frontBars?.12:-.08)-grilleSetback,barWidth,barHeight,barWidth,bay.barColor||'#131c22','Paramento · reja');
     // Keep a sub-cell crossbar visible after rounding both edges to 5 cm.
     const crossbarHeight=details.wideGrilles?.075:overview&&details.liteExact&&!details.liteFullMesh?.06:.022;
-    if(bay.fullBars&&!bay.noCrossBars)for(let y=bay.b+.4;y<bay.b+bay.h;y+=.45)block(g,bay.x,y,bay.frontBars?.13:-.065,bay.w,crossbarHeight,details.wideGrilles?.075:.022,bay.barColor||'#131c22','Paramento · travesaño de reja');
+    if(bay.fullBars&&!bay.noCrossBars)for(let y=bay.b+.4;y<bay.b+bay.h;y+=.45)block(g,bay.x,y,(bay.frontBars?.13:-.065)-grilleSetback,bay.w,crossbarHeight,details.wideGrilles?.075:.022,bay.barColor||'#131c22','Paramento · travesaño de reja');
     if(bay.fanBars&&!bay.noBars){
      const radius=bay.w/2,cy=bay.b+bay.h-radius;
      for(let i=1;i<8;i++){const angle=Math.PI*i/8;rod(g,[bay.x,cy,-.075],[bay.x+radius*Math.cos(angle),cy+radius*Math.sin(angle),-.075],bay.fanBarWidth??.055,bay.barColor||'#131c22','Paramento · reja abanico');}
@@ -301,6 +302,7 @@ export function applyParamento(world,colliders,R){
    for(const x of [.09,length-.09])block(g,x,(height-.82)/2,0,.18,height-.82,.08,'#e3dfcf','Paramento · pilastra de encuentro');
   }
   for(const band of details.bands||[]){
+   const depth=Math.min(band.d,details.maxBandDepth??Infinity);
    let spans=[[(band.x??length/2)-(band.w??length)/2,(band.x??length/2)+(band.w??length)/2]];
    if(details.clipBands)for(const bay of bays){
     if(band.y+band.h/2<=bay.b||band.y-band.h/2>=bay.b+bay.h)continue;
@@ -312,8 +314,8 @@ export function applyParamento(world,colliders,R){
     if(eyes.length){
      const panel=shape([[a,band.y-band.h/2],[b,band.y-band.h/2],[b,band.y+band.h/2],[a,band.y+band.h/2]]);
      for(const eye of eyes)panel.holes.push(oculus(eye));
-     const perforated=mesh(extrude(panel,band.d),band.color,g,'Paramento · banda perforada de fachada');perforated.position.z=.02-band.d/2;
-    }else block(g,(a+b)/2,band.y,.02,b-a,band.h,band.d,band.color,band.label?'Paramento · '+band.label:'Paramento · banda de fachada');
+     const perforated=mesh(extrude(panel,depth),band.color,g,'Paramento · banda perforada de fachada');perforated.position.z=.02-depth/2;
+    }else block(g,(a+b)/2,band.y,.02,b-a,band.h,depth,band.color,band.label?'Paramento · '+band.label:'Paramento · banda de fachada');
    }
   }
   if(eave)for(const strip of details.foldedEdge.fascia){

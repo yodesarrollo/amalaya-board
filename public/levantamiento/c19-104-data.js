@@ -4,7 +4,7 @@
 // Foto disponible: sólo aérea (Esri World Imagery z19, calco/referencia.webp, y
 // ajuste-visual/C19.jpg). No hay foto de calle de C19 en el repositorio.
 //
-// Visto en la aérea: franja de un nivel sobre Sufragio Efectivo, entre la esquina y el carril
+// Visto en la aérea: franja sobre Sufragio Efectivo, entre la esquina y el carril
 // de estacionamiento, con muros claros y dos divisiones; este tramo tiene la cubierta clara
 // moteada (mediana #9a967a). Detrás queda el jardín arbolado, abierto. La planta de inventario
 // (±3 m) se extendía 11 m sobre ese jardín: se traza la franja vista (±1 m). La aérea no
@@ -24,8 +24,9 @@ export const C19_104={block:'C19',evidence:'C19/20261110-modelado',buildings:[{
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:1},
  hypothesis:{id:'H104-01',status:'modelado por secciones con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Franja de un nivel sobre Sufragio Efectivo con muros claros y divisiones interiores; cubierta clara moteada; jardín arbolado detrás, abierto.',
-  estimated:'Altura 4.0 m por tipología, contorno a ±1 m, cubierta continua (la aérea no distingue losa de patio techado), vanos por tipología casa de un nivel, color de muro.',
+  observed:'Franja sobre Sufragio Efectivo con muros claros y divisiones; superficie moteada y jardín arbolado detrás.',
+  estimated:'Un nivel y altura de 4.0 m estimados por tipología, contorno a ±1 m, vanos por tipología casa de un nivel, color de muro.',
+  interpretation:'Se modeló la franja con cubierta continua. La aérea no permite distinguir una losa de un patio techado.',
   unchanged:'Planta de inventario (±3 m) conservada como registro; el jardín posterior queda abierto; registro individual.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'104/C2-10: frente de Sufragio Efectivo; aérea + fachada tipológica (sin foto de calle).'}]};

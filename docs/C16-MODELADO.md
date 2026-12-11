@@ -1,5 +1,81 @@
 # C16 · cuadra 31 · edificios 116–117 · modelado con aérea y fábrica de fachadas
 
+## Auditoría de diciembre · M8-52
+
+Ola 5, cuadra 31/C16. Se revisaron 116/D3-16 y 117/D3-17 sobre `0835523d114b6c4b9576356f11a184b1d66b1cee` (PR #157). La comparación usa el modelo que construye el recorrido, el binario que entrega la ficha ligera y la manzana INEGI `2603000013371010`.
+
+### Encaje en planta y patio
+
+| Medición digital | 116 · D3-16 | 117 · D3-17 |
+|---|---:|---:|
+| Triángulos de las mallas detalladas del edificio, con accesorios | 1,804 | 1,336 |
+| Del cuerpo principal más próximo a la banqueta | 0.558 m | 0.318 m |
+| De cualquier pieza, incluidos salientes, a la banqueta modelada | 0.448 m | 0.187 m |
+| De cualquier pieza al límite exterior INEGI | 1.547 m | 1.287 m |
+| Superficie proyectada fuera de la manzana / sobre la banqueta | 0 / 0 m² | 0 / 0 m² |
+
+Entre las dos unidades hay **0.733 m** de separación mínima en planta. Al proyectar todos sus triángulos sobre el plano horizontal, la intersección queda vacía. Por tanto el volumen común es **0 m³**. La cubierta norte y el cuerpo medio del 117 comparten un borde de 7.60 m, con 0 m² de superficie común entre sus plantas. INEGI dibuja la manzana completa. Estas distancias corresponden a coordenadas del modelo, con trazados por aérea de ±1 m y una planta de inventario con incertidumbre de ±3 m.
+
+El patio del 116 abarca **25.630 m²**. La proyección de todas las caras por encima del piso, desde la cota +0.10 m, conserva la abertura al cielo. El centro también está libre de colisión a +1.50 m. En los bordes, las cajas rectangulares de navegación ocupan **0.896 m²** del patio a esa altura. Esta precisión acota la frase «patio sin colisión» del cierre histórico.
+
+### Qué acredita cada fuente
+
+| Unidad | Observado en la aérea | Estimado en el modelo | Hipótesis |
+|---|---|---|---|
+| 116 · D3-16 | Cubierta clara, patio con vegetación, dos objetos oscuros y tres pequeños grises. | Contorno del patio ±1 m. Nueve vanos tipológicos en Garmendia y la cara visible desde Felipe Salido. Altura 4.0 ±0.7 m. | Dos objetos se representan como tinacos y tres como ventilas. |
+| 117 · D3-17 | Cubierta blanca en L, cuerpo beige, losa gris y cinco objetos oscuros. Vegetación al poniente y al sureste. | Tres plantas trazadas a ±1 m. Cinco vanos tipológicos hacia Enrique Quijada y Felipe Salido. Altura 4.0 ±0.7 m. | Los cinco objetos se representan como tinacos. La zona bajo las copas queda indeterminada. |
+
+Se contrastaron el mosaico georreferenciado, el recorte C16 y el archivo local de recorrido. De las 63 panorámicas JPG, 39 tienen posición identificable en los índices; las otras 24 carecen de ese enlace y de GPS en EXIF. Entre las cámaras identificadas, las más cercanas a cada unidad fueron R-001/P07 (162.7 m al 116) y R-001/P09 (163.9 m al 117). Las vistas revisadas no permiten atribuir detalles de fachada. Las imágenes a nivel de calle de la escena son cámaras virtuales de revisión. Las dos fichas visibles distinguen lo observado, las medidas estimadas y la función hipotética de los equipos.
+
+### Escena de Blender
+
+La escena reabierta en Blender 4.3.2 tiene **10 cámaras y 10,000 triángulos**. De estos, 3,140 corresponden a los dos edificios, 18 a la banqueta y 6,842 al contexto. Las siete cámaras históricas mantienen su pose; las tres ortográficas con el norte arriba cubren el conjunto y cada edificio. Las mallas se extraen del constructor del mundo con sus transformaciones y propietario. La escena conserva también las geometrías de contexto necesarias para revisar oclusiones.
+
+### Visor, rendimiento y procedencia
+
+La ficha de 116 abre la cámara de Garmendia (80°), la de 117 abre Enrique Quijada (282°) y la ficha de cuadra abre Felipe Salido (186°). El enlace «3D detallado» conserva la clave de C16 y, al elegir un edificio, su identificador exacto. Antes, C16 heredaba la entrada general. Las dos fichas se abrieron en Chromium a 440 × 956. Se verificaron ambas claves, las leyendas y el hash de los bytes servidos. [Ficha 116](../public/levantamiento/evidence/C16/20261210-modelado/D3-16-ligero.jpg) · [Ficha 117](../public/levantamiento/evidence/C16/20261210-modelado/D3-17-ligero.jpg) · [Recibo de las dos fichas](../public/levantamiento/evidence/C16/20261210-modelado/fichas-ligeras.json).
+
+| Prueba | Resultado |
+|---|---|
+| Fábrica · 88 edificios | En 116, 9 de 9 vanos alcanzados por rayos desde la calle. En 117, 5 de 5. |
+| LOD · 94 edificios con LOD | El binario retiene 223 triángulos para 116 y 240 para 117. Muros y paneles de vano suman 48 y 46, respectivamente. |
+| Vista ligera · binario completo | 1,153,620 bytes, con techo estricto de 1,154,000. Gzip 386,543 bytes, con techo estricto de 387,000. El crecimiento admisible es 379 bytes crudos o 456 bytes gzip, cada uno dentro de su límite. |
+| Patio en la vista ligera | Sobre los 25.630 m² declarados hay 0 m² cubiertos desde +1 m en la capa del mundo actual. |
+| Equivalencia de geometría | Las 3,140 caras detalladas coinciden con el recorrido fusionado por vértices, orientación, material y multiplicidad. Binario ligero idéntico byte por byte al de la base. |
+| OSM | Cero cruces de área entre las plantas de C16 y las huellas de las dos fuentes OSM del visor, con copias servidas comprobadas. La huella de contexto más próxima queda a 186.663 m. |
+| Acceso con colisión | Los tres arranques quedan libres y se puede caminar un metro a ambos lados de cada punto en la prueba de navegación. |
+
+La comparación completa del presupuesto desglosa las categorías de triángulos y el área de patio cubierta en el binario. [Recibo de vista ligera](../public/levantamiento/evidence/C16/20261210-modelado/vista-ligera.json).
+
+La clasificación de equipos cambió en las fichas. La comparación de los dos módulos contra la base confirma que se conservaron sus parámetros físicos, incluidos el hueco y la superficie del patio de 116, las tres secciones de 117 y los catorce vanos.
+
+### Calidad de entrega
+
+Los **62 comandos de la suite del proyecto** terminaron con código cero, incluido el nuevo control de las tres entradas. El verificador de publicación pasó sobre el árbol del visor candidato. Se compararon dos compilaciones de producción de Vite 5.4.21 y coincidieron los **2,037 archivos** por SHA-256. Para controlar la memoria se limitaron a cuatro las operaciones de archivo simultáneas de Rollup. Estos resultados son locales. El ZIP conserva comandos, códigos de salida y registros de las repeticiones.
+
+Desde cada ficha se abrió el visor completo en WebKitGTK 2.54.3 con una ventana de **440 × 956**, el mismo JavaScript servido y sus colisionadores. En 116 se vio la fachada de Garmendia a 80° y el desplazamiento lateral fue de aproximadamente 0.72 m. En 117 se vio la fachada de Profesor Enrique Quijada a 282° y el desplazamiento fue de aproximadamente 0.17 m. La tecla D accionó el movimiento y WebGL conservó el contexto en ambas secuencias. Las cuatro capturas y el recibo se incluyen en `evidencia/visor/alternativo/` del ZIP.
+
+Chromium 158 mostró las dos fichas ligeras, sus leyendas y sus enlaces correctos. En una revisión previa del visor llegó a caminar 4.01 m desde 116 y perdió WebGL al capturar. En la revisión final llegó al enlace de 117, pero terminó antes de validar el primer fotograma del mundo completo. La secuencia estable de fachada y caminata corresponde a WebKitGTK de escritorio con viewport móvil. La comprobación en un iPhone físico queda pendiente.
+
+### Archivos y reproducción
+
+Las láminas muestran la misma extensión en foto y modelo, las panorámicas orientadas hacia la cuadra y el antes/después del modelo con cámara fija. [Foto, trazo y modelo](../public/levantamiento/evidence/C16/20261210-modelado/planta-foto-trazo-modelo.jpg) · [Cobertura a nivel de calle](../public/levantamiento/evidence/C16/20261210-modelado/cobertura-calle.jpg) · [Tres frentes en noviembre y diciembre](../public/levantamiento/evidence/C16/20261210-modelado/fachadas-noviembre-diciembre.jpg).
+
+Las mediciones se pueden consultar por edificio o reproducir desde la raíz del repositorio. Se requiere el entorno Node del proyecto, Blender 4.3.2 y un intérprete Python con Shapely 2. [Geometría](../public/levantamiento/evidence/C16/20261210-modelado/geometria.json) · [Escena reabierta](../public/levantamiento/evidence/C16/20261210-modelado/escena.json) · [Índice de fuentes](../public/levantamiento/evidence/C16/20261210-modelado/fuentes.json) · [Cruces OSM](../public/levantamiento/evidence/C16/20261210-modelado/huellas-osm.json).
+
+```sh
+node scripts/pruebas-fabrica.mjs
+node scripts/pruebas-lod-ligero.mjs
+node scripts/pruebas-vista-ligera.mjs
+node scripts/pruebas-c16-entrada.mjs
+node --max-old-space-size=384 --max-semi-space-size=8 scripts/exportar-mallas-c16.mjs /tmp/mallas-c16.json --comprobar-recorrido
+blender -b -t 4 --factory-startup --python-exit-code 1 -P scripts/blender-c16.py -- --salida /tmp/c16 --mallas /tmp/mallas-c16.json --python python3
+```
+
+La entrega del Alfil queda identificada en el bundle incremental. El dictamen P1–P6a y el recibo de integración y publicación corresponden a las etapas siguientes de Ola 5.
+
+## Antecedente del 10 de noviembre de 2026
+
 Cierre del 10 de noviembre de 2026. Versión aceptable a la realidad según la única foto disponible, la aérea; mismo ciclo que [C14](C14-MODELADO.md) y [C09](C09-MODELADO.md) con la [fábrica de fachadas](FABRICA-FACHADAS.md). Medidas visuales, no métricas. Se trabajó en paralelo con C15 y C19, sólo con archivos propios.
 
 ## Fuentes

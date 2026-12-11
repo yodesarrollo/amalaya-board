@@ -5,7 +5,7 @@
 // ajuste-visual/C19.jpg). No hay foto de calle de C19 en el repositorio.
 //
 // Visto en la aérea: cuerpo en L sobre Juan Álvarez con azoteas blancas (mediana #f3f1e4) y,
-// pegado a su lado oriente, un bloque blanco con tinacos que la planta de inventario (±3 m)
+// pegado a su lado oriente, un bloque blanco con puntos oscuros que la planta de inventario (±3 m)
 // dejaba fuera. Dos secciones trazadas a ±1 m; el jardín y el patio del sur quedan abiertos.
 // En esta aérea el sol viene del este: las bandas oscuras al norte son asfalto y no se
 // usan como sombra; las alturas son tipológicas (4.0 m, sin «cuerpo bajo» en el inventario).
@@ -24,8 +24,9 @@ export const C19_108={block:'C19',evidence:'C19/20261110-modelado',buildings:[{
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:2},
  hypothesis:{id:'H108-01',status:'modelado por secciones con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Cuerpo en L de un nivel sobre Juan Álvarez con azoteas blancas y, a su oriente, bloque blanco con tinacos; jardín arbolado y patio del sur abiertos.',
-  estimated:'Altura 4.0 m por tipología, contornos a ±1 m, vanos por tipología casa de un nivel sobre Juan Álvarez, color de muro.',
+  observed:'Cuerpo en L y bloque oriental de azoteas blancas, con puntos oscuros en ambas cubiertas; jardín al oriente y patio del sur abiertos.',
+  estimated:'Un nivel y altura de 4.0 m estimados por tipología, contornos a ±1 m, vanos por tipología casa de un nivel sobre Juan Álvarez, color de muro.',
+  interpretation:'Tres puntos oscuros se representan como tinacos. La función y dimensiones de los equipos requieren una toma cercana.',
   unchanged:'Planta de inventario (±3 m) conservada como registro; registro individual; vecinos sin cambio.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'108/D2-12: cuerpo en L de Juan Álvarez y bloque oriental; aérea + fachada tipológica (sin foto de calle).'}]};

@@ -1,0 +1,803 @@
+{
+  "base": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "fuentes": {
+    "public/levantamiento/calco/referencia.webp": "ef453bbe2db667f3916e718133b81210e7ff53a51b67c412941a613f5288a074",
+    "public/levantamiento/ajuste-visual/C16.jpg": "8c4d0252ecff9753af22523f360e919a008cc2284033d7877c6bcadedc506e5c",
+    "public/levantamiento/ajuste-visual/cuadras.json": "a931062a2b6de0755592719c1e3f628734729e761e1a437f31b5dc0af1a2316e",
+    "public/levantamiento/calco/cuadras-2d.json": "d62db62282f343c16f1cfa3941b584e50859b5002f7240a5920df280e0a1e520",
+    "public/levantamiento/cuadras/C16-inventario.jpg": "c724fa4f9636227c80abb4df7601ecf1faa28c62973c674354efd28eb63aa686",
+    "public/levantamiento/evidence/D3-16/20261006-01-cierre.json": "69c43c1891186f3d48d134a743650b85a69e0b6ca897ff2d83f212c897e330a0",
+    "public/levantamiento/evidence/D3-17/20261006-01-cierre.json": "8a7aa632a5b344c142655aea824200d1ecd7a251058947e19ee8e5e527199d9e",
+    "public/recorrido/rutas.json": "23fff937e208d67c5a59b9d960ee1aadbcd7207346eaf16f27918b6812b9676f",
+    "public/recorrido/puntos.json": "233cc0ad10ca1023a6c466d7a94d9a73dc57848fb91e92d65be161e9d34b9ba1",
+    "public/recorrido/roll.json": "78022ba59f4e2df2608bde92cf4a37afcfcc9bda33dc70ef4a2f9c5ffca48b46"
+  },
+  "rutas": {
+    "R-001": 14,
+    "R-002": 10,
+    "R-003": 7,
+    "R-000": 6,
+    "puntos.json": 11
+  },
+  "jpg": 63,
+  "camaraConCoordenadas": [
+    {
+      "id": "kvThuvZHnPY0bB-quNNqWg",
+      "lat": 29.0759816,
+      "lng": -110.9542519,
+      "rutas": [
+        "R-001/07"
+      ],
+      "x": 45.02303999987021,
+      "z": 14.800730000314744,
+      "distanciasM": {
+        "D3-16": 162.694,
+        "D3-17": 166.755
+      },
+      "sha256": "5d589f931189bdb4ee939c88eb627930d4b25460f6b6e02998e919d05e753b6c"
+    },
+    {
+      "id": "mxEvNEtgLgOSxKsRFwCiHg",
+      "lat": 29.0759921,
+      "lng": -110.9540252,
+      "rutas": [
+        "R-001/08",
+        "R-002/10"
+      ],
+      "x": 67.05827999976464,
+      "z": 13.635755000102634,
+      "distanciasM": {
+        "D3-16": 163.171,
+        "D3-17": 164.156
+      },
+      "sha256": "b60eb6d29725e39f826acf1a6d48267207865b82a039a4c264931c293917ecd7"
+    },
+    {
+      "id": "lKsrvsfkAzaSnxEQUwrxfA",
+      "lat": 29.075998,
+      "lng": -110.9538125,
+      "rutas": [
+        "R-001/09"
+      ],
+      "x": 87.73272000033217,
+      "z": 12.981150000336328,
+      "distanciasM": {
+        "D3-16": 165.869,
+        "D3-17": 163.919
+      },
+      "sha256": "0af11e82fda2fc2bb2530d3b793a17e2a6cc66653d738c0c86ac9b52d2c9b63f"
+    },
+    {
+      "id": "rgjklAAPPcOxEB4RX95K1w",
+      "lat": 29.0759672,
+      "lng": -110.9544534,
+      "rutas": [
+        "R-001/06"
+      ],
+      "x": 25.437239999592975,
+      "z": 16.398410000065056,
+      "distanciasM": {
+        "D3-16": 164.219,
+        "D3-17": 170.903
+      },
+      "sha256": "1dde0979b494c622b3a63797241765a0244d7ac2bb24bb1365aab88665a0530b"
+    },
+    {
+      "id": "lYkbkN5HLT-6YQS4vIsd2g",
+      "lat": 29.0760107,
+      "lng": -110.9536147,
+      "rutas": [
+        "R-001/10"
+      ],
+      "x": 106.95887999985985,
+      "z": 11.572085000030974,
+      "distanciasM": {
+        "D3-16": 170.653,
+        "D3-17": 166.306
+      },
+      "sha256": "fd5c259b6ad5771a699f4eb3f5dfaef288d499024519e5654bcb5580d2416d67"
+    },
+    {
+      "id": "133OIriRrcYkbV0Y2VCPng",
+      "lat": 29.0759512,
+      "lng": -110.9546564,
+      "rutas": [
+        "R-001/05"
+      ],
+      "x": 5.705639999683854,
+      "z": 18.17361000031319,
+      "distanciasM": {
+        "D3-16": 167.924,
+        "D3-17": 177.052
+      },
+      "sha256": "17771531734d50aa78b9167a68fa21969ebd3f8c2bb03cdd46b9f329e4ea87cf"
+    },
+    {
+      "id": "MtTpU1NWETczZgzdClblwg",
+      "lat": 29.0760224,
+      "lng": -110.953404,
+      "rutas": [
+        "R-001/11"
+      ],
+      "x": 127.43891999953689,
+      "z": 10.273970000233845,
+      "distanciasM": {
+        "D3-16": 177.131,
+        "D3-17": 171.014
+      },
+      "sha256": "f78bb949207e552589b9438e51187868edb36bee875ad336368e1103f3cbcc51"
+    },
+    {
+      "id": "alYsfrD3GsmusqDduOPDog",
+      "lat": 29.0760868,
+      "lng": -110.9540377,
+      "rutas": [
+        "R-002/09"
+      ],
+      "x": 65.84328000006963,
+      "z": 3.128790000299375,
+      "distanciasM": {
+        "D3-16": 173.634,
+        "D3-17": 174.733
+      },
+      "sha256": "9d71e8b6283237f1ed4777eae46f88c95d86256a3ed0cd55a65e1da449f970f7"
+    },
+    {
+      "id": "5FAUCdPN0bi6PQuYj_IQOA",
+      "lat": 29.0760353,
+      "lng": -110.9531972,
+      "rutas": [
+        "R-001/12"
+      ],
+      "x": 147.5398799996185,
+      "z": 8.84271500006335,
+      "distanciasM": {
+        "D3-16": 185.632,
+        "D3-17": 177.978
+      },
+      "sha256": "095150ea0b3780b48045beb1d6d887deb872e6e344e5693f5f1a41dd4b0e764f"
+    },
+    {
+      "id": "h45BeWMtTog-TgjPTSYn6g",
+      "lat": 29.0759275,
+      "lng": -110.9549709,
+      "rutas": [
+        "R-001/04"
+      ],
+      "x": -24.863760000488355,
+      "z": 20.80312500029642,
+      "distanciasM": {
+        "D3-16": 178.026,
+        "D3-17": 190.395
+      },
+      "sha256": "7cc232bdf2ad46a9b6379e0e5aa530c02d5a5da4f55fc27e92d612b346d15546"
+    },
+    {
+      "id": "c_zMMTJvaks8XyIRT6mJCQ",
+      "lat": 29.076045,
+      "lng": -110.9529906,
+      "rutas": [
+        "R-001/13"
+      ],
+      "x": 167.62139999947294,
+      "z": 7.766500000100152,
+      "distanciasM": {
+        "D3-16": 195.524,
+        "D3-17": 186.535
+      },
+      "sha256": "13cdee6f5fb0a0ac7a478430b10a93138ee986cf801784fdcfa62f55cabf7c02"
+    },
+    {
+      "id": "Apyr0uKeZr_XWmfLfLeBjQ",
+      "lat": 29.0759089,
+      "lng": -110.9551769,
+      "rutas": [
+        "R-001/03"
+      ],
+      "x": -44.88695999966126,
+      "z": 22.866794999973905,
+      "distanciasM": {
+        "D3-16": 186.809,
+        "D3-17": 200.94
+      },
+      "sha256": "647926706b3597bedb0f32b615fd22c1225116cfc4b93a8aa14343fde0d50802"
+    },
+    {
+      "id": "ywXPe_aoOm7HUa9l5NTdfg",
+      "lat": 29.0760528,
+      "lng": -110.9528858,
+      "rutas": [
+        "R-001/14"
+      ],
+      "x": 177.8079599997227,
+      "z": 6.901090000235399,
+      "distanciasM": {
+        "D3-16": 201.399,
+        "D3-17": 191.821
+      },
+      "sha256": "730bc04e01a7737813b3c45ed9ac14a82581cb178a0e3eb4f8e5771655e2c6e3"
+    },
+    {
+      "id": "uBq2wouFEgN5EkwgS-KpnQ",
+      "lat": 29.076271,
+      "lng": -110.9540616,
+      "rutas": [
+        "R-002/08"
+      ],
+      "x": 63.52019999985714,
+      "z": -17.30819999966009,
+      "distanciasM": {
+        "D3-16": 194.021,
+        "D3-17": 195.301
+      },
+      "sha256": "6b84f36aa60b9482e5686ff4b9b502107ad26fafe9fda9b78760170007acd20d"
+    },
+    {
+      "id": "XLuGJnj_XmtAuKd4eXeTDw",
+      "lat": 29.0758917,
+      "lng": -110.9553893,
+      "rutas": [
+        "R-001/02"
+      ],
+      "x": -65.53223999919737,
+      "z": 24.77513500020123,
+      "distanciasM": {
+        "D3-16": 197.779,
+        "D3-17": 213.417
+      },
+      "sha256": "371c799d09c090cc1be4360528ddccf32ac6987d94cd9d6cea3780df45fc4f43"
+    },
+    {
+      "id": "G5UapkZfu_gIeRoydqjPBw",
+      "lat": 29.0758771,
+      "lng": -110.955597,
+      "rutas": [
+        "R-001/01"
+      ],
+      "x": -85.72067999961064,
+      "z": 26.39500500021086,
+      "distanciasM": {
+        "D3-16": 210.113,
+        "D3-17": 226.953
+      },
+      "sha256": "f700783aa83547ddfb7697b2e15bde7ae571bd211cf82740104ee3914e04fb85"
+    },
+    {
+      "id": "cjTHuFQqgbHlqPDeYtUDaQ",
+      "lat": 29.0764803,
+      "lng": -110.9540915,
+      "rutas": [
+        "R-002/07",
+        "R-003/07"
+      ],
+      "x": 60.6139199997358,
+      "z": -40.53003499984129,
+      "distanciasM": {
+        "D3-16": 217.229,
+        "D3-17": 218.7
+      },
+      "sha256": "62708c4a15b07825f5fd939424f627791a5af6afa48fa36195c8ce23c087e54b"
+    },
+    {
+      "id": "kwpqUP9tZmmjDfiFDIJbsg",
+      "lat": 29.0764875,
+      "lng": -110.9539113,
+      "rutas": [
+        "R-002/06"
+      ],
+      "x": 78.12935999999127,
+      "z": -41.32887499971645,
+      "distanciasM": {
+        "D3-16": 218.691,
+        "D3-17": 218.312
+      },
+      "sha256": "d285265c062063e2141173dda0cf5a32c914db73f3d71664d05809fc24ac08aa"
+    },
+    {
+      "id": "qU0XiVpeIHZyTixjEBUfgg",
+      "lat": 29.0764976,
+      "lng": -110.9537044,
+      "rutas": [
+        "R-002/05"
+      ],
+      "x": 98.24003999949582,
+      "z": -42.4494699998041,
+      "distanciasM": {
+        "D3-16": 222.272,
+        "D3-17": 219.546
+      },
+      "sha256": "da1cded1a8158f5ae52b0e6870e9b4cbb52928c8c82bd0250d9f63718cb5b4df"
+    },
+    {
+      "id": "wgpwXS6VA0MdLRF6oSqDBA",
+      "lat": 29.0765137,
+      "lng": -110.9535049,
+      "rutas": [
+        "R-002/04"
+      ],
+      "x": 117.63144000026386,
+      "z": -44.23576499978772,
+      "distanciasM": {
+        "D3-16": 227.469,
+        "D3-17": 222.988
+      },
+      "sha256": "cbd63ed1a0a930379d4794073206a00b8915fd10ca21ede2de6f3b4328a6a2f9"
+    },
+    {
+      "id": "yiypNpljHNv3oHw3QCdiZA",
+      "lat": 29.0765671,
+      "lng": -110.9541232,
+      "rutas": [
+        "R-003/06"
+      ],
+      "x": 57.53268000033245,
+      "z": -50.16049499965014,
+      "distanciasM": {
+        "D3-16": 226.887,
+        "D3-17": 228.615
+      },
+      "sha256": "a3582581cc89e5bad9da56f76531899a3eb982b7c726885dc01962ff3e5ee472"
+    },
+    {
+      "id": "Q-1EPMRJQAS7noIGDzpR4A",
+      "lat": 29.0765259,
+      "lng": -110.9532976,
+      "rutas": [
+        "R-002/03"
+      ],
+      "x": 137.78100000022278,
+      "z": -45.58935499983896,
+      "distanciasM": {
+        "D3-16": 233.579,
+        "D3-17": 227.785
+      },
+      "sha256": "6667d11bfca620ed4bb636e2fb5708ed5a5197ab4cdb1ee683c8017484195f69"
+    },
+    {
+      "id": "77G-ooH2G6Dx2QbnJ20OAQ",
+      "lat": 29.0765266,
+      "lng": -110.9530857,
+      "rutas": [
+        "R-002/02"
+      ],
+      "x": 158.3776799998816,
+      "z": -45.667019999958214,
+      "distanciasM": {
+        "D3-16": 240.195,
+        "D3-17": 233.144
+      },
+      "sha256": "81975e2f7b1d38e72c339dc2b95a83ab9f5abf68572f52ea9eb1f8bbb415c83b"
+    },
+    {
+      "id": "TMvGKzSUcJSVhkTRRxjHIA",
+      "lat": 29.0765385,
+      "lng": -110.952871,
+      "rutas": [
+        "R-002/01"
+      ],
+      "x": 179.2465199999583,
+      "z": -46.98732500001466,
+      "distanciasM": {
+        "D3-16": 249.587,
+        "D3-17": 241.41
+      },
+      "sha256": "5790a4f2a7878e2ced6a1d0efc424b648eda7b41d84603a7a8f4ba550cb889d6"
+    },
+    {
+      "id": "GXCIvmIJXDdWRJaeI9vlXQ",
+      "lat": 29.0767537,
+      "lng": -110.9541673,
+      "rutas": [
+        "R-003/05"
+      ],
+      "x": 53.24616000065703,
+      "z": -70.86376499996217,
+      "distanciasM": {
+        "D3-16": 247.686,
+        "D3-17": 249.684
+      },
+      "sha256": "4e5f244e2881abd0c75346d6b4169b56baa6c4bf70b0a3466fbdc03c7009b869"
+    },
+    {
+      "id": "MRytS_xq5CoXCsOT5hEbPw",
+      "lat": 29.076931,
+      "lng": -110.9542097,
+      "rutas": [
+        "R-003/04"
+      ],
+      "x": 49.12487999945938,
+      "z": -90.53519999964709,
+      "distanciasM": {
+        "D3-16": 267.501,
+        "D3-17": 269.719
+      },
+      "sha256": "154b949284bbb00bb2f3edb94fb881b23d0afa5151e26f533a60e412400a3fd0"
+    },
+    {
+      "id": "2MNg6Xk9_yV3lqEALqRg4Q",
+      "lat": 29.0771196,
+      "lng": -110.9542297,
+      "rutas": [
+        "R-003/03",
+        "R-000/01",
+        "puntos.json/01"
+      ],
+      "x": 47.180880000223624,
+      "z": -111.46036999979304,
+      "distanciasM": {
+        "D3-16": 288.494,
+        "D3-17": 290.721
+      },
+      "sha256": "711338f5bb73993855919073f171c088a0d4ab55fc510c19415417cdc43a7228"
+    },
+    {
+      "id": "Szfjj9vwKLVdbw6QT5xtjw",
+      "lat": 29.0771576,
+      "lng": -110.9541509,
+      "rutas": [
+        "puntos.json/02"
+      ],
+      "x": 54.84023999994747,
+      "z": -115.67646999979111,
+      "distanciasM": {
+        "D3-16": 292.441,
+        "D3-17": 294.041
+      },
+      "sha256": "d2e75f8734f9787720333118f4c66e313901be6085da07e9ebc1e925b27143c0"
+    },
+    {
+      "id": "Kuwk3mZuIWZ2RDonhuaV9A",
+      "lat": 29.0771902,
+      "lng": -110.954043,
+      "rutas": [
+        "R-000/02",
+        "puntos.json/03"
+      ],
+      "x": 65.32812000026524,
+      "z": -119.29343999988279,
+      "distanciasM": {
+        "D3-16": 296.022,
+        "D3-17": 296.791
+      },
+      "sha256": "059713e7398d020fb70869fe7bc72f40485a0931c4b4d22f87c5347caa997aa6"
+    },
+    {
+      "id": "Cf-Fao4eemggYJRuetSx3w",
+      "lat": 29.0771929,
+      "lng": -110.9539422,
+      "rutas": [
+        "puntos.json/04"
+      ],
+      "x": 75.12588000011533,
+      "z": -119.59300499983598,
+      "distanciasM": {
+        "D3-16": 296.623,
+        "D3-17": 296.63
+      },
+      "sha256": "5e877c88ba6c8e6cc5c8a2fa8f9900361076e3e08eb735f67c739331baa00245"
+    },
+    {
+      "id": "xKQNROLj9VMiBGpjotie5A",
+      "lat": 29.0772101,
+      "lng": -110.9538415,
+      "rutas": [
+        "R-000/03",
+        "puntos.json/05"
+      ],
+      "x": 84.91392000054248,
+      "z": -121.50134499966913,
+      "distanciasM": {
+        "D3-16": 299.149,
+        "D3-17": 298.401
+      },
+      "sha256": "023f4143a51c50ec75356d5024e048857960bec1fe9e8a0b71ea0aa69bbb8536"
+    },
+    {
+      "id": "tpv4y1ErCEndgDHFQBOV6w",
+      "lat": 29.0772273,
+      "lng": -110.9537387,
+      "rutas": [
+        "puntos.json/06"
+      ],
+      "x": 94.90607999990175,
+      "z": -123.40968499989646,
+      "distanciasM": {
+        "D3-16": 302.006,
+        "D3-17": 300.369
+      },
+      "sha256": "b8b3db5f296d03882a03a8cc59bcb3bbda0b3c26d8e84d32e341953a8616cd43"
+    },
+    {
+      "id": "hLX5pkq4RdjBOs5Vqpw-Fw",
+      "lat": 29.0772426,
+      "lng": -110.9536287,
+      "rutas": [
+        "R-000/04",
+        "puntos.json/07"
+      ],
+      "x": 105.59808000053295,
+      "z": -125.10722000002534,
+      "distanciasM": {
+        "D3-16": 305.068,
+        "D3-17": 302.466
+      },
+      "sha256": "97e1d5c9d0696cffdc4e0dfc440eb5c6126285788d7d72a63e60ad2e07483b23"
+    },
+    {
+      "id": "h7Ur5HsLG4Jz2V7_ePx7zQ",
+      "lat": 29.0772643,
+      "lng": -110.9535105,
+      "rutas": [
+        "puntos.json/08"
+      ],
+      "x": 117.08712000080936,
+      "z": -127.51483499978048,
+      "distanciasM": {
+        "D3-16": 309.315,
+        "D3-17": 305.712
+      },
+      "sha256": "a1e1ed31da1b1636e2b9e4616a4f67ff048ed6ff15b56dcd2eb4be37012f9acb"
+    },
+    {
+      "id": "jq7F20HIPyBLBgfSjH6baQ",
+      "lat": 29.0773123,
+      "lng": -110.9542672,
+      "rutas": [
+        "R-003/02"
+      ],
+      "x": 43.5358799997573,
+      "z": -132.84043499973652,
+      "distanciasM": {
+        "D3-16": 310.036,
+        "D3-17": 312.392
+      },
+      "sha256": "5d748e9a1dca382d76cb50bb5dbcb6423ca2ad88ba9c4af48b914481ce55751f"
+    },
+    {
+      "id": "dhZr59FbZyCQKcSB4CJb5w",
+      "lat": 29.0772915,
+      "lng": -110.953381,
+      "rutas": [
+        "R-000/05",
+        "puntos.json/09"
+      ],
+      "x": 129.67452000079902,
+      "z": -130.5326749999658,
+      "distanciasM": {
+        "D3-16": 314.49,
+        "D3-17": 310.118
+      },
+      "sha256": "94c6eae92de9288ec24221ecc4c95bcc5d842424c7635646a7fe03dcaaf56d4c"
+    },
+    {
+      "id": "TgahlLYkg_dqqZBDqpEYNQ",
+      "lat": 29.0773114,
+      "lng": -110.9532772,
+      "rutas": [
+        "puntos.json/10"
+      ],
+      "x": 139.7638799999129,
+      "z": -132.74057999975213,
+      "distanciasM": {
+        "D3-16": 318.628,
+        "D3-17": 313.782
+      },
+      "sha256": "bb2ab6d73c80d1aeaab30af6f3ef9e0b02c300ddc7f99c740fcfac169c38a57a"
+    },
+    {
+      "id": "Qr8oDbAjuVbJnIJg-alGgQ",
+      "lat": 29.0773322,
+      "lng": -110.9531713,
+      "rutas": [
+        "R-000/06",
+        "puntos.json/11"
+      ],
+      "x": 150.05736000072147,
+      "z": -135.04833999991703,
+      "distanciasM": {
+        "D3-16": 323.188,
+        "D3-17": 317.877
+      },
+      "sha256": "ecd0d894e0fa48d8f48b1687d756964f8eb95fde5be08ea81d3291ce5b240a39"
+    },
+    {
+      "id": "0c9XB0mGl_CMcjUub6TyIA",
+      "lat": 29.0774946,
+      "lng": -110.9543039,
+      "rutas": [
+        "R-003/01"
+      ],
+      "x": 39.968640000199684,
+      "z": -153.0666199999917,
+      "distanciasM": {
+        "D3-16": 330.441,
+        "D3-17": 332.911
+      },
+      "sha256": "c63ca165c7dc587e7f073fb611dfafdf1cc0ae1c276dd5e52ee7defc5da1570e"
+    }
+  ],
+  "jpgSinCoordenadasEnIndices": [
+    {
+      "id": "2ojGIDTgBIX4RS3Ok9mgkA",
+      "sha256": "33f21259cc0f3b48d4a9dee4169e9c2b7c23de70e5d5842366fbfdc2288a4bd8",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "3rqimX26IJci58-J4i455A",
+      "sha256": "b2c584f2cb55eb0d343d9aba0d112cdbd96939fda7fc6cee83e5546380d4a34c",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "4DxYkyu4zzPEg4vuIzKx-g",
+      "sha256": "ea5ba194dc683bd8fb1eb169f162f6116bf8906ebc2737735deae84eca9a545d",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "D5wZYiwv_zEQZVFIh9f9cA",
+      "sha256": "b766da9c4d7e95868257a58f851dd6a6fdcf5d247c2ed93d15625cd5e577c436",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "DcZ8cdodG5cYJlnY4i-aQg",
+      "sha256": "2f11bd1b352e9cc169e83885d77775e8b6603799f21b11c603ad60569810610c",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "GWbXoFnCNeQH_VhqWDnnrQ",
+      "sha256": "0d2f5803bbcf3125f385c4cc855167524fb7321490f5978b0475912255a1afd6",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "H7TCsJ7n1evd_55YFl-aug",
+      "sha256": "4284f19cce10d8161c3c30fcc5cae4e300d292eeb15535406f1c0a1cebcc1cd8",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "HpzPBwYFESn1j9oDknI3hw",
+      "sha256": "c67d2322d1c1fc0618270ea7e9c0bbdbad3ddc4597f8b33795e6f34acfd373f4",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "Io_SPFymRXGaYeN3dHbdlg",
+      "sha256": "4bdcdfc1baf185e5eb59f86c2421a4f07548f3b0b7561314733bf44724a762e1",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "J0kW2gdYZKWviUu-UvbTOg",
+      "sha256": "b77258c4985cb1e1a0e8adb0a5faec7abf448548b08e2deb23cf4705dbe0bd56",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "OfevGEazeoHcizXAeZ0pWQ",
+      "sha256": "b090f85ee377053beee6f6d25dc85c9730ede9dfe6fb72ba611e2b2fc714b6e6",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "SlbKXpoh3cRypOn6CYySwg",
+      "sha256": "ce4e17a382efceda7e27d622f157564846440933a30c62c77734b50c6e763f5c",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "Wp3YHqBDgSnEhCDJ-r4nZA",
+      "sha256": "c2333e7022e3c86dd5f504a1aad228e0fba74714c51fc32aeb7e7b9f9881b400",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "Y-FW8ND9zbnLF5l6UIWcHw",
+      "sha256": "1f17556ae7a7e338acf805814431ae24d5764a444621ea22397b2e8d0caac91e",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "_W5xlEapZ70CzhSCL7yiGw",
+      "sha256": "608814b237eb0050dcaa87e6bb96ea0eeeb893faf4a1960e0a0e36757a62e550",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "ev61pl7bibNDOn39INM-4Q",
+      "sha256": "5c781a7424ccf4cf4114e37fb1aa7563877ed2965b74677769e3dafc458dc449",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "fmtBtDfyhlcpDwVXEfKYcw",
+      "sha256": "e4061ebd1c20ded6b50212e639973b84a9a63ae29852ddea58817faba92e7c78",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "lkwoj4UK5iKKI8Gi9D0E0Q",
+      "sha256": "98e92566dd340861d39d6d298171aa3ef939c356449a88f0686a00fc32171704",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "m8xVPsgRmAum3mCww91OOQ",
+      "sha256": "f9e6e3a825c7b43495709adc89fece69874ff8942d11176e98d59b28a1a10e98",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "nRi6H48db68OZrlzAj_BrQ",
+      "sha256": "1e5cfda51a8fad512d6307ba91fb54ac1f92692902b11e53f9140bf31eba967d",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "oPeLVib1XctGRnpbg4mQDA",
+      "sha256": "ace6008f5b7e57e277a2455cbddab7ef29cba4f8e498d7dc058cdc6ba5f348d2",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "pLpyFk8PLd9vgJz2YSZCmg",
+      "sha256": "fa498b27c4f8c6e499e4e67efaaea2fea8c2ddf2731f5a1ce9866eea3c5f685d",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "so9h7jFxMM5qB1cmB-UwXg",
+      "sha256": "b64e3fe79f7d09080aa5baa1866f010ccd6f4935725bcbf36dbd19abacf7532b",
+      "gps": false,
+      "nivelacion": true
+    },
+    {
+      "id": "tNYb-MC3X0rg9R1waYcY6Q",
+      "sha256": "51766a797434f8426a392aa5fefdae724c856db8abdfe4f1fdb21e2e37d322d1",
+      "gps": false,
+      "nivelacion": true
+    }
+  ],
+  "proyecciones": [
+    {
+      "id": "kvThuvZHnPY0bB-quNNqWg",
+      "rumboGrados": 171.12,
+      "centroLocalXZ": [
+        72.006,
+        187.451
+      ],
+      "campoHorizontalGrados": 60
+    },
+    {
+      "id": "mxEvNEtgLgOSxKsRFwCiHg",
+      "rumboGrados": 178.37,
+      "centroLocalXZ": [
+        72.006,
+        187.451
+      ],
+      "campoHorizontalGrados": 60
+    },
+    {
+      "id": "lKsrvsfkAzaSnxEQUwrxfA",
+      "rumboGrados": 185.15,
+      "centroLocalXZ": [
+        72.006,
+        187.451
+      ],
+      "campoHorizontalGrados": 60
+    },
+    {
+      "id": "rgjklAAPPcOxEB4RX95K1w",
+      "rumboGrados": 164.77,
+      "centroLocalXZ": [
+        72.006,
+        187.451
+      ],
+      "campoHorizontalGrados": 60
+    }
+  ]
+}

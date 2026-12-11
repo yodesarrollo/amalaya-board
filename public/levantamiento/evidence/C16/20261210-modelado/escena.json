@@ -1,0 +1,28 @@
+{
+  "triangulos": {
+    "D3-16": 1804,
+    "D3-17": 1336,
+    "Banqueta C16": 18,
+    "Entorno del recorrido": 6842
+  },
+  "camaras": [
+    "116",
+    "117",
+    "aerea",
+    "aerea-noroeste",
+    "enrique-quijada",
+    "esquina-noreste",
+    "esquina-noroeste",
+    "felipe-salido",
+    "garmendia",
+    "planta"
+  ],
+  "blender": "4.3.2",
+  "fuente_mallas_sha256": "1ddefdcdae1be45b08bf08453509dd3e3126e3649ed29c2aedbf412007160997",
+  "sha256_blend": "4bbd23cf0f1e6643bcf7d79a639fdc1c059df1e59a5c77b8dea412a711ae858b",
+  "sha256_camaras_historicas": "caae5fc24d4b77e951e4f31aeacedaa2449aa0a13010a1225854bf91f3903bd6",
+  "total_edificios": 3140,
+  "total_escena": 10000,
+  "camaras_de_revision": 10,
+  "sha256_mediciones": "d40714cdc90fdabde9632432a6821591480c6b8f82537dcf3356a04740e327c1"
+}

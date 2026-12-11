@@ -21,8 +21,8 @@ export const C19_111={block:'C19',evidence:'C19/20261110-modelado',buildings:[{
  roofDetails:[],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false},
  hypothesis:{id:'H111-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Anexo de un nivel con azotea clara detrás de 110, sin frente a la calle; cara sur hacia el terreno abierto y el estacionamiento.',
-  estimated:'Altura 4.0 m por tipología, vanos por tipología casa de un nivel en la cara sur visible desde el estacionamiento, color de muro.',
+  observed:'Anexo de azotea clara detrás de 110, sin frente a la calle; cara sur hacia el terreno abierto y el estacionamiento.',
+  estimated:'Un nivel y altura de 4.0 m estimados por tipología, vanos por tipología casa de un nivel en la cara sur visible desde el estacionamiento, color de muro.',
   unchanged:'Planta de inventario (±3 m) y registro individual.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'111/D2-15: anexo interior al oriente de 110; aérea + fachada tipológica (sin foto de calle).'}]};  // techo medido #ede8dc

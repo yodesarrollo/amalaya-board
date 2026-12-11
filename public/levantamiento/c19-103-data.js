@@ -5,7 +5,7 @@
 // ajuste-visual/C19.jpg). No hay foto de calle de C19 en el repositorio.
 //
 // Visto en la aérea: cuerpo de esquina Sufragio Efectivo–Juan Álvarez con azotea blanca
-// (mediana #f8f2ec) que llega a ambas banquetas y una franja angosta que sigue al sur sobre
+// (mediana #f8f2ec) en la esquina de ambas calles y una franja angosta que sigue al sur sobre
 // Juan Álvarez. La planta de inventario (±3 m, trazada sobre otra imagen) quedaba 2.5 m corta
 // hacia el oriente: se traza una sección sobre la aérea (±1 m) y la planta queda como registro.
 // Estimado: vanos por tipología casa de un nivel (fábrica de fachadas) en las dos caras a la
@@ -25,8 +25,8 @@ export const C19_103={block:'C19',evidence:'C19/20261110-modelado',buildings:[{
  ],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false,secciones:1},
  hypothesis:{id:'H103-01',status:'modelado por secciones con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Esquina Sufragio Efectivo–Juan Álvarez: azotea blanca plana con pretil que llega a ambas banquetas y franja angosta que sigue al sur sobre Juan Álvarez; patio oscuro al sureste.',
-  estimated:'Altura 4.0 m por tipología, contorno a ±1 m sobre la aérea, vanos por tipología casa de un nivel (puerta sobre Sufragio Efectivo), color de muro.',
+  observed:'En la esquina Sufragio Efectivo–Juan Álvarez se ve una azotea blanca de borde claro, una franja angosta que sigue al sur sobre Juan Álvarez y un patio oscuro al sureste.',
+  estimated:'Un nivel y altura de 4.0 m estimados por tipología, contorno a ±1 m sobre la aérea, vanos por tipología casa de un nivel (puerta sobre Sufragio Efectivo), color de muro.',
   unchanged:'Planta de inventario (±3 m) conservada como registro; registro individual; vecinos sin cambio.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'103/C2-09: esquina Sufragio–Juan Álvarez; aérea + fachada tipológica (sin foto de calle).'}]};

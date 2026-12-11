@@ -6,7 +6,7 @@
 //
 // Visto en la aérea: casa de patio en la esquina Garmendia–Felipe Salido, azotea blanca
 // (mediana #faf8ef; ala oriente crema #f7f2e8) con un patio interior con vegetación (verde
-// grisáceo, mediana #77867c), dos tinacos y tres equipos pequeños grises.
+// grisáceo, mediana #77867c), dos objetos oscuros y tres pequeños grises. Su función queda como hipótesis.
 // Estimado: fachada por tipología (fábrica de fachadas) en las caras a Garmendia y en la cara
 // norte, visible desde Felipe Salido; color de muro y altura (4.0 m: mediana de los frentes de
 // un nivel del centro con Street View); medidas visuales, no métricas.
@@ -26,8 +26,9 @@ export const C16_116={block:'C16',evidence:'C16/20261110-modelado',buildings:[{
  roofDetails:[tinaco(69.8,181.1),tinaco(65.3,190.8),ventila(64.3,189.6),ventila(63.0,181.2,.6,.6),ventila(69.4,192.7)],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false},
  hypothesis:{id:'H116-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Casa de patio en la esquina Garmendia–Felipe Salido: azotea blanca con ala oriente crema, patio interior con vegetación, dos tinacos y tres equipos pequeños grises; franja poniente de cubierta tostada (#c3b5a2) sobre Garmendia.',
+  observed:'Casa de patio en la esquina Garmendia–Felipe Salido: azotea blanca con ala oriente crema, patio interior con vegetación, dos objetos oscuros y tres pequeños grises en la cubierta; franja poniente de cubierta tostada (#c3b5a2) sobre Garmendia.',
   estimated:'Altura 4.0 m por tipología, patio a ±1 m, vanos por tipología casa de un nivel en Garmendia y en la cara norte visible desde Felipe Salido, color de muro; la franja tostada no se separa como cuerpo propio.',
+  inferred:'Dos objetos se representan como tinacos y tres como ventilas. Su función requiere una toma cercana.',
   unchanged:'Planta de inventario (±3 m) salvo el contorno del patio; registro individual.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'116/D3-16: aérea + fachada tipológica (sin foto de calle).'}]};

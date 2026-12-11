@@ -18,8 +18,8 @@ export const C09_102={block:'C09',evidence:'C09/20261110-modelado',buildings:[{
  roofDetails:[calentador(-14.6,156.5),tinaco(-11.7,161.4),tinaco(-12.1,167.0),tinaco(-23.6,167.9),tinaco(-25.6,162.0)],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false},
  hypothesis:{id:'H102-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Conjunto de azotea blanca a lo largo de Felipe Salido entre Mina y Juan Álvarez, con patio y equipos de azotea (tinacos y un calentador solar).',
-  estimated:'Altura 4.0 m por tipología, vanos por tipología casa de un nivel en los tres frentes, color de muro.',
+  observed:'Conjunto de azotea blanca a lo largo de Felipe Salido entre Mina y Juan Álvarez, con patio y varias piezas visibles sobre la cubierta.',
+  estimated:'Altura 4.0 m por tipología, vanos por tipología casa de un nivel en los tres frentes, color de muro. La función de las cinco piezas modeladas como cuatro tinacos y un calentador solar es hipotética.',
   unchanged:'Planta de inventario (±3 m) con su patio y registro individual.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'102/D2-10: aérea + fachada tipológica (sin foto de calle).'}]};

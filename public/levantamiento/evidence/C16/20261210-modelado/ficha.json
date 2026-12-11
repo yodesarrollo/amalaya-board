@@ -1,0 +1,34 @@
+{
+  "id": "C16",
+  "cuadra": 31,
+  "nombre": "Profesor Enrique Quijada / Garmendia",
+  "folio": "M8-52",
+  "fecha": "2026-12-10",
+  "base_git": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "edificios": {
+    "116": "D3-16",
+    "117": "D3-17"
+  },
+  "estado": "Producción del Alfil para dictamen independiente",
+  "observado": {
+    "D3-16": "Cubierta clara y patio con vegetación; cinco objetos visibles en azotea.",
+    "D3-17": "Azotea blanca en L, cuerpo beige, losa gris y cinco objetos en cubierta."
+  },
+  "estimado": "Se conservan 4.0 ±0.7 m de altura y 14 vanos por tipología. Los trazos por aérea admiten ±1 m, la planta de inventario de 116 admite ±3 m.",
+  "hipotesis": "Siete objetos se representan como tinacos y tres como ventilas. La identificación funcional necesita foto de detalle.",
+  "archivos": {
+    "D3-16-ligero.jpg": "1915d55532cee87bc0d83671b4a1a66733de98d91a49da63d1cbfd572d0eea9f",
+    "D3-17-ligero.jpg": "56f75763a5f5a16e7918c1834f50176aa698655d8fccca5fda0cd084c701204b",
+    "cobertura-calle.jpg": "ae5a155c3b2b275be60fda1a357478edb064de27f18caaca1bd6575b9b8aa3f5",
+    "entrada-c16.json": "cac4da5ac5a06b239a84d14281a88db521237a680392d52377458a9c641360cd",
+    "escena.json": "57422b69929d404cef8610baa8c68543b9ae835f86343326adf6e30548ae5258",
+    "fachadas-noviembre-diciembre.jpg": "a0297ec27c89adc678007d471a355f4a293a2761189bce6fdca72180bbe0c1fd",
+    "fichas-ligeras.json": "dff1b22c86872d6cbdf5607a323633264ffcc1304bde0f1e97433dd5d00f0f6c",
+    "fuentes.json": "5dc549e406d272be006debb352be37b8e4ae4ac9bb3ddf0717a947f83efbb973",
+    "geometria.json": "d40714cdc90fdabde9632432a6821591480c6b8f82537dcf3356a04740e327c1",
+    "huellas-osm.json": "d6ac8eef67451d530074fe14554e15d0f9bc05f53bc6db3401b9199214f5c242",
+    "planta-foto-trazo-modelo.jpg": "e8922040ecd52a90c2234b99e1fa1a5fd6519716b7890c69ac96334694f45606",
+    "visor.json": "bf5cbf7096c46f6d98345e8904f6f5f7d54f4ceb3ad0085d22c9b2c7240a7627",
+    "vista-ligera.json": "1e15246f93c58ca82f8b0427ffe028f0687daed975170412016ff83eaa99e3dd"
+  }
+}

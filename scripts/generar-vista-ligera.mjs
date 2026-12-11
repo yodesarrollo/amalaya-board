@@ -6,6 +6,7 @@ import {PAGE_FACES,packFacePages} from './compactar-paginas-ligeras.mjs';
 import {lodTriangles} from './lod-ligero.mjs';
 import {columns,cellInfo} from '../src/seguimiento3d-model.js';
 import {crearMundoLigero} from './mundo-ligero.mjs';
+import {CUADRA_DETAILS} from '../public/levantamiento/cuadra-detail-data.js';
 const root='public/levantamiento',{R,world,source}=await crearMundoLigero(root);
 const data=JSON.parse(await readFile('public/seguimiento-3d.json','utf8'));
 const buildingOwners=data.blocks.flatMap(b=>b.buildings).filter(b=>!b.publicSpace).flatMap(b=>b.modelReference?.owners||[b.modelReference?.owner]).filter(Boolean).concat('OB-01 · cubierta');
@@ -121,10 +122,14 @@ await writeFile(root+'/'+mobileFile,packed.bytes);
 const mobile={format:'delta-caras-v1',url:'levantamiento/'+mobileFile+'?v='+packedHash.slice(0,12),sha256:packedHash,pages:packed.pages};
 
 await writeFile(root+'/modelo-ligero.json',JSON.stringify({version,mobile,scale:.05,triangles:faces.length,actualTriangles,originalTriangles,collapsedTriangles,duplicateTriangles,lod:{walls:lodWalls,openings:lodOpenings},palette,url:'levantamiento/modelo-ligero.bin?v='+version,worldSha256:createHash('sha256').update(source).digest('hex'),limits:'Vista simplificada; las plantas y sus patios se conservan. El detalle permanece en el recorrido 3D.'}));
+const c19Evidence=new Map(CUADRA_DETAILS.filter(packet=>packet.block==='C19').flatMap(packet=>
+ packet.buildings.map(({id,hypothesis:{observed,estimated,interpretation}})=>
+  [id,{observed,estimated,interpretation}])
+));
 const buildings=[];for(const col of columns(data)){
  const b=col.building,progress=b.visualProgress;let camera=null;
  if(progress?.manifest){const rec=JSON.parse(await readFile('public/'+progress.manifest));const cam=rec.camera||rec.current?.camera;camera=cam?{target:cam.target||cam.center,span:cam.span}:null;}
- buildings.push({id:b.id,name:b.name,block:col.block.id,zone:col.block.name,publicSpace:!!b.publicSpace,states:Object.fromEntries(Object.keys(data.taskDefinitions).map(t=>[t,cellInfo(col,t).state])),image:progress?.current?.url||progress?.baseline?.url,record:progress?.manifest,camera});
+ buildings.push({id:b.id,name:b.name,block:col.block.id,zone:col.block.name,publicSpace:!!b.publicSpace,states:Object.fromEntries(Object.keys(data.taskDefinitions).map(t=>[t,cellInfo(col,t).state])),image:progress?.current?.url||progress?.baseline?.url,record:progress?.manifest,camera,evidence:c19Evidence.get(b.id)});
 }
 const compact={updatedAt:data.updatedAt,taskDefinitions:data.taskDefinitions,buildings};
 await writeFile('public/seguimiento-ligero.json',JSON.stringify(compact));

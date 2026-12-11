@@ -17,12 +17,14 @@ export const C19_109={block:'C19',evidence:'C19/20261110-modelado',buildings:[{
  sources:['ajuste-visual/C19.jpg','calco/referencia.webp','evidence/D2-13/20261006-01-cierre.json','evidence/C19/20261110-modelado/ficha.json'],
  // Aristas en el orden original de la planta ajustada; las de calle salen de
  // scripts/frentes-calle-lib.mjs (banqueta de C19) y se comprueban en pruebas-fabrica.
- facades:[{edge:3,tipo:'casa',puertas:['centro']},{edge:4,tipo:'casa',sinPuerta:true}],
+ // Conserva el vano y su reja completos. El retranqueo de 4 cm libera la banqueta.
+ // El remate superior de la arista 3 conserva 10 cm de fondo para dar holgura al LOD de 5 cm.
+ facades:[{edge:3,tipo:'casa',grilleSetback:.04,maxBandDepth:.10,puertas:['centro']},{edge:4,tipo:'casa',grilleSetback:.04,sinPuerta:true}],
  roofDetails:[],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false},
  hypothesis:{id:'H109-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:'Cuerpo de un nivel con azotea clara gris sobre Juan Álvarez, entre la L de 108 y un patio oscuro al sur.',
-  estimated:'Altura 4.0 m por tipología, vanos por tipología casa de un nivel en el frente de Juan Álvarez (puerta en el tramo norte), color de muro.',
+  observed:'Cuerpo con azotea gris clara sobre Juan Álvarez, entre la L de 108 y un patio oscuro al sur.',
+  estimated:'Un nivel y altura de 4.0 m estimados por tipología, vanos por tipología casa de un nivel en el frente de Juan Álvarez (puerta en el tramo norte), color de muro.',
   unchanged:'Planta ajustada de inventario (±3 m) y registro individual.',
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según lo que muestren las fotos.'}},
  note:'109/D2-13: frente de Juan Álvarez; aérea + fachada tipológica (sin foto de calle).'}]};  // techo medido #c5c6b8

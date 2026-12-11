@@ -1,0 +1,57 @@
+{
+  "fuentes": {
+    "/levantamiento/modelo-completo.js": "7b69132bf6a74c0d285ff3a07ba9f3028e2cebed0006f4cb8794342bfff822e1",
+    "/levantamiento/modelo-ligero.json": "f640825d0e9aef21433bab260b68300bc0c58485680f0038d4a6a0019e678045",
+    "/levantamiento/modelo-ligero.bin": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c"
+  },
+  "fichas": {
+    "D3-16": {
+      "numero": 116,
+      "enlaces": [
+        "/levantamiento/visor/?cuadra=C16&edificio=D3-16&movement=walk&clean=1&embed=1",
+        "/levantamiento/visor/?cuadra=C16&edificio=D3-16&movement=walk&clean=1&embed=1"
+      ],
+      "nota": "116 · La aérea muestra la azotea clara, un patio con vegetación y cinco objetos en cubierta. Se estiman los nueve vanos y la altura de 4,0 m (±0,7 m). Dos posibles tinacos y tres posibles ventilas representan la función hipotética de esos objetos.",
+      "medicionesCanvas": {
+        "w": 440,
+        "h": 714,
+        "viewport": [
+          440,
+          956
+        ],
+        "yaw": "-0.3140",
+        "tilt": "0.8200",
+        "span": "55.00",
+        "center": "64.97268,0,186.969",
+        "faces": "57681",
+        "focusBlock": "C16",
+        "visibleLabels": "10",
+        "focusLabel": "D3-16"
+      }
+    },
+    "D3-17": {
+      "numero": 117,
+      "enlaces": [
+        "/levantamiento/visor/?cuadra=C16&edificio=D3-17&movement=walk&clean=1&embed=1",
+        "/levantamiento/visor/?cuadra=C16&edificio=D3-17&movement=walk&clean=1&embed=1"
+      ],
+      "nota": "117 · La aérea muestra la cubierta blanca en L, el cuerpo beige, la losa gris y cinco objetos de azotea. Se estiman los cinco vanos y la altura de 4,0 m (±0,7 m). La función de los cinco objetos como tinacos es hipotética.",
+      "medicionesCanvas": {
+        "w": 440,
+        "h": 730,
+        "viewport": [
+          440,
+          956
+        ],
+        "yaw": "-0.3140",
+        "tilt": "0.8200",
+        "span": "55.00",
+        "center": "80.43453,0,186.449",
+        "faces": "57681",
+        "focusBlock": "C16",
+        "visibleLabels": "13",
+        "focusLabel": "D3-17"
+      }
+    }
+  }
+}
