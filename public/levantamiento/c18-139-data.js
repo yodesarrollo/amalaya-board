@@ -2,12 +2,11 @@
 // Criterio del propietario (10-nov-2026): con foto se modela una versión aceptable a la
 // realidad según lo que la foto muestra; el genérico queda para lo que no tiene ninguna.
 // Foto disponible: sólo aérea (Esri World Imagery z19, calco/referencia.webp, y
-// ajuste-visual/C18.jpg). No hay foto de calle de C18 en el repositorio (evidence/,
-// recorrido/ ni HEIGHT_REVIEWS de paramento-data.js).
+// ajuste-visual/C18.jpg). Sin toma de calle atribuida a este edificio.
 // Terreno: franja al pie del cerro; el suelo sube hacia el cerro (pendiente no medida). Se
 // deja sobre el nivel actual del suelo del mundo, sin terrazas ni taludes.
 //
-// Visto en la aérea: Azotea blanca sobre Felipe Salido con dos tinacos; el cuerpo cruza el borde sur de la lámina.
+// Visto en la aérea: Azotea blanca sobre Felipe Salido con dos piezas visibles. El cuerpo cruza el borde sur de la lámina.
 // Estimado: Altura 4.0 m; vanos casa de un nivel sobre Felipe Salido; muro ciego en el retorno; color de muro.
 import {bandas,tinaco} from './fabrica-fachadas.js?v=3b7f2a768403';
 export const C18_139={block:'C18',evidence:'C18/20261110-modelado',buildings:[{
@@ -20,8 +19,9 @@ export const C18_139={block:'C18',evidence:'C18/20261110-modelado',buildings:[{
  roofDetails:[tinaco(123.8,194.9),tinaco(126.9,196.0)],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false},
  hypothesis:{id:'H139-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:"Azotea blanca sobre Felipe Salido con dos tinacos; el cuerpo cruza el borde sur de la lámina.",
+  observed:"Azotea blanca sobre Felipe Salido con dos piezas visibles. El cuerpo cruza el borde sur de la lámina.",
   estimated:"Altura 4.0 m; vanos casa de un nivel sobre Felipe Salido; muro ciego en el retorno; color de muro.",
+  interpretation:"Dos posibles tinacos. La imagen aérea permite ubicar las piezas, pero no identificar su función.",
   unchanged:"Planta de inventario (±3 m) y registro individual.",
   terrain:"Franja al pie del cerro: el terreno sube hacia el cerro y a lo largo de Felipe Salido; pendiente no medida (la aérea no da cotas). El edificio queda sobre el nivel actual del suelo del mundo, sin terrazas ni taludes.",
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según las fotos.'}},

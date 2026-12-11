@@ -1,0 +1,134 @@
+{
+  "folio": "M8-43",
+  "cuadra": "22/C13",
+  "cvegeo": "2603000013047046",
+  "base": "a1d2347488d3449e3803876aded99d230b102451",
+  "unidadDeDistancia": "metros del modelo local",
+  "medidoEnCampo": false,
+  "edificios": [
+    {
+      "clave": "D1-05",
+      "numeroTarjeta": 78,
+      "numeroVisor": 76,
+      "evidenciaHistorica": "evidence/D1-05/20261028-seis-pasos.json",
+      "fotos": {
+        "d105-esquina-noroeste-202312.jpg": "c32f015cc925eb2fe48e87a06508d16fd9628d8c7dc2bba6e131637e4f02e4a8",
+        "d105-este-202601.jpg": "8cbad6a10e093eab714d1a2e1d605120c4e7fb5963e289a5b084b10cf44621b7",
+        "d105-norte-202312.jpg": "36ffd7d5ebca2f0b317b24b53057339ced76ffebc002d11eb53d393eb845e957",
+        "d105-oeste-202312.jpg": "ed3a3cfda75f52c9e9d75f510839ac2f3547a6660754e5c5fc2d9744310d742f",
+        "d105-oeste-norte-202312.jpg": "d67ef5e79acc87e5b2e677fca1a3580c4f61691d74328480edf7f05a7b8e230b"
+      },
+      "triangulos_detallados": 6008,
+      "mallas_visibles": 11,
+      "z_min_m": 0.05,
+      "z_max_m": 6.2,
+      "distancia_banqueta_m": 1.40742,
+      "distancia_limite_cuadra_m": 2.50759,
+      "area_proyectada_m2": 801.57271
+    },
+    {
+      "clave": "D1-06",
+      "numeroTarjeta": 79,
+      "numeroVisor": 77,
+      "evidenciaHistorica": "evidence/D1-06/20261028-seis-pasos.json",
+      "fotos": {
+        "d106-este-202601.jpg": "c6caa95887f4fd8684e60651f52a9f56357031e312ec44b1d1f749e0b12656eb",
+        "d106-norte-202312.jpg": "8012f3fd8fffa4809ba4f8a78fd5047eaf47306a0f0e5abc31afc41dc116beda",
+        "d106-oeste-202312.jpg": "f9d1c46021996e4d6824def5a9b99cd15a081e4b1f1b43bed2c35ed9d1473a81"
+      },
+      "triangulos_detallados": 9484,
+      "mallas_visibles": 19,
+      "z_min_m": 0.05,
+      "z_max_m": 6.25,
+      "distancia_banqueta_m": 0.92852,
+      "distancia_limite_cuadra_m": 2.02852,
+      "area_proyectada_m2": 331.26248
+    },
+    {
+      "clave": "D1-07",
+      "numeroTarjeta": 80,
+      "numeroVisor": 78,
+      "evidenciaHistorica": "evidence/D1-07/20261028-seis-pasos.json",
+      "fotos": {
+        "d107-este-202601.jpg": "4299bbda46043ce94917f8f2a4cdf57be2df73489f1af3d50f8bfa4b1d7a3b1b",
+        "d107-oeste-202312.jpg": "be7f96d42538f166f7c25f2c94321415950d0b3b10ee2822913f2dd7b7b0fec5"
+      },
+      "triangulos_detallados": 624,
+      "mallas_visibles": 14,
+      "z_min_m": 0.05,
+      "z_max_m": 4.05,
+      "distancia_banqueta_m": 5.23816,
+      "distancia_limite_cuadra_m": 6.33816,
+      "area_proyectada_m2": 764.96572
+    }
+  ],
+  "pares": [
+    {
+      "a": "D1-05",
+      "b": "D1-06",
+      "separacion_horizontal_m": 1.14859,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D1-05",
+      "b": "D1-07",
+      "separacion_horizontal_m": 16.61978,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D1-06",
+      "b": "D1-07",
+      "separacion_horizontal_m": 5.57578,
+      "solape_volumetrico_m3": 0
+    }
+  ],
+  "camaras": [
+    "D1-05-frente",
+    "D1-05-esquina",
+    "D1-06-frente",
+    "D1-06-esquina",
+    "D1-06-oeste",
+    "D1-07-frente",
+    "D1-07-este",
+    "D1-07-esquina",
+    "D1-05-aerea",
+    "D1-06-aerea",
+    "D1-07-aerea",
+    "C13-conjunto"
+  ],
+  "huellasOSM": {
+    "waysEdificioDistintos": 46,
+    "interseccionesConC13": []
+  },
+  "blender": "4.3.2",
+  "binarioLigero": {
+    "sha256": "5cfd9a42d28fd1fd181bf5216053109c749bdf2cac5c95af76f40fe1feea7ad7",
+    "rasgos": {
+      "viewport": [
+        440,
+        956
+      ],
+      "version": "5cfd9a42d28f",
+      "balustresD105": 45,
+      "rejasD105": 29,
+      "roleosD105": 31,
+      "carasPañoVerdeD105": 2,
+      "perforacionesFilaD106": 32,
+      "montantesD106": 4,
+      "pañosBajosD106": 3,
+      "estríasHorizScanD107": 7,
+      "estríasVertScanD107": 1
+    }
+  },
+  "limites": [
+    "Falta toma de la esquina suroeste del cuerpo de servicio D1-07.",
+    "C13-P01 y C13-L01 son trazas visuales estimadas. No hay deslindes individuales.",
+    "Los tres paños bajos con retranqueo y apoyos bajo la celosía oriental de D1-06 se estiman detrás del murete, pilares y reja exterior de Rosales.",
+    "En el reverso de D1-05 la cota, contorno y material del paño verdoso en cubierta se estiman desde la ortofoto.",
+    "En D1-07 se estiman el vuelo y los cabios del alero; una cubierta roja al este queda fuera de su huella nominal con atribución abierta."
+  ],
+  "archivos": {
+    "detalle-ligero.jpg": "0785cf7722bec8a712455771fa71f75c1032422c5275a8e3d4d6e4888fbde36c"
+  },
+  "worldSha256": "320820d6e2b71726146e5d6f01836d3d33707a2e3d060bcf743e747398b6c9ae"
+}

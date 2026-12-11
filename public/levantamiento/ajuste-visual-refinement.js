@@ -1,5 +1,5 @@
 import { footprintColliderCells } from './isc58-refinement.js?v=76eca0365d35';
-import { VISUAL_FIT } from './ajuste-visual-data.js?v=c3c433261b27';
+import { VISUAL_FIT } from './ajuste-visual-data.js?v=7ae57714141f';
 
 // Same native constructors as the assembled world; no second Three runtime.
 export function applyVisualFit(world, colliders, R) {

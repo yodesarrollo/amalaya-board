@@ -1,0 +1,2273 @@
+{
+  "navegador": "158.0.8127.0",
+  "viewport": [
+    440,
+    956
+  ],
+  "sha256R1": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+  "sha256R2": "a25df35ccc7d99de2e3ad8f94e9698d207abf37909e3fb6c3902c127ce04fce3",
+  "resumen": {
+    "15": {
+      "ventanas": 16,
+      "conMetalSobrePanel": 16,
+      "conCadaBarraVisible": 16
+    },
+    "55": {
+      "ventanas": 16,
+      "conMetalSobrePanel": 16,
+      "conCadaBarraVisible": 5
+    }
+  },
+  "resultados": [
+    {
+      "edificio": "D2-16",
+      "ventana": "D2-16-p0-v1",
+      "camara": {
+        "center": [
+          -57.125,
+          1.8,
+          185.275
+        ],
+        "yaw": -1.5429248876355022,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 996,
+        "barras": [
+          {
+            "proyectados": 70,
+            "visibles": 66
+          },
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 160,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 160,
+        "pixelesConCambioRGBEnCaptura": 160,
+        "diferenciaMaximaDeCanalRGB": 18
+      }
+    },
+    {
+      "edificio": "D2-16",
+      "ventana": "D2-16-p0-v1",
+      "camara": {
+        "center": [
+          -57.125,
+          1.8,
+          185.275
+        ],
+        "yaw": -1.5429248876355022,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 82,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 18,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 18
+      }
+    },
+    {
+      "edificio": "D2-16",
+      "ventana": "D2-16-p4-v2",
+      "camara": {
+        "center": [
+          -50.075,
+          1.8,
+          179.525
+        ],
+        "yaw": -3.000079181628879,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 938,
+        "barras": [
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          },
+          {
+            "proyectados": 68,
+            "visibles": 64
+          }
+        ],
+        "pixelesMetalSobrePanel": 218,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 218
+      }
+    },
+    {
+      "edificio": "D2-16",
+      "ventana": "D2-16-p4-v2",
+      "camara": {
+        "center": [
+          -50.075,
+          1.8,
+          179.525
+        ],
+        "yaw": -3.000079181628879,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 90,
+        "barras": [
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 10,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 10
+      }
+    },
+    {
+      "edificio": "D2-17",
+      "ventana": "D2-17-p3-v2",
+      "camara": {
+        "center": [
+          -37.725,
+          1.8,
+          179.35000000000002
+        ],
+        "yaw": -3.123462274126893,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 959,
+        "barras": [
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 77,
+            "visibles": 77
+          }
+        ],
+        "pixelesMetalSobrePanel": 197,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 197,
+        "pixelesConCambioRGBEnCaptura": 197,
+        "diferenciaMaximaDeCanalRGB": 19
+      }
+    },
+    {
+      "edificio": "D2-17",
+      "ventana": "D2-17-p3-v2",
+      "camara": {
+        "center": [
+          -37.725,
+          1.8,
+          179.35000000000002
+        ],
+        "yaw": -3.123462274126893,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 82,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 18,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 18
+      }
+    },
+    {
+      "edificio": "D2-18",
+      "ventana": "D2-18-p4-v1",
+      "camara": {
+        "center": [
+          -17.925,
+          1.8,
+          179.625
+        ],
+        "yaw": -2.965357955853116,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1163,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1163,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 984,
+        "barras": [
+          {
+            "proyectados": 34,
+            "visibles": 31
+          },
+          {
+            "proyectados": 68,
+            "visibles": 62
+          },
+          {
+            "proyectados": 94,
+            "visibles": 94
+          }
+        ],
+        "pixelesMetalSobrePanel": 179,
+        "panelControl": 1163,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 179,
+        "pixelesConCambioRGBEnCaptura": 179,
+        "diferenciaMaximaDeCanalRGB": 18
+      }
+    },
+    {
+      "edificio": "D2-18",
+      "ventana": "D2-18-p4-v1",
+      "camara": {
+        "center": [
+          -17.925,
+          1.8,
+          179.625
+        ],
+        "yaw": -2.965357955853116,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 91,
+        "barras": [
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 9,
+            "visibles": 9
+          }
+        ],
+        "pixelesMetalSobrePanel": 9,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 9
+      }
+    },
+    {
+      "edificio": "D2-19",
+      "ventana": "D2-19-p2-v3",
+      "camara": {
+        "center": [
+          -3.125,
+          1.8,
+          190.275
+        ],
+        "yaw": 1.5982350478971283,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 970,
+        "barras": [
+          {
+            "proyectados": 70,
+            "visibles": 66
+          },
+          {
+            "proyectados": 68,
+            "visibles": 64
+          },
+          {
+            "proyectados": 64,
+            "visibles": 64
+          }
+        ],
+        "pixelesMetalSobrePanel": 186,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 186,
+        "pixelesConCambioRGBEnCaptura": 186,
+        "diferenciaMaximaDeCanalRGB": 18
+      }
+    },
+    {
+      "edificio": "D2-19",
+      "ventana": "D2-19-p2-v3",
+      "camara": {
+        "center": [
+          -3.125,
+          1.8,
+          190.275
+        ],
+        "yaw": 1.5982350478971283,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 75,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 9,
+            "visibles": 9
+          }
+        ],
+        "pixelesMetalSobrePanel": 25,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 25
+      }
+    },
+    {
+      "edificio": "D2-19",
+      "ventana": "D2-19-p3-v0",
+      "camara": {
+        "center": [
+          -6.075,
+          1.8,
+          179.5
+        ],
+        "yaw": -3.0421898575298894,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 906,
+        "barras": [
+          {
+            "proyectados": 103,
+            "visibles": 97
+          },
+          {
+            "proyectados": 105,
+            "visibles": 99
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 250,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 250
+      }
+    },
+    {
+      "edificio": "D2-19",
+      "ventana": "D2-19-p3-v0",
+      "camara": {
+        "center": [
+          -6.075,
+          1.8,
+          179.5
+        ],
+        "yaw": -3.0421898575298894,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 75,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 9,
+            "visibles": 9
+          }
+        ],
+        "pixelesMetalSobrePanel": 25,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          746.125
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          277,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 25
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p0-v0",
+      "camara": {
+        "center": [
+          -56.35,
+          1.8,
+          194.22500000000002
+        ],
+        "yaw": -1.5707963267948963,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 968,
+        "barras": [
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 188,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 188,
+        "pixelesConCambioRGBEnCaptura": 188,
+        "diferenciaMaximaDeCanalRGB": 18
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p0-v0",
+      "camara": {
+        "center": [
+          -56.35,
+          1.8,
+          194.22500000000002
+        ],
+        "yaw": -1.5707963267948963,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 82,
+        "barras": [
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 18,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 18
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p6-v0",
+      "camara": {
+        "center": [
+          -53.550000000000004,
+          1.8,
+          203.625
+        ],
+        "yaw": -1.5707963267948963,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 968,
+        "barras": [
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 188,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 188
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p6-v0",
+      "camara": {
+        "center": [
+          -53.550000000000004,
+          1.8,
+          203.625
+        ],
+        "yaw": -1.5707963267948963,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 82,
+        "barras": [
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 18,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 18
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p16-v0",
+      "camara": {
+        "center": [
+          -55.050000000000004,
+          1.8,
+          223.22500000000002
+        ],
+        "yaw": -1.5707963267948963,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 968,
+        "barras": [
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 188,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 188
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p16-v0",
+      "camara": {
+        "center": [
+          -55.050000000000004,
+          1.8,
+          223.22500000000002
+        ],
+        "yaw": -1.5707963267948963,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 82,
+        "barras": [
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 18,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 18
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p17-v0",
+      "camara": {
+        "center": [
+          -52.225,
+          1.8,
+          225.55
+        ],
+        "yaw": 0.0,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 968,
+        "barras": [
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 188,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 188
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p17-v0",
+      "camara": {
+        "center": [
+          -52.225,
+          1.8,
+          225.55
+        ],
+        "yaw": 0.0,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 82,
+        "barras": [
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 18,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 18
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p25-v2",
+      "camara": {
+        "center": [
+          -37.300000000000004,
+          1.8,
+          228.4
+        ],
+        "yaw": -0.24257626534629714,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1158,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1158,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 993,
+        "barras": [
+          {
+            "proyectados": 68,
+            "visibles": 64
+          },
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 75,
+            "visibles": 75
+          }
+        ],
+        "pixelesMetalSobrePanel": 165,
+        "panelControl": 1158,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 165
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p25-v2",
+      "camara": {
+        "center": [
+          -37.300000000000004,
+          1.8,
+          228.4
+        ],
+        "yaw": -0.24257626534629714,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 82,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 18,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 18
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p36-v1",
+      "camara": {
+        "center": [
+          -18.8,
+          1.8,
+          233.75
+        ],
+        "yaw": -0.24811344909667726,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 1000,
+        "barras": [
+          {
+            "proyectados": 68,
+            "visibles": 68
+          },
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 66,
+            "visibles": 62
+          }
+        ],
+        "pixelesMetalSobrePanel": 156,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 156
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p36-v1",
+      "camara": {
+        "center": [
+          -18.8,
+          1.8,
+          233.75
+        ],
+        "yaw": -0.24811344909667726,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 83,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 9
+          },
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          }
+        ],
+        "pixelesMetalSobrePanel": 17,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 17
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p43-v1",
+      "camara": {
+        "center": [
+          -10.825000000000001,
+          1.8,
+          235.72500000000002
+        ],
+        "yaw": -0.10931853388790073,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 1028,
+        "barras": [
+          {
+            "proyectados": 34,
+            "visibles": 34
+          },
+          {
+            "proyectados": 34,
+            "visibles": 32
+          },
+          {
+            "proyectados": 68,
+            "visibles": 66
+          }
+        ],
+        "pixelesMetalSobrePanel": 128,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 128
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p43-v1",
+      "camara": {
+        "center": [
+          -10.825000000000001,
+          1.8,
+          235.72500000000002
+        ],
+        "yaw": -0.10931853388790073,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 82,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 9
+          },
+          {
+            "proyectados": 0,
+            "visibles": 0
+          },
+          {
+            "proyectados": 10,
+            "visibles": 9
+          }
+        ],
+        "pixelesMetalSobrePanel": 18,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 18
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p44-v0",
+      "camara": {
+        "center": [
+          -4.95,
+          1.8,
+          231.425
+        ],
+        "yaw": 1.5707963267948963,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 938,
+        "barras": [
+          {
+            "proyectados": 68,
+            "visibles": 64
+          },
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 218,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 218
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p44-v0",
+      "camara": {
+        "center": [
+          -4.95,
+          1.8,
+          231.425
+        ],
+        "yaw": 1.5707963267948963,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 74,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 26,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 26
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p48-v0",
+      "camara": {
+        "center": [
+          -2.25,
+          1.8,
+          220.875
+        ],
+        "yaw": 1.5707963267948963,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 938,
+        "barras": [
+          {
+            "proyectados": 68,
+            "visibles": 64
+          },
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 218,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 218
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p48-v0",
+      "camara": {
+        "center": [
+          -2.25,
+          1.8,
+          220.875
+        ],
+        "yaw": 1.5707963267948963,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 74,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 26,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 26
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p53-v0",
+      "camara": {
+        "center": [
+          -2.25,
+          1.8,
+          201.32500000000002
+        ],
+        "yaw": 1.5707963267948963,
+        "tilt": 0.82,
+        "span": 15
+      },
+      "r1": {
+        "panelVisible": 1156,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 938,
+        "barras": [
+          {
+            "proyectados": 68,
+            "visibles": 64
+          },
+          {
+            "proyectados": 102,
+            "visibles": 96
+          },
+          {
+            "proyectados": 68,
+            "visibles": 68
+          }
+        ],
+        "pixelesMetalSobrePanel": 218,
+        "panelControl": 1156,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 218
+      }
+    },
+    {
+      "edificio": "D2-20",
+      "ventana": "D2-20-p53-v0",
+      "camara": {
+        "center": [
+          -2.25,
+          1.8,
+          201.32500000000002
+        ],
+        "yaw": 1.5707963267948963,
+        "tilt": 0.82,
+        "span": 55
+      },
+      "r1": {
+        "panelVisible": 100,
+        "barras": [],
+        "pixelesMetalSobrePanel": 0,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ]
+      },
+      "r2": {
+        "panelVisible": 74,
+        "barras": [
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 9,
+            "visibles": 8
+          },
+          {
+            "proyectados": 10,
+            "visibles": 10
+          }
+        ],
+        "pixelesMetalSobrePanel": 26,
+        "panelControl": 100,
+        "canvas": [
+          440,
+          730.1875
+        ],
+        "origenCanvas": [
+          0,
+          64
+        ],
+        "dpr": 1,
+        "roi": [
+          124,
+          269,
+          192,
+          192
+        ],
+        "pixelesMetalAntesPanelR1": 26
+      }
+    }
+  ]
+}

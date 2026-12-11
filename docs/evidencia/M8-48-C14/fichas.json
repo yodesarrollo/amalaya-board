@@ -1,0 +1,48 @@
+{
+  "navegador": "158.0.8127.0",
+  "viewport": [
+    440,
+    956
+  ],
+  "binarioSHA256": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+  "bytes": 1153620,
+  "entradaGeneral": "levantamiento/visor/?cuadra=C14&movement=walk&clean=1&embed=1",
+  "selecciones": [
+    {
+      "id": "D2-16",
+      "serial": 90,
+      "href": "levantamiento/visor/?cuadra=C14&edificio=D2-16&movement=walk&clean=1&embed=1",
+      "nota": "Planta y cubiertas cotejadas con la aérea. Fachadas y alturas estimadas. La función de los equipos de azotea es hipotética.",
+      "caras": 57681
+    },
+    {
+      "id": "D2-17",
+      "serial": 91,
+      "href": "levantamiento/visor/?cuadra=C14&edificio=D2-17&movement=walk&clean=1&embed=1",
+      "nota": "Planta y cubiertas cotejadas con la aérea. Fachadas y alturas estimadas. La función de los equipos de azotea es hipotética.",
+      "caras": 57681
+    },
+    {
+      "id": "D2-18",
+      "serial": 92,
+      "href": "levantamiento/visor/?cuadra=C14&edificio=D2-18&movement=walk&clean=1&embed=1",
+      "nota": "Planta y cubiertas cotejadas con la aérea. Fachadas y alturas estimadas. La función de los equipos de azotea es hipotética.",
+      "caras": 57681
+    },
+    {
+      "id": "D2-19",
+      "serial": 93,
+      "href": "levantamiento/visor/?cuadra=C14&edificio=D2-19&movement=walk&clean=1&embed=1",
+      "nota": "Planta y cubiertas cotejadas con la aérea. Fachadas y alturas estimadas. La función de los equipos de azotea es hipotética.",
+      "caras": 57681
+    },
+    {
+      "id": "D2-20",
+      "serial": 94,
+      "href": "levantamiento/visor/?cuadra=C14&edificio=D2-20&movement=walk&clean=1&embed=1",
+      "nota": "Planta y cubiertas cotejadas con la aérea. Fachadas y alturas estimadas. La función de los equipos de azotea es hipotética. Los centros de ambos patios quedan abiertos. El contorno del segundo cruza dos cubiertas en el modelo.",
+      "caras": 57681
+    }
+  ],
+  "erroresJS": []
+}

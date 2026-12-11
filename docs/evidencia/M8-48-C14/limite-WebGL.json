@@ -1,0 +1,13 @@
+{
+  "unidad": "D2-16",
+  "viewportCSS": [
+    440,
+    956
+  ],
+  "navegador": "Chromium 158.0.8127.0 (SwiftShader)",
+  "metodo": "Carga con render suspendido. Una vez verificada la entrada, llamada al renderizador original, con escena, cámara, materiales y visibilidad intactos.",
+  "entradaIniciada": true,
+  "errorObservado": "playwright._impl._errors.TargetClosedError: Page.evaluate: Target page, context or browser has been closed",
+  "fotogramaRecuperado": false,
+  "limite": "El proceso cerró en render. No se verificaron el cuadro completo ni la fluidez WebGL en 440×956. Las cinco capturas de vista ligera, las mediciones de movimiento y los renders Blender corresponden a pruebas separadas."
+}

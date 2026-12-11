@@ -24,7 +24,8 @@ const tracking=JSON.parse(await readFile('public/seguimiento-3d.json'));
 const buildings=tracking.blocks.flatMap(b=>b.buildings);
 const owners={};for(const n of [76,77,78,79,80,81,82,83]){const id=Object.keys(serials.numbers).find(id=>serials.numbers[id]===n);const b=buildings.find(b=>b.id===id);assert(b?.modelReference?.owner,`Falta identidad ${n}`);let found=[];world.traverse(o=>{if(o.name.startsWith(b.modelReference.owner))found.push(o)});assert.equal(found.length,1,`Propietario ${n}`);owners[n]={id,object:found[0]};}
 function signature(owner,omit=new Set()){const records=[];owner.traverse(o=>{const p=o.geometry?.attributes?.position;if(!p||omit.has(o.name))return;const mats=(Array.isArray(o.material)?o.material:[o.material]).map(m=>({color:m?.color?.getHex(),visible:m?.visible,opacity:m?.opacity}));records.push({name:o.name,matrix:o.matrixWorld.elements,positions:Array.from(p.array),index:o.geometry.index?Array.from(o.geometry.index.array):null,groups:o.geometry.groups,material:mats});});const box=new R.Box3().setFromObject(owner);return {meshes:records.length,bounds:[box.min.toArray(),box.max.toArray()],sha256:hash(records)};}
-const colliders=world.userData.navigationColliders.map(c=>({min:c.min.toArray(),max:c.max.toArray(),buildingId:c.buildingId,blockDetail:c.blockDetail}));
+const navigationColliders=world.userData.navigationColliders;
+const colliders=navigationColliders.map(c=>({min:c.min.toArray(),max:c.max.toArray(),buildingId:c.buildingId,blockDetail:c.blockDetail}));
 const summary={worldSha256:hash(source),colliders:{count:colliders.length,sha256:hash(colliders)},otherColliders:{count:colliders.filter(c=>c.buildingId!=='C1-13').length,sha256:hash(colliders.filter(c=>c.buildingId!=='C1-13'))},owners:Object.fromEntries(Object.entries(owners).map(([n,v])=>[n,{id:v.id,...signature(v.object)}]))};
 if(process.argv.includes('--baseline')){console.log(JSON.stringify(summary,null,2));process.exit(0);}
 const BASELINE={"worldSha256":"401a29332e4b6335df2246d744593c6d1adea67dba9efb8d39be8e394cebf91b","colliders":{"count":16919,"sha256":"b2447a0999f36a50d8e163f5895965608c560e55e4c3ae940c65e757064901be"},"otherColliders":{"count":16831,"sha256":"3bf307ff85d11dadb283941c5fe477fbb15a133e8847bbb1a5d587a54102f325"},"owners":{"76":{"id":"D1-05","meshes":9,"bounds":[[-237.45587158203125,0.04999999701976776,153.6443634033203],[-201.1259002685547,6.199999809265137,180.0780029296875]],"sha256":"c35f334e5894333a9f32a89a0ed8034aad92e0e29224fafc839b4aa46a8f5902"},"77":{"id":"D1-06","meshes":9,"bounds":[[-235.33981323242188,0.05000000074505806,179.65834045410156],[-196.70791625976562,6.25,191.30406188964844]],"sha256":"2c227daf96994b3067b65321b7e89aea4de71a2664f560ee959d52f48b395245"},"78":{"id":"D1-07","meshes":10,"bounds":[[-229.24839782714844,0.05000000074505806,194.63999938964844],[-198.94700622558594,4.050000190734863,233.7707977294922]],"sha256":"30c8e3e823ebf52df7391a1eb0b59ae379a938ed3c600ac91a347ce0c99e8b39"},"79":{"id":"D1-03","meshes":13,"bounds":[[-166.91616821289062,0.05000000074505806,132.63076782226562],[-141.6908416748047,6.25,155.8919677734375]],"sha256":"1a41d2f62245957f7ea3184400f1b5893e82e3caec4707db8271616b0f42d5aa"},"80":{"id":"D1-04","meshes":19,"bounds":[[-177.667236328125,0.05000000074505806,172.8686981201172],[-165.9884490966797,6.25,214.1553497314453]],"sha256":"dd0a3f45832b966cedcb78eb8037bf84733faf67a7f9e4dc0a0b1e853d04f763"},"81":{"id":"C1-12","meshes":19,"bounds":[[-133.0115203857422,0.05000000074505806,76.79690551757812],[-114.44850158691406,3.6710000038146973,97.20950317382812]],"sha256":"ef383ab43373c9ab3ff10102739532307f62bd61a342603887a849c04491c80c"},"82":{"id":"C1-13","meshes":1,"bounds":[[-115.25800323486328,0.04999999999999423,72.21900177001953],[-97.03714752197266,6.2499998092651365,94.3219985961914]],"sha256":"706c6be78475f6288fbd91593004768c41dc3620174062ad5d54269ea50faece"},"83":{"id":"D1-08","meshes":13,"bounds":[[-134.42384338378906,0.04999999329447746,110.21308898925781],[-110.56500244140625,6.206179618835449,133.94960021972656]],"sha256":"4be03db76d75bd9bf204daacf3690250b189463a72844cfe5c0751545ad7397b"}}};
@@ -76,10 +77,23 @@ for(const [group,count,sha256] of [
  assert.deepEqual(current[group],{count,sha256},'Colisión revisada de '+group);
  reviewed.add(group);
 }
+// Rosales: el cerco de C13 incorpora sus propias cajas. La firma histórica
+// sigue verificando el cuerpo escolar de D1-06 con sus 57 cajas.
+const d106Body=colliders.filter((c,i)=>c.buildingId==='D1-06'&&navigationColliders[i].fenceIndex===undefined);
+assert.deepEqual(firmas(d106Body)['D1-06'],base.groups['D1-06'],'D1-06 conserva las cajas históricas del cuerpo');
+assert.deepEqual(current['D1-06'],{count:100,sha256:'e06ed6373921e1eb53532d9c97bc037e5511bacbef7fa8093907822b00fc3817'},
+ 'D1-06 conserva las 57 cajas históricas y las 43 del cerco de Rosales');
+reviewed.add('D1-06');
 for(const [k,v] of Object.entries(base.groups))if(!reviewed.has(k))assert.deepEqual(current[k],v,'Los colisionadores ajenos al 82/84/89 y a la fábrica difieren de 99a0490: '+k);
 for(const k of Object.keys(current))assert(k in base.groups||reviewed.has(k),'Grupo de colisión nuevo sin revisión: '+k);
 for(const [x,y,z] of [[-123,1.6,96],[-123,1.6,91],[-124,1.6,86.5]])assert(!world.userData.navigationColliders.some(c=>c.containsPoint(new R.Vector3(x,y,z))),`El acceso o patio del 81 queda bloqueado: ${x},${z}`);
-for(const n of [76,77,78,79,80,83])assert.deepEqual(summary.owners[n],BASELINE.owners[n],`Geometría o materiales del edificio ${n} cambiaron`);
+// Firmas del expediente R2 de C13. Los demás vecinos conservan la revisión de referencia.
+const c13R2={
+ 76:{"id":"D1-05","meshes":11,"bounds":[[-237.45587158203125,0.04999999701976776,153.6443634033203],[-201.1259002685547,6.199999809265137,180.0780029296875]],"sha256":"87a5a9732243fe9469c7b32c7ad411d2a9591b82f8517185fd3894ab32d3bbfb"},
+ 77:{"id":"D1-06","meshes":19,"bounds":[[-235.33981323242188,0.05000000074505806,179.65834045410156],[-196.47486877441406,6.25,191.30406188964844]],"sha256":"5499f64a152acbb67260bc83ba0855b65953f9e581bb1b048b41e8fdb7b48f51"},
+ 78:{"id":"D1-07","meshes":14,"bounds":[[-229.68402099609375,0.05000000074505806,194.63999938964844],[-198.94700622558594,4.050000190734863,233.7707977294922]],"sha256":"707f24c9608011e98e479272590c5da6d5549a22fcef3deaf227a58d7e9db724"},
+};
+for(const n of [76,77,78,79,80,83])assert.deepEqual(summary.owners[n],c13R2[n]??BASELINE.owners[n],`Geometría o materiales del edificio ${n} cambiaron`);
 const northFeatures=new Set(['Parteluz norte','Caja adosada norte','Conducto norte']);
 assert.deepEqual({id:owners[81].id,...signature(owners[81].object,northFeatures)},BASELINE.owners[81],
  'C1-12 conserva su malla histórica fuera del relieve añadido al norte');

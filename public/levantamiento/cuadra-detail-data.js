@@ -14,11 +14,11 @@ import {C10_86} from './c10-86-data.js?v=12963b0dd445';
 import {C10_87} from './c10-87-data.js?v=88b083a06801';
 import {C10_88} from './c10-88-data.js?v=a080426f30e7';
 import {C11_89} from './c11-89-data.js?v=3befd817f3e1';
-import {C14_90} from './c14-90-data.js?v=b04f6d6ff9ce';
-import {C14_91} from './c14-91-data.js?v=6db41f02496b';
+import {C14_90} from './c14-90-data.js?v=49371f703e47';
+import {C14_91} from './c14-91-data.js?v=8c7a704ea8b2';
 import {C14_92} from './c14-92-data.js?v=19a80efa7f83';
 import {C14_93} from './c14-93-data.js?v=93b364039ce4';
-import {C14_94} from './c14-94-data.js?v=f7704305ae58';
+import {C14_94} from './c14-94-data.js?v=ec6d9ff3dae2';
 import {C09_95} from './c09-95-data.js?v=36ef871f1ecf';
 import {C09_96} from './c09-96-data.js?v=1f4fbbc7f211';
 import {C09_97} from './c09-97-data.js?v=7382e856dbd8';
@@ -42,27 +42,27 @@ import {C19_110} from './c19-110-data.js?v=bf8eab4b8102';
 import {C19_111} from './c19-111-data.js?v=8704e8a99fd1';
 import {C16_116} from './c16-116-data.js?v=22f660d20b56';
 import {C16_117} from './c16-117-data.js?v=ec69a8be7eee';
-import {C18_119} from './c18-119-data.js?v=eae0e7e05a5a';
-import {C18_120} from './c18-120-data.js?v=167bfbb2cde8';
-import {C18_121} from './c18-121-data.js?v=f91960e8a34c';
-import {C18_122} from './c18-122-data.js?v=1f181b41b441';
-import {C18_123} from './c18-123-data.js?v=ca0266c50bd5';
-import {C18_124} from './c18-124-data.js?v=c4fff59ea294';
-import {C18_125} from './c18-125-data.js?v=18fd52957af9';
-import {C18_126} from './c18-126-data.js?v=66eab282ec1e';
-import {C18_127} from './c18-127-data.js?v=81f57d4b607c';
-import {C18_128} from './c18-128-data.js?v=a0c21f4ae3e9';
-import {C18_129} from './c18-129-data.js?v=86435bfbe1b0';
-import {C18_130} from './c18-130-data.js?v=8010c95285a0';
-import {C18_131} from './c18-131-data.js?v=c70bad502956';
-import {C18_132} from './c18-132-data.js?v=394b23526ef4';
-import {C18_133} from './c18-133-data.js?v=0b06cf0847f0';
-import {C18_134} from './c18-134-data.js?v=850b35e1b2bd';
-import {C18_135} from './c18-135-data.js?v=45556b6acbeb';
-import {C18_136} from './c18-136-data.js?v=e8de0c0a61ef';
-import {C18_137} from './c18-137-data.js?v=3ae03e723ae4';
-import {C18_138} from './c18-138-data.js?v=671077fee1f0';
-import {C18_139} from './c18-139-data.js?v=b304afa3c989';
+import {C18_119} from './c18-119-data.js?v=75c87ed31af4';
+import {C18_120} from './c18-120-data.js?v=042994b905e1';
+import {C18_121} from './c18-121-data.js?v=04f8a05f7beb';
+import {C18_122} from './c18-122-data.js?v=ac29652f7726';
+import {C18_123} from './c18-123-data.js?v=d9ccffe4ef49';
+import {C18_124} from './c18-124-data.js?v=5cc1e6065055';
+import {C18_125} from './c18-125-data.js?v=08e4847a95a5';
+import {C18_126} from './c18-126-data.js?v=59a9a5261c63';
+import {C18_127} from './c18-127-data.js?v=c0ac4741706b';
+import {C18_128} from './c18-128-data.js?v=87c9a1291cbd';
+import {C18_129} from './c18-129-data.js?v=e46795daf1a1';
+import {C18_130} from './c18-130-data.js?v=47a796baff66';
+import {C18_131} from './c18-131-data.js?v=9b2d9fa44ea7';
+import {C18_132} from './c18-132-data.js?v=1a28efd5ea5c';
+import {C18_133} from './c18-133-data.js?v=fe1f69b1c263';
+import {C18_134} from './c18-134-data.js?v=0c784c4668cc';
+import {C18_135} from './c18-135-data.js?v=cbd18279a1cd';
+import {C18_136} from './c18-136-data.js?v=3ea29d48ce21';
+import {C18_137} from './c18-137-data.js?v=0a1a24ae22f5';
+import {C18_138} from './c18-138-data.js?v=65473a1e7704';
+import {C18_139} from './c18-139-data.js?v=d9c1267ca43c';
 import {C02_10} from './c02-10-data.js?v=88b577b4a48a';
 import {C02_11} from './c02-11-data.js?v=da9f3fff7c00';
 import {C02_12} from './c02-12-data.js?v=a41553f8c9ce';
@@ -100,6 +100,9 @@ import {C05_18} from './c05-18-data.js?v=37ba07b5d19d';
 import {C05_19} from './c05-19-data.js?v=f2f0ba75b483';
 import {C05_20} from './c05-20-data.js?v=6f6ccd30a550';
 import {C28_51} from './c28-51-data.js?v=5b608cc8adc0';
+import {C13_78} from './c13-78-data.js?v=4a5002c4b782';
+import {C13_79} from './c13-79-data.js?v=b32c9937390a';
+import {C13_80} from './c13-80-data.js?v=9d329b16f559';
 import {C12_79} from './c12-79-data.js?v=17e6fcf6c4fa';
 import {C12_80} from './c12-80-data.js?v=bdcb4a8d753e';
 import {C06_82} from './c06-82-data.js?v=31ae14f51970';
@@ -209,63 +212,10 @@ CUADRA_DETAILS.push({block:'C23',evidence:'recorrido-R002-P01-P02',buildings:[],
 }]});
 
 
-// Edificio visible 76: D1-05. Only this owner is replaced. Native anchors retained.
-// Street View: north/west Dec 2023; east Jan 2026. No survey or hidden rear detail.
-{
- const trim='#74715a', white='#e7e5dc';
- const bands=[{y:.23,h:.46,d:.10,color:trim},{y:4.65,h:.13,d:.20,color:trim},{y:4.98,h:.24,d:.30,color:trim}];
- const window=x=>({x,w:2.05,h:2.9,b:.3,rect:true,frameColor:trim,fillColor:'#55594e'});
- CUADRA_DETAILS.push({block:'C13',evidence:'D1-05/20261028-seis-pasos',buildings:[{
-  id:'D1-05',height:5.15,color:white,roofColor:'#e5e2d5',uncertainty:3,keepDetails:false,
-  sources:['evidence/D1-05/d105-norte-202312.jpg','evidence/D1-05/d105-esquina-noroeste-202312.jpg','evidence/D1-05/d105-oeste-202312.jpg','evidence/D1-05/d105-este-202601.jpg','ajuste-visual/C13.jpg'],
-  facades:[
-   {edge:0,plain:true,trimColor:trim,pilasters:[0,.2,.4,.6,.8,1],balustrade:{trim,color:white},bands,
-    bays:[{...window(3.2),lintel:true},{x:9,w:2.35,h:3.55,b:.05,rect:true,door:true,wood:true,noBars:true,panels:true,lintel:true,frameColor:trim},... [15.7,22.2,28.3].map(x=>({...window(x),lintel:true}))]},
-   {edge:1,plain:true,bands:bands.slice(1),bays:[window(6),window(17.8)]},
-   {edge:4,plain:true,bands:bands.slice(1),bays:[window(5.5),window(16.7)]}
-  ],
-  note:'76 / D1-05: aproximación visual exterior de un nivel, frente norte con cuatro ventanas, puerta de madera, pilastras, cornisa y balaustrada; dos ventanas en cada lateral visible. Huella original y cubierta clara conservadas. Altura de cuerpo 5.15 m y remate hasta 6.20 m son proporciones nominales sin medición; incertidumbre de huella heredada ±3 m. Reverso y cubierta parcialmente ocultos sin detalles inventados. Jardín y cerco oriental externos no se absorben al edificio.'
- }]});
-}
+// M8-43 · Tarjetas 78–80; etiquetas del visor 76–78.
+CUADRA_DETAILS.push(C13_78, C13_79, C13_80);
 
-
-// 77 / D1-06: school wing observed from Rosales and Pedro Moreno, 2023/2026.
-{
- const steel='#a9b2ae',brick='#b96d59',len=35.795;
- const bands=[{y:.25,h:.42,d:.08,color:'#b2a18a'},{y:3.02,h:.20,d:.24,color:steel},{y:6.10,h:.20,d:.28,color:steel}];
- const northWindows=[2.6,7.7,12.8,17.9,23,28.1,33.2].flatMap(x=>[.82,3.85].map(b=>({x,w:4.25,h:1.65,b,rect:true,frameColor:steel,fillColor:'#53675d'})));
- CUADRA_DETAILS.push({block:'C13',evidence:'D1-06/20261028-seis-pasos',buildings:[{
-  id:'D1-06',height:6.2,color:brick,roofColor:'#b47768',uncertainty:3,keepDetails:false,
-  sources:['evidence/D1-06/d106-este-202601.jpg','evidence/D1-06/d106-oeste-202312.jpg','evidence/D1-06/d106-norte-202312.jpg','ajuste-visual/C13.jpg'],
-  facades:[
-   {edge:0,plain:true,bays:northWindows,bands:[...bands,{y:3.3,h:.52,d:.12,color:'#d8d8cc'}],fins:[.12,len/2,len-.12].map(x=>({x,b:.3,h:5.8,w:.18,d:.16,color:steel}))},
-   {edge:1,plain:true,reverseFins:true,bands,bays:[{x:4.484,w:8.4,h:2.75,b:3.22,rect:true,noBars:true,frameColor:steel,fillColor:'#414943',screen:{cols:32,rows:6,color:'#cc7b60'}}],fins:[.12,.897,6.726,8.848].map(x=>({x,b:3.16,h:2.94,w:.16,d:.16,color:steel}))},
-   {edge:3,plain:true,bands,bays:[],fins:[.12,9.346].map(x=>({x,b:.3,h:5.8,w:.18,d:.16,color:steel}))}
-  ],
-  note:'77/D1-06: ala de dos niveles del conjunto escolar observado; celosía rojiza perforada al este, testero rojo ciego con bandas grises al oeste y bandas de ventanas en el norte. Cuatro anclajes y altura nominal6.2m conservados, sin cotas medidas. Módulos de ventana/celosía aproximados; lado sur y detalles de cubierta ocultos sin inventar. Accesos, cerco y jardín externos quedan fuera de la huella.'
- }]});
-}
-
-
-// Tanda78+83: internal divisions remain visually estimated, not property lines.
-{
- const q=[[-229.189,198.021],[-204.943,194.640],[-198.947,231.826],[-223.975,234.686]];
- const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
- const at=(u,v)=>mix(mix(q[0],q[1],u),mix(q[3],q[2],u),v);
- const rect=(u0,v0,u1,v1)=>[at(u0,v0),at(u0,v1),at(u1,v1),at(u1,v0)];
- CUADRA_DETAILS.push({block:'C13',evidence:'tanda78-83-20261028',buildings:[{
-  id:'D1-07',height:4,color:'#deded4',roofColor:'#e7e8df',uncertainty:3,facades:[],
-  sources:['ajuste-visual/C13.jpg','evidence/D1-07/d107-este-202601.jpg','evidence/D1-07/d107-oeste-202312.jpg'],
-  sections:[
-   {part:'78-servicio-oeste',points:rect(0,0,.32,.45),height:3.1,gableRise:.6,color:'#b96f60',roofColor:'#a8b4af',facades:[
-    {edge:0,plain:true,gableRise:.6,bays:[{x:1.3,w:1.25,h:2.6,b:.05,rect:true,noBars:true,shutter:true,fillColor:'#aab8bd',frameColor:'#dddcd2'}],bands:[{y:.12,h:.22,d:.08,color:'#dfdfd4'}]},
-    {edge:2,plain:true,gableRise:.6,bays:[]}]},
-   {part:'78-cuerpo-gris-norte',points:rect(.32,0,1,.4),height:3.5,color:'#d9d9ce',roofColor:'#a9b9b0',facades:[]},
-   {part:'78-cubierta-clara-sur',points:rect(.32,.4,1,1),height:4,color:'#e2e3d8',roofColor:'#edeee5',facades:[]}
-  ],
-  note:'78/D1-07: huella envolvente original; cuerpo bajo occidental con testero rojo y cubierta a dos aguas, cubierta gris norte y clara sur diferenciadas. Sector suroeste abierto en aérea, liberado de sólido y colisión. Subdivisiones y alturas3.1/3.5/4m aproximadas. Cerramientos de cuerpos interiores no visibles conservados neutros, sin inferir puertas ni acceso bajo cubierta. Fecha aérea desconocida.'
- }]});
-}
+// Segunda parte de tanda78-83-20261028: D1-08 pertenece a C10.
 {
  const a=[-134.24463299126478,115.06361501656413],b=[-114.997,110.388],c=[-110.565,125.210],d=[-120.994,129.110],e=[-132.47415224303037,133.94493285312078];
  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),w=mix(a,e,.4),x=mix(b,c,.4),L=Math.hypot(b[0]-a[0],b[1]-a[1]);

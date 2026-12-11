@@ -2,12 +2,11 @@
 // Criterio del propietario (10-nov-2026): con foto se modela una versión aceptable a la
 // realidad según lo que la foto muestra; el genérico queda para lo que no tiene ninguna.
 // Foto disponible: sólo aérea (Esri World Imagery z19, calco/referencia.webp, y
-// ajuste-visual/C18.jpg). No hay foto de calle de C18 en el repositorio (evidence/,
-// recorrido/ ni HEIGHT_REVIEWS de paramento-data.js).
+// ajuste-visual/C18.jpg). Sin toma de calle atribuida a este edificio.
 // Terreno: franja al pie del cerro; el suelo sube hacia el cerro (pendiente no medida). Se
 // deja sobre el nivel actual del suelo del mundo, sin terrazas ni taludes.
 //
-// Visto en la aérea: Esquina Sufragio–Garmendia: cubierta clara en L —ala norte sobre Sufragio y ala sur que baja escalonada— con dos equipos de azotea en la ala norte; jardín arbolado al poniente sobre Garmendia y patio oscuro al oriente.
+// Visto en la aérea: Cubierta clara en L en la esquina Sufragio–Garmendia. Se distinguen dos piezas en el ala norte, un jardín arbolado al poniente y un patio oscuro al oriente.
 // Estimado: Planta retrazada a ±1 m sobre la aérea y alineada a la banqueta (la de inventario cubría el jardín y ponía un patio sobre la cubierta); altura 4.0 m por tipología; vanos casa de un nivel en Sufragio, Garmendia y la cara poniente del ala sur, visible detrás del jardín; color de muro.
 import {tinaco} from './fabrica-fachadas.js?v=3b7f2a768403';
 export const C18_119={block:'C18',evidence:'C18/20261110-modelado',buildings:[{
@@ -23,8 +22,9 @@ export const C18_119={block:'C18',evidence:'C18/20261110-modelado',buildings:[{
  roofDetails:[tinaco(86.2,53.4),tinaco(89.2,53.0)],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false},
  hypothesis:{id:'H119-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:"Esquina Sufragio–Garmendia: cubierta clara en L —ala norte sobre Sufragio y ala sur que baja escalonada— con dos equipos de azotea en la ala norte; jardín arbolado al poniente sobre Garmendia y patio oscuro al oriente.",
+  observed:"Cubierta clara en L en la esquina Sufragio–Garmendia. Se distinguen dos piezas en el ala norte, un jardín arbolado al poniente y un patio oscuro al oriente.",
   estimated:"Planta retrazada a ±1 m sobre la aérea y alineada a la banqueta (la de inventario cubría el jardín y ponía un patio sobre la cubierta); altura 4.0 m por tipología; vanos casa de un nivel en Sufragio, Garmendia y la cara poniente del ala sur, visible detrás del jardín; color de muro.",
+  interpretation:"Dos posibles tinacos en el ala norte. La imagen aérea permite ubicar las piezas, pero no identificar su función.",
   unchanged:"Registro de inventario (evidence/C3-04/20261006-01-cierre.json, ±3 m) conservado como registro.",
   terrain:"Franja al pie del cerro: el terreno sube hacia el cerro y a lo largo de Felipe Salido; pendiente no medida (la aérea no da cotas). El edificio queda sobre el nivel actual del suelo del mundo, sin terrazas ni taludes.",
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según las fotos.'}},

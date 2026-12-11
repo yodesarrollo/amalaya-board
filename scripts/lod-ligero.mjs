@@ -25,6 +25,7 @@ export function lodTriangles(w,Vector3){
    for(const [x0,x1] of spans)fan([at(x0,y0,0),at(x1,y0,0),at(x1,y1,0),at(x0,y1,0)],w.color,'muro');
   }
  }else fan([at(0,0,0),at(w.length,0,0),at(w.length,w.height,0),at(0,w.height,0)],w.color,'muro');
+ const grilleDepth=w.streetProjectionLimit??Infinity;
  for(const v of w.bays){
   fan(lodOutline(v).map(([x,y])=>at(x,y,LOD_OFFSET)),v.color,'vano');
   const strip=(x0,y0,x1,y1,z,color,part)=>fan([at(x0,y0,z),at(x1,y0,z),at(x1,y1,z),at(x0,y1,z)],color,part);
@@ -61,6 +62,17 @@ export function lodTriangles(w,Vector3){
      ringPoint(step,.039),ringPoint(step,.093),ringPoint(step+1,.093),ringPoint(step+1,.039)
     ],color,'reja-alta-aros');
    }
+  }
+  if(v.grille){
+   // Two of the original 23 cm-spaced bars and the middle crossbar. The 7 cm
+   // face survives the 5 cm quantization. Its depth stays ahead of the panel.
+   const left=v.x-v.w/2,bottom=v.b,top=v.b+v.h,iron='#131c22',half=.035;
+   for(const offset of [.36,.82]){
+    const x=left+offset,depth=Math.min(.15,grilleDepth);
+    fan([at(x-half,bottom,depth),at(x+half,bottom,depth),at(x+half,top,depth),at(x-half,top,depth)],iron,'barrote');
+   }
+   const y=bottom+.85,depth=Math.min(.17,grilleDepth);
+   fan([at(left,y-half,depth),at(left+v.w,y-half,depth),at(left+v.w,y+half,depth),at(left,y+half,depth)],iron,'barrote');
   }
  }
  return out;

@@ -2,12 +2,11 @@
 // Criterio del propietario (10-nov-2026): con foto se modela una versión aceptable a la
 // realidad según lo que la foto muestra; el genérico queda para lo que no tiene ninguna.
 // Foto disponible: sólo aérea (Esri World Imagery z19, calco/referencia.webp, y
-// ajuste-visual/C18.jpg). No hay foto de calle de C18 en el repositorio (evidence/,
-// recorrido/ ni HEIGHT_REVIEWS de paramento-data.js).
+// ajuste-visual/C18.jpg). Sin toma de calle atribuida a este edificio.
 // Terreno: franja al pie del cerro; el suelo sube hacia el cerro (pendiente no medida). Se
 // deja sobre el nivel actual del suelo del mundo, sin terrazas ni taludes.
 //
-// Visto en la aérea: Azotea clara en la ladera, detrás de D3-13, a más de 4 m de la banqueta.
+// Visto en la aérea: Azotea clara en la ladera, detrás de D3-13.
 // Estimado: Altura 4.0 m; muros lisos; color de muro.
 export const C18_136={block:'C18',evidence:'C18/20261110-modelado',buildings:[{
  id:'D3-12',height:4.0,color:'#cfc2a8',roofColor:'#cbccbc',uncertainty:.7,parapet:true,parapetColor:'#ddd5c2',
@@ -17,9 +16,9 @@ export const C18_136={block:'C18',evidence:'C18/20261110-modelado',buildings:[{
  roofDetails:[],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false},
  hypothesis:{id:'H136-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
-  observed:"Azotea clara en la ladera, detrás de D3-13, a más de 4 m de la banqueta.",
+  observed:"Azotea clara en la ladera, detrás de D3-13.",
   estimated:"Altura 4.0 m; muros lisos; color de muro.",
   unchanged:"Planta de inventario (±3 m) y registro individual.",
-  terrain:"Franja al pie del cerro: el terreno sube hacia el cerro y a lo largo de Felipe Salido; pendiente no medida (la aérea no da cotas). El edificio queda sobre el nivel actual del suelo del mundo, sin terrazas ni taludes.",
+  terrain:"Franja al pie del cerro: el terreno sube hacia el cerro y a lo largo de Felipe Salido; pendiente no medida (la aérea no da cotas). En diciembre se ajustó sólo la malla gráfica del cerro bajo el edificio, con transición hasta 0.80 m de los muros. El ajuste es una interpretación local para evitar que el relieve atraviese la casa.",
   decision:{by:'Alejandro Puebla (propietario)',date:'2026-11-10',text:'Más que genérico, una versión aceptable a la realidad según las fotos.'}},
  note:'136/D3-12: aérea + fachada tipológica (sin foto de calle).'}]};

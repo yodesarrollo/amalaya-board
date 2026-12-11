@@ -1,0 +1,288 @@
+{
+  "tarjeta": "M8-53",
+  "cuadra": "32/C17",
+  "edificio": "118/D3-18",
+  "fecha_verificacion_Hermosillo": "2026-12-10",
+  "base_git": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "modulo_C17_sha256": "f040917b6991be9d79cbca1a51d1fbd944110543c789a5bd4d65bca9a2f43ede",
+  "mediciones": {
+    "area_proyectada_m2": 57.62562420195895,
+    "contenida_en_manzana": true,
+    "area_fuera_manzana_m2": 0.0,
+    "volumen_fuera_prisma_manzana_m3": 0,
+    "distancia_limite_manzana_m": 1.2764838766623317,
+    "area_sobre_banqueta_m2": 0.0,
+    "distancia_minima_banqueta_m": 0.19142743694204784,
+    "par_mas_proximo_edificio_banqueta_xz": [
+      [
+        98.37664031982422,
+        193.06231689453125
+      ],
+      [
+        98.18714407648743,
+        193.08943953038113
+      ]
+    ]
+  },
+  "contexto": {
+    "limites_xmin_zmin_xmax_zmax": [
+      57.40227199992205,
+      147.94220300001263,
+      210.1261479995344,
+      348.5113385003027
+    ],
+    "triangulos_comprobados": 7072,
+    "distancia_horizontal_minima_m": 1.2764819569433017,
+    "area_interseccion_proyectada_m2": 0.0,
+    "solapes_volumetricos_con_contexto": 0
+  },
+  "blender": {
+    "triangulos": {
+      "D3-18": 880,
+      "Banqueta C17": 168,
+      "Entorno del recorrido": 7072
+    },
+    "camaras": [
+      "aerea",
+      "aerea-suroeste",
+      "comparativa-ligera-norte",
+      "comparativa-ligera-poniente",
+      "enrique-quijada-frente",
+      "enrique-quijada-norte",
+      "enrique-quijada-sur",
+      "noreste",
+      "planta"
+    ],
+    "blender": "4.3.2",
+    "fuente_mallas_sha256": "1724709a76b2e7aebcef01f2ba7538d915bb5304b7d62be025a7d35994317e3b",
+    "sha256_blend": "ad00e51084a0d070f715b3f14c80210e52562c6602cdd813528c1efffb960676",
+    "sha256_camaras_historicas": "a988cd9f7b30e6d3d8c607feb8790f2b8338c6831c743cecedbb86767b06ddf3",
+    "total_edificios": 880,
+    "total_escena": 8120,
+    "camaras_de_revision": 9,
+    "sha256_mediciones": "a35054d11a207ecc8ed6fba59eb0cc32b454cbe465393766b22fdb09cbad67a1",
+    "sha256_control_recorrido": "2b425c6183cb061e928be839c43711cb2aae8136b349ecb6d98d18aeeb50f455"
+  },
+  "GLB_de_noviembre": {
+    "glb": "118-D3-18.glb",
+    "sha256_glb": "736ade90d85c875a4151ab78dad737ecee5957edd7f4d212b695d0eda2d37445",
+    "sha256_mallas": "1724709a76b2e7aebcef01f2ba7538d915bb5304b7d62be025a7d35994317e3b",
+    "triangulos_noviembre": 880,
+    "triangulos_recorrido": 880,
+    "caras_misma_geometria": 880,
+    "metodo": "Mismas tres posiciones Float32 por triángulo, con multiplicidades. No compara materiales, orden de vértices ni normales."
+  },
+  "binario": {
+    "node": "v24.22.3",
+    "zlib": "1.3.2.1-motley-285e94b",
+    "metodo": "gzipSync del binario completo; ambos techos son exclusivos, como en pruebas-vista-ligera.mjs",
+    "sha256": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+    "worldSha256": "fc3a305bad1622f86c0a765d5592eb612338b63afe06a2827ae4a089fc70d928",
+    "version": "b985bc8c8c9a",
+    "triangulos_total": 57681,
+    "triangulos_mundo_actual": 57657,
+    "edificios_fabrica": 88,
+    "bytes": 1153620,
+    "techo_bytes": 1154000,
+    "diferencia_bytes": 380,
+    "crecimiento_admisible_bytes": 379,
+    "gzip": 386543,
+    "techo_gzip": 387000,
+    "diferencia_gzip": 457,
+    "crecimiento_admisible_gzip": 456
+  },
+  "triangulos_ligeros_propietario": 72,
+  "fuente_de_calle": "Sin toma que permita identificar D3-18 en los panoramas revisados. Ningún punto georreferenciado sobre su frente.",
+  "camaras_unicas_georreferenciadas": 39,
+  "faltantes": [
+    {
+      "unidad": "118/D3-18",
+      "calle": "Profesor Enrique Quijada",
+      "puntoAproximado": [
+        29.0743520437,
+        -110.9537439066
+      ],
+      "rumbo": 81.6,
+      "rasgos": "Puerta, número de vanos, rejas, pretil, altura y acabados del frente poniente."
+    },
+    {
+      "unidad": "118/D3-18",
+      "calle": "Profesor Enrique Quijada",
+      "puntoAproximado": [
+        29.0744746215,
+        -110.9537480218
+      ],
+      "rumbo": 152.2,
+      "rasgos": "Esquina noroeste: abertura norte y posible medianera con la cubierta contigua."
+    }
+  ],
+  "huellas_osm_distintas": 46,
+  "contactos_con_huellas_osm": 0,
+  "camara_y_controles": {
+    "building": "D3-18",
+    "entry": {
+      "id": "enrique-quijada-frente",
+      "name": "118 · Profesor Enrique Quijada",
+      "lat": 29.0743520437,
+      "lon": -110.9537439066,
+      "headingDegrees": 81.6
+    },
+    "anchor": {
+      "x": 94.3999984805032,
+      "y": 0.08,
+      "z": 195.60000148523483
+    },
+    "colliders": 20585,
+    "adjustmentMetres": 0,
+    "testWalk": [
+      {
+        "direction": "avance",
+        "metres": 0.9999999999999387,
+        "roundTripError": 0
+      },
+      {
+        "direction": "retroceso",
+        "metres": 0.9999999999999387,
+        "roundTripError": 0
+      },
+      {
+        "direction": "izquierda",
+        "metres": 1.0000000000001001,
+        "roundTripError": 0
+      },
+      {
+        "direction": "derecha",
+        "metres": 1.0000000000001001,
+        "roundTripError": 0
+      }
+    ]
+  },
+  "prueba_navegador_fichas": {
+    "motor": "158.0.8127.0",
+    "viewportCss": [
+      440,
+      956
+    ],
+    "dpr": 1,
+    "geolocalizacion": "local sintética de revisión",
+    "fichas": {
+      "cuadra": {
+        "detalle": "",
+        "link": "/levantamiento/visor/?cuadra=C17&edificio=D3-18&movement=walk&clean=1&embed=1",
+        "triangulosGlobales": "57681"
+      }
+    },
+    "erroresJS": [],
+    "ctaPulsado": "3D detallado ↗",
+    "procesoNuevoParaDetalle": false,
+    "entrada": {
+      "inicio": [
+        29.074352,
+        -110.9537439
+      ],
+      "desviacionMetros": 0.004890771157108508,
+      "rumboHUD": "E 082°",
+      "modo": "CAMINAR · WASD / RATÓN · F CAMBIA A VUELO"
+    },
+    "marcha": [
+      {
+        "control": "Avanzar",
+        "inicio": [
+          29.074352,
+          -110.9537439
+        ],
+        "fin": [
+          29.0743543,
+          -110.9537266
+        ],
+        "metros": 1.7008125767150566
+      },
+      {
+        "control": "Retroceder",
+        "inicio": [
+          29.0743543,
+          -110.9537266
+        ],
+        "fin": [
+          29.074352,
+          -110.9537441
+        ],
+        "metros": 1.7200349948837712
+      }
+    ],
+    "retornoMediante": "historial del navegador",
+    "retorno": "/modelo-completo.html?cuadra=C17&identificar=1",
+    "sha256HTTP": {
+      "modelo-completo.html": "1c5cfb1d9fb88f003093b97b52da6dc25f47833942ce5d6e22bbc94528fb808a",
+      "levantamiento/modelo-completo.js": "dd81bdd1bf06bcd0f27db70e0015fcbf53d81a6e59810d86bf983b0276ade754",
+      "levantamiento/modelo-ligero.bin": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+      "levantamiento/visor/assets/index-RoPA5goG.js": "ba6699a96c7129b34412c4e8519128795d4dadabfb79958a7f854665f855e83f",
+      "levantamiento/sector-visor.js": "27d4cbc2fc48e1fad2babc25221ed94b8ace8fc86c77050e896dcb7100ef69ec",
+      "levantamiento/visor/": "306749288f2a4298be5bafa4bcd6a876969f65a3a47bf36faa6d212205b724f7"
+    }
+  },
+  "prueba_navegador_sesion_continua": {
+    "motor": "158.0.8127.0",
+    "viewportCss": [
+      440,
+      956
+    ],
+    "dpr": 1,
+    "geolocalizacion": "local sintética de revisión",
+    "fichas": {
+      "individual": {
+        "detalle": "118 · La aérea muestra la azotea blanca y la franja abierta al oriente. Los cinco vanos de las caras poniente y norte, incluida la puerta sobre Profesor Enrique Quijada, y la altura de 4,0 m son estimados por tipología.",
+        "link": "/levantamiento/visor/?cuadra=C17&edificio=D3-18&movement=walk&clean=1&embed=1",
+        "triangulosGlobales": "57681"
+      }
+    },
+    "erroresJS": [],
+    "ctaPulsado": "Abrir recorrido 3D detallado ↗",
+    "procesoNuevoParaDetalle": false,
+    "entrada": {
+      "inicio": [
+        29.074352,
+        -110.9537439
+      ],
+      "desviacionMetros": 0.004890771157108508,
+      "rumboHUD": "E 082°",
+      "modo": "CAMINAR · WASD / RATÓN · F CAMBIA A VUELO"
+    },
+    "marcha": [
+      {
+        "control": "Avanzar",
+        "inicio": [
+          29.074352,
+          -110.9537439
+        ],
+        "fin": [
+          29.0743545,
+          -110.9537247
+        ],
+        "metros": 1.8867402132043032
+      },
+      {
+        "control": "Retroceder",
+        "inicio": [
+          29.0743545,
+          -110.9537247
+        ],
+        "fin": [
+          29.0743534,
+          -110.9537335
+        ],
+        "metros": 0.8640229812610651
+      }
+    ],
+    "retornoMediante": "enlace Volver a la ficha de 118",
+    "retorno": "/modelo-completo.html?cuadra=C17&edificio=D3-18&identificar=1",
+    "sha256HTTP": {
+      "levantamiento/modelo-completo.js": "dd81bdd1bf06bcd0f27db70e0015fcbf53d81a6e59810d86bf983b0276ade754",
+      "levantamiento/modelo-ligero.bin": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+      "levantamiento/sector-visor.js": "27d4cbc2fc48e1fad2babc25221ed94b8ace8fc86c77050e896dcb7100ef69ec",
+      "levantamiento/visor/assets/index-RoPA5goG.js": "ba6699a96c7129b34412c4e8519128795d4dadabfb79958a7f854665f855e83f",
+      "modelo-completo.html": "1c5cfb1d9fb88f003093b97b52da6dc25f47833942ce5d6e22bbc94528fb808a"
+    }
+  },
+  "fase": "Producción local del Alfil para revisión e integración."
+}
