@@ -11,19 +11,23 @@ const boardStart='function cv(){if(!P_)return;let e=P_';
 const boardStartNew='function cv(){if(!P_)return;let boardPrevious=$.position.clone();let e=P_';
 const boardEnd='La referencia Street View abre fuera del modelo.`),Tv()}function lv';
 const boardEndNew='La referencia Street View abre fuera del modelo.`),enterBoardPoint({camera:$,character:Ug,point:t,previous:boardPrevious,yaw:E_,mode:k_,colliders:Hg,bounds:H_,notify:xv}),Tv()}function lv';
-const sectorImport=h=>'\nimport { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass } from "../../sector-visor.js?v='+h.slice(0,12)+'";\n';
+const sectorImport=h=>'\nimport { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass, resolveC29WalkEntry } from "../../sector-visor.js?v='+h.slice(0,12)+'";\n';
 // Start at the existing H02 photo anchor only after the public scene has assembled its colliders.
 const worldReady='window.dispatchEvent(new Event("amalaya:world-ready"));';
 export const C04_WALK_START={id:'H02',name:'Cuadra 06 · bulevar Miguel Hidalgo',lat:29.075781,lon:-110.957122,headingDegrees:170,captureDate:'diciembre de 2023'};
 const c04Query='new URLSearchParams(location.search).get("cuadra")==="C04"';
 const c04Init=`if(${c04Query}){let entry=${JSON.stringify(C04_WALK_START)},previous=$.position.clone();yv("walk",!1,!0);uv(entry);enterBoardPoint({camera:$,character:Ug,point:$u(entry),previous,yaw:E_,mode:k_,colliders:Hg,bounds:H_,notify:xv});if(mg(location.search).cleanView)document.body.classList.add("clean-inspection");Sv(!1);Tv()}`;
-// The C04 link reuses the renderer's embed budget without dropping its top-level touch controls.
+const c29Entry='resolveC29WalkEntry(location.search)';
+const c29Init=`{const entry=${c29Entry};if(entry){const previous=$.position.clone();yv("walk",!1,!0);uv(entry);enterBoardPoint({camera:$,character:Ug,point:$u(entry),previous,yaw:E_,mode:k_,colliders:Hg,bounds:H_,notify:xv});document.body.dataset.walkBuilding=entry.id;if(mg(location.search).cleanView)document.body.classList.add("clean-inspection");Sv(!1);Tv()}}`;
+// These block links keep the embedded renderer budget and the touch controls.
 const touchWalk='Ig||!Fg&&mg(window.location.search).cleanView';
 const touchC04=`Ig||(!Fg||${c04Query})&&mg(window.location.search).cleanView`;
+const touchC29=`Ig||(!Fg||${c04Query}||${c29Entry})&&mg(window.location.search).cleanView`;
 export function removeViewerSectorHook(source){
- const m=source.match(/\nimport \{ ensureViewerSector(?:, enterBoardPoint)?(?:, shouldBuildOsmContextMass)? \} from "\.\.\/\.\.\/sector-visor\.js\?v=[a-f0-9]{12}";\n$/);
+ const m=source.match(/\nimport \{ ensureViewerSector(?:, enterBoardPoint)?(?:, shouldBuildOsmContextMass)?(?:, resolveC29WalkEntry)? \} from "\.\.\/\.\.\/sector-visor\.js\?v=[a-f0-9]{12}";\n$/);
  if(!m)return source;
- source=source.slice(0,-m[0].length).replace(restoredContextGuard,contextGuard).replace(c04Init+worldReady,worldReady).replace(touchC04,touchWalk);
+ source=source.slice(0,-m[0].length).replace(restoredContextGuard,contextGuard).replace(c04Init+c29Init+worldReady,worldReady).replace(c04Init+worldReady,worldReady)
+  .replace(touchC29,touchWalk).replace(touchC04,touchWalk);
  if(source.includes('enterBoardPoint({')){if(source.split(boardStartNew).length!==2||source.split(boardEndNew).length!==2)throw Error('Viewer board: unknown hook');source=source.replace(boardStartNew,boardStart).replace(boardEndNew,boardEnd)}
  if(source.split(sectorCall+sectorAnchor).length!==2)throw Error('Viewer sector: unknown hook');
  return source.replace(sectorCall+sectorAnchor,sectorAnchor);
@@ -31,7 +35,7 @@ export function removeViewerSectorHook(source){
 export function refineViewerSector(input,moduleHash){
  const base=removeViewerSectorHook(input);
  if(!/^(?:[a-f0-9]{12}|[a-f0-9]{64})$/.test(moduleHash)||[contextGuard,sectorAnchor,boardStart,boardEnd,worldReady,touchWalk].some(anchor=>base.split(anchor).length!==2))throw Error('Viewer sector: invalid baseline');
- return base.replace(contextGuard,restoredContextGuard).replace(sectorAnchor,sectorCall+sectorAnchor).replace(boardStart,boardStartNew).replace(boardEnd,boardEndNew).replace(worldReady,c04Init+worldReady).replace(touchWalk,touchC04)+sectorImport(moduleHash);
+ return base.replace(contextGuard,restoredContextGuard).replace(sectorAnchor,sectorCall+sectorAnchor).replace(boardStart,boardStartNew).replace(boardEnd,boardEndNew).replace(worldReady,c04Init+c29Init+worldReady).replace(touchWalk,touchC29)+sectorImport(moduleHash);
 }
 const changes=[
  ['Ig&&(Ug=new Eg(Ng,$,Hg)', 'installWalkingNavigation(Eg,{colliders:Hg,bounds:H_,notify:xv});Ig&&(Ug=new Eg(Ng,$,Hg)'],
