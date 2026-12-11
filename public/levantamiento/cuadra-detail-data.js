@@ -100,6 +100,8 @@ import {C05_18} from './c05-18-data.js?v=37ba07b5d19d';
 import {C05_19} from './c05-19-data.js?v=f2f0ba75b483';
 import {C05_20} from './c05-20-data.js?v=6f6ccd30a550';
 import {C28_51} from './c28-51-data.js?v=5b608cc8adc0';
+import {C29_52} from './c29-52-data.js?v=1211f2467b61';
+import {C29_53} from './c29-53-data.js?v=51d6873963fd';
 
 import {C22_43} from './c22-43-data.js?v=e5c288f827ae';
 import {C22_44} from './c22-44-data.js?v=33b22901ee40';
@@ -172,6 +174,8 @@ CUADRA_DETAILS.push(C04_23,C04_24,C04_25);
 CUADRA_DETAILS.push(C07_06);
 // C28 · cuadra 13 (10-nov-2026): foto de calle R-001 + aérea; 51 en tres cuerpos con terraza en la azotea.
 CUADRA_DETAILS.push(C28_51);
+// C29 · cuadra 14: frente norte de 52 en R-001, cubierta de 53 en la aérea.
+CUADRA_DETAILS.push(C29_52,C29_53);
 // C24 · cuadra 18 (10-nov-2026): fotos del recorrido sobre Serdán; 59–63 sobre su planta de inventario.
 // 64/A3-08 (constructor propio en paramento-refinement.js) y 65/CH-GA-OXXO (huella OSM con firma de colisión
 // congelada, en bloque1-serdan-20261026.js) quedan sin cambio. Sustituye a serdan-aproximado-data.js (registro).

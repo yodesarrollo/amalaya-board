@@ -11,8 +11,11 @@ let yaw=-.314,tilt=0,span=620,target=[-24,0,20],triangles=[],buildings=[],width=
 let identification=null,visibleLabelHits=[],entryBlock=null;
 const labelTap=createLabelTap();
 const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>({link,href:link.getAttribute('href'),label:link.textContent}));
-function setDetailedWalk(block){
- const walk=block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
+function setDetailedWalk(block,building){
+ const c29Building=building==='C3-11'?'C3-11':'C3-10';
+ const c29=block==='C29'||(!block&&['C3-10','C3-11'].includes(building));
+ const walk=c29?`levantamiento/visor/?cuadra=C29&edificio=${c29Building}&view=street&movement=walk&clean=1&embed=1`:
+  block==='C20'?'levantamiento/visor/?route=R-001&waypoint=5&movement=walk&clean=1&embed=1&character=sonora':
   block==='C21'?'levantamiento/visor/?cuadra=C21&route=R-002&waypoint=5&view=street&movement=walk&clean=1&heading=180':
   block==='C22'?'levantamiento/visor/?route=R-001&waypoint=12&heading=180&movement=walk&clean=1':
   block==='C30'?'levantamiento/visor/?route=R-003&waypoint=3&movement=walk&clean=1&embed=1&character=sonora':
@@ -121,7 +124,7 @@ function identificationPanel(){
 }
 
 const params=new URLSearchParams(location.search),requested=params.get('edificio')||'',requestedBlock=params.get('cuadra')||'';
-setDetailedWalk(requestedBlock);
+setDetailedWalk(requestedBlock,requested);
 if(params.get('host')==='1'){
  const panel=$('building-panel');const reportPanel=()=>parent.postMessage({type:'amalaya:panel',open:panel.open},location.origin);
  panel.addEventListener('toggle',reportPanel);reportPanel();
@@ -139,7 +142,7 @@ function updateSelection(id,labelId){
  if(labelId)state.amalayaLabel=labelId;
  else delete state.amalayaLabel;
  history.replaceState(state,'',url.pathname+url.search);
- setDetailedWalk(url.searchParams.get('cuadra'));
+ setDetailedWalk(url.searchParams.get('cuadra'),id);
 }
 function report(){canvas.dataset.yaw=yaw.toFixed(4);canvas.dataset.tilt=tilt.toFixed(4);canvas.dataset.span=span.toFixed(2);canvas.dataset.center=target.join(',');canvas.dataset.faces=String(triangles.length)}
 function schedule(){report();if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}

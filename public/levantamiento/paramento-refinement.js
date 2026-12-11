@@ -3,7 +3,7 @@ import {addC21BarraCrown} from './c21-42-crown.js?v=17eebe1805b5';
 import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=ebda05b2b885';
 import {PARAMENTO_SIDEWALKS} from './paramento-sidewalks.js?v=e340a4ae2ece';
 import {footprintColliderCells} from './isc58-refinement.js?v=76eca0365d35';
-import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=5d164ea11933';
+import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=d59159cec9fc';
 import {applyObregonApprox} from './obregon-aproximado-data.js?v=007ebc27ff03';
 import {addC113SouthRail} from './c1-13-barandal.js';
 import {fachada as fachadaFabrica} from './fabrica-fachadas.js?v=3b7f2a768403';
@@ -440,7 +440,7 @@ export function applyParamento(world,colliders,R){
   result.removedOwners.push(owner.name);owner.parent.remove(owner);
  }
  for(const {prefix,id} of removals)removeOwner(prefix,id);
- function addFront(p){
+ function addFront(p,registeredCells){
   const g=new Group();g.name=p.owner;g.userData={buildingId:p.id,frontageId:p.part,photoEvidence:p.evidence,heightMeters:p.height,fittedPlan:{points:p.points,holes:p.holes||[]},heightStatus:'visual estimate, unmeasured'};world.add(g);
   let colliderCount=0;
   for(const section of p.sections||[p.bodyHeight?{...p,height:p.bodyHeight}:p]){
@@ -520,7 +520,7 @@ export function applyParamento(world,colliders,R){
     for(let i=1;i<24;i++){const a=mix(pts[0],pts[3],i/24),b=mix(pts[1],pts[2],i/24);
      rod(g,[a[0],section.height+.06,a[1]],[b[0],section.height+.06,b[1]],.022,'#c0c6c1','Paramento · cubierta nervadura de lámina');}
    }
-   const cells=section.openCanopy?[]:sectionCells(section);colliderCount+=cells.length;
+   const cells=registeredCells??(section.openCanopy?[]:sectionCells(section));colliderCount+=cells.length;
    for(const c of cells){const b=new R.Box3(new R.Vector3(c.minX,c.minY??.05,c.minZ),new R.Vector3(c.maxX,section.height+.05,c.maxZ));b.buildingId=p.id;b.frontageId=p.part;colliders.push(b);}
   }
   if(p.yardSurface){const floor=extrude(shape(p.yardSurface.points.map(([x,z])=>[x,-z])),.035);floor.rotateX(-Math.PI/2);mesh(floor,p.yardSurface.color,g,'Paramento · base patio').position.y=.05;}
@@ -678,8 +678,20 @@ export function applyParamento(world,colliders,R){
    else{
     const preserve = p.id === 'EB-SE' && packet.evidence === 'M8-33/C23/R2';
     const baseColliders = preserve ? colliders.slice() : null;
+    // An unchanged courtyard footprint may retain the registered owner’s collision cells.
+    // Visual openings are allowed; walk-in recesses require sectionCells to cut a passage.
+    let registeredCells;
+    if(p.keepPlanColliders){
+     if(p.points||p.holes||p.sections||p.roundCorners||p.openCanopy||p.foldedCanopy||p.gableRise||!plan.holes?.length||
+        facades.some(f=>f.bays.some(v=>v.storefront?.walkIn||v.walkInRecess)))
+      throw Error('Cuadra: las colisiones registradas requieren una planta con patio sin retrazar '+p.id);
+     registeredCells=colliders.filter(box=>box.buildingId===p.id).map(({min,max})=>({
+      minX:min.x,maxX:max.x,minZ:min.z,maxZ:max.z,minY:min.y
+     }));
+     if(!registeredCells.length)throw Error('Cuadra: sin colisiones registradas para '+p.id);
+    }
     removeOwner(prefix,p.id,packet.preserveUnownedColliders);
-    addFront({...p,...(sections?{sections}:{}),part:'cuadra-'+p.id,owner:ownerName,points,holes:plan.holes||[],facades,evidence:p.sources});
+    addFront({...p,...(sections?{sections}:{}),part:'cuadra-'+p.id,owner:ownerName,points,holes:plan.holes||[],facades,evidence:p.sources},registeredCells);
     if (baseColliders) {
      colliders.splice(0, colliders.length, ...baseColliders);
      result.frontages.at(-1).colliders = colliders.filter(c => c.buildingId === p.id).length;

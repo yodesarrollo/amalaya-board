@@ -16,7 +16,15 @@ function fail(reason='load'){
  for(const el of [retry,light])el.style.cssText='border:1px solid #bd9b57;border-radius:9px;padding:12px 18px;color:#171c1d;background:#d1b36d;text-decoration:none;font:inherit;cursor:pointer';
  actions.append(retry,light);panel.append(title,text,actions);
 }
-window.addEventListener('amalaya:world-ready',()=>{if(state==='failed')return;requestAnimationFrame(()=>{if(state==='failed')return;state='ready';clearTimeout(timer);panel.style.display='none';report('amalaya:scene-ready');});});
+function showReturn(){
+ const building=document.body.dataset?.walkBuilding;
+ if(!building)return;
+ const link=document.getElementById('walk-return');
+ const query=new URLSearchParams({cuadra:'C29',edificio:building,vista:'volumen'});
+ link.href='../../modelo-completo.html?'+query;
+ link.hidden=false;
+}
+window.addEventListener('amalaya:world-ready',()=>{if(state==='failed')return;requestAnimationFrame(()=>{if(state==='failed')return;state='ready';clearTimeout(timer);panel.style.display='none';showReturn();report('amalaya:scene-ready');});});
 window.addEventListener('amalaya:world-error',()=>fail());
 document.querySelector('#game').addEventListener('webglcontextlost',()=>fail('context'));
 timer=setTimeout(()=>fail('timeout'),45000);

@@ -1,4 +1,15 @@
 import {createCollisionIndex,safeSpawn} from './walk-navigation.js';
+
+// Virtual inspection points from the C29 model, in WGS84 and degrees clockwise from north.
+const c29Entries=new Map([
+ ['C3-10',{id:'C3-10',name:'52 · frente norte',lat:29.076016654,lon:-110.952876206,headingDegrees:167.1052,captureDate:'sin captura desde este punto'}],
+ ['C3-11',{id:'C3-11',name:'53 · frente oeste estimado',lat:29.075602081,lon:-110.952921329,headingDegrees:72.3667,captureDate:'sin captura desde este punto'}],
+]);
+export function resolveC29WalkEntry(search){
+ const params=new URLSearchParams(search);
+ return params.get('cuadra')==='C29'?c29Entries.get(params.get('edificio'))||null:null;
+}
+
 // These ways already have dedicated geometry. Keep the OSM source available for
 // its other uses, but do not extrude a second building over the restored one.
 const restoredBuildingWays = new Set([
