@@ -6,8 +6,10 @@ import {readFile} from 'node:fs/promises';
 import {Vector3,Color} from 'three';
 import {crearMundoLigero} from './mundo-ligero.mjs';
 import {lodTriangles,LOD_OFFSET} from './lod-ligero.mjs';
+import {comprobarPortalC28} from './pruebas-portal-b3-05.mjs';
 const root='public/levantamiento/';
 const bytes=await readFile(root+'modelo-ligero.bin'),meta=JSON.parse(await readFile(root+'modelo-ligero.json'));
+comprobarPortalC28(bytes,meta);
 const key=(v,color)=>[v.slice(0,3).join(','),v.slice(3,6).join(','),v.slice(6,9).join(',')].sort().join(';')+';'+color;
 const actual=new Set(),actualTriangles=[];
 for(let i=0;i<bytes.length;i+=20){
