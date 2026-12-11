@@ -200,7 +200,7 @@ Corte verificado contra `main` (`worldSha256`: `8b55914225fb4f32b49034c8ebf5e8b6
 
 ## Exclusiones y límites de alcance
 
-- **`B1-03` (Cuadra 03 / C01):** solar abierto tras demolición; se conserva la lámina de suelo y la evidencia histórica (`evidence/B1-03/20261006-01-cierre.json`) sin volumen edificado.
+- **`B1-03` (Cuadra 04 / C02):** solar abierto tras demolición; se conserva la lámina de suelo y la evidencia histórica (`evidence/B1-03/20261006-01-cierre.json`) sin volumen edificado.
 - **`EB-NE` (Cuadra 12 / C23):** esquina documentada como recinto abierto con mampostería y rejas visibles (`openLots`), sin cubierta sólida genérica inventada y con fecha de captura pendiente.
 - **`PL-GA` (Plaza Hidalgo):** espacio público independiente; no incrementa el conteo de 139 inmuebles.
 - **Desglose visual de `EB-SW` (`C21`):** `EB-SW-CLUB` y `EB-SW-COLEGIO` comparten el registro padre `42/EB-SW` en `identificadores-provisionales.json` (`141` entradas nominales vs `139` edificios).

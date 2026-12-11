@@ -72,8 +72,8 @@ for (const b of cuadras.blocks) {
   assert(b.membershipComplete, `membershipComplete falso en ${b.id}`);
   const docName = `${b.id}-MODELADO.md`;
   assert(docFiles.includes(docName), `Falta documento docs/${docName}`);
-  const info = await stat(`docs/${docName}`);
-  assert(info.size > 100, `Documento vacío o incompleto: docs/${docName}`);
+  const docText = await readFile(`docs/${docName}`, 'utf8');
+  assert(docText.length > 100 && docText.includes(b.id), `Documento incompleto o sin referencia ${b.id}: docs/${docName}`);
 }
 
 const matrizPath = 'docs/MATRIZ-COBERTURA-M8.md';
@@ -139,7 +139,7 @@ ${unitRows.join('\n')}
 
 ## Exclusiones y límites de alcance
 
-- **\`B1-03\` (Cuadra 03 / C01):** solar abierto tras demolición; se conserva la lámina de suelo y la evidencia histórica (\`evidence/B1-03/20261006-01-cierre.json\`) sin volumen edificado.
+- **\`B1-03\` (Cuadra 04 / C02):** solar abierto tras demolición; se conserva la lámina de suelo y la evidencia histórica (\`evidence/B1-03/20261006-01-cierre.json\`) sin volumen edificado.
 - **\`EB-NE\` (Cuadra 12 / C23):** esquina documentada como recinto abierto con mampostería y rejas visibles (\`openLots\`), sin cubierta sólida genérica inventada y con fecha de captura pendiente.
 - **\`PL-GA\` (Plaza Hidalgo):** espacio público independiente; no incrementa el conteo de 139 inmuebles.
 - **Desglose visual de \`EB-SW\` (\`C21\`):** \`EB-SW-CLUB\` y \`EB-SW-COLEGIO\` comparten el registro padre \`42/EB-SW\` en \`identificadores-provisionales.json\` (\`141\` entradas nominales vs \`139\` edificios).
@@ -147,13 +147,15 @@ ${unitRows.join('\n')}
 `;
 }
 
+const expectedMatriz = renderMatriz();
 if (process.argv.includes('--generar-matriz')) {
   await mkdir('docs', {recursive: true});
-  await writeFile(matrizPath, renderMatriz(), 'utf8');
+  await writeFile(matrizPath, expectedMatriz, 'utf8');
 }
 
 const matriz = await readFile(matrizPath, 'utf8');
 assert(matriz.length > 500, 'MATRIZ-COBERTURA-M8.md vacía');
+assert.equal(matriz, expectedMatriz, 'docs/MATRIZ-COBERTURA-M8.md debe coincidir exactamente con --generar-matriz');
 for (const b of cuadras.blocks) {
   assert(matriz.includes(`| ${b.id} |`) && matriz.includes(`${b.id}-MODELADO.md`), `Falta ${b.id} en MATRIZ-COBERTURA-M8.md`);
 }
