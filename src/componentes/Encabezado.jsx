@@ -1,22 +1,27 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { RefreshCw, LogOut, Settings, X } from 'lucide-react'
+import { RefreshCw, LogOut, Settings, X, FileEdit } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { fechaHora } from '../formato.js'
 import { NOMBRE_ROL } from '../roles.js'
+import { puedeRedactarPortal } from '../editor-portal.js'
 import Usuarios from './Usuarios.jsx'
+import EditorPortal from './EditorPortal.jsx'
 import MarcaAmalaya from './MarcaAmalaya.jsx'
 import { usarDialogo } from '../usarDialogo.js'
 
 // Encabezado sobrio: sello, nombre, estado de sincronización,
 // Actualizar y salir. La pastilla DEMOSTRACIÓN o "copia local"
 // aparece junto al logo — discreta, nunca un banner.
-export default function Encabezado({ onInicio, children }) {
+export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva, children }) {
   const { sesion, modo, sincronizando, ultimaSync, errorSync, copiaTs, actualizar, salir, guardados, reintentarTodo } = usarDatos()
   // El engrane ⚙️ (solo admin) abre los accesos como ventana lateral.
   const [accesos, setAccesos] = useState(false)
+  const [editorAbierto, setEditorAbierto] = useState(false)
   const esAdmin = modo !== 'demo' && sesion?.rol === 'admin'
+  const puedeEditor = modo !== 'demo' && puedeRedactarPortal(sesion?.rol)
   const refAccesos = usarDialogo(accesos, () => setAccesos(false))
+  const refEditor = usarDialogo(editorAbierto, () => setEditorAbierto(false))
 
   return (
     <header className="portal-account-header no-imprimir sticky top-0 z-40 bg-noche/95 backdrop-blur border-b border-linea">
@@ -62,6 +67,19 @@ export default function Encabezado({ onInicio, children }) {
           <div className="text-xs text-terciario">{NOMBRE_ROL[sesion?.rol] || sesion?.rol}</div>
         </div>
 
+        {puedeEditor && (
+          <button
+            type="button"
+            onClick={() => setEditorAbierto(true)}
+            className="flex items-center gap-1.5 text-sm text-arena hover:text-marfil transition-colors duration-micro ease-casa px-2.5 py-2 rounded-lg border border-[var(--portal-line)]"
+            title="Editar textos públicos del portal"
+            aria-label="Editor del portal"
+          >
+            <FileEdit size={15} />
+            <span className="hidden sm:inline">Editor del portal</span>
+          </button>
+        )}
+
         {esAdmin && (
           <button
             onClick={() => setAccesos(true)}
@@ -105,6 +123,32 @@ export default function Encabezado({ onInicio, children }) {
               </button>
             </div>
             <Usuarios />
+          </aside>
+        </div>,
+        document.body,
+      )}
+      {puedeEditor && editorAbierto && createPortal(
+        <div className="fixed inset-0 z-50 bg-noche/70 flex justify-end portal-editor-backdrop" onClick={() => setEditorAbierto(false)}>
+          <aside
+            ref={refEditor}
+            role="dialog"
+            aria-modal="true"
+            className="h-full w-full max-w-3xl bg-noche border-l border-linea overflow-y-auto portal-editor-drawer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label="Editor del portal"
+          >
+            <div className="sticky top-0 z-10 bg-noche/95 backdrop-blur border-b border-linea px-4 py-3 flex items-center portal-editor-drawer-head">
+              <span className="flex items-center gap-2 text-marfil"><FileEdit size={16} /> Editor del portal</span>
+              <div className="flex-1" />
+              <button type="button" className="text-arena hover:text-marfil p-2 rounded-lg flex items-center gap-1.5 text-sm" onClick={() => setEditorAbierto(false)}>
+                <X size={16} /> Cerrar
+              </button>
+            </div>
+            <EditorPortal
+              onCerrar={() => setEditorAbierto(false)}
+              onVistaPrevia={onVistaPrevia}
+              vistaPreviaActiva={vistaPreviaActiva}
+            />
           </aside>
         </div>,
         document.body,

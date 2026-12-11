@@ -142,6 +142,29 @@ const TABS = {
     headers: ['fecha', 'usuario', 'tab', 'llave', 'campo', 'antes', 'despues'],
     prefix: '',
   },
+  // Portal_Revisiones: borradores, revisiones, aprobaciones, publicaciones y
+  // restauraciones de la careta pública (portal-contenido-v1). Fuera de
+  // PESTANAS_POR_ROL y ESCRITURA_POR_ROL; solo se opera vía acciones portal*.
+  Portal_Revisiones: {
+    keyField: 'id',
+    headers: [
+      'id',
+      'version_seq',
+      'estado',
+      'contenido_json',
+      'contenido_sha256',
+      'autor_id',
+      'autor_nombre',
+      'creado_en',
+      'revisor_id',
+      'revisor_nombre',
+      'revisado_en',
+      'motivo_revision',
+      'publicado_en',
+      'restaurada_de_id',
+    ],
+    prefix: 'PR-',
+  },
 };
 
 // Qué pestañas recibe cada rol. El filtrado es AQUÍ, no en la pantalla.
@@ -162,8 +185,10 @@ const PESTANAS_POR_ROL = {
 
 // Qué pestañas puede ESCRIBIR cada rol.
 const ESCRITURA_POR_ROL = {
-  // Historial y Versiones solo los escribe el servidor.
-  admin: Object.keys(TABS).filter(function (t) { return t !== 'Historial' && t !== 'Versiones' && t !== 'Chinches'; }),
+  // Historial, Versiones, Chinches y Portal_Revisiones solo los escribe el servidor.
+  admin: Object.keys(TABS).filter(function (t) {
+    return t !== 'Historial' && t !== 'Versiones' && t !== 'Chinches' && t !== 'Portal_Revisiones';
+  }),
   editor: ['Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas', 'Tareas', 'Metas', 'Objetivos', 'Conocimientos', 'Archivos'],
   master: ['Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas', 'Tareas', 'Metas', 'Objetivos', 'Conocimientos', 'Archivos'],
   visor: [],
@@ -310,7 +335,12 @@ function instalarRespaldoDiario() {
 // Columnas que se guardan como TEXTO plano para que Sheets no las convierta
 // (fechas que pierden formato, números que pierden ceros, fórmulas '=').
 function blindarColumnas(hoja, headers) {
-  const texto = ['fecha', 'codigo_acceso', 'monto_anual', 'puntos', 'elementos', 'valor', 'pos_x', 'pos_y', 'ancho', 'alto', 'm2'];
+  const texto = [
+    'fecha', 'codigo_acceso', 'monto_anual', 'puntos', 'elementos', 'valor',
+    'pos_x', 'pos_y', 'ancho', 'alto', 'm2',
+    'version_seq', 'contenido_json', 'contenido_sha256', 'autor_nombre',
+    'creado_en', 'revisor_nombre', 'revisado_en', 'motivo_revision', 'publicado_en',
+  ];
   const maxFilas = Math.max(hoja.getMaxRows() - 1, 1);
   headers.forEach(function (col, i) {
     if (texto.indexOf(col) !== -1) {
@@ -383,6 +413,9 @@ function doPost(e) {
       });
       return jsonOut({ ok: true, rutas: rutas, paradas: paradas });
     }
+    if (action === 'portalContenidoPublico') {
+      return accPortalContenidoPublico();
+    }
 
     // Todo lo demás exige código válido y activo. Fail-closed.
     const usuario = autenticar(body.codigo);
@@ -423,6 +456,20 @@ function doPost(e) {
         return accCongelarReporte(usuario, body);
       case 'verVersion':
         return accVerVersion(usuario, body);
+      case 'portalListarRevisiones':
+        return accPortalListarRevisiones(usuario, body);
+      case 'portalGuardarBorrador':
+        return accPortalGuardarBorrador(usuario, body);
+      case 'portalEnviarRevision':
+        return accPortalEnviarRevision(usuario, body);
+      case 'portalAprobar':
+        return accPortalAprobar(usuario, body);
+      case 'portalRechazar':
+        return accPortalRechazar(usuario, body);
+      case 'portalPublicar':
+        return accPortalPublicar(usuario, body);
+      case 'portalRestaurar':
+        return accPortalRestaurar(usuario, body);
       default:
         return jsonOut({ ok: false, error: 'Acción no reconocida.' });
     }
@@ -1411,6 +1458,842 @@ function hacerRespaldo() {
   );
   carpeta.createFile(nombre, JSON.stringify(todo, null, 1), 'application/json');
   return nombre;
+}
+
+// ---------------------------------------------------------------------------
+//  Editor editorial del portal público (Frente M10 · portal-contenido-v1)
+//  - Esquema cerrado de 36 campos (texto plano + URLs/imágenes en lista blanca).
+//  - Flujo editorial con regla de dos personas (revisor_id !== autor_id).
+//  - Inmutabilidad histórica: filas publicada/restaurada nunca se editan/borran.
+// ---------------------------------------------------------------------------
+const PORTAL_CONTENIDO_ESQUEMA_V1 = {
+  schemaVersion: 1,
+  contrato: 'portal-contenido-v1',
+  maxPayloadBytes: 16384,
+  patronUrlPermitida: /^(\/amalaya-board\/|\.\/|https:\/\/yodesarrollo\.github\.io\/amalaya-board\/)[^\s<>"'\\]*$/,
+  patronImagenPermitida: /^(\/amalaya-board\/|\.\/|https:\/\/yodesarrollo\.github\.io\/amalaya-board\/)[a-zA-Z0-9_./-]+\.(webp|jpg|jpeg|png)$/,
+  caracteresControlRe: /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/,
+  campos: {
+    cabecera_subtitulo_titulo: { tipo: 'texto_plano', maxLength: 60, obligatorio: true },
+    cabecera_subtitulo_ubicacion: { tipo: 'texto_plano', maxLength: 60, obligatorio: true },
+    cabecera_boton_recorrido: { tipo: 'texto_plano', maxLength: 32, obligatorio: true },
+    cabecera_boton_acceso: { tipo: 'texto_plano', maxLength: 32, obligatorio: true },
+    acceso_eyebrow: { tipo: 'texto_plano', maxLength: 40, obligatorio: true },
+    acceso_titulo: { tipo: 'texto_plano', maxLength: 60, obligatorio: true },
+    acceso_intro: { tipo: 'texto_plano', maxLength: 180, obligatorio: true },
+    acceso_aviso_privacidad: { tipo: 'texto_plano', maxLength: 200, obligatorio: true },
+    aviso_demo: { tipo: 'texto_plano', maxLength: 240, obligatorio: true },
+    sistema_cabecera_eyebrow: { tipo: 'texto_plano', maxLength: 60, obligatorio: true },
+    sistema_cabecera_titulo: { tipo: 'texto_plano', maxLength: 80, obligatorio: true },
+    sistema_cabecera_descripcion: { tipo: 'texto_plano', maxLength: 220, obligatorio: true },
+    sistema_fecha_revision: { tipo: 'texto_plano', maxLength: 40, obligatorio: true },
+    sistema_nota_alcance: { tipo: 'texto_plano', maxLength: 420, obligatorio: true },
+    recorrido_kicker: { tipo: 'texto_plano', maxLength: 80, obligatorio: true },
+    recorrido_titulo: { tipo: 'texto_plano', maxLength: 80, obligatorio: true },
+    recorrido_subtitulo: { tipo: 'texto_plano', maxLength: 200, obligatorio: true },
+    recorrido_nota_alcance: { tipo: 'texto_plano', maxLength: 280, obligatorio: true },
+    inicio_bienvenida_eyebrow: { tipo: 'texto_plano', maxLength: 60, obligatorio: false },
+    inicio_ubicacion_publica: { tipo: 'texto_plano', maxLength: 60, obligatorio: false },
+    inicio_hero_kicker: { tipo: 'texto_plano', maxLength: 60, obligatorio: false },
+    inicio_hero_titulo: { tipo: 'texto_plano', maxLength: 80, obligatorio: false },
+    inicio_hero_descripcion: { tipo: 'texto_plano', maxLength: 240, obligatorio: false },
+    inicio_hero_cta_primario: { tipo: 'texto_plano', maxLength: 40, obligatorio: false },
+    inicio_hero_cta_secundario: { tipo: 'texto_plano', maxLength: 40, obligatorio: false },
+    inicio_hero_tarjeta_etiqueta: { tipo: 'texto_plano', maxLength: 40, obligatorio: false },
+    inicio_hero_tarjeta_imagen_url: { tipo: 'imagen_url_permitida', maxLength: 160, obligatorio: false },
+    inicio_hero_tarjeta_imagen_alt: { tipo: 'texto_plano', maxLength: 120, obligatorio: false },
+    inicio_hero_tarjeta_titulo: { tipo: 'texto_plano', maxLength: 80, obligatorio: false },
+    inicio_hero_tarjeta_descargo: { tipo: 'texto_plano', maxLength: 120, obligatorio: false },
+    inicio_acceso_nota: { tipo: 'texto_plano', maxLength: 240, obligatorio: false },
+    inicio_pie_texto: { tipo: 'texto_plano', maxLength: 100, obligatorio: false },
+    tarjetas_destacadas: {
+      tipo: 'lista_tarjetas_destacadas',
+      maxItems: 4,
+      maxLength: 1600,
+      obligatorio: true,
+      subcampos: {
+        id: { tipo: 'texto_plano', maxLength: 24, obligatorio: true },
+        eyebrow: { tipo: 'texto_plano', maxLength: 60, obligatorio: true },
+        titulo: { tipo: 'texto_plano', maxLength: 60, obligatorio: true },
+        descripcion: { tipo: 'texto_plano', maxLength: 180, obligatorio: true },
+        url: { tipo: 'url_permitida', maxLength: 160, obligatorio: true },
+      },
+    },
+    enlaces_destacados: {
+      tipo: 'lista_enlaces_destacados',
+      maxItems: 6,
+      maxLength: 1200,
+      obligatorio: true,
+      subcampos: {
+        id: { tipo: 'texto_plano', maxLength: 32, obligatorio: true },
+        etiqueta: { tipo: 'texto_plano', maxLength: 60, obligatorio: true },
+        url: { tipo: 'url_permitida', maxLength: 160, obligatorio: true },
+      },
+    },
+    ayuda_editorial_mapa: {
+      tipo: 'lista_textos_planos',
+      maxItems: 8,
+      maxLength: 1400,
+      itemMaxLength: 180,
+      obligatorio: false,
+    },
+    ayuda_editorial_portal: { tipo: 'texto_plano', maxLength: 200, obligatorio: false },
+  },
+};
+
+function sha256HexPortal(texto) {
+  const s = String(texto === undefined || texto === null ? '' : texto);
+  const bytes = (Utilities.Charset && Utilities.Charset.UTF_8)
+    ? Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
+    : Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s);
+  let hex = '';
+  for (let i = 0; i < bytes.length; i++) {
+    hex += ('0' + (bytes[i] & 0xff).toString(16)).slice(-2);
+  }
+  return hex;
+}
+
+function utf8BytesLengthPortal(texto) {
+  return Utilities.newBlob(String(texto)).getBytes().length;
+}
+
+function limpiarApostrofePortal(v) {
+  const s = String(v === undefined || v === null ? '' : v);
+  return s.charAt(0) === "'" ? s.slice(1) : s;
+}
+
+function esObjetoPlanoPortal(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+  const proto = Object.getPrototypeOf(v);
+  if (proto !== null) {
+    if (Object.getPrototypeOf(proto) !== null) return false;
+    if (!Object.prototype.hasOwnProperty.call(proto, 'hasOwnProperty')) return false;
+  }
+  if (Object.getOwnPropertySymbols && Object.getOwnPropertySymbols(v).length > 0) return false;
+  const propias = Object.getOwnPropertyNames(v);
+  for (let i = 0; i < propias.length; i++) {
+    const k = propias[i];
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') return false;
+  }
+  return true;
+}
+
+function validarTextoPortal(raw, maxLength, obligatorio, nombreCampo) {
+  if (raw === undefined) {
+    if (obligatorio) return { ok: false, error: 'Falta el campo obligatorio: ' + nombreCampo + '.' };
+    return { ok: true, omitido: true };
+  }
+  if (typeof raw !== 'string') {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' debe ser texto.' };
+  }
+  if (raw.length > PORTAL_CONTENIDO_ESQUEMA_V1.maxPayloadBytes) {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' excede el tamaño máximo.' };
+  }
+  if (PORTAL_CONTENIDO_ESQUEMA_V1.caracteresControlRe.test(raw)) {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' contiene caracteres de control no permitidos.' };
+  }
+  const s = raw.trim();
+  if (obligatorio && s.length < 1) {
+    return { ok: false, error: 'El campo obligatorio ' + nombreCampo + ' no puede estar vacío.' };
+  }
+  if (s.length > maxLength) {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' excede ' + maxLength + ' caracteres.' };
+  }
+  return { ok: true, valor: s };
+}
+
+function validarUrlPortal(raw, esImagen, maxLength, obligatorio, nombreCampo) {
+  if (raw === undefined) {
+    if (obligatorio) return { ok: false, error: 'Falta la URL obligatoria: ' + nombreCampo + '.' };
+    return { ok: true, omitido: true };
+  }
+  if (typeof raw !== 'string') {
+    return { ok: false, error: 'La URL ' + nombreCampo + ' debe ser texto.' };
+  }
+  if (raw.length > PORTAL_CONTENIDO_ESQUEMA_V1.maxPayloadBytes) {
+    return { ok: false, error: 'La URL ' + nombreCampo + ' excede el tamaño máximo.' };
+  }
+  if (PORTAL_CONTENIDO_ESQUEMA_V1.caracteresControlRe.test(raw)) {
+    return { ok: false, error: 'La URL ' + nombreCampo + ' contiene caracteres de control no permitidos.' };
+  }
+  const s = raw.trim();
+  if (s.length === 0) {
+    if (obligatorio) return { ok: false, error: 'La URL obligatoria ' + nombreCampo + ' no puede estar vacía.' };
+    return { ok: true, valor: '' };
+  }
+  if (s.length > maxLength) {
+    return { ok: false, error: 'La URL ' + nombreCampo + ' excede ' + maxLength + ' caracteres.' };
+  }
+  if (s.indexOf('..') !== -1 || /%2e%2e/i.test(s)) {
+    return { ok: false, error: 'La URL ' + nombreCampo + ' contiene secuencias de salto de ruta prohibidas.' };
+  }
+  const re = esImagen
+    ? PORTAL_CONTENIDO_ESQUEMA_V1.patronImagenPermitida
+    : PORTAL_CONTENIDO_ESQUEMA_V1.patronUrlPermitida;
+  if (!re.test(s)) {
+    return { ok: false, error: 'La URL ' + nombreCampo + ' no pertenece a la lista blanca permitida.' };
+  }
+  return { ok: true, valor: s };
+}
+
+function validarYCanonizarContenidoPortal(entrada) {
+  if (!esObjetoPlanoPortal(entrada)) {
+    return { ok: false, error: 'El contenido del portal debe ser un objeto plano válido.' };
+  }
+  const campos = PORTAL_CONTENIDO_ESQUEMA_V1.campos;
+  const llavesEntrada = Object.getOwnPropertyNames(entrada);
+  for (let i = 0; i < llavesEntrada.length; i++) {
+    const k = llavesEntrada[i];
+    if (!Object.prototype.hasOwnProperty.call(campos, k)) {
+      return { ok: false, error: 'Campo no permitido en portal-contenido-v1: ' + k + '.' };
+    }
+  }
+
+  const canonico = {};
+  const llavesEsquema = Object.keys(campos);
+  for (let i = 0; i < llavesEsquema.length; i++) {
+    const key = llavesEsquema[i];
+    const def = campos[key];
+    const val = Object.prototype.hasOwnProperty.call(entrada, key) ? entrada[key] : undefined;
+
+    if (def.tipo === 'texto_plano') {
+      const res = validarTextoPortal(val, def.maxLength, def.obligatorio, key);
+      if (!res.ok) return res;
+      if (!res.omitido) canonico[key] = res.valor;
+    } else if (def.tipo === 'imagen_url_permitida') {
+      const res = validarUrlPortal(val, true, def.maxLength, def.obligatorio, key);
+      if (!res.ok) return res;
+      if (!res.omitido) canonico[key] = res.valor;
+    } else if (def.tipo === 'lista_tarjetas_destacadas' || def.tipo === 'lista_enlaces_destacados') {
+      if (val === undefined) {
+        if (def.obligatorio) return { ok: false, error: 'Falta el campo obligatorio: ' + key + '.' };
+        continue;
+      }
+      if (!Array.isArray(val)) {
+        return { ok: false, error: 'El campo ' + key + ' debe ser una lista.' };
+      }
+      if (def.obligatorio && val.length < 1) {
+        return { ok: false, error: 'El campo obligatorio ' + key + ' debe tener al menos un elemento.' };
+      }
+      if (val.length > def.maxItems) {
+        return { ok: false, error: 'El campo ' + key + ' supera el máximo de ' + def.maxItems + ' elementos.' };
+      }
+      const subcampos = def.subcampos;
+      const subKeys = Object.keys(subcampos);
+      const lista = [];
+      for (let j = 0; j < val.length; j++) {
+        const item = val[j];
+        if (!esObjetoPlanoPortal(item)) {
+          return { ok: false, error: 'Elemento inválido en ' + key + '[' + j + '].' };
+        }
+        const itemKeys = Object.getOwnPropertyNames(item);
+        for (let m = 0; m < itemKeys.length; m++) {
+          const sk = itemKeys[m];
+          if (!Object.prototype.hasOwnProperty.call(subcampos, sk)) {
+            return { ok: false, error: 'Subcampo no permitido en ' + key + '[' + j + ']: ' + sk + '.' };
+          }
+        }
+        const itemCanon = {};
+        for (let sIdx = 0; sIdx < subKeys.length; sIdx++) {
+          const subKey = subKeys[sIdx];
+          const subDef = subcampos[subKey];
+          const subVal = Object.prototype.hasOwnProperty.call(item, subKey) ? item[subKey] : undefined;
+          const label = key + '[' + j + '].' + subKey;
+          const res = subDef.tipo === 'url_permitida'
+            ? validarUrlPortal(subVal, false, subDef.maxLength, subDef.obligatorio, label)
+            : validarTextoPortal(subVal, subDef.maxLength, subDef.obligatorio, label);
+          if (!res.ok) return res;
+          if (!res.omitido) itemCanon[subKey] = res.valor;
+        }
+        lista.push(itemCanon);
+      }
+      if (JSON.stringify(lista).length > def.maxLength) {
+        return { ok: false, error: 'El campo ' + key + ' excede ' + def.maxLength + ' caracteres serializados.' };
+      }
+      canonico[key] = lista;
+    } else if (def.tipo === 'lista_textos_planos') {
+      if (val === undefined) {
+        if (def.obligatorio) return { ok: false, error: 'Falta el campo obligatorio: ' + key + '.' };
+        continue;
+      }
+      if (!Array.isArray(val)) {
+        return { ok: false, error: 'El campo ' + key + ' debe ser una lista de textos.' };
+      }
+      if (val.length > def.maxItems) {
+        return { ok: false, error: 'El campo ' + key + ' supera el máximo de ' + def.maxItems + ' elementos.' };
+      }
+      const lista = [];
+      for (let j = 0; j < val.length; j++) {
+        const res = validarTextoPortal(val[j], def.itemMaxLength, true, key + '[' + j + ']');
+        if (!res.ok) return res;
+        lista.push(res.valor);
+      }
+      if (JSON.stringify(lista).length > def.maxLength) {
+        return { ok: false, error: 'El campo ' + key + ' excede ' + def.maxLength + ' caracteres serializados.' };
+      }
+      canonico[key] = lista;
+    }
+  }
+
+  const json = JSON.stringify(canonico);
+  const bytes = utf8BytesLengthPortal(json);
+  if (bytes > PORTAL_CONTENIDO_ESQUEMA_V1.maxPayloadBytes) {
+    return { ok: false, error: 'El contenido supera el límite de ' + PORTAL_CONTENIDO_ESQUEMA_V1.maxPayloadBytes + ' bytes UTF-8.' };
+  }
+  return {
+    ok: true,
+    contenido: canonico,
+    json: json,
+    sha256: sha256HexPortal(json),
+    bytes: bytes,
+  };
+}
+
+function obtenerHojaSeguro(nombre, yaConCandado) {
+  const ss = abrirSheet();
+  const hoja = ss.getSheetByName(nombre);
+  if (hoja || yaConCandado) return obtenerHoja(nombre);
+  const creada = conCandadoCrudo(function () {
+    return obtenerHoja(nombre);
+  });
+  return creada || obtenerHoja(nombre);
+}
+
+function leerRevisionesPortal(yaConCandado) {
+  obtenerHojaSeguro('Portal_Revisiones', yaConCandado);
+  return leerHoja('Portal_Revisiones').map(function (r) {
+    return Object.assign({}, r, {
+      contenido_json: limpiarApostrofePortal(r.contenido_json),
+      contenido_sha256: limpiarApostrofePortal(r.contenido_sha256),
+    });
+  });
+}
+
+function leerFilaPortalPorNumero(hoja, conf, numFila) {
+  const vals = hoja.getRange(numFila, 1, 1, conf.headers.length).getValues()[0];
+  const obj = {};
+  conf.headers.forEach(function (col, i) { obj[col] = normalizarValor(vals[i]); });
+  obj.contenido_json = limpiarApostrofePortal(obj.contenido_json);
+  obj.contenido_sha256 = limpiarApostrofePortal(obj.contenido_sha256);
+  return obj;
+}
+
+function serializarFilaPortal(obj) {
+  return TABS.Portal_Revisiones.headers.map(function (col) {
+    const val = obj[col] === undefined || obj[col] === null ? '' : obj[col];
+    if (col === 'version_seq') return String(val);
+    return sanitizarValor(String(val));
+  });
+}
+
+function siguienteVersionSeqPortal(hoja, conf) {
+  const ultima = hoja.getLastRow();
+  let max = 0;
+  if (ultima >= 2) {
+    const col = conf.headers.indexOf('version_seq') + 1;
+    const vals = hoja.getRange(2, col, ultima - 1, 1).getValues();
+    for (let i = 0; i < vals.length; i++) {
+      const n = parseInt(String(vals[i][0] || '').trim(), 10);
+      if (!isNaN(n) && n > max) max = n;
+    }
+  }
+  return max + 1;
+}
+
+function validarIntegridadFilaPortal(fila) {
+  const jsonStr = limpiarApostrofePortal(fila.contenido_json);
+  const hashGuardado = limpiarApostrofePortal(fila.contenido_sha256);
+  if (!jsonStr || !hashGuardado) return { ok: false, error: 'Falta contenido o hash.' };
+  let parsed;
+  try {
+    parsed = JSON.parse(jsonStr);
+  } catch (e) {
+    return { ok: false, error: 'El JSON almacenado no es válido.' };
+  }
+  const validacion = validarYCanonizarContenidoPortal(parsed);
+  if (!validacion.ok) return validacion;
+  if (!comparacionConstante(validacion.sha256, hashGuardado) ||
+      !comparacionConstante(sha256HexPortal(jsonStr), hashGuardado)) {
+    return { ok: false, error: 'La huella SHA-256 no coincide con el contenido almacenado.' };
+  }
+  return validacion;
+}
+
+function formatearRevisionPortal(r) {
+  let contenido = null;
+  let contenidoValido = false;
+  const v = validarIntegridadFilaPortal(r);
+  if (v.ok) {
+    contenido = v.contenido;
+    contenidoValido = true;
+  }
+  return {
+    id: String(r.id || ''),
+    version_seq: Number(r.version_seq) || 0,
+    estado: String(r.estado || ''),
+    contenido_sha256: String(r.contenido_sha256 || ''),
+    autor_id: String(r.autor_id || ''),
+    autor_nombre: String(r.autor_nombre || ''),
+    creado_en: String(r.creado_en || ''),
+    revisor_id: String(r.revisor_id || ''),
+    revisor_nombre: String(r.revisor_nombre || ''),
+    revisado_en: String(r.revisado_en || ''),
+    motivo_revision: String(r.motivo_revision || ''),
+    publicado_en: String(r.publicado_en || ''),
+    restaurada_de_id: String(r.restaurada_de_id || ''),
+    contenido_valido: contenidoValido,
+    contenido: contenido,
+  };
+}
+
+function accPortalContenidoPublico() {
+  if (!dentroDeLimite('portal_publico', 120, 300)) {
+    return jsonOut({ ok: false, error: 'Muchas consultas; espera un momento.' });
+  }
+  const filas = leerRevisionesPortal(false);
+  let mejor = null;
+  let mejorSeq = 0;
+  for (let i = 0; i < filas.length; i++) {
+    const f = filas[i];
+    const estado = String(f.estado || '');
+    if (estado !== 'publicada' && estado !== 'restaurada') continue;
+    const seq = Number(f.version_seq);
+    if (!isFinite(seq) || seq <= 0 || Math.floor(seq) !== seq) continue;
+    if (seq >= mejorSeq) {
+      mejorSeq = seq;
+      mejor = f;
+    }
+  }
+  if (!mejor) {
+    return jsonOut({ ok: true, schemaVersion: 1, publicado: false, contenido: null });
+  }
+  const integridad = validarIntegridadFilaPortal(mejor);
+  if (!integridad.ok) {
+    return jsonOut({ ok: true, schemaVersion: 1, publicado: false, contenido: null });
+  }
+  return jsonOut({
+    ok: true,
+    schemaVersion: 1,
+    publicado: true,
+    revision_id: String(mejor.id),
+    version_seq: mejorSeq,
+    publicado_en: String(mejor.publicado_en || ''),
+    contenido_sha256: integridad.sha256,
+    contenido: integridad.contenido,
+  });
+}
+
+function accPortalListarRevisiones(usuario, body) {
+  if (['admin', 'master', 'editor'].indexOf(usuario.rol) === -1) {
+    return jsonOut({ ok: false, error: 'Tu rol no puede consultar revisiones del portal.' });
+  }
+  const filas = leerRevisionesPortal(false);
+  const idObjetivo = body && body.id !== undefined && body.id !== null ? String(body.id).trim() : '';
+  if (idObjetivo) {
+    for (let i = 0; i < filas.length; i++) {
+      if (String(filas[i].id) === idObjetivo) {
+        return jsonOut({ ok: true, schemaVersion: 1, revision: formatearRevisionPortal(filas[i]) });
+      }
+    }
+    return jsonOut({ ok: false, error: 'No se encontró la revisión «' + idObjetivo + '».' });
+  }
+  const lista = filas.map(formatearRevisionPortal).sort(function (a, b) {
+    return b.version_seq - a.version_seq;
+  });
+  return jsonOut({ ok: true, schemaVersion: 1, revisiones: lista });
+}
+
+function accPortalGuardarBorrador(usuario, body) {
+  if (['admin', 'master', 'editor'].indexOf(usuario.rol) === -1) {
+    return jsonOut({ ok: false, error: 'Tu rol no puede guardar borradores del portal.' });
+  }
+  const validacion = validarYCanonizarContenidoPortal(body && body.contenido);
+  if (!validacion.ok) return jsonOut({ ok: false, error: validacion.error });
+
+  const idObjetivo = body && body.id !== undefined && body.id !== null ? String(body.id).trim() : '';
+
+  return conCandado(function () {
+    const conf = TABS.Portal_Revisiones;
+    const hoja = obtenerHojaSeguro('Portal_Revisiones', true);
+    const ahora = new Date().toISOString();
+
+    if (idObjetivo) {
+      const numFila = buscarFila(hoja, conf, idObjetivo);
+      if (numFila < 0) return { ok: false, error: 'No se encontró la revisión «' + idObjetivo + '».' };
+      const prev = leerFilaPortalPorNumero(hoja, conf, numFila);
+      const estadoPrevio = String(prev.estado || '');
+      if (estadoPrevio === 'publicada' || estadoPrevio === 'restaurada') {
+        return { ok: false, error: 'Una revisión ' + estadoPrevio + ' es inmutable y no se puede editar.' };
+      }
+      if (['borrador', 'en_revision', 'aprobada', 'rechazada'].indexOf(estadoPrevio) === -1) {
+        return { ok: false, error: 'Estado no editable: ' + estadoPrevio + '.' };
+      }
+
+      const seq = Number(prev.version_seq) || 1;
+      const actualizada = {
+        id: idObjetivo,
+        version_seq: String(seq),
+        estado: 'borrador',
+        contenido_json: validacion.json,
+        contenido_sha256: validacion.sha256,
+        autor_id: String(usuario.id),
+        autor_nombre: String(usuario.nombre || usuario.id),
+        creado_en: ahora,
+        revisor_id: '',
+        revisor_nombre: '',
+        revisado_en: '',
+        motivo_revision: '',
+        publicado_en: '',
+        restaurada_de_id: '',
+      };
+      hoja.getRange(numFila, 1, 1, conf.headers.length).setValues([serializarFilaPortal(actualizada)]);
+      const cambios = [['contenido_sha256', prev.contenido_sha256, validacion.sha256]];
+      if (estadoPrevio !== 'borrador') cambios.push(['estado', estadoPrevio, 'borrador']);
+      anotarHistorial(usuario, 'Portal_Revisiones', idObjetivo, cambios);
+      subirVersion();
+      return {
+        ok: true,
+        schemaVersion: 1,
+        revision: Object.assign({}, actualizada, { version_seq: seq, contenido_valido: true, contenido: validacion.contenido }),
+      };
+    }
+
+    const nuevoId = conf.prefix + siguienteNumero(hoja, conf);
+    const seq = siguienteVersionSeqPortal(hoja, conf);
+    const nueva = {
+      id: nuevoId,
+      version_seq: String(seq),
+      estado: 'borrador',
+      contenido_json: validacion.json,
+      contenido_sha256: validacion.sha256,
+      autor_id: String(usuario.id),
+      autor_nombre: String(usuario.nombre || usuario.id),
+      creado_en: ahora,
+      revisor_id: '',
+      revisor_nombre: '',
+      revisado_en: '',
+      motivo_revision: '',
+      publicado_en: '',
+      restaurada_de_id: '',
+    };
+    hoja.appendRow(serializarFilaPortal(nueva));
+    anotarHistorial(usuario, 'Portal_Revisiones', nuevoId, [['(borrador nuevo)', '', 'v' + seq + ' · ' + validacion.sha256.slice(0, 12)]]);
+    subirVersion();
+    return {
+      ok: true,
+      schemaVersion: 1,
+      revision: Object.assign({}, nueva, { version_seq: seq, contenido_valido: true, contenido: validacion.contenido }),
+    };
+  });
+}
+
+function accPortalEnviarRevision(usuario, body) {
+  if (['admin', 'master', 'editor'].indexOf(usuario.rol) === -1) {
+    return jsonOut({ ok: false, error: 'Tu rol no puede enviar borradores a revisión.' });
+  }
+  const id = String((body && body.id) || '').trim();
+  const sha = String((body && body.contenido_sha256) || '').trim();
+  if (!id || !sha) {
+    return jsonOut({ ok: false, error: 'Falta el id o contenido_sha256 de la revisión.' });
+  }
+  return conCandado(function () {
+    const conf = TABS.Portal_Revisiones;
+    const hoja = obtenerHojaSeguro('Portal_Revisiones', true);
+    const numFila = buscarFila(hoja, conf, id);
+    if (numFila < 0) return { ok: false, error: 'No se encontró la revisión «' + id + '».' };
+    const fila = leerFilaPortalPorNumero(hoja, conf, numFila);
+    if (String(fila.estado) !== 'borrador') {
+      return { ok: false, error: 'Solo un borrador puede enviarse a revisión (estado actual: ' + fila.estado + ').' };
+    }
+    if (!comparacionConstante(sha, fila.contenido_sha256)) {
+      return { ok: false, conflicto: true, error: 'El borrador cambió; recarga antes de enviar a revisión.' };
+    }
+    const integridad = validarIntegridadFilaPortal(fila);
+    if (!integridad.ok) {
+      return { ok: false, error: integridad.error || 'El borrador no es íntegro.' };
+    }
+    hoja.getRange(numFila, conf.headers.indexOf('estado') + 1).setValue('en_revision');
+    anotarHistorial(usuario, 'Portal_Revisiones', id, [['estado', 'borrador', 'en_revision']]);
+    subirVersion();
+    return {
+      ok: true,
+      schemaVersion: 1,
+      revision: {
+        id: id,
+        version_seq: Number(fila.version_seq) || 0,
+        estado: 'en_revision',
+        contenido_sha256: fila.contenido_sha256,
+      },
+    };
+  });
+}
+
+function validarMotivoPortal(body, obligatorio) {
+  const raw = body && body.motivo_revision !== undefined ? body.motivo_revision : (body && body.motivo);
+  const str = raw === undefined || raw === null ? '' : String(raw);
+  if (PORTAL_CONTENIDO_ESQUEMA_V1.caracteresControlRe.test(str)) {
+    return { ok: false, error: 'El motivo contiene caracteres de control no permitidos.' };
+  }
+  const motivo = str.trim();
+  if (obligatorio && motivo.length < 5) {
+    return { ok: false, error: 'El motivo de rechazo debe tener entre 5 y 300 caracteres.' };
+  }
+  if (motivo.length > 300) {
+    return { ok: false, error: 'El motivo no puede exceder 300 caracteres.' };
+  }
+  return { ok: true, motivo: motivo };
+}
+
+function accPortalAprobar(usuario, body) {
+  if (['admin', 'master'].indexOf(usuario.rol) === -1) {
+    return jsonOut({ ok: false, error: 'Solo admin o máster pueden aprobar revisiones.' });
+  }
+  const id = String((body && body.id) || '').trim();
+  const sha = String((body && body.contenido_sha256) || '').trim();
+  if (!id || !sha) {
+    return jsonOut({ ok: false, error: 'Falta el id o contenido_sha256 para aprobar.' });
+  }
+  const resMotivo = validarMotivoPortal(body, false);
+  if (!resMotivo.ok) return jsonOut({ ok: false, error: resMotivo.error });
+  const motivo = resMotivo.motivo;
+
+  return conCandado(function () {
+    const conf = TABS.Portal_Revisiones;
+    const hoja = obtenerHojaSeguro('Portal_Revisiones', true);
+    const numFila = buscarFila(hoja, conf, id);
+    if (numFila < 0) return { ok: false, error: 'No se encontró la revisión «' + id + '».' };
+    const fila = leerFilaPortalPorNumero(hoja, conf, numFila);
+    if (String(fila.estado) !== 'en_revision') {
+      return { ok: false, error: 'Solo se puede aprobar una revisión en estado en_revision.' };
+    }
+    if (String(usuario.id) === String(fila.autor_id)) {
+      return { ok: false, error: 'Regla de dos personas: no puedes aprobar tu propio borrador.' };
+    }
+    if (!comparacionConstante(sha, fila.contenido_sha256)) {
+      return { ok: false, conflicto: true, error: 'El contenido cambió (contenido_sha256 no coincide); recarga antes de aprobar.' };
+    }
+    const integridad = validarIntegridadFilaPortal(fila);
+    if (!integridad.ok) {
+      return { ok: false, error: integridad.error || 'La revisión no cumple el esquema.' };
+    }
+
+    const ahora = new Date().toISOString();
+    const revisorNombre = String(usuario.nombre || usuario.id);
+    const actualizada = Object.assign({}, fila, {
+      estado: 'aprobada',
+      revisor_id: String(usuario.id),
+      revisor_nombre: revisorNombre,
+      revisado_en: ahora,
+      motivo_revision: motivo,
+    });
+    hoja.getRange(numFila, 1, 1, conf.headers.length).setValues([serializarFilaPortal(actualizada)]);
+    const cambios = [
+      ['estado', 'en_revision', 'aprobada'],
+      ['revisor_id', '', String(usuario.id)],
+    ];
+    if (motivo) cambios.push(['motivo_revision', '', motivo]);
+    anotarHistorial(usuario, 'Portal_Revisiones', id, cambios);
+    subirVersion();
+    return {
+      ok: true,
+      schemaVersion: 1,
+      revision: {
+        id: id,
+        version_seq: Number(fila.version_seq) || 0,
+        estado: 'aprobada',
+        contenido_sha256: fila.contenido_sha256,
+        autor_id: String(fila.autor_id),
+        autor_nombre: String(fila.autor_nombre),
+        revisor_id: String(usuario.id),
+        revisor_nombre: revisorNombre,
+        revisado_en: ahora,
+        motivo_revision: motivo,
+      },
+    };
+  });
+}
+
+function accPortalRechazar(usuario, body) {
+  if (['admin', 'master'].indexOf(usuario.rol) === -1) {
+    return jsonOut({ ok: false, error: 'Solo admin o máster pueden rechazar revisiones.' });
+  }
+  const id = String((body && body.id) || '').trim();
+  if (!id) {
+    return jsonOut({ ok: false, error: 'Falta el id de la revisión a rechazar.' });
+  }
+  const resMotivo = validarMotivoPortal(body, true);
+  if (!resMotivo.ok) return jsonOut({ ok: false, error: resMotivo.error });
+  const motivo = resMotivo.motivo;
+  const shaOpcional = body && body.contenido_sha256 !== undefined && body.contenido_sha256 !== null
+    ? String(body.contenido_sha256).trim()
+    : '';
+
+  return conCandado(function () {
+    const conf = TABS.Portal_Revisiones;
+    const hoja = obtenerHojaSeguro('Portal_Revisiones', true);
+    const numFila = buscarFila(hoja, conf, id);
+    if (numFila < 0) return { ok: false, error: 'No se encontró la revisión «' + id + '».' };
+    const fila = leerFilaPortalPorNumero(hoja, conf, numFila);
+    if (String(fila.estado) !== 'en_revision') {
+      return { ok: false, error: 'Solo se puede rechazar una revisión en estado en_revision.' };
+    }
+    if (String(usuario.id) === String(fila.autor_id)) {
+      return { ok: false, error: 'Regla de dos personas: no puedes rechazar tu propio borrador.' };
+    }
+    if (shaOpcional && !comparacionConstante(shaOpcional, fila.contenido_sha256)) {
+      return { ok: false, conflicto: true, error: 'El contenido cambió (contenido_sha256 no coincide); recarga antes de rechazar.' };
+    }
+
+    const ahora = new Date().toISOString();
+    const revisorNombre = String(usuario.nombre || usuario.id);
+    const actualizada = Object.assign({}, fila, {
+      estado: 'rechazada',
+      revisor_id: String(usuario.id),
+      revisor_nombre: revisorNombre,
+      revisado_en: ahora,
+      motivo_revision: motivo,
+    });
+    hoja.getRange(numFila, 1, 1, conf.headers.length).setValues([serializarFilaPortal(actualizada)]);
+    anotarHistorial(usuario, 'Portal_Revisiones', id, [
+      ['estado', 'en_revision', 'rechazada'],
+      ['motivo_revision', '', motivo],
+    ]);
+    subirVersion();
+    return {
+      ok: true,
+      schemaVersion: 1,
+      revision: {
+        id: id,
+        version_seq: Number(fila.version_seq) || 0,
+        estado: 'rechazada',
+        contenido_sha256: fila.contenido_sha256,
+        autor_id: String(fila.autor_id),
+        autor_nombre: String(fila.autor_nombre),
+        revisor_id: String(usuario.id),
+        revisor_nombre: revisorNombre,
+        revisado_en: ahora,
+        motivo_revision: motivo,
+      },
+    };
+  });
+}
+
+function accPortalPublicar(usuario, body) {
+  if (['admin', 'master'].indexOf(usuario.rol) === -1) {
+    return jsonOut({ ok: false, error: 'Solo admin o máster pueden publicar cambios del portal.' });
+  }
+  const id = String((body && body.id) || '').trim();
+  const sha = String((body && body.contenido_sha256) || '').trim();
+  if (!id || !sha) {
+    return jsonOut({ ok: false, error: 'Falta el id o contenido_sha256 para publicar.' });
+  }
+
+  return conCandado(function () {
+    const conf = TABS.Portal_Revisiones;
+    const hoja = obtenerHojaSeguro('Portal_Revisiones', true);
+    const numFila = buscarFila(hoja, conf, id);
+    if (numFila < 0) return { ok: false, error: 'No se encontró la revisión «' + id + '».' };
+    const fila = leerFilaPortalPorNumero(hoja, conf, numFila);
+    if (String(fila.estado) !== 'aprobada') {
+      return { ok: false, error: 'Solo se puede publicar una revisión aprobada (estado actual: ' + fila.estado + ').' };
+    }
+    if (!String(fila.revisor_id || '') || String(fila.revisor_id) === String(fila.autor_id)) {
+      return { ok: false, error: 'La revisión no cuenta con aprobación válida de una segunda persona.' };
+    }
+    if (!comparacionConstante(sha, fila.contenido_sha256)) {
+      return { ok: false, conflicto: true, error: 'El contenido cambió (contenido_sha256 no coincide); recarga antes de publicar.' };
+    }
+    const integridad = validarIntegridadFilaPortal(fila);
+    if (!integridad.ok) {
+      return { ok: false, error: integridad.error || 'La revisión no cumple el esquema.' };
+    }
+
+    const ahora = new Date().toISOString();
+    const actualizada = Object.assign({}, fila, {
+      estado: 'publicada',
+      publicado_en: ahora,
+    });
+    hoja.getRange(numFila, 1, 1, conf.headers.length).setValues([serializarFilaPortal(actualizada)]);
+    anotarHistorial(usuario, 'Portal_Revisiones', id, [
+      ['estado', 'aprobada', 'publicada'],
+      ['publicado_en', '', ahora],
+    ]);
+    const v = subirVersion();
+    return {
+      ok: true,
+      schemaVersion: 1,
+      v: v,
+      revision: {
+        id: id,
+        version_seq: Number(fila.version_seq) || 0,
+        estado: 'publicada',
+        contenido_sha256: integridad.sha256,
+        publicado_en: ahora,
+        contenido: integridad.contenido,
+      },
+    };
+  });
+}
+
+function accPortalRestaurar(usuario, body) {
+  if (['admin', 'master'].indexOf(usuario.rol) === -1) {
+    return jsonOut({ ok: false, error: 'Solo admin o máster pueden restaurar versiones del portal.' });
+  }
+  const origenId = String((body && (body.id || body.origen_id || body.restaurada_de_id)) || '').trim();
+  if (!origenId) {
+    return jsonOut({ ok: false, error: 'Falta el id de la versión a restaurar.' });
+  }
+  const resMotivo = validarMotivoPortal(body, false);
+  if (!resMotivo.ok) return jsonOut({ ok: false, error: resMotivo.error });
+  const motivo = resMotivo.motivo;
+
+  return conCandado(function () {
+    const conf = TABS.Portal_Revisiones;
+    const hoja = obtenerHojaSeguro('Portal_Revisiones', true);
+    const numFila = buscarFila(hoja, conf, origenId);
+    if (numFila < 0) return { ok: false, error: 'No se encontró la revisión origen «' + origenId + '».' };
+    const origen = leerFilaPortalPorNumero(hoja, conf, numFila);
+    const estadoOrigen = String(origen.estado || '');
+    if (estadoOrigen !== 'publicada' && estadoOrigen !== 'restaurada') {
+      return { ok: false, error: 'Solo se pueden restaurar versiones publicadas o restauradas (estado actual: ' + estadoOrigen + ').' };
+    }
+    const integridad = validarIntegridadFilaPortal(origen);
+    if (!integridad.ok) {
+      return { ok: false, error: integridad.error || 'La versión origen falló la verificación de integridad.' };
+    }
+
+    const ahora = new Date().toISOString();
+    const nuevoId = conf.prefix + siguienteNumero(hoja, conf);
+    const seq = siguienteVersionSeqPortal(hoja, conf);
+    const revisorNombre = String(usuario.nombre || usuario.id);
+    const nueva = {
+      id: nuevoId,
+      version_seq: String(seq),
+      estado: 'restaurada',
+      contenido_json: integridad.json,
+      contenido_sha256: integridad.sha256,
+      autor_id: String(origen.autor_id || ''),
+      autor_nombre: String(origen.autor_nombre || ''),
+      creado_en: ahora,
+      revisor_id: String(usuario.id),
+      revisor_nombre: revisorNombre,
+      revisado_en: ahora,
+      motivo_revision: motivo,
+      publicado_en: ahora,
+      restaurada_de_id: origenId,
+    };
+    hoja.appendRow(serializarFilaPortal(nueva));
+    anotarHistorial(usuario, 'Portal_Revisiones', nuevoId, [
+      ['(restauración)', origenId, 'v' + seq + ' · ' + integridad.sha256.slice(0, 12)],
+    ]);
+    const v = subirVersion();
+    return {
+      ok: true,
+      schemaVersion: 1,
+      v: v,
+      revision: Object.assign({}, nueva, { version_seq: seq, contenido_valido: true, contenido: integridad.contenido }),
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------

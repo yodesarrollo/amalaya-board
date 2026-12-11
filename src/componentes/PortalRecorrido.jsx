@@ -4,7 +4,8 @@ import {BASE} from '../config.js'
 
 const RECORRIDO = `${BASE}explorar.html`
 
-export default function PortalRecorrido({ seleccion }) {
+export default function PortalRecorrido({ seleccion, etiqueta }) {
+  const rotulo = etiqueta || 'Recorrido 3D'
   const entrada = useRef(null)
   const dialogo = useRef(null)
   const [marco, setMarco] = useState(null)
@@ -29,11 +30,11 @@ export default function PortalRecorrido({ seleccion }) {
 
   return <>
     <a ref={entrada} className="portal-recorrido-enlace" href={recorrido} onClick={abrir} aria-haspopup="dialog">
-      <Footprints size={16} aria-hidden="true" /> Recorrido 3D
+      <Footprints size={16} aria-hidden="true" /> {rotulo}
     </a>
     <dialog ref={dialogo} className="portal-recorrido-dialog" aria-labelledby="portal-recorrido-titulo" onClose={alCerrar}>
       <header>
-        <h2 id="portal-recorrido-titulo">Recorrido 3D</h2>
+        <h2 id="portal-recorrido-titulo">{rotulo}</h2>
         <button type="button" onClick={() => dialogo.current.close()}>
           <ArrowLeft size={16} aria-hidden="true" /> Volver al portal
         </button>
