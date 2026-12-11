@@ -1,0 +1,2227 @@
+{
+  "metodo": "Unión vectorial GEOS de todos los triángulos visibles en XZ (incluidas aristas verticales). Una distancia XZ positiva prueba separación de sólidos a cualquier altura. El polígono INEGI y el contorno visual son referencias planimétricas.",
+  "marquesina_124": {
+    "area_proyectada_m2": 0.49335978910777034,
+    "sobre_banqueta_m2": 0.0454305052738595,
+    "sobre_calzada_m2": 0.0,
+    "fuera_franja_visual_m2": 0.0,
+    "distancia_xz_calzada_m": 1.0677940867984443,
+    "rango_y_m": [
+      2.2509546279907227,
+      2.5490453243255615
+    ],
+    "holgura_vertical_min_garantizada_m": 2.160954624414444
+  },
+  "borde_visual_cerro": [
+    {
+      "arista_C18_L01_base_cero": 2,
+      "extremos_xz": [
+        [
+          176.78545,
+          64.69488
+        ],
+        [
+          109.79006,
+          87.64714
+        ]
+      ],
+      "id_malla_mas_proxima": "C3-09",
+      "distancia_xz_m": 3.7657957984531243
+    },
+    {
+      "arista_C18_L01_base_cero": 3,
+      "extremos_xz": [
+        [
+          109.79006,
+          87.64714
+        ],
+        [
+          112.2612,
+          97.2106
+        ]
+      ],
+      "id_malla_mas_proxima": "D3-01",
+      "distancia_xz_m": 5.41223465415937
+    },
+    {
+      "arista_C18_L01_base_cero": 4,
+      "extremos_xz": [
+        [
+          112.2612,
+          97.2106
+        ],
+        [
+          103.74949,
+          138.52483
+        ]
+      ],
+      "id_malla_mas_proxima": "D3-01",
+      "distancia_xz_m": 6.474788625324444
+    },
+    {
+      "arista_C18_L01_base_cero": 5,
+      "extremos_xz": [
+        [
+          103.74949,
+          138.52483
+        ],
+        [
+          107.86806,
+          157.2693
+        ]
+      ],
+      "id_malla_mas_proxima": "D3-10",
+      "distancia_xz_m": 8.062033185153386
+    },
+    {
+      "arista_C18_L01_base_cero": 6,
+      "extremos_xz": [
+        [
+          107.86806,
+          157.2693
+        ],
+        [
+          164.70432,
+          211.59018
+        ]
+      ],
+      "id_malla_mas_proxima": "D3-12",
+      "distancia_xz_m": 2.2792261569900236
+    }
+  ],
+  "GEOS": "3.13.1",
+  "sha256_mallas": "f750b419748dc7d032ed76fcdd674a13aa156601e84b6a8f570d56e2fddfcb4a",
+  "total_pares": 210,
+  "pares_separados_con_distancia_positiva": 210,
+  "par_mas_proximo": {
+    "a": "C3-05",
+    "b": "C3-06",
+    "distancia_xz_m": 0.09117126464843751,
+    "area_comun_xz_m2": 0.0
+  },
+  "banqueta_poligonos_abiertos": 2,
+  "banqueta_anillos_interiores": 0,
+  "banqueta_area_plan_m2": 310.1271570495694,
+  "banqueta_area_malla_m2": 310.1269100838763,
+  "banqueta_diferencia_simetrica_plan_malla_m2": 0.002451271563487962,
+  "minimos_m": {
+    "dist_planta_banqueta_m": 0.11999999948494851,
+    "dist_malla_banqueta_m": 0.0,
+    "dist_colision_banqueta_m": 0.11999250990732098,
+    "dist_malla_calzada_m": 0.20899700549727182
+  },
+  "nivel_banqueta_y_m": 0.09000000357627869,
+  "pares_edificio_banqueta_con_separacion_3d": 21,
+  "intervalo_minimo_3d_malla_banqueta_m": [
+    0.029992203815101957,
+    0.0299942132987664
+  ],
+  "inegi": "2603000013371069",
+  "manzanas_comparadas_con_C18": 156,
+  "edificios": [
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.16046471194095505,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.16046471194095505,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 119,
+      "id": "C3-04",
+      "area_planta_m2": 211.44624999999994,
+      "planta_dentro_inegi_m2": 211.40455121012084,
+      "planta_fuera_inegi_m2": 0.04169878987910228,
+      "porcentaje_inegi_hoy": 99.9802792483295,
+      "porcentaje_inegi_inventario": 76.4274,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.25003730067786406,
+      "dist_malla_banqueta_m": 0.1102647123914479,
+      "dist_colision_banqueta_m": 0.25003554022306496,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 0.6491674920051422,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 216.48387339504583,
+      "dist_planta_limite_visual_m": 0.7565297883796029,
+      "dist_malla_limite_visual_m": 0.6491685154313382,
+      "dist_planta_borde_visual_cerro_m": 17.070109343035845,
+      "dist_malla_borde_visual_cerro_m": 17.07010651974542,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          88.34600067,
+          49.29318619
+        ],
+        [
+          88.3165771,
+          49.18691973
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.15877560597010992,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.15877560597010992,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 120,
+      "id": "C3-05",
+      "area_planta_m2": 93.81325000000002,
+      "planta_dentro_inegi_m2": 93.81325000000002,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.0,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.24474170541981954,
+      "dist_malla_banqueta_m": 0.10460613880525578,
+      "dist_colision_banqueta_m": 0.24515667810033043,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 1.2046070924788068,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 98.5964788522131,
+      "dist_planta_limite_visual_m": 1.3447417054198194,
+      "dist_malla_limite_visual_m": 1.204606106184391,
+      "dist_planta_borde_visual_cerro_m": 26.33991941990237,
+      "dist_malla_borde_visual_cerro_m": 26.3399184308213,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          104.91627502,
+          44.6992569
+        ],
+        [
+          104.88836141,
+          44.59844383
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.14509652802472678,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.14509652802472678,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 121,
+      "id": "C3-06",
+      "area_planta_m2": 77.63400000000007,
+      "planta_dentro_inegi_m2": 77.63400000000007,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.0,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.23319508085819357,
+      "dist_malla_banqueta_m": 0.09260632848723917,
+      "dist_colision_banqueta_m": 0.2334077923813007,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 1.1926063242205607,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 79.02975572409441,
+      "dist_planta_limite_visual_m": 1.3331950808581952,
+      "dist_malla_limite_visual_m": 1.1926053203698468,
+      "dist_planta_borde_visual_cerro_m": 34.2785992447204,
+      "dist_malla_borde_visual_cerro_m": 34.278600688235585,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          116.58539581,
+          41.45580292
+        ],
+        [
+          116.56068429,
+          41.36655454
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.13728124638266131,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.13728124638266131,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 122,
+      "id": "C3-07",
+      "area_planta_m2": 174.26999999999995,
+      "planta_dentro_inegi_m2": 174.26999999999998,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.00000000000003,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.22671041095389774,
+      "dist_malla_banqueta_m": 0.08591144175838011,
+      "dist_colision_banqueta_m": 0.2268093602020028,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 1.185910213548287,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 176.370639442017,
+      "dist_planta_limite_visual_m": 1.3267104109539,
+      "dist_malla_limite_visual_m": 1.1859091872661986,
+      "dist_planta_borde_visual_cerro_m": 27.463721684715658,
+      "dist_malla_borde_visual_cerro_m": 27.463721457498597,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          131.49713135,
+          37.32002258
+        ],
+        [
+          131.47420632,
+          37.23722633
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.1314167531460955,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.1314167531460955,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 123,
+      "id": "C3-08",
+      "area_planta_m2": 207.67000000000021,
+      "planta_dentro_inegi_m2": 207.6700000000002,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 99.99999999999999,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.22032176167846174,
+      "dist_malla_banqueta_m": 0.0795625846321611,
+      "dist_colision_banqueta_m": 0.22043883478288634,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 1.179560339582541,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 209.56505743716065,
+      "dist_planta_limite_visual_m": 1.3203217616784624,
+      "dist_malla_limite_visual_m": 1.1795592946647002,
+      "dist_planta_borde_visual_cerro_m": 20.4937677082501,
+      "dist_malla_borde_visual_cerro_m": 20.493768242897044,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          143.88543701,
+          33.88330078
+        ],
+        [
+          143.86420614,
+          33.80662318
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.19739444955616187,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.19739444955616187,
+      "rango_y_triangulos_sobre_banqueta_m": [
+        2.2509546279907227,
+        2.5490453243255615
+      ],
+      "numero": 124,
+      "id": "C3-09",
+      "area_planta_m2": 443.53065000000015,
+      "planta_dentro_inegi_m2": 443.53065000000015,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.0,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.20678300802540667,
+      "dist_malla_banqueta_m": 0.0,
+      "dist_colision_banqueta_m": 0.20724102693267482,
+      "malla_sobre_banqueta_m2": 0.0454305052738595,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 1.0677940867984443,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 448.7307558751742,
+      "dist_planta_limite_visual_m": 1.3067830080254057,
+      "dist_malla_limite_visual_m": 1.0677930159800728,
+      "dist_planta_borde_visual_cerro_m": 3.7973156175552694,
+      "dist_malla_borde_visual_cerro_m": 3.7657957984531243,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          161.08421998,
+          29.03866235
+        ],
+        [
+          161.08421998,
+          29.03866235
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 4.214139677068113,
+      "dist_3d_malla_banqueta_cota_superior_m": 4.214140839722229,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 125,
+      "id": "D3-01",
+      "area_planta_m2": 68.21000000000001,
+      "planta_dentro_inegi_m2": 68.21000000000001,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.0,
+      "porcentaje_inegi_inventario": 99.1644,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 4.304143173270045,
+      "dist_malla_banqueta_m": 4.19414499585291,
+      "dist_colision_banqueta_m": 4.304428481894948,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 5.315614551204989,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 69.54013616065603,
+      "dist_planta_limite_visual_m": 5.412233176803249,
+      "dist_malla_limite_visual_m": 5.315618102275366,
+      "dist_planta_borde_visual_cerro_m": 5.412233176803249,
+      "dist_malla_borde_visual_cerro_m": 5.41223465415937,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          97.35973683,
+          99.39040969
+        ],
+        [
+          93.68476105,
+          97.36917114
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.8493195591995387,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.8493195591995387,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 126,
+      "id": "D3-02",
+      "area_planta_m2": 34.37123599999998,
+      "planta_dentro_inegi_m2": 28.950608330255353,
+      "planta_fuera_inegi_m2": 5.4206276697446505,
+      "porcentaje_inegi_hoy": 84.2291744476555,
+      "porcentaje_inegi_inventario": 84.2292,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.8867123706462179,
+      "dist_malla_banqueta_m": 0.7770159890947762,
+      "dist_colision_banqueta_m": 0.9028205818941605,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 1.877013222700373,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 34.99262664459734,
+      "dist_planta_limite_visual_m": 1.9867123706462226,
+      "dist_malla_limite_visual_m": 1.8770150655198699,
+      "dist_planta_borde_visual_cerro_m": 16.884537954306325,
+      "dist_malla_borde_visual_cerro_m": 16.884535522571543,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          85.50666046,
+          112.42521667
+        ],
+        [
+          84.81522023,
+          112.07072514
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 1.5160572879670031,
+      "dist_3d_malla_banqueta_cota_superior_m": 1.5160572879670031,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 127,
+      "id": "D3-03",
+      "area_planta_m2": 33.15261099999998,
+      "planta_dentro_inegi_m2": 32.73938036685435,
+      "planta_fuera_inegi_m2": 0.4132306331456554,
+      "porcentaje_inegi_hoy": 98.75355026140889,
+      "porcentaje_inegi_inventario": 98.75359999999999,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 1.5535404857328428,
+      "dist_malla_banqueta_m": 1.4435918243810613,
+      "dist_colision_banqueta_m": 1.5597695845808164,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 2.5435918174355416,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 33.78070259197661,
+      "dist_planta_limite_visual_m": 2.653540485732842,
+      "dist_malla_limite_visual_m": 2.5435922607152484,
+      "dist_planta_borde_visual_cerro_m": 18.982383033891253,
+      "dist_malla_borde_visual_cerro_m": 18.982384041142865,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          81.85864258,
+          121.00180054
+        ],
+        [
+          80.57403907,
+          120.34320265
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.029997735988819305,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.029997735988819305,
+      "rango_y_triangulos_sobre_banqueta_m": [
+        1,
+        2.5999999046325684
+      ],
+      "numero": 128,
+      "id": "D3-04",
+      "area_planta_m2": 39.25534400000001,
+      "planta_dentro_inegi_m2": 30.98850671880455,
+      "planta_fuera_inegi_m2": 8.26683728119539,
+      "porcentaje_inegi_hoy": 78.94086145011121,
+      "porcentaje_inegi_inventario": 78.9409,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.11999999958700136,
+      "dist_malla_banqueta_m": 0.0,
+      "dist_colision_banqueta_m": 0.11999558456661745,
+      "malla_sobre_banqueta_m2": 0.0241547134461779,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 0.5458516475382481,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 39.9048820702878,
+      "dist_planta_limite_visual_m": 0.6557985145511099,
+      "dist_malla_limite_visual_m": 0.5458520537248609,
+      "dist_planta_borde_visual_cerro_m": 22.80810355077777,
+      "dist_malla_borde_visual_cerro_m": 22.808103672022142,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          75.04814701,
+          130.350198
+        ],
+        [
+          75.04814701,
+          130.350198
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.6391473727010601,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.6391473727010601,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 129,
+      "id": "D3-05",
+      "area_planta_m2": 31.626546499999996,
+      "planta_dentro_inegi_m2": 31.590326817269723,
+      "planta_fuera_inegi_m2": 0.03621968273028815,
+      "porcentaje_inegi_hoy": 99.88547695926815,
+      "porcentaje_inegi_inventario": 99.88550000000001,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.6765783316991975,
+      "dist_malla_banqueta_m": 0.5667989899881727,
+      "dist_colision_banqueta_m": 0.6895798992471248,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 1.666802612451905,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 32.181590489018944,
+      "dist_planta_limite_visual_m": 1.7765783316991965,
+      "dist_malla_limite_visual_m": 1.66680361255699,
+      "dist_planta_borde_visual_cerro_m": 25.82839652802705,
+      "dist_malla_borde_visual_cerro_m": 25.828400057394685,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          71.94932556,
+          138.95002747
+        ],
+        [
+          71.44022092,
+          138.70088181
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.029992203815101957,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.0299942132987664,
+      "rango_y_triangulos_sobre_banqueta_m": [
+        1,
+        2.5999999046325684
+      ],
+      "numero": 130,
+      "id": "D3-06",
+      "area_planta_m2": 154.88955386280153,
+      "planta_dentro_inegi_m2": 141.3574244498257,
+      "planta_fuera_inegi_m2": 13.532129412975952,
+      "porcentaje_inegi_hoy": 91.26336859039418,
+      "porcentaje_inegi_inventario": 90.1251,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.11999999977053345,
+      "dist_malla_banqueta_m": 0.0,
+      "dist_colision_banqueta_m": 0.11999700430742699,
+      "malla_sobre_banqueta_m2": 0.14489165276939553,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 0.2089996337890625,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 159.78489153697637,
+      "dist_planta_limite_visual_m": 0.34999999999998943,
+      "dist_malla_limite_visual_m": 0.20900355957030567,
+      "dist_planta_borde_visual_cerro_m": 30.511935695957867,
+      "dist_malla_borde_visual_cerro_m": 30.511933825266357,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          65.20520194,
+          153.31241397
+        ],
+        [
+          65.20520194,
+          153.31241397
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 12.423807529027087,
+      "dist_3d_malla_banqueta_cota_superior_m": 12.423807529027087,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 131,
+      "id": "D3-07",
+      "area_planta_m2": 29.35479000000002,
+      "planta_dentro_inegi_m2": 29.354790000000015,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 99.99999999999999,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 12.423805282936799,
+      "dist_malla_banqueta_m": 12.423807529027087,
+      "dist_colision_banqueta_m": 12.532776123046858,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 13.53222659110438,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 29.369505123422176,
+      "dist_planta_limite_visual_m": 12.761514943413669,
+      "dist_malla_limite_visual_m": 12.761512319411228,
+      "dist_planta_borde_visual_cerro_m": 12.761514943413669,
+      "dist_malla_borde_visual_cerro_m": 12.761512319411228,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          88.99700165,
+          154.07400513
+        ],
+        [
+          89.71968079,
+          166.47677612
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 2.845266970436348,
+      "dist_3d_malla_banqueta_cota_superior_m": 2.845266970436348,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 132,
+      "id": "D3-08",
+      "area_planta_m2": 33.69210850000009,
+      "planta_dentro_inegi_m2": 33.69210850000009,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.0,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 2.845260570623332,
+      "dist_malla_banqueta_m": 2.845266970436348,
+      "dist_colision_banqueta_m": 3.0281914379743116,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 3.945261538982793,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 33.7046950444442,
+      "dist_planta_limite_visual_m": 3.9452605706233133,
+      "dist_malla_limite_visual_m": 3.945261418363847,
+      "dist_planta_borde_visual_cerro_m": 17.229356751588583,
+      "dist_malla_borde_visual_cerro_m": 17.229354416577923,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          88.73600006,
+          163.69599915
+        ],
+        [
+          88.94407145,
+          166.5336479
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.030000517510540753,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.030000517510540753,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 133,
+      "id": "D3-09",
+      "area_planta_m2": 22.7705869708448,
+      "planta_dentro_inegi_m2": 17.010290593783242,
+      "planta_fuera_inegi_m2": 5.760296377061559,
+      "porcentaje_inegi_hoy": 74.70290781508191,
+      "porcentaje_inegi_inventario": 68.94160000000001,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.11999999966273647,
+      "dist_malla_banqueta_m": 0.009996878373278065,
+      "dist_colision_banqueta_m": 0.11999757117118177,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 0.23999387004072117,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 24.29020229145723,
+      "dist_planta_limite_visual_m": 0.34999999999997816,
+      "dist_malla_limite_visual_m": 0.23999740598625616,
+      "dist_planta_borde_visual_cerro_m": 23.568088263870717,
+      "dist_malla_borde_visual_cerro_m": 23.479905613699575,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          78.53840671,
+          167.26541421
+        ],
+        [
+          78.52870941,
+          167.26298523
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 3.0526233107463465,
+      "dist_3d_malla_banqueta_cota_superior_m": 3.0526233107463465,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 134,
+      "id": "D3-10",
+      "area_planta_m2": 42.101819000000056,
+      "planta_dentro_inegi_m2": 42.10181900000005,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 99.99999999999997,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 3.0526209406284246,
+      "dist_malla_banqueta_m": 3.0526233107463465,
+      "dist_colision_banqueta_m": 3.212701449282556,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 4.154060532384754,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 42.12111091878755,
+      "dist_planta_limite_visual_m": 4.1526209406284345,
+      "dist_malla_limite_visual_m": 4.152620919524138,
+      "dist_planta_borde_visual_cerro_m": 8.062037070105296,
+      "dist_malla_borde_visual_cerro_m": 8.062033185153386,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          94.73300171,
+          165.77600098
+        ],
+        [
+          93.24698325,
+          168.44250772
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.02999596456301141,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.02999596456301141,
+      "rango_y_triangulos_sobre_banqueta_m": [
+        1,
+        2.5999999046325684
+      ],
+      "numero": 135,
+      "id": "D3-11",
+      "area_planta_m2": 21.15074899999997,
+      "planta_dentro_inegi_m2": 7.710797810810568,
+      "planta_fuera_inegi_m2": 13.439951189189372,
+      "porcentaje_inegi_hoy": 36.45638180856186,
+      "porcentaje_inegi_inventario": 36.4564,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.1199999998130208,
+      "dist_malla_banqueta_m": 0.0,
+      "dist_colision_banqueta_m": 0.11999979849970821,
+      "malla_sobre_banqueta_m2": 0.02414850097718252,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 0.5298417878424427,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 21.71385325444336,
+      "dist_planta_limite_visual_m": 0.3042744570136581,
+      "dist_malla_limite_visual_m": 0.19626466332363324,
+      "dist_planta_borde_visual_cerro_m": 12.132341627276881,
+      "dist_malla_borde_visual_cerro_m": 12.127082134660967,
+      "interseccion_otras_manzanas_m2": {
+        "2603000013371061": 0.23356988325716638
+      },
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          98.26473949,
+          171.44222682
+        ],
+        [
+          98.26473949,
+          171.44222682
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 2.6480246589938683,
+      "dist_3d_malla_banqueta_cota_superior_m": 2.6480246589938683,
+      "rango_y_triangulos_sobre_banqueta_m": null,
+      "numero": 136,
+      "id": "D3-12",
+      "area_planta_m2": 49.05070700000002,
+      "planta_dentro_inegi_m2": 49.05070700000002,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.0,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 2.648022628782573,
+      "dist_malla_banqueta_m": 2.6480246589938683,
+      "dist_colision_banqueta_m": 2.765146701868103,
+      "malla_sobre_banqueta_m2": 0.0,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 3.748023782104103,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 49.05890092970894,
+      "dist_planta_limite_visual_m": 2.2792284842030206,
+      "dist_malla_limite_visual_m": 2.2792261569900236,
+      "dist_planta_borde_visual_cerro_m": 2.2792284842030206,
+      "dist_malla_borde_visual_cerro_m": 2.2792261569900236,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          111.41799927,
+          175.65699768
+        ],
+        [
+          110.10900689,
+          177.95886074
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.0825040786480356,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.08250407864803873,
+      "rango_y_triangulos_sobre_banqueta_m": [
+        1,
+        2.5999999046325684
+      ],
+      "numero": 137,
+      "id": "D3-13",
+      "area_planta_m2": 43.39615259363741,
+      "planta_dentro_inegi_m2": 43.39615259363741,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.0,
+      "porcentaje_inegi_inventario": 100,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.11999999948494851,
+      "dist_malla_banqueta_m": 0.0,
+      "dist_colision_banqueta_m": 0.11999306280946914,
+      "malla_sobre_banqueta_m2": 0.02414548969980772,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 0.2399992021784228,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 44.30187771759007,
+      "dist_planta_limite_visual_m": 0.34999999999999426,
+      "dist_malla_limite_visual_m": 0.2399990629843256,
+      "dist_planta_borde_visual_cerro_m": 5.772779682271088,
+      "dist_malla_borde_visual_cerro_m": 5.772780954420572,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          112.9548043,
+          179.74069845
+        ],
+        [
+          112.9548043,
+          179.74069845
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.029995135659793747,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.029995135659793747,
+      "rango_y_triangulos_sobre_banqueta_m": [
+        1,
+        2.5999999046325684
+      ],
+      "numero": 138,
+      "id": "D3-14",
+      "area_planta_m2": 30.41556629338049,
+      "planta_dentro_inegi_m2": 30.415566293380493,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.00000000000003,
+      "porcentaje_inegi_inventario": 91.6447,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.1199999998021843,
+      "dist_malla_banqueta_m": 0.0,
+      "dist_colision_banqueta_m": 0.11999250990732098,
+      "malla_sobre_banqueta_m2": 0.024147163245531792,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 0.20900448965313537,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 31.755336388095284,
+      "dist_planta_limite_visual_m": 0.34999999999997816,
+      "dist_malla_limite_visual_m": 0.20900153449215753,
+      "dist_planta_borde_visual_cerro_m": 9.627027681400543,
+      "dist_malla_borde_visual_cerro_m": 9.58977413885182,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          117.80920715,
+          188.17289969
+        ],
+        [
+          117.80920715,
+          188.17289969
+        ]
+      ]
+    },
+    {
+      "dist_3d_malla_banqueta_cota_inferior_m": 0.02999708714432257,
+      "dist_3d_malla_banqueta_cota_superior_m": 0.02999708714432257,
+      "rango_y_triangulos_sobre_banqueta_m": [
+        1,
+        2.5999999046325684
+      ],
+      "numero": 139,
+      "id": "D3-15",
+      "area_planta_m2": 36.87616935111854,
+      "planta_dentro_inegi_m2": 36.87616935111855,
+      "planta_fuera_inegi_m2": 0.0,
+      "porcentaje_inegi_hoy": 100.00000000000003,
+      "porcentaje_inegi_inventario": 93.7716,
+      "planta_fuera_contorno_visual_m2": 0.0,
+      "malla_fuera_contorno_visual_m2": 0.0,
+      "dist_planta_banqueta_m": 0.11999999977852711,
+      "dist_malla_banqueta_m": 0.0,
+      "dist_colision_banqueta_m": 0.11999851495794772,
+      "malla_sobre_banqueta_m2": 0.024148262247641345,
+      "colision_sobre_banqueta_m2": 0.0,
+      "dist_malla_calzada_m": 0.20899700549727182,
+      "malla_sobre_calzada_m2": 0.0,
+      "colision_sobre_calzada_m2": 0.0,
+      "plan_sobre_calzada_m2": 0.0,
+      "area_proyectada_malla_m2": 38.369297342523495,
+      "dist_planta_limite_visual_m": 0.3499999999999795,
+      "dist_malla_limite_visual_m": 0.2089964100431019,
+      "dist_planta_borde_visual_cerro_m": 12.001137684610182,
+      "dist_malla_borde_visual_cerro_m": 11.969679947629407,
+      "interseccion_otras_manzanas_m2": {},
+      "puntos_mas_proximos_banqueta_xz_m": [
+        [
+          123.95646962,
+          197.19111569
+        ],
+        [
+          123.95646962,
+          197.19111569
+        ]
+      ]
+    }
+  ],
+  "pares": [
+    {
+      "a": "C3-04",
+      "b": "C3-05",
+      "distancia_xz_m": 0.1395908373914461,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "C3-06",
+      "distancia_xz_m": 14.315465263603116,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "C3-07",
+      "distancia_xz_m": 23.71433967689254,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "C3-08",
+      "distancia_xz_m": 39.869409855478494,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "C3-09",
+      "distancia_xz_m": 55.13112399938095,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-01",
+      "distancia_xz_m": 16.397368658396726,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-02",
+      "distancia_xz_m": 33.25851404259256,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-03",
+      "distancia_xz_m": 42.38108307186521,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-04",
+      "distancia_xz_m": 52.03872363831354,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-05",
+      "distancia_xz_m": 62.32442487903018,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-06",
+      "distancia_xz_m": 74.49036289656227,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-07",
+      "distancia_xz_m": 65.8914294737825,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-08",
+      "distancia_xz_m": 76.74680519776338,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-09",
+      "distancia_xz_m": 84.56769592627495,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-10",
+      "distancia_xz_m": 76.10759456050309,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-11",
+      "distancia_xz_m": 88.40006400995581,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-12",
+      "distancia_xz_m": 89.38358920044561,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-13",
+      "distancia_xz_m": 98.31388113357849,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-14",
+      "distancia_xz_m": 107.03548759261155,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-04",
+      "b": "D3-15",
+      "distancia_xz_m": 114.81849821538222,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "C3-06",
+      "distancia_xz_m": 0.09117126464843751,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "C3-07",
+      "distancia_xz_m": 11.691169738769531,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "C3-08",
+      "distancia_xz_m": 26.69116973876953,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "C3-09",
+      "distancia_xz_m": 44.72218091721354,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-01",
+      "distancia_xz_m": 33.884521484375,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-02",
+      "distancia_xz_m": 54.41650439515142,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-03",
+      "distancia_xz_m": 63.71772129208108,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-04",
+      "distancia_xz_m": 73.36386550633283,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-05",
+      "distancia_xz_m": 83.92588898078174,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-06",
+      "distancia_xz_m": 96.09978211814222,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-07",
+      "distancia_xz_m": 85.81041677010388,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-08",
+      "distancia_xz_m": 96.32362642047718,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-09",
+      "distancia_xz_m": 104.7291643237157,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-10",
+      "distancia_xz_m": 94.96832413561147,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-11",
+      "distancia_xz_m": 106.64871481404496,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-12",
+      "distancia_xz_m": 105.8576651992374,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-13",
+      "distancia_xz_m": 114.46994030819364,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-14",
+      "distancia_xz_m": 122.98416034546383,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-05",
+      "b": "D3-15",
+      "distancia_xz_m": 130.4601249986029,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "C3-07",
+      "distancia_xz_m": 0.14122772216796875,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "C3-08",
+      "distancia_xz_m": 15.141227722167967,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "C3-09",
+      "distancia_xz_m": 33.34082188628186,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-01",
+      "distancia_xz_m": 44.2898554847716,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-02",
+      "distancia_xz_m": 65.32447102028424,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-03",
+      "distancia_xz_m": 74.62270716938994,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-04",
+      "distancia_xz_m": 84.27417565285586,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-05",
+      "distancia_xz_m": 94.83301804868132,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-06",
+      "distancia_xz_m": 107.00692621189734,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-07",
+      "distancia_xz_m": 96.6396521139541,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-08",
+      "distancia_xz_m": 107.09837453842206,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-09",
+      "distancia_xz_m": 115.55290092557749,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-10",
+      "distancia_xz_m": 105.632894815085,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-11",
+      "distancia_xz_m": 117.18500395656883,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-12",
+      "distancia_xz_m": 116.1961076813144,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-13",
+      "distancia_xz_m": 124.77314707695986,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-14",
+      "distancia_xz_m": 133.25885186336544,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-06",
+      "b": "D3-15",
+      "distancia_xz_m": 140.6936319117893,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "C3-08",
+      "distancia_xz_m": 0.141265869140625,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "C3-09",
+      "distancia_xz_m": 18.603768822096885,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-01",
+      "distancia_xz_m": 43.26594521379233,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-02",
+      "distancia_xz_m": 67.2550037561408,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-03",
+      "distancia_xz_m": 76.65590398517412,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-04",
+      "distancia_xz_m": 85.8191172204865,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-05",
+      "distancia_xz_m": 96.42947582177595,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-06",
+      "distancia_xz_m": 108.75062831602234,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-07",
+      "distancia_xz_m": 96.39375121060414,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-08",
+      "distancia_xz_m": 106.7945406091889,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-09",
+      "distancia_xz_m": 115.57211904876857,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-10",
+      "distancia_xz_m": 104.71055298322982,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-11",
+      "distancia_xz_m": 115.64556380245713,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-12",
+      "distancia_xz_m": 113.223669270905,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-13",
+      "distancia_xz_m": 121.47728424414237,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-14",
+      "distancia_xz_m": 129.72652953110375,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-07",
+      "b": "D3-15",
+      "distancia_xz_m": 136.85609564824236,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "C3-09",
+      "distancia_xz_m": 0.6832769376850891,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-01",
+      "distancia_xz_m": 54.76653982816255,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-02",
+      "distancia_xz_m": 79.56736846371909,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-03",
+      "distancia_xz_m": 88.93076313947738,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-04",
+      "distancia_xz_m": 98.21747653192634,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-05",
+      "distancia_xz_m": 108.70279600818392,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-06",
+      "distancia_xz_m": 121.04944710573143,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-07",
+      "distancia_xz_m": 105.80285805899221,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-08",
+      "distancia_xz_m": 115.9174425724093,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-09",
+      "distancia_xz_m": 124.97652678195256,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-10",
+      "distancia_xz_m": 112.1085601270722,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-11",
+      "distancia_xz_m": 122.38674401963615,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-12",
+      "distancia_xz_m": 117.33742490885619,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-13",
+      "distancia_xz_m": 124.72798034386469,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-14",
+      "distancia_xz_m": 132.31836287662705,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-08",
+      "b": "D3-15",
+      "distancia_xz_m": 138.75923122082156,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-01",
+      "distancia_xz_m": 58.13123627184633,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-02",
+      "distancia_xz_m": 82.49162944646815,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-03",
+      "distancia_xz_m": 91.30821670055002,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-04",
+      "distancia_xz_m": 100.54005229150935,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-05",
+      "distancia_xz_m": 110.47403051489597,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-06",
+      "distancia_xz_m": 122.55969303399411,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-07",
+      "distancia_xz_m": 105.84983060636763,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-08",
+      "distancia_xz_m": 115.52022526904007,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-09",
+      "distancia_xz_m": 124.56127214116874,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-10",
+      "distancia_xz_m": 110.26002971835369,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-11",
+      "distancia_xz_m": 119.62638811078048,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-12",
+      "distancia_xz_m": 112.40444212436755,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-13",
+      "distancia_xz_m": 118.83428469434715,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-14",
+      "distancia_xz_m": 125.66608914739444,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "C3-09",
+      "b": "D3-15",
+      "distancia_xz_m": 131.35780435701818,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-02",
+      "distancia_xz_m": 8.719428444315719,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-03",
+      "distancia_xz_m": 17.807690549700133,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-04",
+      "distancia_xz_m": 27.12604941904329,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-05",
+      "distancia_xz_m": 37.52931765782096,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-06",
+      "distancia_xz_m": 49.86997171146841,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-07",
+      "distancia_xz_m": 37.53141512526907,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-08",
+      "distancia_xz_m": 47.927875070010224,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-09",
+      "distancia_xz_m": 56.457527742581675,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-10",
+      "distancia_xz_m": 46.598213453880106,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-11",
+      "distancia_xz_m": 58.53913560081231,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-12",
+      "distancia_xz_m": 59.802070898737504,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-13",
+      "distancia_xz_m": 68.75348996960129,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-14",
+      "distancia_xz_m": 77.58681884839837,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-01",
+      "b": "D3-15",
+      "distancia_xz_m": 85.47465904796606,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-03",
+      "distancia_xz_m": 3.9569382995100026,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-04",
+      "distancia_xz_m": 13.327095414017784,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-05",
+      "distancia_xz_m": 23.952439936057154,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-06",
+      "distancia_xz_m": 36.229341883566214,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-07",
+      "distancia_xz_m": 25.508104092791218,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-08",
+      "distancia_xz_m": 36.36724518077429,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-09",
+      "distancia_xz_m": 44.376786456533026,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-10",
+      "distancia_xz_m": 36.04325503185899,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-11",
+      "distancia_xz_m": 48.66117405375551,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-12",
+      "distancia_xz_m": 51.91941844167375,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-13",
+      "distancia_xz_m": 60.62014364513138,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-14",
+      "distancia_xz_m": 70.40091563261042,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-02",
+      "b": "D3-15",
+      "distancia_xz_m": 78.42896007756529,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-04",
+      "distancia_xz_m": 3.6913524747918633,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-05",
+      "distancia_xz_m": 14.294756710809601,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-06",
+      "distancia_xz_m": 26.623564825594713,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-07",
+      "distancia_xz_m": 17.144586636295966,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-08",
+      "distancia_xz_m": 27.824996948242188,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-09",
+      "distancia_xz_m": 35.26382445484296,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-10",
+      "distancia_xz_m": 28.892325770653024,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-11",
+      "distancia_xz_m": 41.741072119609825,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-12",
+      "distancia_xz_m": 46.15261446346656,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-13",
+      "distancia_xz_m": 54.84921520717052,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-14",
+      "distancia_xz_m": 64.86181322507585,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-03",
+      "b": "D3-15",
+      "distancia_xz_m": 73.18546996746461,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-05",
+      "distancia_xz_m": 4.729922239077675,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-06",
+      "distancia_xz_m": 16.9051851435362,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-07",
+      "distancia_xz_m": 11.505464130115381,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-08",
+      "distancia_xz_m": 20.45281275808875,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-09",
+      "distancia_xz_m": 27.05407784064496,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-10",
+      "distancia_xz_m": 23.997115761076223,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-11",
+      "distancia_xz_m": 36.550050945734334,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-12",
+      "distancia_xz_m": 42.128905261005016,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-13",
+      "distancia_xz_m": 50.62284408026372,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-14",
+      "distancia_xz_m": 60.4721932726247,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-04",
+      "b": "D3-15",
+      "distancia_xz_m": 68.82333503473684,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-06",
+      "distancia_xz_m": 7.288088793196888,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-07",
+      "distancia_xz_m": 10.797394636059012,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-08",
+      "distancia_xz_m": 13.699982761903051,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-09",
+      "distancia_xz_m": 17.912898094631483,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-10",
+      "distancia_xz_m": 21.21283550631654,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-11",
+      "distancia_xz_m": 32.05737409162016,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-12",
+      "distancia_xz_m": 38.97154671933787,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-13",
+      "distancia_xz_m": 46.836019741017886,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-14",
+      "distancia_xz_m": 56.19216133990712,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-05",
+      "b": "D3-15",
+      "distancia_xz_m": 64.40895532509563,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-07",
+      "distancia_xz_m": 13.586636100550251,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-08",
+      "distancia_xz_m": 6.330895600059633,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-09",
+      "distancia_xz_m": 1.5722805278101197,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-10",
+      "distancia_xz_m": 17.41115053730354,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-11",
+      "distancia_xz_m": 20.8664668998604,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-12",
+      "distancia_xz_m": 31.09131019573922,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-13",
+      "distancia_xz_m": 35.982926222261746,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-14",
+      "distancia_xz_m": 43.03274486147213,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-06",
+      "b": "D3-15",
+      "distancia_xz_m": 50.28748911867273,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-07",
+      "b": "D3-08",
+      "distancia_xz_m": 2.3409881591796875,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-07",
+      "b": "D3-09",
+      "distancia_xz_m": 10.778650341077306,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-07",
+      "b": "D3-10",
+      "distancia_xz_m": 3.8467840134992772,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-07",
+      "b": "D3-11",
+      "distancia_xz_m": 15.976926985772243,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-07",
+      "b": "D3-12",
+      "distancia_xz_m": 21.930955563011366,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-07",
+      "b": "D3-13",
+      "distancia_xz_m": 30.204559115160485,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-07",
+      "b": "D3-14",
+      "distancia_xz_m": 39.954655497979545,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-07",
+      "b": "D3-15",
+      "distancia_xz_m": 48.29517486015054,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-08",
+      "b": "D3-09",
+      "distancia_xz_m": 1.3456216485562693,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-08",
+      "b": "D3-10",
+      "distancia_xz_m": 5.155777483449076,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-08",
+      "b": "D3-11",
+      "distancia_xz_m": 11.304909693493087,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-08",
+      "b": "D3-12",
+      "distancia_xz_m": 19.915023737893346,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-08",
+      "b": "D3-13",
+      "distancia_xz_m": 26.398625209762923,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-08",
+      "b": "D3-14",
+      "distancia_xz_m": 35.06980866469611,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-08",
+      "b": "D3-15",
+      "distancia_xz_m": 43.10202893599327,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-09",
+      "b": "D3-10",
+      "distancia_xz_m": 9.329239616405308,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-09",
+      "b": "D3-11",
+      "distancia_xz_m": 13.540222263406324,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-09",
+      "b": "D3-12",
+      "distancia_xz_m": 22.999847350076045,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-09",
+      "b": "D3-13",
+      "distancia_xz_m": 28.921664994802036,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-09",
+      "b": "D3-14",
+      "distancia_xz_m": 36.598249825879265,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-09",
+      "b": "D3-15",
+      "distancia_xz_m": 44.202437716531904,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-10",
+      "b": "D3-11",
+      "distancia_xz_m": 2.8525976632227685,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-10",
+      "b": "D3-12",
+      "distancia_xz_m": 9.20954717191141,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-10",
+      "b": "D3-13",
+      "distancia_xz_m": 16.893869596469788,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-10",
+      "b": "D3-14",
+      "distancia_xz_m": 26.53258655881856,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-10",
+      "b": "D3-15",
+      "distancia_xz_m": 34.86633015329779,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-11",
+      "b": "D3-12",
+      "distancia_xz_m": 4.16402975249369,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-11",
+      "b": "D3-13",
+      "distancia_xz_m": 9.413612529012564,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-11",
+      "b": "D3-14",
+      "distancia_xz_m": 18.817162989747743,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-11",
+      "b": "D3-15",
+      "distancia_xz_m": 27.015083215616123,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-12",
+      "b": "D3-13",
+      "distancia_xz_m": 0.9158135851143107,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-12",
+      "b": "D3-14",
+      "distancia_xz_m": 10.64713967116229,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-12",
+      "b": "D3-15",
+      "distancia_xz_m": 18.638614491155128,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-13",
+      "b": "D3-14",
+      "distancia_xz_m": 2.1005366860984536,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-13",
+      "b": "D3-15",
+      "distancia_xz_m": 10.153702086368263,
+      "area_comun_xz_m2": 0.0
+    },
+    {
+      "a": "D3-14",
+      "b": "D3-15",
+      "distancia_xz_m": 1.3429190341447645,
+      "area_comun_xz_m2": 0.0
+    }
+  ]
+}

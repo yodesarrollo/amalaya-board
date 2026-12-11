@@ -1,0 +1,161 @@
+{
+  "navegador": "158.0.8127.0",
+  "dibujoWebGL": false,
+  "entradas": [
+    {
+      "unidad": "D2-16",
+      "viewport": [
+        440,
+        956
+      ],
+      "ficha": {
+        "cuadra": [
+          "C14"
+        ],
+        "edificio": [
+          "D2-16"
+        ]
+      },
+      "ruta": "levantamiento/visor/?cuadra=C14&edificio=D2-16&movement=walk&clean=1&embed=1",
+      "camaraRevisionXZ_m": [
+        -64,
+        171.5
+      ],
+      "posicionInicialXZ_m": [
+        -63.99647999920717,
+        171.49541500013362
+      ],
+      "deriva_m": 0.0057803658496894715,
+      "posicionTrasAvanceXZ_m": [
+        -64.2783600004293,
+        171.72841000009723
+      ],
+      "desplazamiento_m": 0.36570890759869723,
+      "erroresJS": []
+    },
+    {
+      "unidad": "D2-17",
+      "viewport": [
+        440,
+        956
+      ],
+      "ficha": {
+        "cuadra": [
+          "C14"
+        ],
+        "edificio": [
+          "D2-17"
+        ]
+      },
+      "ruta": "levantamiento/visor/?cuadra=C14&edificio=D2-17&movement=walk&clean=1&embed=1",
+      "camaraRevisionXZ_m": [
+        -39.3,
+        171.5
+      ],
+      "posicionInicialXZ_m": [
+        -39.297959999959176,
+        171.49541500013362
+      ],
+      "deriva_m": 0.005018348726550148,
+      "posicionTrasAvanceXZ_m": [
+        -40.38660000024947,
+        171.49541500013362
+      ],
+      "desplazamiento_m": 1.0886400002902974,
+      "erroresJS": []
+    },
+    {
+      "unidad": "D2-18",
+      "viewport": [
+        440,
+        956
+      ],
+      "ficha": {
+        "cuadra": [
+          "C14"
+        ],
+        "edificio": [
+          "D2-18"
+        ]
+      },
+      "ruta": "levantamiento/visor/?cuadra=C14&edificio=D2-18&movement=walk&clean=1&embed=1",
+      "camaraRevisionXZ_m": [
+        -19.4,
+        171.5
+      ],
+      "posicionInicialXZ_m": [
+        -19.401120000190986,
+        171.49541500013362
+      ],
+      "deriva_m": 0.004719811882112069,
+      "posicionTrasAvanceXZ_m": [
+        -20.071800000431494,
+        171.49541500013362
+      ],
+      "desplazamiento_m": 0.6706800002405089,
+      "erroresJS": []
+    },
+    {
+      "unidad": "D2-19",
+      "viewport": [
+        440,
+        956
+      ],
+      "ficha": {
+        "cuadra": [
+          "C14"
+        ],
+        "edificio": [
+          "D2-19"
+        ]
+      },
+      "ruta": "levantamiento/visor/?cuadra=C14&edificio=D2-19&movement=walk&clean=1&embed=1",
+      "camaraRevisionXZ_m": [
+        4,
+        172.8
+      ],
+      "posicionInicialXZ_m": [
+        4.0046399998345805,
+        172.8046250000604
+      ],
+      "deriva_m": 0.006551352839193708,
+      "posicionTrasAvanceXZ_m": [
+        3.3047999999439526,
+        172.17221000015925
+      ],
+      "desplazamiento_m": 0.9432522237169102,
+      "erroresJS": []
+    },
+    {
+      "unidad": "D2-20",
+      "viewport": [
+        440,
+        956
+      ],
+      "ficha": {
+        "cuadra": [
+          "C14"
+        ],
+        "edificio": [
+          "D2-20"
+        ]
+      },
+      "ruta": "levantamiento/visor/?cuadra=C14&edificio=D2-20&movement=walk&clean=1&embed=1",
+      "camaraRevisionXZ_m": [
+        -36,
+        239.5
+      ],
+      "posicionInicialXZ_m": [
+        -36.002879999438164,
+        239.49667000014898
+      ],
+      "deriva_m": 0.004402646450898803,
+      "posicionTrasAvanceXZ_m": [
+        -35.5168799992839,
+        239.45229000002453
+      ],
+      "desplazamiento_m": 0.48802211482779106,
+      "erroresJS": []
+    }
+  ]
+}

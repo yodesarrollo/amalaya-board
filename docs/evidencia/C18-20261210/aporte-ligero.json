@@ -1,0 +1,506 @@
+{
+  "version": "3b1ed6fc106a",
+  "sha256": "3b1ed6fc106a93976e8610cbf0db790ce61ca1e17acdd381489cabba060a6ea8",
+  "node": "v24.22.3",
+  "zlib": "1.3.2.1-motley-285e94b",
+  "metodo": "El generador canónico verifica igualdad byte a byte con el archivo distribuido y registra el propietario de cada intervalo. Se conservan orden de caras, paleta y registros de 20 B. El aporte marginal es gzip del mundo menos gzip del mismo flujo sin esos registros. Gzip aislado incluye su propia cabecera. Los aportes gzip individuales no son aditivos. El límite contractual se aplica al mundo entero.",
+  "mundo": {
+    "triangulos": 57675,
+    "triangulosActuales": 57651,
+    "bytes": 1153500,
+    "limite": 1154000,
+    "margen": 500,
+    "gzip": 386559,
+    "limiteGzip": 387000,
+    "margenGzip": 441,
+    "edificiosFabrica": 88
+  },
+  "c18": {
+    "triangulos": 1623,
+    "bytes": 32460,
+    "gzipAislado": 12791,
+    "gzipMundoSinGrupo": 374031,
+    "aporteMarginalGzip": 12528,
+    "triangulosPorMalla": {
+      "Planta física · C3-04": 44,
+      "Paramento · muro y cubierta agrupados": 909,
+      "Cuadra · detalle agrupado": 264,
+      "Planta física · C3-05": 22,
+      "Planta física · C3-06": 16,
+      "Planta física · C3-07": 22,
+      "Planta física · C3-08": 24,
+      "Planta física · C3-09": 96,
+      "Paramento · reja": 10,
+      "Paramento · travesaño de reja": 4,
+      "Paramento · marquesina inclinada": 12,
+      "Planta física · D3-01": 20,
+      "Planta física · D3-02": 12,
+      "Planta física · D3-03": 12,
+      "Planta física · D3-04": 12,
+      "Planta física · D3-05": 12,
+      "Planta física · D3-06": 34,
+      "Planta física · D3-07": 8,
+      "Planta física · D3-08": 8,
+      "Planta física · D3-09": 14,
+      "Planta física · D3-10": 8,
+      "Planta física · D3-11": 12,
+      "Planta física · D3-12": 8,
+      "Planta física · D3-13": 14,
+      "Planta física · D3-14": 14,
+      "Planta física · D3-15": 12
+    }
+  },
+  "edificios": [
+    {
+      "numero": 119,
+      "id": "C3-04",
+      "triangulos": 193,
+      "bytes": 3860,
+      "gzipAislado": 1473,
+      "gzipMundoSinGrupo": 384953,
+      "aporteMarginalGzip": 1606,
+      "triangulosPorMalla": {
+        "Planta física · C3-04": 44,
+        "Paramento · muro y cubierta agrupados": 101,
+        "Cuadra · detalle agrupado": 48
+      },
+      "equipos": [
+        {
+          "x": 86.2,
+          "z": 53.4,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        },
+        {
+          "x": 89.2,
+          "z": 53,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        }
+      ]
+    },
+    {
+      "numero": 120,
+      "id": "C3-05",
+      "triangulos": 76,
+      "bytes": 1520,
+      "gzipAislado": 631,
+      "gzipMundoSinGrupo": 385937,
+      "aporteMarginalGzip": 622,
+      "triangulosPorMalla": {
+        "Planta física · C3-05": 22,
+        "Paramento · muro y cubierta agrupados": 40,
+        "Cuadra · detalle agrupado": 14
+      },
+      "equipos": []
+    },
+    {
+      "numero": 121,
+      "id": "C3-06",
+      "triangulos": 56,
+      "bytes": 1120,
+      "gzipAislado": 486,
+      "gzipMundoSinGrupo": 386114,
+      "aporteMarginalGzip": 445,
+      "triangulosPorMalla": {
+        "Planta física · C3-06": 16,
+        "Paramento · muro y cubierta agrupados": 26,
+        "Cuadra · detalle agrupado": 14
+      },
+      "equipos": []
+    },
+    {
+      "numero": 122,
+      "id": "C3-07",
+      "triangulos": 110,
+      "bytes": 2200,
+      "gzipAislado": 860,
+      "gzipMundoSinGrupo": 385691,
+      "aporteMarginalGzip": 868,
+      "triangulosPorMalla": {
+        "Planta física · C3-07": 22,
+        "Paramento · muro y cubierta agrupados": 70,
+        "Cuadra · detalle agrupado": 18
+      },
+      "equipos": [
+        {
+          "x": 128.7,
+          "z": 42.4,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        },
+        {
+          "x": 131,
+          "z": 42.4,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        },
+        {
+          "x": 122,
+          "z": 41.6,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        }
+      ]
+    },
+    {
+      "numero": 123,
+      "id": "C3-08",
+      "triangulos": 112,
+      "bytes": 2240,
+      "gzipAislado": 854,
+      "gzipMundoSinGrupo": 385697,
+      "aporteMarginalGzip": 862,
+      "triangulosPorMalla": {
+        "Planta física · C3-08": 24,
+        "Paramento · muro y cubierta agrupados": 74,
+        "Cuadra · detalle agrupado": 14
+      },
+      "equipos": [
+        {
+          "x": 142.6,
+          "z": 39.8,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        },
+        {
+          "x": 141.1,
+          "z": 44.8,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        }
+      ]
+    },
+    {
+      "numero": 124,
+      "id": "C3-09",
+      "triangulos": 273,
+      "bytes": 5460,
+      "gzipAislado": 2065,
+      "gzipMundoSinGrupo": 384283,
+      "aporteMarginalGzip": 2276,
+      "triangulosPorMalla": {
+        "Planta física · C3-09": 96,
+        "Paramento · muro y cubierta agrupados": 117,
+        "Cuadra · detalle agrupado": 34,
+        "Paramento · reja": 10,
+        "Paramento · travesaño de reja": 4,
+        "Paramento · marquesina inclinada": 12
+      },
+      "equipos": [
+        {
+          "x": 163.2,
+          "z": 32.7,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        },
+        {
+          "x": 165.7,
+          "z": 30.6,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        },
+        {
+          "x": 163.3,
+          "z": 51.8,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        }
+      ]
+    },
+    {
+      "numero": 125,
+      "id": "D3-01",
+      "triangulos": 81,
+      "bytes": 1620,
+      "gzipAislado": 665,
+      "gzipMundoSinGrupo": 385867,
+      "aporteMarginalGzip": 692,
+      "triangulosPorMalla": {
+        "Planta física · D3-01": 20,
+        "Paramento · muro y cubierta agrupados": 47,
+        "Cuadra · detalle agrupado": 14
+      },
+      "equipos": []
+    },
+    {
+      "numero": 126,
+      "id": "D3-02",
+      "triangulos": 44,
+      "bytes": 880,
+      "gzipAislado": 409,
+      "gzipMundoSinGrupo": 386189,
+      "aporteMarginalGzip": 370,
+      "triangulosPorMalla": {
+        "Planta física · D3-02": 12,
+        "Paramento · muro y cubierta agrupados": 26,
+        "Cuadra · detalle agrupado": 6
+      },
+      "equipos": []
+    },
+    {
+      "numero": 127,
+      "id": "D3-03",
+      "triangulos": 44,
+      "bytes": 880,
+      "gzipAislado": 406,
+      "gzipMundoSinGrupo": 386195,
+      "aporteMarginalGzip": 364,
+      "triangulosPorMalla": {
+        "Planta física · D3-03": 12,
+        "Paramento · muro y cubierta agrupados": 26,
+        "Cuadra · detalle agrupado": 6
+      },
+      "equipos": []
+    },
+    {
+      "numero": 128,
+      "id": "D3-04",
+      "triangulos": 48,
+      "bytes": 960,
+      "gzipAislado": 444,
+      "gzipMundoSinGrupo": 386140,
+      "aporteMarginalGzip": 419,
+      "triangulosPorMalla": {
+        "Planta física · D3-04": 12,
+        "Paramento · muro y cubierta agrupados": 26,
+        "Cuadra · detalle agrupado": 10
+      },
+      "equipos": []
+    },
+    {
+      "numero": 129,
+      "id": "D3-05",
+      "triangulos": 44,
+      "bytes": 880,
+      "gzipAislado": 411,
+      "gzipMundoSinGrupo": 386182,
+      "aporteMarginalGzip": 377,
+      "triangulosPorMalla": {
+        "Planta física · D3-05": 12,
+        "Paramento · muro y cubierta agrupados": 26,
+        "Cuadra · detalle agrupado": 6
+      },
+      "equipos": []
+    },
+    {
+      "numero": 130,
+      "id": "D3-06",
+      "triangulos": 125,
+      "bytes": 2500,
+      "gzipAislado": 1069,
+      "gzipMundoSinGrupo": 385399,
+      "aporteMarginalGzip": 1160,
+      "triangulosPorMalla": {
+        "Planta física · D3-06": 34,
+        "Paramento · muro y cubierta agrupados": 55,
+        "Cuadra · detalle agrupado": 36
+      },
+      "equipos": []
+    },
+    {
+      "numero": 131,
+      "id": "D3-07",
+      "triangulos": 34,
+      "bytes": 680,
+      "gzipAislado": 291,
+      "gzipMundoSinGrupo": 386313,
+      "aporteMarginalGzip": 246,
+      "triangulosPorMalla": {
+        "Planta física · D3-07": 8,
+        "Paramento · muro y cubierta agrupados": 26
+      },
+      "equipos": []
+    },
+    {
+      "numero": 132,
+      "id": "D3-08",
+      "triangulos": 34,
+      "bytes": 680,
+      "gzipAislado": 277,
+      "gzipMundoSinGrupo": 386325,
+      "aporteMarginalGzip": 234,
+      "triangulosPorMalla": {
+        "Planta física · D3-08": 8,
+        "Paramento · muro y cubierta agrupados": 26
+      },
+      "equipos": []
+    },
+    {
+      "numero": 133,
+      "id": "D3-09",
+      "triangulos": 51,
+      "bytes": 1020,
+      "gzipAislado": 450,
+      "gzipMundoSinGrupo": 386154,
+      "aporteMarginalGzip": 405,
+      "triangulosPorMalla": {
+        "Planta física · D3-09": 14,
+        "Paramento · muro y cubierta agrupados": 33,
+        "Cuadra · detalle agrupado": 4
+      },
+      "equipos": []
+    },
+    {
+      "numero": 134,
+      "id": "D3-10",
+      "triangulos": 34,
+      "bytes": 680,
+      "gzipAislado": 290,
+      "gzipMundoSinGrupo": 386312,
+      "aporteMarginalGzip": 247,
+      "triangulosPorMalla": {
+        "Planta física · D3-10": 8,
+        "Paramento · muro y cubierta agrupados": 26
+      },
+      "equipos": []
+    },
+    {
+      "numero": 135,
+      "id": "D3-11",
+      "triangulos": 44,
+      "bytes": 880,
+      "gzipAislado": 395,
+      "gzipMundoSinGrupo": 386209,
+      "aporteMarginalGzip": 350,
+      "triangulosPorMalla": {
+        "Planta física · D3-11": 12,
+        "Paramento · muro y cubierta agrupados": 26,
+        "Cuadra · detalle agrupado": 6
+      },
+      "equipos": []
+    },
+    {
+      "numero": 136,
+      "id": "D3-12",
+      "triangulos": 34,
+      "bytes": 680,
+      "gzipAislado": 290,
+      "gzipMundoSinGrupo": 386308,
+      "aporteMarginalGzip": 251,
+      "triangulosPorMalla": {
+        "Planta física · D3-12": 8,
+        "Paramento · muro y cubierta agrupados": 26
+      },
+      "equipos": []
+    },
+    {
+      "numero": 137,
+      "id": "D3-13",
+      "triangulos": 57,
+      "bytes": 1140,
+      "gzipAislado": 500,
+      "gzipMundoSinGrupo": 386085,
+      "aporteMarginalGzip": 474,
+      "triangulosPorMalla": {
+        "Planta física · D3-13": 14,
+        "Paramento · muro y cubierta agrupados": 33,
+        "Cuadra · detalle agrupado": 10
+      },
+      "equipos": []
+    },
+    {
+      "numero": 138,
+      "id": "D3-14",
+      "triangulos": 57,
+      "bytes": 1140,
+      "gzipAislado": 499,
+      "gzipMundoSinGrupo": 386074,
+      "aporteMarginalGzip": 485,
+      "triangulosPorMalla": {
+        "Planta física · D3-14": 14,
+        "Paramento · muro y cubierta agrupados": 33,
+        "Cuadra · detalle agrupado": 10
+      },
+      "equipos": []
+    },
+    {
+      "numero": 139,
+      "id": "D3-15",
+      "triangulos": 72,
+      "bytes": 1440,
+      "gzipAislado": 608,
+      "gzipMundoSinGrupo": 385938,
+      "aporteMarginalGzip": 621,
+      "triangulosPorMalla": {
+        "Planta física · D3-15": 12,
+        "Paramento · muro y cubierta agrupados": 46,
+        "Cuadra · detalle agrupado": 14
+      },
+      "equipos": [
+        {
+          "x": 123.8,
+          "z": 194.9,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        },
+        {
+          "x": 126.9,
+          "z": 196,
+          "triangulosPorPlano": {
+            "arriba": 2,
+            "oeste": 2,
+            "este": 2,
+            "norte": 2,
+            "sur": 2
+          }
+        }
+      ]
+    }
+  ]
+}

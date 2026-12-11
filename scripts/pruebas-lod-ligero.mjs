@@ -68,6 +68,27 @@ const quantized=(vs,hex,minimum=.005)=>{
   }
  });
  assert.deepEqual(represented,facadeTags,'todos los rasgos conservan superficie en el ligero');
+ // P14, 124/C3-09: both directions of the observed grille and the inclined
+ // awning survive in the packed overview. Its top and underside matter in a
+ // street camera, so a single fascia is insufficient.
+ for(const name of ['reja','travesaño de reja']){
+  assert(represented.has('C3-09/0/Paramento · '+name),'C3-09: '+name+' ausente en la cara norte');
+ }
+ let canopyFaces=0;
+ world.traverse(m=>{
+  if(!m.isMesh||m.name!=='Paramento · marquesina inclinada')return;
+  let owner=m.parent;
+  while(owner&&!owner.userData.buildingId)owner=owner.parent;
+  if(owner?.userData.buildingId!=='C3-09')return;
+  const positions=m.geometry.attributes.position;
+  for(let i=0;i<positions.count;i+=3){
+   const vertices=[0,1,2].map(j=>new Vector3().fromBufferAttribute(positions,i+j).applyMatrix4(m.matrixWorld));
+   const face=quantized(vertices,m.material.color.getHex());
+   assert(face&&actual.has(face),'C3-09: cara de visera ausente en el binario');
+   canopyFaces++;
+  }
+ });
+ assert.equal(canopyFaces,12,'C3-09: seis caras de la marquesina del acceso');
  for(const id of ['C2-04','C2-05','C2-06','C2-07','C2-08']){
   assert([...represented].some(tag=>tag.startsWith(id+'/')),id+': frente sin geometría en el ligero');
  }

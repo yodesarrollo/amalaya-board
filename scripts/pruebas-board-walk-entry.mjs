@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Vector3} from 'three';
-import {enterBoardPoint,shouldBuildOsmContextMass} from '../public/levantamiento/sector-visor.js';
+import {enterBoardPoint,shouldBuildOsmContextMass,c13WalkStation} from '../public/levantamiento/sector-visor.js';
 import {createCollisionIndex,blocked,moveSafely} from '../public/levantamiento/walk-navigation.js';
 import {createWorld} from '../public/levantamiento/world.js';
+import {C13_80} from '../public/levantamiento/c13-80-data.js';
 const oldFetch=globalThis.fetch;let world;try{globalThis.fetch=async url=>({ok:true,json:async()=>JSON.parse(await readFile('public/levantamiento/'+url))});world=await createWorld('',undefined,'pilot',{overview:true});}finally{globalThis.fetch=oldFetch;}
 const colliders=world.userData.navigationColliders,index=createCollisionIndex(colliders),point={x:(-110.9556997+110.9547151)*97200,z:(29.076115-29.0751079)*110950},camera={position:new Vector3(point.x,1.74,point.z)},previous=new Vector3(0,1.74,0),messages=[];
 assert(blocked(index,{...point,y:.08}),'P111 se encuentra en colisión real de D1-09');
@@ -139,3 +140,33 @@ for (const id of ['D1-03','D1-04']) {
 assert.equal(c12WalkStart(new URLSearchParams('cuadra=C12')).id,'D1-03');
 assert.equal(c12WalkStart(new URLSearchParams('cuadra=C12&edificio=D1-05')),null);
 assert.equal(c12WalkStart(new URLSearchParams('cuadra=C13&edificio=D1-04')),null);
+
+// All three exact C13 links must land in the street with room to move along the facade.
+const {points:westPlan,facades}=C13_80.buildings[0].sections[0];
+const [westA,westB]=westPlan;
+const westLength=Math.hypot(westB[0]-westA[0],westB[1]-westA[1]);
+const westDoor=facades[0].bays[0];
+const westTargets=[westDoor.x-westDoor.w/2,westDoor.x+westDoor.w/2,westLength/2]
+ .map(d=>westA.map((v,i)=>v+(westB[i]-v)*d/westLength));
+const c13Targets={'D1-05':[[-221.498,154.854]],'D1-06':[[-198.1645,184.1085]],'D1-07':westTargets};
+for (const [id,targets] of Object.entries(c13Targets)) {
+ const station=c13WalkStation('?cuadra=C13&edificio='+id);
+ assert.equal(station.id,id);
+ const point={x:(station.lon+110.9547151)*97200,y:.08,z:(29.076115-station.lat)*110950};
+ const azimuth=station.headingDegrees*Math.PI/180;
+ const halfView=Math.atan(Math.tan(63*Math.PI/360)*440/956);
+ for(const [x,z] of targets){
+  const error=Math.atan2(x-point.x,point.z-z)-azimuth;
+  assert(Math.abs(Math.atan2(Math.sin(error),Math.cos(error)))<halfView,
+   id+' debe encuadrar '+(id==='D1-07'?'ambas jambas y la cumbrera':'el centro de la fachada')+' en 440 × 956');
+ }
+ assert(!blocked(index,point),id+' debe llegar a un punto libre');
+ for (const step of [-2,2]) {
+  const dx=step*Math.cos(azimuth),dz=step*Math.sin(azimuth);
+  const end=moveSafely(index,point,dx,dz);
+  assert(Math.hypot(end.x-point.x-dx,end.z-point.z-dz)<.001,id+' debe permitir dos metros de marcha lateral');
+ }
+ console.log('C13 · '+id+' · entrada libre; dos metros de paso lateral en cada sentido');
+}
+assert.equal(c13WalkStation('?cuadra=C13&edificio=D1-08'),null);
+assert.equal(c13WalkStation('?cuadra=C30&edificio=D1-05'),null);

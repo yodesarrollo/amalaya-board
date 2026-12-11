@@ -87,8 +87,22 @@ function lodFaces(o){
   lodWalls++;lodOpenings+=w.bays.length;
  }
 }
-world.traverse(collect);
-const actualTriangles=faces.length,concept=R.createConcept();world.add(concept);world.updateMatrixWorld(true);concept.traverse(collect);
+// Optional provenance for the packed faces. Only the audit pays for tracking.
+const auditPath=process.argv[2]==='--atribucion'?process.argv[3]:null;
+if(process.argv[2]==='--atribucion'&&!auditPath)throw Error('Falta la ruta para la atribución');
+const spans=[],plans={};
+function collectWithOwner(mesh){
+ if(mesh.userData.buildingId&&mesh.userData.fittedPlan?.points)plans[mesh.userData.buildingId]=mesh.userData.fittedPlan.points;
+ const first=faces.length;
+ collect(mesh);
+ if(first===faces.length)return;
+ let owner=mesh;
+ while(owner&&!owner.userData.buildingId)owner=owner.parent;
+ if(owner)spans.push({id:owner.userData.buildingId,part:mesh.name,feature:mesh.userData.liteFeature,first,count:faces.length-first});
+}
+const collector=auditPath?collectWithOwner:collect;
+world.traverse(collector);
+const actualTriangles=faces.length,concept=R.createConcept();world.add(concept);world.updateMatrixWorld(true);concept.traverse(collector);
 // Consecutive triangles often share vertices. Keep a shared vertex in the
 // same byte slots to improve transfer compression. Cyclic rotations preserve
 // winding, face order, quantized coordinates and already-baked lighting.
@@ -113,6 +127,12 @@ for(let i=0;i<faces.length;i++){
  previous=ordered;
 }
 const version=createHash('sha256').update(bytes).digest('hex').slice(0,12);
+if(auditPath){
+ const released=await readFile(root+'/modelo-ligero.bin');
+ if(!bytes.equals(released))throw Error('La geometría regenerada difiere del binario servido');
+ await writeFile(auditPath,JSON.stringify({version,spans,plans}));
+ process.exit(0);
+}
 await writeFile(root+'/modelo-ligero.bin',bytes);
 // Keep the original published URL for existing readers of the 20-byte format.
 // The current viewer fetches one payload, choosing the reversible page format.

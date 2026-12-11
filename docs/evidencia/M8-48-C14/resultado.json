@@ -1,0 +1,380 @@
+{
+  "unidades": "metros locales del proyecto; área en m²; volumen en m³",
+  "sha256_mallas": "17c9fa2ea4cd1bfe167469c6d022b669d351aa52e19fe314b07db741f6b7706e",
+  "inegi": "2603000013371008",
+  "cota_banqueta_y_m": 0.09,
+  "edificios": [
+    {
+      "id": "D2-16",
+      "partes": 1,
+      "cuerpos": {
+        "distancia_banqueta_m": 0.12,
+        "puntos_mas_cercanos_xz": [
+          [
+            -57.191,
+            180.598
+          ],
+          [
+            -57.20792499,
+            180.47919956
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "malla_completa": {
+        "distancia_banqueta_m": 0.0,
+        "puntos_mas_cercanos_xz": [
+          [
+            -57.27047151,
+            182.05341829
+          ],
+          [
+            -57.27047151,
+            182.05341829
+          ]
+        ],
+        "sobre_banqueta_m2": 0.07349086,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "piezas_sobre_banqueta": [
+        {
+          "malla": "Cuadra · detalle agrupado",
+          "sobre_banqueta_m2": 0.07349086,
+          "colores": [
+            "131c22"
+          ],
+          "cota_y_m": [
+            1,
+            2.5999999
+          ],
+          "altura_sobre_banqueta_m": [
+            0.91,
+            2.5099999
+          ],
+          "extremos_confirmados_por_caras_horizontales": true
+        }
+      ]
+    },
+    {
+      "id": "D2-17",
+      "partes": 1,
+      "cuerpos": {
+        "distancia_banqueta_m": 0.12,
+        "puntos_mas_cercanos_xz": [
+          [
+            -46.49100482,
+            179.65886222
+          ],
+          [
+            -46.6102981,
+            179.6718666
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "malla_completa": {
+        "distancia_banqueta_m": 0.0,
+        "puntos_mas_cercanos_xz": [
+          [
+            -44.76184082,
+            179.38542175
+          ],
+          [
+            -44.76184082,
+            179.38542175
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0241491,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "piezas_sobre_banqueta": [
+        {
+          "malla": "Cuadra · detalle agrupado",
+          "sobre_banqueta_m2": 0.0241491,
+          "colores": [
+            "131c22"
+          ],
+          "cota_y_m": [
+            1,
+            2.5999999
+          ],
+          "altura_sobre_banqueta_m": [
+            0.91,
+            2.5099999
+          ],
+          "extremos_confirmados_por_caras_horizontales": true
+        }
+      ]
+    },
+    {
+      "id": "D2-18",
+      "partes": 1,
+      "cuerpos": {
+        "distancia_banqueta_m": 1.24795596,
+        "puntos_mas_cercanos_xz": [
+          [
+            -15.738,
+            179.298
+          ],
+          [
+            -15.80351998,
+            178.05176518
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "malla_completa": {
+        "distancia_banqueta_m": 1.13879004,
+        "puntos_mas_cercanos_xz": [
+          [
+            -15.75728607,
+            179.18969727
+          ],
+          [
+            -15.81707464,
+            178.05247781
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "piezas_sobre_banqueta": []
+    },
+    {
+      "id": "D2-19",
+      "partes": 1,
+      "cuerpos": {
+        "distancia_banqueta_m": 0.89729386,
+        "puntos_mas_cercanos_xz": [
+          [
+            -2.963,
+            198.281
+          ],
+          [
+            -2.06570621,
+            198.28133625
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "malla_completa": {
+        "distancia_banqueta_m": 0.7873364,
+        "puntos_mas_cercanos_xz": [
+          [
+            -2.85304141,
+            198.27798462
+          ],
+          [
+            -2.06570506,
+            198.27827967
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "piezas_sobre_banqueta": []
+    },
+    {
+      "id": "D2-20",
+      "partes": 10,
+      "cuerpos": {
+        "distancia_banqueta_m": 0.22491825,
+        "puntos_mas_cercanos_xz": [
+          [
+            -2.3,
+            223.3
+          ],
+          [
+            -2.07508177,
+            223.30008429
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "malla_completa": {
+        "distancia_banqueta_m": 0.08462082,
+        "puntos_mas_cercanos_xz": [
+          [
+            -2.15899992,
+            221.42500305
+          ],
+          [
+            -2.07437911,
+            221.42503476
+          ]
+        ],
+        "sobre_banqueta_m2": 0.0,
+        "fuera_inegi_m2": 0.0,
+        "contenido_inegi": true
+      },
+      "piezas_sobre_banqueta": []
+    }
+  ],
+  "parejas": [
+    {
+      "a": "D2-16",
+      "b": "D2-17",
+      "distancia_proyectada_m": 1.44785015,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-16",
+      "b": "D2-18",
+      "distancia_proyectada_m": 23.6420698,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-16",
+      "b": "D2-19",
+      "distancia_proyectada_m": 38.31001264,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-16",
+      "b": "D2-20",
+      "distancia_proyectada_m": 0.27999878,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-17",
+      "b": "D2-18",
+      "distancia_proyectada_m": 8.43509009,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-17",
+      "b": "D2-19",
+      "distancia_proyectada_m": 23.1885895,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-17",
+      "b": "D2-20",
+      "distancia_proyectada_m": 0.97999573,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-18",
+      "b": "D2-19",
+      "distancia_proyectada_m": 3.63487237,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-18",
+      "b": "D2-20",
+      "distancia_proyectada_m": 7.61999512,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    },
+    {
+      "a": "D2-19",
+      "b": "D2-20",
+      "distancia_proyectada_m": 0.23899841,
+      "interseccion_proyectada_m2": 0.0,
+      "solape_volumetrico_m3": 0
+    }
+  ],
+  "patios_D2_20": [
+    {
+      "patio": 1,
+      "inventario_m2": 122.3286015,
+      "proyeccion_sobre_1m_m2": 0.13821585,
+      "abierto_al_cielo_porcentaje": 99.88701265,
+      "centroide_xz": [
+        -40.70673375,
+        210.10380916
+      ],
+      "centroide_abierto": true,
+      "centroide_sin_colision_a_1_5m": true,
+      "colision_a_1_5m_m2": 0.13821995,
+      "secciones_intersectadas": [
+        {
+          "seccion": "94-gris",
+          "planta_en_patio_m2": 0.13821995
+        }
+      ],
+      "integramente_abierto": false
+    },
+    {
+      "patio": 2,
+      "inventario_m2": 89.153129,
+      "proyeccion_sobre_1m_m2": 34.4839146,
+      "abierto_al_cielo_porcentaje": 61.32057844,
+      "centroide_xz": [
+        -16.62257746,
+        215.58847073
+      ],
+      "centroide_abierto": true,
+      "centroide_sin_colision_a_1_5m": true,
+      "colision_a_1_5m_m2": 32.67169886,
+      "secciones_intersectadas": [
+        {
+          "seccion": "94-sureste",
+          "planta_en_patio_m2": 25.73822496
+        },
+        {
+          "seccion": "94-este",
+          "planta_en_patio_m2": 8.57980922
+        }
+      ],
+      "integramente_abierto": false
+    }
+  ],
+  "secciones_D2_20": {
+    "pares": 45,
+    "contactos": [
+      {
+        "secciones": [
+          "94-techo-rojo",
+          "94-noroeste"
+        ],
+        "area_comun_m2": 0.0,
+        "longitud_m": 4.1
+      },
+      {
+        "secciones": [
+          "94-nave-norte",
+          "94-nave-sur"
+        ],
+        "area_comun_m2": 0.0,
+        "longitud_m": 19.91004771
+      },
+      {
+        "secciones": [
+          "94-nave-sur",
+          "94-sureste"
+        ],
+        "area_comun_m2": 0.0,
+        "longitud_m": 6.8
+      }
+    ]
+  },
+  "criterios": {
+    "solapes": "Proyección XZ de todos los triángulos. Intersección de área cero prueba volumen común cero. Un valor JSON null se reserva para un caso con área común positiva que exigiría un ensayo 3D adicional.",
+    "lote": "Contención de toda la proyección en boundaryLocal (INEGI).",
+    "banqueta": "Distancia mínima XZ al polígono de banqueta estimado; incluye salientes de fachada y azotea.",
+    "patio": "Intersección completa de cada hole de ajuste-visual con la proyección de todos los triángulos del 94 recortados a y ≥ 1 m. Colisión de caminante a y=1.5 m sólo contra las cajas del 94."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "tarjeta": "M8-48",
+  "revisión_base": "0835523d114b6c4b9576356f11a184b1d66b1cee",
+  "cuadra": "27/C14",
+  "cvegeo": "2603000013371008",
+  "edificios": [
+    {
+      "numero": 90,
+      "id": "D2-16",
+      "asignacion_inegi": "2603000013371008",
+      "archivo": "public/levantamiento/c14-90-data.js",
+      "sha256": "b04f6d6ff9ce96d2b1a943b5aa844db7370de1cba55a726e8281211fa0431b51"
+    },
+    {
+      "numero": 91,
+      "id": "D2-17",
+      "asignacion_inegi": "2603000013371008",
+      "archivo": "public/levantamiento/c14-91-data.js",
+      "sha256": "6db41f02496b57102112f9bd54ddc4c8648724c4b759d748489f7a7d0c336c89"
+    },
+    {
+      "numero": 92,
+      "id": "D2-18",
+      "asignacion_inegi": "2603000013371008",
+      "archivo": "public/levantamiento/c14-92-data.js",
+      "sha256": "19a80efa7f8368ac1331c696c17dacc97b3b4b04a175c2b333b13ad200aad83a"
+    },
+    {
+      "numero": 93,
+      "id": "D2-19",
+      "asignacion_inegi": "2603000013371008",
+      "archivo": "public/levantamiento/c14-93-data.js",
+      "sha256": "93b364039ce4a145d9a63e10d6f7a278f1c27b31c83d36ab3737631ec08af24c"
+    },
+    {
+      "numero": 94,
+      "id": "D2-20",
+      "asignacion_inegi": "2603000013371008",
+      "archivo": "public/levantamiento/c14-94-data.js",
+      "sha256": "f7704305ae58a98ddd0c496642ca9e1d3f228f57696706f05ce714159f211fe8"
+    }
+  ],
+  "fuentes_sha256": {
+    "public/levantamiento/calco/referencia.webp": "ef453bbe2db667f3916e718133b81210e7ff53a51b67c412941a613f5288a074",
+    "public/levantamiento/ajuste-visual/C14.jpg": "0ac269eebb7337abc6645739ff969ce7e05a9c1812c073554c69aded02c2b27d",
+    "public/levantamiento/evidence/D2-16/20261006-01-cierre.json": "81ce99d9a4786293829f48d62e74efbd45b8b41317d22e8921820dd236b94688",
+    "public/levantamiento/evidence/D2-17/20261006-01-cierre.json": "101a8a20aa141e138d8f976fdfb45aaa3e7258580f4e364cee077c00be28c148",
+    "public/levantamiento/evidence/D2-18/20261006-01-cierre.json": "dd7daa3478dbbb4d71a4ca3ea4c484477473d18cd3718c26dc260dc917c384f8",
+    "public/levantamiento/evidence/D2-19/20261006-01-cierre.json": "e98a47d8d5a94dadd44228b7296f7c66d558dc605625a204d6def54839069c5c",
+    "public/levantamiento/evidence/D2-20/20261006-01-cierre.json": "cb9817affefd631dd6dcff5eeb68671ca3553b4829acb61079839cc94643ca95",
+    "public/levantamiento/ajuste-visual/cuadras.json": "a931062a2b6de0755592719c1e3f628734729e761e1a437f31b5dc0af1a2316e",
+    "public/levantamiento/cuadras.json": "ae35907f3c2d34a8383b9dba51f5b68dc6e4d86fcf4d132b3b354b0126025a83",
+    "public/levantamiento/cuadras/asignaciones.json": "01b44417abc46c5e6ac5bcce46d4f0f3886b478d36d46189da2c088f58ed542d",
+    "public/levantamiento/cuadras/manzanas-inegi.geojson": "77f7191f78d8a7a4d84ac8b90f5e4741e5fd304953ac1893e78dd9f7f41eba07",
+    "public/levantamiento/sheet-plan-data.js": "9ae568697dde4a4c780a54b0e76ff3255ecadd9ca6b2605fe0f01b53aacaf30f",
+    "public/levantamiento/identificadores-provisionales.json": "832402154e0d94bcb0297af40ddd40b8f1d721898b85d8b8417984cd501c97cd",
+    "public/levantamiento/calco/cuadras-2d.json": "d62db62282f343c16f1cfa3941b584e50859b5002f7240a5920df280e0a1e520",
+    "public/levantamiento/modelo-ligero.bin": "b985bc8c8c9ac8a3a8c593e74a26176132671ccee1b742d9fdb726bb0b33a93c",
+    "public/levantamiento/modelo-ligero.json": "d3abeda3c37ca7b7efab141fdd4addcf72326be0033670c74e7a28f9c2918672",
+    "public/recorrido/rutas.json": "23fff937e208d67c5a59b9d960ee1aadbcd7207346eaf16f27918b6812b9676f",
+    "public/recorrido/puntos.json": "233cc0ad10ca1023a6c466d7a94d9a73dc57848fb91e92d65be161e9d34b9ba1",
+    "public/recorrido/roll.json": "78022ba59f4e2df2608bde92cf4a37afcfcc9bda33dc70ef4a2f9c5ffca48b46"
+  },
+  "noviembre": {
+    "ficha": "public/levantamiento/evidence/C14/20261110-modelado/ficha.json",
+    "fuentes_con_hash_coincidente": 7,
+    "archivos_con_hash_coincidente": 10,
+    "md_original_sha256": "8cfdeaead8d7a05b0b5f89385dda7f57c7d5b911938a193de13191ada2a267e7"
+  }
+}

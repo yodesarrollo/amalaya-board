@@ -1,5 +1,7 @@
 import {c19WalkLink} from './c19-entradas.js';
 import {c15Entry,c15WalkLink} from './c15-walk.js';
+import {c18Camaras,enlaceC18} from './c18-caminata.js?v=feb540d2d95c';
+import {notaC18} from './c18-evidencia.js?v=82cea0a0f09e';
 import {expandFacePages} from './delta-caras-v1.js?v=dc499c443d5d';
 import {createDepthFrame,drawDepthFrame} from './depth-raster.js?v=20261007a';
 import { GROUND_REFERENCE } from './ground-reference-data.js';
@@ -13,13 +15,20 @@ let yaw=-.314,tilt=0,span=620,target=[-24,0,20],triangles=[],buildings=[],width=
 let identification=null,visibleLabelHits=[],entryBlock=null;
 const labelTap=createLabelTap();
 const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>({link,href:link.getAttribute('href'),label:link.textContent}));
-function setDetailedWalk(block,building){
+const c14Building=id=>/^D2-(16|17|18|19|20)$/.test(id);
+const c13Ids=new Set(['D1-05','D1-06','D1-07']);
+function setDetailedWalk(block,building=''){
  const c29Building=building==='C3-11'?'C3-11':'C3-10';
  const c29=block==='C29'||(!block&&['C3-10','C3-11'].includes(building));
  const c09Building=/^D2-(?:0[3-9]|10)$/.test(building);
  const c16Building=building==='D3-16'||building==='D3-17';
- const walk=c19WalkLink(block,building)||c15WalkLink(block,building)||
-  ((block==='C11'||building==='D1-12')?'levantamiento/visor/?cuadra=C11&edificio=D1-12&movement=walk&clean=1&embed=1':
+ const c14=block==='C14'||(!block&&c14Building(building));
+ const c13=c13Ids.has(building)?building:block==='C13'?'D1-05':null;
+ const walk=c19WalkLink(block,building)||c15WalkLink(block,building)||enlaceC18(block,building)||
+  (c14?`levantamiento/visor/?cuadra=C14${c14Building(building)?'&edificio='+building:''}&movement=walk&clean=1&embed=1`:
+  (block==='C17'||building==='D3-18')?'levantamiento/visor/?cuadra=C17&edificio=D3-18&movement=walk&clean=1&embed=1':
+  c13?`levantamiento/visor/?cuadra=C13&edificio=${c13}&movement=walk&clean=1&embed=1`:
+  (block==='C11'||building==='D1-12')?'levantamiento/visor/?cuadra=C11&edificio=D1-12&movement=walk&clean=1&embed=1':
   (block==='C12'||building==='D1-03'||building==='D1-04')?'levantamiento/visor/?cuadra=C12&edificio='+(building==='D1-04'?'D1-04':'D1-03')+'&movement=walk&clean=1&embed=1':
   (block==='C06'||building==='C1-12'||building==='C1-13')?'levantamiento/visor/?cuadra=C06&edificio='+(building==='C1-13'?'C1-13':'C1-12')+'&movement=walk&clean=1&embed=1':
   c29?`levantamiento/visor/?cuadra=C29&edificio=${c29Building}&view=street&movement=walk&clean=1&embed=1`:
@@ -75,7 +84,11 @@ const c09Observations={
  'D2-10':'102 · La aérea muestra piezas sobre la cubierta de Felipe Salido. El uso de cuatro piezas como tinacos y una como calentador solar es una hipótesis.'
 };
 const facadeNotes={
+ 'D1-05':'D1-05 · En Paliza se observan cuatro ventanas con reja y roleos, una puerta y la balaustrada. La ortofoto distingue el paño posterior verdoso. Se estiman la cota y el borde de la cubierta.',
+ 'D1-06':'D1-06 · Desde Rosales se distinguen la celosía, el cerco y los paños bajo la celosía. Los retranqueos y apoyos parcialmente ocultos son estimados.',
+ 'D1-07':'D1-07 · En Pedro Moreno se observan las estrías verticales, la manija derecha y los cabios del alero. El vuelo es estimado. En la ortofoto se lee el patio suroeste.',
  'D1-12':'89 · 11 Bavispe. Jaula hasta la base, marco oscuro, reja alta con aros y nichos cotejados con Street View de diciembre de 2023. Cotas y frentes restantes estimados. Patio menor interpretado de la ortofoto.',
+ 'D3-18':'118 · La aérea muestra la azotea blanca y la franja abierta al oriente. Los cinco vanos de las caras poniente y norte, incluida la puerta sobre Profesor Enrique Quijada, y la altura de 4,0 m son estimados por tipología.',
  'A2-05':'28 · Dos fotos de Serdán muestran el acceso tras malla, el antepecho y los faldones. El vídeo de El Colegio de Sonora confirma la junta con la biblioteca. El espaciado de la malla y el ancho de la junta son estimados.',
  'CH-YG-BBVA':'32 · Las fotos de Serdán muestran dos accesos con un paño ciego entre ellos. Hacia Yáñez hay tres peldaños y una rampa azul. Hacia el estacionamiento, una rampa corre junto al muro. Sus cotas y los paños laterales son estimados.'
 };
@@ -83,11 +96,14 @@ function showFacadeNote(id){
  const note=$('facade-note');
  const observation=c09Observations[id];
  const c15=c15Entry(id);
- note.textContent=observation?observation+' Altura estimada '+(id==='D2-08'?'3.2':'4.0')+' ±0.7 m. '+(id==='D2-09'?'Sin frente de calle documentado.':'Fachada tipológica estimada.'):c15?c15.description:(facadeNotes[id]||'');
+ const c14Note=c14Building(id)?
+  'Planta y cubiertas cotejadas con la aérea. Fachadas y alturas estimadas. La función de los equipos de azotea es hipotética.'+
+  (id==='D2-20'?' Los dos patios quedan abiertos. Patio 1 de 122,190 m² y patio 2 de 54,669 m². El acceso 3D abre la cámara virtual de C14.':''):'';
+ note.textContent=observation?observation+' Altura estimada '+(id==='D2-08'?'3.2':'4.0')+' ±0.7 m. '+(id==='D2-09'?'Sin frente de calle documentado.':'Fachada tipológica estimada.'):c15?c15.description:c14Note||(facadeNotes[id]||notaC18(id)||'');
  note.hidden=!note.textContent;$('status').hidden=!note.hidden;
 }
 function focusBlock(block){
- showFacadeNote('');
+ showFacadeNote(block.id);
  const pts=block.boundaryLocal.coordinates.flat(block.boundaryLocal.type==='MultiPolygon'?2:1),xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);
  if(!pts.length)return;target=[(Math.min(...xs)+Math.max(...xs))/2,0,(Math.min(...zs)+Math.max(...zs))/2];span=Math.max(45,Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))*1.35);canvas.dataset.focusBlock=block.id;
  $('detail').textContent=`Cuadra ${block.displayNumber} · ${block.name}`;setDetailedWalk(block.id);schedule();
@@ -114,9 +130,12 @@ function historicalNotice(id){if(id==='B1-03')$('detail').append(sotoNotice());}
 function focusLabel(label){
  if(label.unlocated||label.y===null)return;
  showFacadeNote(label.id);
- if(entryBlock?.buildingIds.includes(label.parentId)&&new URL(location.href).searchParams.get('cuadra')===entryBlock.id){
+ const owner=identification?.find(block=>block.buildingIds.includes(label.parentId)||block.labels.includes(label));
+ if(c18Camaras.has(label.id)||(entryBlock?.buildingIds.includes(label.parentId)&&new URL(location.href).searchParams.get('cuadra')===entryBlock.id)){
   $('building').value=label.parentId;
   updateSelection(label.parentId,label.id);
+ }else{
+  setDetailedWalk(owner?.id,label.parentId||label.id);
  }
  target=[label.x,0,label.z];span=55;canvas.dataset.focusLabel=label.id;
  $('detail').textContent=`${label.n} · ${label.name} · ${label.address?.direccion||'Dirección por verificar'}`;

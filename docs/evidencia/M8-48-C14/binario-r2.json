@@ -1,0 +1,208 @@
+{
+  "sha256": "a25df35ccc7d99de2e3ad8f94e9698d207abf37909e3fb6c3902c127ce04fce3",
+  "triangulosMundoActual": 57671,
+  "triangulosTotalesBinario": 57695,
+  "edificios": {
+    "D2-16": {
+      "triangulosUnicos": 85,
+      "porTipo": {
+        "muro": 10,
+        "panelVano": 12,
+        "reja": 12,
+        "cubierta": 3,
+        "otrosDetalles": 18,
+        "pretil": 30
+      },
+      "vanos": 6,
+      "vanosConPanelCompleto": 6,
+      "triangulosRejasDetalladas": 480,
+      "triangulosRejasEnBinario": 12
+    },
+    "D2-17": {
+      "triangulosUnicos": 58,
+      "porTipo": {
+        "muro": 8,
+        "panelVano": 8,
+        "reja": 6,
+        "cubierta": 2,
+        "otrosDetalles": 10,
+        "pretil": 24
+      },
+      "vanos": 4,
+      "vanosConPanelCompleto": 4,
+      "triangulosRejasDetalladas": 288,
+      "triangulosRejasEnBinario": 6
+    },
+    "D2-18": {
+      "triangulosUnicos": 61,
+      "porTipo": {
+        "muro": 10,
+        "panelVano": 4,
+        "reja": 6,
+        "cubierta": 3,
+        "otrosDetalles": 8,
+        "pretil": 30
+      },
+      "vanos": 2,
+      "vanosConPanelCompleto": 2,
+      "triangulosRejasDetalladas": 96,
+      "triangulosRejasEnBinario": 6
+    },
+    "D2-19": {
+      "triangulosUnicos": 74,
+      "porTipo": {
+        "muro": 8,
+        "panelVano": 14,
+        "reja": 12,
+        "cubierta": 2,
+        "otrosDetalles": 14,
+        "pretil": 24
+      },
+      "vanos": 7,
+      "vanosConPanelCompleto": 7,
+      "triangulosRejasDetalladas": 576,
+      "triangulosRejasEnBinario": 12
+    },
+    "D2-20": {
+      "triangulosUnicos": 837,
+      "porTipo": {
+        "muro": 114,
+        "panelVano": 54,
+        "reja": 60,
+        "cubierta": 37,
+        "otrosDetalles": 80,
+        "pretil": 342,
+        "equipo": 150
+      },
+      "vanos": 27,
+      "vanosConPanelCompleto": 27,
+      "triangulosRejasDetalladas": 1920,
+      "triangulosRejasEnBinario": 60
+    }
+  },
+  "triangulosUnicosC14": 1115,
+  "carasCompartidasEntreUnidades": 0,
+  "equipos": [
+    {
+      "part": "94-noroeste",
+      "x": -51.3,
+      "z": 204.5,
+      "triangulos": 10
+    },
+    {
+      "part": "94-noroeste",
+      "x": -48.7,
+      "z": 206.8,
+      "triangulos": 10
+    },
+    {
+      "part": "94-noroeste",
+      "x": -51.5,
+      "z": 207.1,
+      "triangulos": 10
+    },
+    {
+      "part": "94-nave-sur",
+      "x": -38.6,
+      "z": 226.7,
+      "triangulos": 10
+    },
+    {
+      "part": "94-sureste",
+      "x": -24.1,
+      "z": 224.2,
+      "triangulos": 10
+    },
+    {
+      "part": "94-sureste",
+      "x": -22.4,
+      "z": 224.2,
+      "triangulos": 10
+    },
+    {
+      "part": "94-sureste",
+      "x": -20.9,
+      "z": 224.2,
+      "triangulos": 10
+    },
+    {
+      "part": "94-sureste",
+      "x": -19.4,
+      "z": 224.2,
+      "triangulos": 10
+    },
+    {
+      "part": "94-sureste",
+      "x": -27.6,
+      "z": 228.7,
+      "triangulos": 10
+    },
+    {
+      "part": "94-sureste",
+      "x": -20,
+      "z": 231.8,
+      "triangulos": 10
+    },
+    {
+      "part": "94-barra-este",
+      "x": -11.2,
+      "z": 203.9,
+      "triangulos": 10
+    },
+    {
+      "part": "94-barra-este",
+      "x": -14.5,
+      "z": 205.1,
+      "triangulos": 10
+    },
+    {
+      "part": "94-barra-este",
+      "x": -8.1,
+      "z": 206,
+      "triangulos": 10
+    },
+    {
+      "part": "94-barra-este",
+      "x": -3.8,
+      "z": 203.1,
+      "triangulos": 10
+    },
+    {
+      "part": "94-barra-este",
+      "x": -5.5,
+      "z": 201.3,
+      "triangulos": 10
+    }
+  ],
+  "patios": [
+    {
+      "patio": 1,
+      "areaInventarioM2": 122.32860150000124,
+      "interseccionConTapaPropia": true,
+      "testigo": {
+        "indiceTriangulo": 27302,
+        "altura": 4.05,
+        "testigoXZ": [
+          -35.17367583841722,
+          214.35731820163753
+        ],
+        "areaFragmentoM2": 0.11976472891183221
+      }
+    },
+    {
+      "patio": 2,
+      "areaInventarioM2": 89.15312899999935,
+      "interseccionConTapaPropia": true,
+      "testigo": {
+        "indiceTriangulo": 27188,
+        "altura": 4.05,
+        "testigoXZ": [
+          -18.714317507856602,
+          216.86870608973194
+        ],
+        "areaFragmentoM2": 12.989596623547186
+      }
+    }
+  ],
+  "metodo": "Firmas de las tres posiciones cuantizadas y color horneado en el tramo actual del binario. Cada cara se cuenta una vez por unidad. El testigo del patio usa el mayor fragmento individual de tapa solapada, no el área total techada ni todas las alturas."
+}

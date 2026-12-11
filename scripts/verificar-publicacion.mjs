@@ -111,6 +111,13 @@ for(const top of await readdir(root+'/evidence',{withFileTypes:true})){
  }
 }
 assert(modeladoDirs.has(root+'/evidence/D1-12/20261110-modelado'),'89: ficha de modelado presente');
+const c14RevisionDir=root+'/evidence/C14/20261210-m8-48-r3';
+olaEvidenceFiles.set(c14RevisionDir,new Set(['ficha.json']));
+modeladoDirs.add(c14RevisionDir);
+const c14Revision=JSON.parse(await readFile(c14RevisionDir+'/ficha.json','utf8'));
+const c14Fit=JSON.parse(await readFile(root+'/ajuste-visual/cuadras.json','utf8')).planCorrections.find(p=>p.id==='D2-20');
+assert.equal(c14Revision.id,'D2-20','Ficha R3 asignada a 94/D2-20');
+assert.deepEqual(c14Revision.patios.map(p=>p.ringXZ),c14Fit.holes,'Ficha R3 sincronizada con la planta publicada');
 const swarm82Root=root+'/evidence/C1-13/20261029-enjambre';
 // C10 changes shared imports legitimately. Keep 82 receipts immutable and verify
 // their exact historical bytes separately from the current C10 artifact.
@@ -184,6 +191,18 @@ const published82Receipt=JSON.parse(await readFile(published82Dir+'/recibo.json'
 for(const [name,hash] of Object.entries(published82Receipt.sha256)){
  const source=name==='visor.js'?root+'/visor/assets/index-RoPA5goG.js':name==='sector-visor.js'?root+'/sector-visor.js':published82Dir+'/'+name;
  if(source.startsWith(published82Dir+'/'))assert.equal(sha256(await readFile(source)),hash,'82: captura pública '+name);else await verify82Source(source,hash);
+}
+
+const c17EvidenceDir=`${root}/evidence/C17/20261210-m8-53`
+const c17EvidenceHashes={
+ 'frentes-440x956.jpg':'388ede423411253381a1ca63855d901377b54b866b854fd62916c692dc81bd6f',
+ 'planta.jpg':'19b54995aec6bbad57286d3f6483db3ff57a0b34222fcde2f89df43e295191dc',
+ 'verificacion.json':'9aa9929a1c415e26b505aee651621b9caa4b5ccd7853a44f7e6c00d447fb9987',
+}
+olaEvidenceFiles.set(`${root}/evidence/C17`,new Set())
+olaEvidenceFiles.set(c17EvidenceDir,new Set(Object.keys(c17EvidenceHashes)))
+for(const [name,hash] of Object.entries(c17EvidenceHashes)){
+ assert.equal(sha256(await readFile(`${c17EvidenceDir}/${name}`)),hash,'C17: evidencia histórica '+name)
 }
 
 async function check(dir){

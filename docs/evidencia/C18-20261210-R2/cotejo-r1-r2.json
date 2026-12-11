@@ -1,0 +1,93 @@
+{
+  "edificiosIdenticosR1R2": [
+    "C3-04",
+    "C3-05",
+    "C3-06",
+    "C3-07",
+    "C3-08",
+    "C3-09",
+    "D3-01",
+    "D3-02",
+    "D3-03",
+    "D3-04",
+    "D3-05",
+    "D3-06",
+    "D3-07",
+    "D3-08",
+    "D3-09",
+    "D3-10",
+    "D3-12",
+    "D3-13",
+    "D3-14",
+    "D3-15"
+  ],
+  "136SuperficieDeLaderaIdentica": true,
+  "135TraslacionXYZm": [
+    0.65,
+    0,
+    -0.6
+  ],
+  "135TriangulosConMismosColores": 380,
+  "135ErrorMaximoTraslacionFloat32m": 9.155273431815658e-06,
+  "124Patios": [
+    {
+      "areaPatioM2": 30.80000000000004,
+      "verticesXZ": [
+        [
+          160.6,
+          39
+        ],
+        [
+          165,
+          39
+        ],
+        [
+          165,
+          46
+        ],
+        [
+          160.6,
+          46
+        ]
+      ],
+      "detallada": {
+        "cruceTotalM2": 4.272460941479039e-05,
+        "cruceInteriorCon1mmDeMargenM2": 0.0
+      },
+      "ligera": {
+        "cruceTotalM2": 1.9895196601282805e-13,
+        "cruceInteriorCon1mmDeMargenM2": 0.0
+      }
+    },
+    {
+      "areaPatioM2": 13.32000000000007,
+      "verticesXZ": [
+        [
+          153.7,
+          53.7
+        ],
+        [
+          157.3,
+          53.7
+        ],
+        [
+          157.3,
+          57.4
+        ],
+        [
+          153.7,
+          57.4
+        ]
+      ],
+      "detallada": {
+        "cruceTotalM2": 2.746582021018202e-06,
+        "cruceInteriorCon1mmDeMargenM2": 0.0
+      },
+      "ligera": {
+        "cruceTotalM2": 1.0516032489249471e-13,
+        "cruceInteriorCon1mmDeMargenM2": 0.0
+      }
+    }
+  ],
+  "sha256ModeloLigero": "066d26b5db351916760aa11cd001d3e86781835f7a30fa66399628000469b054"
+}

@@ -17,7 +17,7 @@ export const C14_90={block:'C14',evidence:'C14/20261110-modelado',buildings:[{
  sources:['ajuste-visual/C14.jpg','calco/referencia.webp','evidence/D2-16/20261006-01-cierre.json','evidence/C14/20261110-modelado/ficha.json'],
  // Aristas en el orden original de la planta ajustada; las de calle salen de
  // scripts/frentes-calle-lib.mjs (banqueta de C14) y se comprueban en pruebas-fabrica.
- facades:[{edge:0,tipo:'casa',puertas:['centro']},{edge:4,tipo:'casa',sinPuerta:true}],
+ facades:[{streetProjectionLimit:.08,edge:0,tipo:'casa',puertas:['centro']},{streetProjectionLimit:.08,edge:4,tipo:'casa',sinPuerta:true}],
  roofDetails:[],
  fabrica:{fecha:'2026-11-10',tipologia:'casa',fotoCalle:false},
  hypothesis:{id:'H90-01',status:'modelado con aérea y fachada tipológica',measured:false,photoreal:false,generic:false,
