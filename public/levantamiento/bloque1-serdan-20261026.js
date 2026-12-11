@@ -19,8 +19,22 @@ export const BLOQUE1_SERDAN = [{block:'C25',evidence:'recorrido-Serdan-R000-y-Ga
   note:'Esquina de dos niveles con molduras y rejas observada en Serdán y Garmendia; asociación con el edificio Bley aproximada, sin certificación predial.'}
 ]},{block:'C24',evidence:'recorrido-Serdan-R000',buildings:[
  {id:'CH-GA-OXXO',ownerPrefix:'Huella OSM 499760720',height:5.5,color:'#e6dfd0',uncertainty:2.5,
+  preserveFacadeMeshes:true,keepDetails:true,keepGrilles:true,
   points:[[53.57592,-105.343545],[56.12256,-109.79264],[67.35888,-112.111495],[74.13372,-76.5964],[59.51484,-73.00162]],
-  sources:['recorrido/Kuwk3mZuIWZ2RDonhuaV9A.jpg'],
-  facades:[{edge:1,plain:true,bays:[{x:2.8,w:3.7,h:2.85,b:.1,rect:true,noBars:true,fillColor:'#51615e'},{x:7.9,w:3.8,h:2.85,b:.1,rect:true,noBars:true,fillColor:'#576661'}],bands:[{y:3.35,h:.38,d:.24,color:'#bd4637'},{y:5.25,h:.24,d:.22,color:'#ded6c5'}]}],
-  note:'Frente comercial fotografiado en Serdán; la ubicación OXXO se contrasta con coordenadas publicadas en 2021. Domicilio y ocupación actuales requieren cotejo.'}
+  sources:['recorrido/Kuwk3mZuIWZ2RDonhuaV9A.jpg','recorrido/2MNg6Xk9_yV3lqEALqRg4Q.jpg','recorrido/Cf-Fao4eemggYJRuetSx3w.jpg'],
+  facades:[
+   {edge:0,plain:true,bays:[{x:2.55,w:2.1,h:2.6,b:.24,rect:true,frontBars:true,frameColor:'#4b514b',fillColor:'#424643'}],
+    bands:[{y:.27,h:.5,d:.14,color:'#aca799'},{y:3.12,h:.22,d:.22,color:'#6f6e63'}]},
+   {edge:1,plain:true,bays:[
+    {x:2.4,w:2.9,h:2.65,b:.18,rect:true,frontBars:true,frameColor:'#9e9f8f',fillColor:'#424643'},
+    {x:7.65,w:4.0,h:2.7,b:.12,rect:true,frontBars:true,frameColor:'#d7d6c9',fillColor:'#4a504c'},
+   ],bands:[{y:.27,h:.49,d:.14,color:'#a9a294'},{y:3.25,h:.22,d:.42,color:'#898a7e'},{y:5.2,h:.29,d:.55,color:'#c9c8bc'}]},
+   {edge:4,plain:true,bays:[4.4,11.8,21.5].map(x=>({x,w:2.65,h:2.28,b:.12,rect:true,noBars:true,shutter:true,frameColor:'#b0aea0',fillColor:'#929288'})),
+    bands:[{y:.22,h:.42,d:.12,color:'#a09c8e'},{y:3.17,h:.26,d:.35,color:'#bcbbae'},{y:5.18,h:.28,d:.57,color:'#c4c4b9'}]},
+  ],
+  hypothesis:{id:'H65-R2',measured:false,photoreal:false,
+   observed:'Frente acristalado y rótulo OXXO sobre Serdán. Sobre Garmendia, otros locales, rejas, cortinas, zócalos y voladizos.',
+   estimated:'Se conserva huella OSM y altura de 5.5 m. Rasgos del perímetro y escala por comparación visual.',
+   hypotheses:'Acceso OXXO trazado con tres panorámicas como fachada de muestra; vinculación predial con OSM 499760720 no confirmada.'},
+  note:'65/C24 R2: vértice, puertas, rejas y remates de los frentes del entorno. Huella y colisiones retenidas. Acceso de Serdán etiquetado como vinculación hipotética.'}
 ]}];

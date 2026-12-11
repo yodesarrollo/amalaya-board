@@ -3,10 +3,13 @@ import {addC21BarraCrown} from './c21-42-crown.js?v=17eebe1805b5';
 import {FRONT_BUILDINGS,ROUND2_BUILDINGS,HEIGHT_REVIEWS,COURTYARD_REVIEWS,JOIN_REVIEWS,PARAMENTO_VERSION} from './paramento-data.js?v=ebda05b2b885';
 import {PARAMENTO_SIDEWALKS} from './paramento-sidewalks.js?v=e340a4ae2ece';
 import {footprintColliderCells} from './isc58-refinement.js?v=76eca0365d35';
-import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=fad050d63266';
+import {CUADRA_DETAILS} from './cuadra-detail-data.js?v=19690256c868';
 import {applyObregonApprox} from './obregon-aproximado-data.js?v=007ebc27ff03';
 import {addC113SouthRail} from './c1-13-barandal.js';
 import {fachada as fachadaFabrica} from './fabrica-fachadas.js?v=3b7f2a768403';
+import {applyC26Facade} from './c26-56-refinement.js?v=b7d3695115e6';
+import {C24_64} from './c24-64-data.js?v=b29805b2a0d4';
+import {C24_65_ACCESS} from './c24-65-data.js?v=491a2b0f1186';
 
 // Rounded visual outline stays inside the existing convex surveyed/estimated envelope.
 // Source distances preserve facade identity across the rounded corner; no new parcel anchors.
@@ -271,9 +274,11 @@ export function applyParamento(world,colliders,R){
    if(![eye.x,eye.y,eye.r].every(Number.isFinite)||eye.r<=0||eye.x-eye.r<0||eye.x+eye.r>length||eye.y-eye.r<0||eye.y+eye.r>height)throw Error('Paramento: óculo fuera de fachada');
    face.holes.push(oculus(eye));
   }
-  const shell=mesh(extrude(face,.22,details.curveSegments),color,g,'Paramento · muro con vanos reales');
+  const outside=[-dz/length,dx/length];
+  const wallDepth=details.wallDepth??.22;
+  const shell=mesh(extrude(face,wallDepth,details.curveSegments),color,g,'Paramento · muro con vanos reales');
   const liteSetback=overview&&bays.length?(details.liteWallSetback??0):0;
-  shell.position.z=-.22-liteSetback;
+  shell.position.z=-wallDepth-liteSetback;
   if(details.feature)feature(shell,details.feature);
   for(const bay of bays){
    if(bay.storefront){
@@ -302,7 +307,7 @@ export function applyParamento(world,colliders,R){
     if(bay.frameLeft)block(g,bay.x-bay.w/2,bay.b+bay.h/2,.04,fw,bay.h,.08,bay.frameColor,'Paramento · marco rectangular');
     if(bay.frameRight)block(g,bay.x+bay.w/2,bay.b+bay.h/2,.04,fw,bay.h,.08,bay.frameColor,'Paramento · marco rectangular');
    }else if(bay.rect&&bay.frameColor){const fw=bay.frameWidth??.10;const trim=shape([[bay.x-bay.w/2-fw,Math.max(0,bay.b-fw)],[bay.x+bay.w/2+fw,Math.max(0,bay.b-fw)],[bay.x+bay.w/2+fw,bay.b+bay.h+fw],[bay.x-bay.w/2-fw,bay.b+bay.h+fw]]);trim.holes.push(opening(bay));const frame=mesh(extrude(trim,.085),bay.frameColor,g,'Paramento · marco rectangular');frame.position.z=.005;}
-   if(bay.recess>.22){const depth=bay.recess-.11,shade=bay.revealColor||color;
+   if(bay.recess>wallDepth){const depth=bay.recess-.11,shade=bay.revealColor||color;
     for(const x of [bay.x-bay.w/2,bay.x+bay.w/2])block(g,x,bay.b+bay.h/2,-depth/2-.1,.06,bay.h,depth,shade,'Paramento · cierre jamba profunda');
     for(const y of [bay.b,bay.b+bay.h])block(g,bay.x,y,-depth/2-.1,bay.w,.06,depth,shade,'Paramento · cierre dintel profundo');
    }
@@ -374,7 +379,18 @@ export function applyParamento(world,colliders,R){
    if(bay.structuralSlats){
     // Representative ridges of the Garmendia shutter, in front of its recessed closure.
     for(let dy=.22;dy<bay.h-.1;dy+=.29)feature(block(g,bay.x,bay.b+dy,-.08,bay.w,.065,.075,'#757970','Lama'), 'lamas de cortina');
-   }else if(bay.shutter)for(let y=bay.b+.16;y<bay.b+bay.h-.08;y+=.16)block(g,bay.x,y,-.10,bay.w,.018,.025,'#bdc1bb','Paramento · lama de portón');
+   }else if(bay.shutter){
+    for(let y=bay.b+.16;y<bay.b+bay.h-.08;y+=.16){
+     const slat=block(g,bay.x,y,-.10,bay.w,.018,.025,'#bdc1bb','Paramento · lama de portón');
+     if(overview&&details.preserveFacadeMeshes)slat.userData.lite='skip';
+    }
+    if(overview&&details.preserveFacadeMeshes)for(const fraction of [.25,.5,.75]){
+     const marker=block(g,bay.x,bay.b+bay.h*fraction,.1,bay.w,.065,.065,'#989a90','Paramento · lama de portón');
+     marker.userData.liteStructural=true;
+     marker.userData.liteFeature=(details.liteFeaturePrefix||parent.userData.buildingId)+'/'+marker.name;
+     marker.userData.liteFront=outside;
+    }
+   }
    if(bay.ribbedLeaf){
     const {count,ribColor,headColor,handleColor}=bay.ribbedLeaf;
     const leafHeight=bay.h-.37,leafBottom=bay.b+.13;
@@ -390,7 +406,12 @@ export function applyParamento(world,colliders,R){
    if(!bay.rect){const trim=arch(bay.x,bay.w+.34,bay.h+.22,Math.max(0,bay.b-.08));trim.holes.push(opening(bay));
     const surround=mesh(extrude(trim,.09,details.curveSegments),bay.archFrameColor||'#e3dfcf',g,'Paramento · moldura de arco');surround.position.z=.005;}
    if(bay.cage||bay.horizontalGrille)observedGrille(g,bay);
-   else if(!bay.portico&&!bay.blind&&!bay.noBars){
+   else if(bay.verticalGrille){
+    const grille=bay.verticalGrille,z=streetDepth(.14,grille.width)-(details.grilleSetback??0);
+    for(const position of grille.positions){
+     block(g,bay.x+position*bay.w,bay.b+bay.h/2,z,grille.width,bay.h,.055,grille.color,'Paramento · reja vertical');
+    }
+   }else if(!bay.portico&&!bay.blind&&!bay.noBars){
     const barHeight=bay.grilleCrest?bay.h-.43:bay.fullBars?bay.h:bay.h-bay.w/2;
     const barWidth=bay.barWidth??(details.wideGrilles?.075:.025);
     const grilleSetback=details.grilleSetback??0;
@@ -486,7 +507,11 @@ export function applyParamento(world,colliders,R){
     const disk=new Shape();disk.absarc(0,0,fin.w/2,0,2*Math.PI,false);
     const geometry=extrude(disk,fin.h);geometry.rotateX(-Math.PI/2);
     mesh(geometry,fin.color,g,'Paramento · muro columna redonda').position.set(fin.x,fin.b,-.10);
-   }else block(g,fin.x,fin.b+fin.h/2,fin.d/2,fin.w,fin.h,fin.d,fin.color,fin.label?'Paramento · '+fin.label:'Paramento · parasol vertical');
+   }else{
+    const label=fin.label?'Paramento · '+fin.label:'Paramento · parasol vertical';
+    const part=block(g,fin.x,fin.b+fin.h/2,fin.d/2,fin.w,fin.h,fin.d,fin.color,label);
+    if(fin.keepMeshName||(overview&&details.preserveFacadeMeshes))part.userData.liteFeature=(details.liteFeaturePrefix||parent.userData.buildingId)+'/'+label;
+   }
   }
   for(const p of details.pediments||[]){
    const width=p.w/2, z=p.d/2;
@@ -562,13 +587,21 @@ export function applyParamento(world,colliders,R){
     }
    }
   }
+  if(overview&&details.preserveFacadeMeshes&&!details.liteExact){
+   g.traverse(part=>{
+    if(!part.isMesh||part.userData.lite==='skip'||part.userData.liteFeature)return;
+    if(/^Paramento · (banda|moldura|marco|parasol|reja|travesaño|encuentro|lama|cornisa|pilastra)/.test(part.name)){
+     part.userData.liteFeature=(details.liteFeaturePrefix||parent.userData.buildingId)+'/'+part.name;
+     part.userData.liteFront=outside;
+    }
+   });
+  }
   // Opt-in LOD for the precomputed phone overview only. The walk keeps the real
   // cut openings; the overview draws the outer face and each opening as flat
   // panels instead of re-triangulating every hole, reveal and recessed fill.
   if(details.liteExact&&!details.liteFullMesh){
    // Each exact street feature retains its front surface in the phone overview.
    // Pick it before batching, while the frame of this wall is still available.
-   const outside=[-dz/length,dx/length];
    g.traverse(m=>{
     if(!m.isMesh)return;
     // A photographed frontage can keep all exact ornaments while its redundant
@@ -661,7 +694,24 @@ export function applyParamento(world,colliders,R){
     const inset=section.points.map(([x,z])=>{const dx=center[0]-x,dz=center[1]-z,l=Math.hypot(dx,dz)||1;return [x+dx*.20/l,z+dz*.20/l]});
     for(let i=0;i<inset.length;i++){const a=inset[i],b=inset[(i+1)%inset.length],dx=b[0]-a[0],dz=b[1]-a[1];const rim=block(g,(a[0]+b[0])/2,section.height+.13,(a[1]+b[1])/2,Math.hypot(dx,dz),.26,.14,section.parapetColor||section.color,'Paramento · cubierta pretil');rim.rotation.y=Math.atan2(-dz,dx);if(p.liteLod)rim.userData.lite='caras';}
    }
-   for(const d of section.roofDetails||p.roofDetails||[]){const box=block(g,d.x,section.height+(d.h||.2)/2,d.z,d.w,d.h||.2,d.d,d.color||'#aaa9a0','Paramento · cubierta detalle');if(p.liteLod)box.userData.lite=d.liteTop?'top':'caras';}
+   // Each interpreted outline is supplied in clockwise XZ order. Only the five
+   // exposed faces are emitted; the roof slab closes its underside at contact.
+   for(const cap of section.hippedCaps||[]){
+    const baseY=section.height+.05;
+    const lower=cap.corners.map(([x,z])=>[x,baseY,z]);
+    const upper=cap.crown.map(([x,z])=>[x,baseY+cap.rise,z]);
+    function panel(points,color,surface){
+     const label='Paramento · cubierta '+cap.id+' '+surface;
+     const face=facetedFeature(g,points.flat(),[0,1,2,0,2,3],color,label);
+     face.userData.liteFeature=p.id+'/'+label;
+    }
+    for(let i=0;i<4;i++){
+     const next=(i+1)%4;
+     panel([lower[i],lower[next],upper[next],upper[i]],cap.slopeColor,'faldón '+(i+1));
+    }
+    panel(upper,cap.crownColor,'corona');
+   }
+   for(const d of section.roofDetails||p.roofDetails||[]){const box=block(g,d.x,section.height+(d.baseOffset||0)+(d.h||.2)/2,d.z,d.w,d.h||.2,d.d,d.color||'#aaa9a0','Paramento · cubierta detalle');if(p.liteLod)box.userData.lite=d.liteTop?'top':'caras';}
    if(section.roofSign){
     const sign=section.roofSign,dx=sign.b[0]-sign.a[0],dz=sign.b[1]-sign.a[1];
     const panel=block(g,(sign.a[0]+sign.b[0])/2,(sign.top+sign.bottom)/2,(sign.a[1]+sign.b[1])/2,
@@ -855,7 +905,7 @@ export function applyParamento(world,colliders,R){
    const visual=p.roundCorners?roundedFront(plan.points,planFacades,p.roundCorners):{points:plan.points,facades:planFacades};
    const orient=(vp,vf)=>{
     const n=vp.length,reverse=vp.reduce((a,p,i)=>a+p[0]*vp[(i+1)%n][1]-vp[(i+1)%n][0]*p[1],0)>0,points=reverse?[vp[0],...vp.slice(1).reverse()]:vp;
-    const facades=vf.map(f=>{const a=vp[f.edge],b=vp[(f.edge+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const directMesh=f.bays?.some(v=>p.preserveWalkGeometry||v.chevrons||v.structuralSlats);return {...f,...(p.liteLod?{liteLod:!directMesh}:{}),edge:reverse?n-1-f.edge:f.edge,liteFeaturePrefix:p.id+'/'+f.edge,liteCasaC14:overview&&packet.block==='C14'&&f.tipo==='casa',wideGrilles:f.wideGrilles===true||packet.block==='C20'&&f.liteExact,liteFullMesh:packet.block==='C23'&&f.liteExact,clipBands:true,canopy:f.canopy?.x!==undefined&&reverse?{...f.canopy,x:length-f.canopy.x}:f.canopy,bands:f.reverseBands&&reverse?(f.bands||[]).map(v=>v.x===undefined?v:{...v,x:length-v.x}):f.bands,fins:f.reverseFins&&reverse?(f.fins||[]).map(v=>({...v,x:length-v.x})):f.fins,oculi:f.oculi?.map(v=>({...v,x:reverse?length-v.x:v.x})),pediments:f.pediments?.map(v=>({...v,x:reverse?length-v.x:v.x})),bays:(f.bays||[]).map(v=>({...v,frameLeft:reverse?v.frameRight:v.frameLeft,frameRight:reverse?v.frameLeft:v.frameRight,fullBars:v.fullBars??!!v.rect,barColor:v.overviewGrille?v.overviewGrille.color:v.chevrons?v.chevrons.color:p.id==='D1-03'||p.id==='D1-04'||p.id==='C1-13'||packet.block==='C21'?v.barColor:p.id==='B2-01'||p.id==='B2-02'?v.barColor||'#bcaa62':undefined,x:reverse?length-v.x:v.x}))}});
+    const facades=vf.map(f=>{const a=vp[f.edge],b=vp[(f.edge+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]);const directMesh=f.bays?.some(v=>p.preserveWalkGeometry||v.chevrons||v.structuralSlats);return {...f,...(p.liteLod?{liteLod:f.liteLod!==false&&!directMesh}:{}),edge:reverse?n-1-f.edge:f.edge,liteFeaturePrefix:p.id+'/'+f.edge,liteCasaC14:overview&&packet.block==='C14'&&f.tipo==='casa',preserveFacadeMeshes:!!p.preserveFacadeMeshes&&!f.tipo&&!!f.bays?.length,wideGrilles:f.wideGrilles===true||(overview&&!!p.preserveFacadeMeshes)||(packet.block==='C20'&&f.liteExact),liteFullMesh:packet.block==='C23'&&f.liteExact,clipBands:true,canopy:f.canopy?.x!==undefined&&reverse?{...f.canopy,x:length-f.canopy.x}:f.canopy,bands:f.reverseBands&&reverse?(f.bands||[]).map(v=>v.x===undefined?v:{...v,x:length-v.x}):f.bands,fins:f.reverseFins&&reverse?(f.fins||[]).map(v=>({...v,x:length-v.x})):f.fins,oculi:f.oculi?.map(v=>({...v,x:reverse?length-v.x:v.x})),pediments:f.pediments?.map(v=>({...v,x:reverse?length-v.x:v.x})),bays:(f.bays||[]).map(v=>({...v,frameLeft:reverse?v.frameRight:v.frameLeft,frameRight:reverse?v.frameLeft:v.frameRight,fullBars:v.fullBars??!!v.rect,barColor:v.overviewGrille?v.overviewGrille.color:v.chevrons?v.chevrons.color:p.id==='D1-03'||p.id==='D1-04'||p.id==='C1-13'||packet.block==='C21'?v.barColor:p.id==='B2-01'||p.id==='B2-02'?v.barColor||'#bcaa62':undefined,x:reverse?length-v.x:v.x}))}});
     return {points,facades};
    };
    const {points,facades}=orient(visual.points,visual.facades);
@@ -1140,16 +1190,60 @@ export function applyParamento(world,colliders,R){
   g.setAttribute('position',new a.constructor(positions,3));g.computeVertexNormals();m.geometry=g;old.dispose();
  }
  result.obregonAprox=applyObregonApprox(world);
- // Surface details for Chihuahua 66: preserve the original roof and courtyard.
- // The panels are visual approximations, not measured openings.
+ // C24/64: closed exterior relief, isolated from the original footprint,
+ // courtyard, roof and collision ownership. The shell sits close to the
+ // native wall and leaves its openings visibly recessed in the skin.
  const chihuahua=world.getObjectByName('Planta física · A3-08');
- if(!chihuahua?.geometry?.parameters?.shapes)throw Error('Chihuahua: falta huella A3-08');
- const points=ring(chihuahua.geometry.parameters.shapes),a=points[2],b=points[3],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),ux=dx/length,uz=dz/length,n=[uz,-ux];
- for(const q of [{x:3.8,w:4.2,b:.05,h:2.75,c:'#99836a'},{x:8.9,w:1.6,b:.05,h:2.65,c:'#303638'},{x:13.5,w:3.4,b:.05,h:2.8,c:'#343b38'},{x:19,w:1.3,b:.3,h:2.1,c:'#424948'},{x:23,w:2.3,b:1.85,h:1.25,c:'#3b4340'}]){
-  if(q.x-q.w/2<0||q.x+q.w/2>length||q.b+q.h>chihuahua.userData.heightMeters)throw Error('Chihuahua: vano fuera del frente');
-  const m=block(world,a[0]+ux*q.x+n[0]*.10,q.b+q.h/2+.05,a[1]+uz*q.x+n[1]*.10,q.w,q.h,.13,q.c,'Paramento · cierre aproximado de Chihuahua 66');m.rotation.y=Math.atan2(-dz,dx);m.userData.liteStructural=true;
+ if(!chihuahua?.geometry?.parameters?.shapes||chihuahua.userData.heightMeters!==C24_64.height)throw Error('C24: invalid native A3-08');
+ const points=ring(chihuahua.geometry.parameters.shapes);
+ const facade=new Group();
+ facade.name='C24 · A3-08 · frentes';
+ facade.userData={buildingId:C24_64.id,heightStatus:'estimated',source:C24_64.evidence};
+ world.add(facade);
+ for(const side of C24_64.faces){
+  const a=points[(side.edge+1)%points.length],b=points[side.edge];
+  const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+  const outward=[-dz/len,dx/len],shift=p=>[p[0]+.205*outward[0],p[1]+.205*outward[1]];
+  const bays=side.bays.map(bay=>({...bay,fullBars:true,recess:.12}));
+  const face=wall(facade,shift(a),shift(b),C24_64.height,'#e3e3dc',bays,false,{
+   ...side,clipBands:true,preserveFacadeMeshes:true,wideGrilles:overview,liteFeaturePrefix:C24_64.id+'/'+side.edge
+  });
+  face.name='C24 · A3-08 · '+(side.edge===2?'Chihuahua':'Abasolo estimada');
+  face.userData.evidenceStatus=side.status;
+  facade.updateMatrixWorld(true);
+  compact(face,true,true);
  }
- result.chihuahuaAprox={id:'A3-08',source:'recorrido/77G-ooH2G6Dx2QbnJ20OAQ.jpg',courtPreserved:true,note:'Vanos y altura estimados desde panorama; calle y número visibles en fachada.'};
+ result.chihuahuaAprox={id:C24_64.id,source:C24_64.sources[0],courtPreserved:true,note:C24_64.evidence};
+ // Projected storefront from the two jambs visible in the panorama reprojection.
+ // Keep it as an exterior facade sample, distinct from the frozen native parcel.
+ const access=C24_65_ACCESS;
+ const frontage65=new Group();
+ frontage65.name='C24 · CH-GA-OXXO · acceso observado, vinculación hipotética';
+ frontage65.userData={buildingId:access.id,evidenceStatus:access.evidenceStatus};
+ world.add(frontage65);
+ // Reverse the source's west-to-east line so +z faces the street. Mirror the
+ // frontage details in the wall's reference frame to retain their placement.
+ const length65=Math.hypot(access.b[0]-access.a[0],access.b[1]-access.a[1]);
+ const mirror65=p=>p.x===undefined?p:{...p,x:length65-p.x};
+ const storefront65=wall(frontage65,access.b,access.a,access.height,access.color,access.bays.map(mirror65),false,{
+  bands:access.bands.map(mirror65),fins:access.fins.map(mirror65),clipBands:true,preserveFacadeMeshes:true,
+  wideGrilles:overview,liteFeaturePrefix:access.id+'/0'
+ });
+ const sign=access.sign,h=sign.glyphHeight,w=sign.glyphWidth;
+ const oval=[[.22,0],[.78,0],[1,.22],[1,.78],[.78,1],[.22,1],[0,.78],[0,.22],[.22,0]];
+ const cross=[[[0,0],[1,1]],[[0,1],[1,0]]];
+ const glyphs=[[oval],cross,cross,[oval]];
+ const start=length65-sign.center-(4*w+3*sign.gap)/2;
+ for(const [i,glyph] of glyphs.entries()){
+  const at=([x,y])=>[start+i*(w+sign.gap)+x*w,sign.bottom+y*h,.15];
+  for(const strokes of glyph)for(let j=1;j<strokes.length;j++){
+   const letterStroke=rod(storefront65,at(strokes[j-1]),at(strokes[j]),sign.stroke,sign.color,'C24 · rótulo del acceso');
+   letterStroke.userData.liteFeature=access.id+'/C24 · rótulo del acceso';
+  }
+ }
+ frontage65.updateMatrixWorld(true);
+ compact(frontage65,true,true);
  applyB302Front({Shape,Extrude,Box,Mesh,Group},world);
+ applyC26Facade(world);
  world.updateMatrixWorld(true);world.userData.paramento=result;return result;
 }

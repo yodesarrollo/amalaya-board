@@ -1,0 +1,155 @@
+{
+  "folio": "M8-42",
+  "cuadra": "21/C33",
+  "revision": "R2",
+  "fecha": "2026-12-10",
+  "base": "fe15977cfa5bf575d7dbc934bcb30e4d2a8f6b30",
+  "revisionAnterior": "c74d4c51628c14c9a38b3328ee47fd34772be576",
+  "archivoAnteriorSha256": "a84338350c2afb60ad2709986745e7e282ee00d4aa4ddcf091923b38fd7284b0",
+  "identidad": {
+    "74": "A1-01 · Palacio Federal",
+    "75": "A1-04 · anexo estimado"
+  },
+  "caras": {
+    "4": "Aquiles Serdán / sur",
+    "5": "Rosales / poniente",
+    "3": "Pino Suárez / oriente"
+  },
+  "fuentes": [
+    {
+      "titulo": "Oficina de correos en Aquiles Serdán",
+      "autor": "Bernardo Figueroa Ibarra",
+      "publicacion": "2011-10-16",
+      "fechaToma": null,
+      "atribucion": "frente sur, acceso de Correos",
+      "url": "https://bernardofigueroa.blogspot.com/2011/10/el-centro-de-la-ciudad-de-hermosillo.html",
+      "imagen": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi58b7ybhM6S46UAZY83bk847m2fpDYTbt52AfQEZGOPslrV1IBHv0Sy4EkTWRH5Bu9lkJWiHTOnmkJYA9Fsqz9iggzDpFliI5mgQssUK3v2volZ3olJO9pwMJjsIaS2x7KXXuHFxcy4cM/s1600/DSC00981.JPG",
+      "sha256": "e4b9b74f07cd1a5661d50a6e443e04ed8baa0ac674d679ac7385257db9a33b11"
+    },
+    {
+      "titulo": "Oficinas Federales / MX13229838202547",
+      "publicacion": "2012-01-17",
+      "fechaToma": null,
+      "atribucion": "postal de Serdán y Rosales, retornos y paño central",
+      "url": "https://www.mexicoenfotos.com/antiguas/sonora/hermosillo/oficinas-federales-MX13229838202547",
+      "sha256": "03cf968f702c3901f1fc5648d75e8cd5dc713ac51cc24fd1feb4aa8fae99cbfa"
+    },
+    {
+      "titulo": "Palacio Federal / MX14842725524980",
+      "publicacion": "2017-01-13",
+      "fechaToma": null,
+      "atribucion": "postal de Serdán desde el extremo oriente",
+      "url": "https://www.mexicoenfotos.com/antiguas/sonora/hermosillo/palacio-federal-MX14842725524980",
+      "sha256": "b5e48a090597f768c59cb31198daf37e72f8a41d36edffa7bf2537165216392f"
+    },
+    {
+      "titulo": "Fototeca CID Alberto Beltrán / 133161",
+      "fechaToma": "[194?], catalogación tentativa",
+      "atribucion": "identidad y composición de dos niveles",
+      "url": "https://cid-albertobeltran.cultura.gob.mx/catalogo-en-linea-fototeca/palacio-federal-2/"
+    },
+    {
+      "titulo": "Declaratoria federal 732/2017 · RFI 26-5799-3",
+      "publicacion": "2017",
+      "atribucion": "ubicación y cuatro colindancias",
+      "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5507660"
+    },
+    {
+      "titulo": "Esri/Vantor, mosaico aéreo",
+      "metadatos": [
+        "2024-01-13",
+        "2024-01-16"
+      ],
+      "archivo": "calco/referencia.webp",
+      "sha256": "ef453bbe2db667f3916e718133b81210e7ff53a51b67c412941a613f5288a074"
+    }
+  ],
+  "observado": "Dos niveles de fachada, arcada en planta baja, marquesina, coronamiento central escalonado y ritmo de ventanas en los retornos. Dos remates y siete agrupaciones en cubierta.",
+  "estimado": {
+    "unidad": "m",
+    "rotulo": "Dimensiones digitales estimadas, sin escala de campo",
+    "alturaNominal": 6.2,
+    "anchoArco": 2.1,
+    "altoArco": 2.61,
+    "profundidadFondoArco": 0.34,
+    "anchoMarquesina": 21.45,
+    "vueloMarquesina": 1.32,
+    "anchoCoronamiento": 24.7,
+    "cotaSuperiorBanda": 6.54,
+    "cotaSuperiorPilastras": 6.8,
+    "registroAereo": {
+      "residuosAparentesM": {
+        "NO": 8.05,
+        "SO": 5.86,
+        "SE": 8.36
+      },
+      "incertidumbreLecturaM": 0.8,
+      "plantaInventarioIncertidumbreM": 3.5,
+      "referenciasControlTerrestre": "pendientes"
+    },
+    "alcance": "Ubicación nominal de vanos parcialmente ocultos, cancelería, colores, materiales y ritmo lateral; función de equipos desconocida."
+  },
+  "preservado": "75/A1-04 del R1 byte por byte, remates de cubierta del 74, paso exterior, base y accesos de C22 y C23.",
+  "camaras": {
+    "74-frente": {
+      "proyeccion": "PERSP",
+      "posicion_blender": [
+        -195.5216064453125,
+        70.02238464355469,
+        1.6799999475479126
+      ],
+      "objetivo_blender": [
+        -199.20748901367188,
+        89.92050170898438,
+        3.1
+      ],
+      "resolucion": [
+        1000,
+        465
+      ],
+      "aristas": [
+        4
+      ],
+      "referencia_vial_osm": 996686907,
+      "nodo_cruce_osm": null,
+      "escala_orto_m": null,
+      "fov_horizontal_grados": 102.00000283840859,
+      "sha256_png": "042ec0a91cbc9cd22939c2ecd4ef89e6456c9a80085d54751b6c1346b439b2fd"
+    },
+    "74-esquina": {
+      "proyeccion": "PERSP",
+      "posicion_blender": [
+        -226.29132080078125,
+        62.265140533447266,
+        1.6799999475479126
+      ],
+      "objetivo_blender": [
+        -201.0,
+        101.0,
+        3.1
+      ],
+      "resolucion": [
+        1000,
+        465
+      ],
+      "aristas": [
+        4,
+        5
+      ],
+      "referencia_vial_osm": 996686907,
+      "nodo_cruce_osm": 280889419,
+      "escala_orto_m": null,
+      "fov_horizontal_grados": 78.00000217054775,
+      "sha256_png": "da0f9ff416c6916c98e1771bcb729bbb0e5c4259809341f6c59f11198c66fafb"
+    }
+  },
+  "espacio": {
+    "separacion74y75M": 3.62273,
+    "solapes": 0,
+    "huellasOsmComprobadas": 41
+  },
+  "archivos": {
+    "74-serdan-detallado.jpg": "73918d11b0e1c856c1f1a9956b5583479a6cdd727fa3b359c6fac2bfcdcb5720",
+    "74-rosales-serdan-detallado.jpg": "22d6df40dd7f6c271d6d7604bdb9e4e99ea4249518ddf04beedfa30403cc17b8"
+  }
+}
