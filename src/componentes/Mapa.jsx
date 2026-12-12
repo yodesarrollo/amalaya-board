@@ -107,10 +107,8 @@ export default function Mapa({ onIrFinanzas }) {
   return (
     <div className="relative mapa-workspace">
       {/* Barra del mapa */}
-      <div className="mapa-heading max-w-6xl mx-auto px-4 pt-4 pb-2 flex items-center gap-2 flex-wrap">
+      <div className="mapa-heading max-w-6xl mx-auto px-4 pt-2 pb-1 flex items-center gap-2 flex-wrap">
         <h2 className="font-normal uppercase tracking-wide text-2xl">Mapa Amalaya</h2>
-
-        <span className="text-xs text-terciario ml-2 hidden sm:inline">planta · 3D · caminar · Street View, en una sola vista</span>
 
         <div className="flex-1" />
 

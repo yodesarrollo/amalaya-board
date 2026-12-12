@@ -86,7 +86,7 @@ export default function PlanAccion() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
       <div className="flex items-end gap-3 flex-wrap">
         <div className="flex-1">
           <h2 className="font-cartel font-normal uppercase tracking-wide text-2xl">Plan de acción</h2>
@@ -152,7 +152,27 @@ export default function PlanAccion() {
       </div>
 
       {metas.length === 0 && (
-        <p className="tarjeta p-5 text-terciario text-sm">Todavía no hay metas. Empieza por la meta grande del proyecto.</p>
+        <div className="tarjeta p-5 space-y-3">
+          <p className="text-terciario text-sm">Todavía no hay metas. Empieza por la meta grande del proyecto o toma una base sugerida:</p>
+          {editable && (
+            <div className="flex flex-wrap gap-2">
+              {[
+                'Cerrar primer nodo piloto 60 días',
+                'Definir reglas Fideicomiso PAC y CAM',
+                'Conciliar portales y modelo financiero',
+              ].map((sug) => (
+                <button
+                  key={sug}
+                  type="button"
+                  className="boton-secundario !px-3 !py-1.5 text-xs"
+                  onClick={() => setNuevaMeta(sug)}
+                >
+                  + {sug}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {metas.map((m) => (
