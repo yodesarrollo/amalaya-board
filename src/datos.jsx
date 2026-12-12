@@ -68,6 +68,8 @@ export function DatosProvider({ children }) {
   const datosRef = useRef(null)
   useEffect(() => { datosRef.current = datos }, [datos])
   const sesionRef = useRef(null)
+  // Sincrónico durante el render: los useEffect hijos (ej. Predios) corren antes que el useEffect padre tras login.
+  sesionRef.current = sesion
   useEffect(() => { sesionRef.current = sesion }, [sesion])
   const versionRef = useRef(null)
   useEffect(() => { versionRef.current = version }, [version])
