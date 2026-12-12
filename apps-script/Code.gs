@@ -60,7 +60,7 @@ const TABS = {
   },
   Espacios: {
     keyField: 'id',
-    headers: ['id', 'nombre', 'tipo', 'estado_desarrollo', 'descripcion', 'm2', 'pos_x', 'pos_y', 'ancho', 'alto', 'notas'],
+    headers: ['id', 'nombre', 'tipo', 'estado_desarrollo', 'descripcion', 'm2', 'pos_x', 'pos_y', 'ancho', 'alto', 'notas', 'cuadra_id', 'edificio_id'],
     prefix: 'E-',
   },
   Factores: {

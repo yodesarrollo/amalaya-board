@@ -520,8 +520,12 @@ test('validarEscritura bloquea a visor e inversionista y protege Historial, Vers
     assert.equal(env.post({ action: 'guardar', codigo: env.codes[rol], tab: 'Usuarios', key: 'U-004', patch: { rol: 'admin' } }).ok, false)
     assert.equal(env.post({ action: 'crear', codigo: env.codes[rol], tab: 'Usuarios', fila: { nombre: 'X', rol: 'admin' } }).ok, false)
 
-    const okEdit = env.post({ action: 'guardar', codigo: env.codes[rol], tab: 'Espacios', key: 'E-001', patch: { notas: `Editado por ${rol}` } })
+    const okEdit = env.post({ action: 'guardar', codigo: env.codes[rol], tab: 'Espacios', key: 'E-001', patch: { notas: `Editado por ${rol}`, cuadra_id: 'C10', edificio_id: 'OB-01' } })
     assert.equal(okEdit.ok, true, `${rol} sí edita Espacios`)
+    const checkAll = env.post({ action: 'getAll', codigo: env.codes[rol] })
+    const espEditado = (checkAll.datos.Espacios || []).find((e) => e.id === 'E-001')
+    assert.equal(espEditado?.cuadra_id, 'C10', `${rol} conserva cuadra_id en Espacios`)
+    assert.equal(espEditado?.edificio_id, 'OB-01', `${rol} conserva edificio_id en Espacios`)
     const okCreate = env.post({ action: 'crear', codigo: env.codes[rol], tab: 'Tareas', fila: { espacio_id: 'E-001', texto: `Tarea ${rol}` } })
     assert.equal(okCreate.ok, true, `${rol} sí crea en Tareas`)
   }
