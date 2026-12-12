@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { pinesDeEspacios } from '../src/espacios-mapa.js'
 import { pctAGeo, geoAPct, leerGeo, GEO_DEF } from '../src/mapa-geo.js'
 import { centroDeZonas, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, bboxDeAnillo, puntoEnAnillo, clasificarCuadraEnPac } from '../src/territorio.js'
@@ -51,4 +51,44 @@ assert.equal(edificioDentroDePac('C30', 'CH-YG-BBVA'), false)
 assert.equal(edificioDentroDePac('C30', 'CH-YG-BIB'), false)
 assert.equal(obtenerZonaPacDeCuadra('C31')?.estado, 'contexto_urbano')
 
-console.log('Espacios: IDs preservados, anclas y calibración compartidas, zona explícita, modo libre, contornos PAC/Zona Núcleo, clasificador y regla PAC (116/139 edificios) verificados.')
+// Pruebas de expansión aditiva PAC (M12 Olas 3–4) en public/expansion-pac/
+assert.equal(existsSync('public/levantamiento/expansion'), false, 'public/levantamiento/ debe permanecer libre de carpetas nuevas')
+const catFalt = JSON.parse(readFileSync('public/expansion-pac/cuadras-faltantes-pac.json', 'utf8'))
+const mzasExp = JSON.parse(readFileSync('public/expansion-pac/manzanas-inegi-pac.geojson', 'utf8'))
+assert.equal(mzasExp.features.length, catFalt.totales.totalFaltantes)
+assert(catFalt.totales.ola_a > 0 && catFalt.totales.ola_b > 0 && catFalt.totales.ola_c > 0, 'Las 3 olas deben tener manzanas asignadas')
+const cveBase = new Set(cuadrasJson.blocks.map((b) => b.cvegeo))
+for (const b of catFalt.blocks) {
+  assert(!cveBase.has(b.cvegeo), `Manzana faltante ${b.id} no debe duplicar cvegeo base ${b.cvegeo}`)
+}
+const archivosExp = ['ola-a-mercado.geojson', 'ola-a-norte.geojson', 'ola-b-oriente.geojson', 'ola-c-poniente.geojson']
+let totalBytesExp = 0
+const nombresExp = []
+for (const nombreArchivo of archivosExp) {
+  const ruta = `public/expansion-pac/${nombreArchivo}`
+  assert(existsSync(ruta), `Falta ${ruta}`)
+  totalBytesExp += statSync(ruta).size
+  const fc = JSON.parse(readFileSync(ruta, 'utf8'))
+  assert(Array.isArray(fc.features) && fc.features.length > 0, `${nombreArchivo} debe tener features`)
+  for (const f of fc.features) {
+    const p = f.properties || {}
+    if (p.nombre) nombresExp.push(String(p.nombre))
+    if (f.geometry?.type === 'Polygon') {
+      const ring = f.geometry.coordinates?.[0] || []
+      assert(ring.length >= 4, `${nombreArchivo}: anillo válido`)
+      assert.deepEqual(ring[0], ring[ring.length - 1], `${nombreArchivo}: anillo cerrado`)
+      assert(Number.isFinite(p.altura) && p.altura >= 0, `${nombreArchivo}: altura válida en ${p.id}`)
+      assert(Number.isFinite(p.base ?? 0) && (p.base ?? 0) >= 0, `${nombreArchivo}: base válida en ${p.id}`)
+      const pts = ring.slice(0, -1)
+      const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length
+      const cy = pts.reduce((a, q) => a + q[1], 0) / pts.length
+      assert.equal(puntoEnAnillo([cx, cy], CONTORNO_PAC.anillo), true, `${nombreArchivo}: ${p.id} dentro de CONTORNO_PAC`)
+    }
+  }
+}
+assert(totalBytesExp < 800 * 1024, `Peso combinado expansión 3D excede 800 KB: ${totalBytesExp}`)
+for (const hito of ['Mercado Municipal', 'Parián', 'Catedral', 'Palacio de Gobierno', 'Palacio Municipal', 'Plaza Zaragoza']) {
+  assert(nombresExp.some((n) => n.toLowerCase().includes(hito.toLowerCase())), `Falta hito obligatorio: ${hito}`)
+}
+
+console.log('Espacios: IDs preservados, regla PAC (116/139) y expansión 3D Olas A·B·C verificadas.')
