@@ -65,6 +65,15 @@ export const AYUDA_PANTALLA = {
       'Una acción se puede ligar a un espacio o a una petición a la ciudad.',
     ],
   },
+  predios: {
+    titulo: 'Predios y suelo',
+    lineas: [
+      'Uso exclusivo de Administración y Máster: el padrón privado nunca sale en vistas públicas.',
+      'Mueve primero los 5 campos clave y abre Ajustes financieros avanzados solo cuando necesites calibrar obra, TIR o deuda.',
+      'El Termómetro anti-especulación avisa si la renta requerida rebasa el tope accesible para talento local.',
+      'Aplica el tope calculado al predio seleccionado con un solo clic para contrastarlo contra su precio pedido.',
+    ],
+  },
   ayuda: {
     titulo: 'La ayuda',
     lineas: ['Aquí está la guía completa. En cada sección, el «?» explica solo esa pantalla.'],

@@ -194,10 +194,10 @@ function geojsonParadas(paradas, geo) {
 // dibujo de línea, ciudad en gris claro y los espacios en colores planos.
 export const TEMAS = {
   lamina: {
-    fondo: '#FFFFFF', tierra: '#F3F1EC', verde: '#EAEDE5', agua: '#DCE6EE',
-    calle: '#FFFFFF', calleBorde: '#5A5752', calleAncho: 1.1, texto: '#2B2B2B', halo: '#FFFFFF',
-    ciudad: '#EDEBE6', ciudadOp: 1, borde: '#1F1F1F', espacioOp: 1,
-    luz: '#FFFFFF', luzInt: 0.35, bruma: '#F3F1EC',
+    fondo: '#EDE6D8', tierra: '#F2ECE0', verde: '#E5EAE0', agua: '#D5E1E8',
+    calle: '#F9F6F0', calleBorde: '#756E65', calleAncho: 1.1, texto: '#2B2B2B', halo: '#F9F6F0',
+    ciudad: '#E8E2D7', ciudadOp: 1, borde: '#3A342D', espacioOp: 0.96,
+    luz: '#FFF8EC', luzInt: 0.42, bruma: '#E8DFCF',
   },
   noche: {
     fondo: '#151110', tierra: '#1C1613', verde: '#1B1A13', agua: '#10141A',
@@ -239,8 +239,8 @@ function vestir(m, t) {
   // Horizonte al inclinar: bruma del mismo tono del fondo (no un degradado de color), para que el
   // borde del mundo no corte en seco. Sin «sky» en navegadores que no lo tengan.
   try {
-    if (m.setSky) m.setSky({ 'sky-color': t.fondo, 'horizon-color': t.bruma || t.fondo, 'fog-color': t.bruma || t.fondo,
-      'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.85, 'atmosphere-blend': 0 })
+    if (m.setSky) m.setSky({ 'sky-color': t.fondo === '#151110' ? t.fondo : '#E6DDD0', 'horizon-color': t.bruma || t.fondo, 'fog-color': t.bruma || t.fondo,
+      'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.88, 'fog-ground-blend': 0.78, 'atmosphere-blend': 0 })
   } catch { /* versión sin cielo */ }
 }
 
@@ -422,6 +422,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       center: centro,
       zoom: 15.6,
       pitch: 0,
+      maxPitch: 56,
       bearing: 0,
       antialias: true,
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
@@ -462,7 +463,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       // Satélite (apagado por defecto)
       m.addSource('satelite', { type: 'raster', tiles: [SATELITE], tileSize: 256, attribution: 'Esri World Imagery' })
       const primeraEtiqueta = m.getStyle().layers.find((l) => l.type === 'symbol')?.id
-      m.addLayer({ id: 'satelite', type: 'raster', source: 'satelite', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.9, 'raster-saturation': -0.35, 'raster-brightness-max': 0.85 } }, primeraEtiqueta)
+      m.addLayer({ id: 'satelite', type: 'raster', source: 'satelite', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.72, 'raster-saturation': -0.48, 'raster-brightness-min': 0.14, 'raster-brightness-max': 0.9, 'raster-contrast': -0.06 } }, primeraEtiqueta)
 
       // Edificios de la ciudad: PLANOS. El 3D es solo para los espacios del
       // proyecto (plan UX v2): así la maqueta se lee sin competir con la ciudad.
@@ -967,7 +968,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
   return (
     <div className={`relative w-full h-full mapa3d tema-${tema}`} data-entrada={listo ? etapa : ''}>
-      <div ref={cont} className="mapa-canvas" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      <div ref={cont} className="mapa-canvas" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: listo ? 1 : 0, transition: 'opacity 320ms ease' }} />
 
       {identificarCuadras && (
         <section className="mapa-identificar" aria-label="Identificación de cuadras y edificios">
@@ -1009,7 +1010,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       )}
 
       {!listo && (
-        <div className="absolute inset-0 grid place-items-center bg-superficie z-30 pointer-events-none">
+        <div className="absolute inset-0 grid place-items-center z-30 pointer-events-none" style={{ background: 'var(--amalaya-cream, #F4F0E6)' }}>
           <div className="flex flex-col items-center gap-3">
             <span className="w-8 h-8 rounded-full border-2 border-linea border-t-oro animate-spin" />
             <span className="font-cartel uppercase tracking-[0.2em] text-xs text-arena">Levantando la maqueta…</span>
@@ -1132,7 +1133,6 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         </div>
         <div className="grupo-ctrl">
           <button onClick={centrar} title="Centrar polígono" aria-label="Centrar polígono"><Crosshair size={14} /></button>
-          <button onClick={alternarInclinacion} className="ancho">{inclinado ? 'Planta' : 'Maqueta'}</button>
         </div>
       </div>
 

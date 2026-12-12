@@ -1,9 +1,9 @@
 /* Brand and viewport fit for the original map; no camera or geometry changes. */
-.portal-shell.portal-map-active{--map-header:96px;--map-toolbar:58px;--map-heading:44px;--map-nav:0px;--map-pad:8px;--map-safe:0px;min-height:calc(100dvh - var(--map-header))}
-body:has(.portal-map-active) #root>.portal-public-header{height:96px;min-height:96px}
-body:has(.portal-map-active) #root>.portal-account-header>div:first-child{min-height:96px}
+.portal-shell.portal-map-active{--map-header:62px;--map-toolbar:48px;--map-heading:34px;--map-nav:0px;--map-pad:8px;--map-safe:0px;min-height:calc(100dvh - var(--map-header))}
+body:has(.portal-map-active) #root>.portal-public-header{height:68px;min-height:68px}
+body:has(.portal-map-active) #root>.portal-account-header>div:first-child{min-height:62px}
 .portal-shell.portal-map-active .portal-main{padding-bottom:0}
-.portal-shell.portal-map-active .portal-toolbar{height:58px}
+.portal-shell.portal-map-active .portal-toolbar{height:48px}
 .portal-map-active .mapa-workspace .mapa-heading{height:var(--map-heading);min-height:var(--map-heading);padding:4px 14px;color:var(--amalaya-charcoal)}
 .portal-map-active .mapa-workspace .mapa-heading h2{font-family:'Amalaya Cinzel',Georgia,serif;font-size:15px;font-weight:500;letter-spacing:.02em}
 .portal-map-active .mapa-workspace .mapa-stage-wrap{padding:0 8px var(--map-pad)}
@@ -63,3 +63,23 @@ body:has(.portal-map-active) #root>.portal-account-header>div:first-child{min-he
  .portal-shell.portal-map-active .portal-mobile-nav{position:static}
  .portal-map-active .mapa-workspace .mapa-stage{min-height:150px!important}
 }
+.portal-map-active .mapa3d .pin3d,.portal-map-active .mapa3d.tema-lamina .pin3d{
+ background:rgba(253,250,246,.94)!important;color:#2C2925!important;
+ border:1px solid rgba(44,41,37,.18)!important;
+ box-shadow:0 4px 12px rgba(44,41,37,.16)!important
+}
+.portal-map-active .mapa3d .pin3d::before{box-shadow:0 0 0 2px rgba(253,250,246,.95)}
+.portal-map-active .mapa3d .pin3d::after,.portal-map-active .mapa3d.tema-lamina .pin3d::after{background:rgba(44,41,37,.38)}
+.portal-map-active .mapa3d .pin-estudio-3d{
+ width:36px;height:36px;border-width:1.5px;border-color:#C85025;background:#FDFAF6;color:#2C2925;
+ box-shadow:0 3px 10px rgba(44,41,37,.22);font-size:10px
+}
+.portal-map-active .mapa3d .pin-estudio-3d b{font-size:11px}
+.portal-map-active .mapa3d .pin-estudio-3d span{display:none}
+.portal-map-active .mapa3d .pin-estudio-3d::after{width:9px;height:9px;bottom:-5px;background:#FDFAF6;border-color:#C85025}
+.portal-map-active .mapa3d .pin-estudio-3d:hover{background:#F5E7DC}
+.portal-map-active .lista-espacios,.portal-map-active .globo-guia{
+ background:var(--amalaya-paper)!important;color:var(--amalaya-charcoal)!important;
+ border-color:var(--amalaya-line)!important;box-shadow:0 12px 32px rgba(44,41,37,.14)!important
+}
+.portal-map-active .lista-espacios .fila-espacio:hover{background:#F4E9DC}

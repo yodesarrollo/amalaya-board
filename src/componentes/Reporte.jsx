@@ -259,28 +259,36 @@ export default function Reporte() {
         </section>
       )}
 
-      {/* Artistas de la casa: el gancho emocional del proyecto */}
+      {/* Artistas de la casa: el gancho emocional del proyecto (deduplicados por artista) */}
       {(() => {
-        const caras = (datos?.Archivos || []).filter((a) => String(a.tipo) === 'cara' && a.file_id && a.nombre)
-        if (caras.length === 0) return null
+        const rawCaras = (datos?.Archivos || []).filter((a) => String(a.tipo) === 'cara' && a.file_id && a.nombre)
+        if (rawCaras.length === 0) return null
+        const mapaCaras = new Map()
+        for (const c of rawCaras) {
+          const k = String(c.nombre).trim().toLocaleLowerCase('es')
+          const esp = espacios.find((e) => String(e.id) === String(c.espacio_id))
+          if (!mapaCaras.has(k)) {
+            mapaCaras.set(k, { ...c, espaciosLista: esp ? [esp.nombre] : [] })
+          } else if (esp && !mapaCaras.get(k).espaciosLista.includes(esp.nombre)) {
+            mapaCaras.get(k).espaciosLista.push(esp.nombre)
+          }
+        }
+        const caras = [...mapaCaras.values()]
         return (
           <section className="mt-10 imp-seccion">
             <h2 className="font-titulo text-2xl mb-4 text-center">Artistas de la casa</h2>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-4">
-              {caras.map((c) => {
-                const esp = espacios.find((e) => String(e.id) === String(c.espacio_id))
-                return (
-                  <figure key={c.id} className="text-center w-24">
-                    <span className="block w-16 h-16 mx-auto rounded-full overflow-hidden border-2 border-oro imp-barra bg-noche">
-                      <ImagenDrive fileId={c.file_id} sz="w200" alt={c.nombre} className="w-full h-full object-cover" />
-                    </span>
-                    <figcaption className="mt-1.5">
-                      <div className="text-marfil text-xs font-medium leading-tight">{c.nombre}</div>
-                      {esp && <div className="text-terciario text-[10px] leading-tight">{esp.nombre}</div>}
-                    </figcaption>
-                  </figure>
-                )
-              })}
+              {caras.map((c) => (
+                <figure key={c.id} className="text-center w-28">
+                  <span className="block w-16 h-16 mx-auto rounded-full overflow-hidden border-2 border-oro imp-barra bg-noche">
+                    <ImagenDrive fileId={c.file_id} sz="w200" alt={c.nombre} className="w-full h-full object-cover" />
+                  </span>
+                  <figcaption className="mt-1.5">
+                    <div className="text-marfil text-xs font-semibold leading-tight">{c.nombre}</div>
+                    {c.espaciosLista.length > 0 && <div className="text-terciario text-[10px] leading-tight mt-0.5">{c.espaciosLista.join(' · ')}</div>}
+                  </figcaption>
+                </figure>
+              ))}
             </div>
           </section>
         )

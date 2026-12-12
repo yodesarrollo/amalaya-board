@@ -77,14 +77,14 @@ function CampoFormula({ valor, onCambio, factores, editable }) {
         aria-autocomplete="list"
       />
       {sug.sugerencias.length > 0 && (
-        <ul className="absolute z-30 left-0 right-0 mt-1 border border-oro/60 rounded-lg shadow-2xl overflow-hidden" style={{ background: "#1C1613" }} role="listbox" aria-label="Factores del espacio">
+        <ul className="absolute z-30 left-0 right-0 mt-1 border border-linea rounded-lg shadow-lg overflow-hidden bg-superficie" role="listbox" aria-label="Factores del espacio">
           {sug.sugerencias.map((id, i) => (
             <li key={id}>
               <button
                 type="button"
                 role="option"
                 aria-selected={i === elegida}
-                className={`w-full text-left px-3 py-1.5 text-xs cifra ${i === elegida ? 'bg-oro/20 text-marfil' : 'text-arena'}`}
+                className={`w-full text-left px-3 py-1.5 text-xs cifra ${i === elegida ? 'bg-oro/15 text-marfil font-semibold' : 'text-arena'}`}
                 onMouseDown={(e) => { e.preventDefault(); insertar(id) }}
               >
                 {id} <span className="text-terciario">= {factores.find((f) => normalizarId(f.etiqueta) === id)?.valor ?? ''}</span>
@@ -366,7 +366,7 @@ function YSi({ ajuste, setAjuste }) {
   )
   return (
     <div className="mt-3 border-t border-linea pt-2">
-      <button className={`text-xs flex items-center gap-1.5 ${movido ? 'text-ambar' : 'text-terciario hover:text-arena'}`} onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
+      <button className={`text-xs flex items-center gap-1.5 px-3 py-1.5 financiero-simulador-btn ${movido ? 'ring-1 ring-[#C85025]' : ''}`} onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
         <SlidersHorizontal size={12} /> ¿Y si…?{movido ? ' (activo · no se guarda)' : ''}
       </button>
       {abierto && (
@@ -535,7 +535,6 @@ function PanelValor({ g, onExplicar, ajuste, setAjuste }) {
         ¿qué significa?
       </button>
       <AvisoIncompleto g={g} />
-      <AvisoSupuestos datos={datos} />
       <ListaErrores g={g} />
 
       {/* Desglose apilado de los 3 componentes */}

@@ -467,8 +467,8 @@ export default function Predios() {
           </div>
         </div>
 
-        {/* Controles de entrada */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+        {/* Controles principales (5 campos clave diarios) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
           <CampoNumero
             etiqueta="m² de terreno"
             valor={calcParams.m2Terreno}
@@ -482,84 +482,16 @@ export default function Predios() {
             sufijo="m²"
           />
           <CampoNumero
-            etiqueta="Costo obra por m²"
-            valor={calcParams.costoObraM2}
-            onCambio={(v) => actualizarCalc('costoObraM2', v)}
-            sufijo="MXN"
-          />
-          <CampoNumero
-            etiqueta="Indirectos sobre obra"
-            valor={calcParams.gastosIndirectosPct}
-            onCambio={(v) => actualizarCalc('gastosIndirectosPct', v)}
-            sufijo="%"
-          />
-
-          <CampoNumero
             etiqueta="Renta / ingreso anual bruto"
             valor={calcParams.rentaAnualBruta}
             onCambio={(v) => actualizarCalc('rentaAnualBruta', v)}
             sufijo="MXN"
           />
           <CampoNumero
-            etiqueta="OPEX operativo"
-            valor={calcParams.opexPct}
-            onCambio={(v) => actualizarCalc('opexPct', v)}
-            sufijo="%"
-          />
-          <CampoNumero
-            etiqueta="Renta al inmueble (% del NOI)"
-            valor={calcParams.rentaOperadoraPct}
-            onCambio={(v) => actualizarCalc('rentaOperadoraPct', v)}
-            sufijo="%"
-            ayuda="Separa NOI inmobiliario vs. margen operadora"
-          />
-          <CampoNumero
-            etiqueta="Cap Rate / TIR objetivo"
-            valor={calcParams.tirObjetivoPct}
-            onCambio={(v) => actualizarCalc('tirObjetivoPct', v)}
-            sufijo="%"
-            ayuda={`Cap Rate actual: ${porcentaje(resultado.parametros.capRatePct)}`}
-          />
-
-          <CampoNumero
-            etiqueta="Cap Rate de referencia"
-            valor={calcParams.capRatePct}
-            onCambio={(v) => actualizarCalc('capRatePct', v)}
-            sufijo="%"
-          />
-          <CampoNumero
-            etiqueta="Apalancamiento (deuda)"
-            valor={calcParams.deudaPct}
-            onCambio={(v) => actualizarCalc('deudaPct', v)}
-            sufijo="%"
-          />
-          <CampoNumero
-            etiqueta="Tasa deuda anual / Plazo"
-            valor={calcParams.tasaDeudaPct}
-            onCambio={(v) => actualizarCalc('tasaDeudaPct', v)}
-            sufijo="%"
-            ayuda={`Plazo: ${resultado.parametros.plazoAnios} años`}
-          />
-          <CampoNumero
-            etiqueta="Plazo de deuda"
-            valor={calcParams.plazoAnios}
-            onCambio={(v) => actualizarCalc('plazoAnios', v)}
-            paso="1"
-            sufijo="años"
-          />
-
-          <CampoNumero
             etiqueta="Precio pedido propietario"
             valor={calcParams.precioPedido}
             onCambio={(v) => actualizarCalc('precioPedido', v)}
             sufijo="MXN"
-          />
-          <CampoNumero
-            etiqueta="Horizonte PAC / Fideicomiso"
-            valor={calcParams.horizontesPacAnios}
-            onCambio={(v) => actualizarCalc('horizontesPacAnios', v)}
-            paso="1"
-            sufijo="años"
           />
           <CampoNumero
             etiqueta="Tope renta accesible (m²/mes)"
@@ -569,6 +501,79 @@ export default function Predios() {
             ayuda="Candado anti-especulación para talento local"
           />
         </div>
+
+        <details className="border-t border-linea pt-3">
+          <summary className="cursor-pointer text-xs font-medium text-arena select-none">
+            Ajustes financieros avanzados (obra, OPEX, TIR objetivo y deuda · 10 parámetros)
+          </summary>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3">
+            <CampoNumero
+              etiqueta="Costo obra por m²"
+              valor={calcParams.costoObraM2}
+              onCambio={(v) => actualizarCalc('costoObraM2', v)}
+              sufijo="MXN"
+            />
+            <CampoNumero
+              etiqueta="Indirectos sobre obra"
+              valor={calcParams.gastosIndirectosPct}
+              onCambio={(v) => actualizarCalc('gastosIndirectosPct', v)}
+              sufijo="%"
+            />
+            <CampoNumero
+              etiqueta="OPEX operativo"
+              valor={calcParams.opexPct}
+              onCambio={(v) => actualizarCalc('opexPct', v)}
+              sufijo="%"
+            />
+            <CampoNumero
+              etiqueta="Renta al inmueble (% del NOI)"
+              valor={calcParams.rentaOperadoraPct}
+              onCambio={(v) => actualizarCalc('rentaOperadoraPct', v)}
+              sufijo="%"
+              ayuda="Separa NOI inmobiliario vs. margen operadora"
+            />
+            <CampoNumero
+              etiqueta="Cap Rate / TIR objetivo"
+              valor={calcParams.tirObjetivoPct}
+              onCambio={(v) => actualizarCalc('tirObjetivoPct', v)}
+              sufijo="%"
+              ayuda={`Cap Rate actual: ${porcentaje(resultado.parametros.capRatePct)}`}
+            />
+            <CampoNumero
+              etiqueta="Cap Rate de referencia"
+              valor={calcParams.capRatePct}
+              onCambio={(v) => actualizarCalc('capRatePct', v)}
+              sufijo="%"
+            />
+            <CampoNumero
+              etiqueta="Apalancamiento (deuda)"
+              valor={calcParams.deudaPct}
+              onCambio={(v) => actualizarCalc('deudaPct', v)}
+              sufijo="%"
+            />
+            <CampoNumero
+              etiqueta="Tasa deuda anual / Plazo"
+              valor={calcParams.tasaDeudaPct}
+              onCambio={(v) => actualizarCalc('tasaDeudaPct', v)}
+              sufijo="%"
+              ayuda={`Plazo: ${resultado.parametros.plazoAnios} años`}
+            />
+            <CampoNumero
+              etiqueta="Plazo de deuda"
+              valor={calcParams.plazoAnios}
+              onCambio={(v) => actualizarCalc('plazoAnios', v)}
+              paso="1"
+              sufijo="años"
+            />
+            <CampoNumero
+              etiqueta="Horizonte PAC / Fideicomiso"
+              valor={calcParams.horizontesPacAnios}
+              onCambio={(v) => actualizarCalc('horizontesPacAnios', v)}
+              paso="1"
+              sufijo="años"
+            />
+          </div>
+        </details>
 
         {/* Separación Inmobiliaria vs. Operadora + Estructura 70/30 */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-t border-linea pt-4 text-xs">
