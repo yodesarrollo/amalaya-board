@@ -223,7 +223,7 @@ export const TEMAS = {
 
 function vestir(m, t) {
   for (const capa of m.getStyle().layers) {
-    if (/^(pac|nucleo|auditoria-pac)-/.test(capa.id)) continue
+    if (/^(pac|nucleo|auditoria-pac|expansion-pac|catalogo-pac)-/.test(capa.id)) continue
     try {
       if (capa.type === 'background') m.setPaintProperty(capa.id, 'background-color', t.fondo)
       else if (capa.type === 'fill') m.setPaintProperty(capa.id, 'fill-color', /water|ocean|river|lake/i.test(capa.id) ? t.agua : (/park|grass|wood|green|garden/i.test(capa.id) ? t.verde : t.tierra))
@@ -250,6 +250,14 @@ function vestir(m, t) {
   if (m.getLayer('nucleo-halo')) m.setPaintProperty('nucleo-halo', 'line-color', t.fondo === '#151110' ? '#1F1812' : '#FFFDF8')
   if (m.getLayer('pac-relleno')) m.setPaintProperty('pac-relleno', 'fill-opacity', t.fondo === '#151110' ? 0.11 : 0.09)
   if (m.getLayer('nucleo-relleno')) m.setPaintProperty('nucleo-relleno', 'fill-opacity', t.fondo === '#151110' ? 0.15 : 0.13)
+  if (m.getLayer('expansion-pac-hitos')) {
+    const oscuro = t.fondo === '#151110'
+    m.setPaintProperty('expansion-pac-hitos', 'text-color', oscuro ? '#F5EFE4' : '#2C231C')
+    m.setPaintProperty('expansion-pac-hitos', 'text-halo-color', oscuro ? '#1C1613' : '#FFFDF8')
+  }
+  if (m.getLayer('expansion-pac-borde')) {
+    m.setPaintProperty('expansion-pac-borde', 'line-color', t.fondo === '#151110' ? '#A8947A' : '#5C5043')
+  }
   // 24-sep (chinche «que se vea de primer nivel»): luz de maqueta. Una sola fuente cálida y baja,
   // fija al mapa (no a la cámara), para que cada volumen tenga cara iluminada y cara en sombra
   // al girar — la diferencia entre «bloques de color» y una maqueta de despacho.
@@ -281,7 +289,7 @@ function escalaDe(m) {
 }
 const NOMBRE_ETAPA = { idea: 'idea', negociacion: 'negociación', proyecto: 'proyecto', obra: 'obra', operando: 'operando' }
 
-const CAPAS_DEF = { pac: true, nucleo: true, auditoriaPac: false, satelite: true, ciudad: false, modelos: true, espacios: true, rutas: true, recorrido: true, calco: false, lamina: false }
+const CAPAS_DEF = { pac: true, nucleo: true, expansionPac: true, catalogoPac: false, auditoriaPac: false, satelite: true, ciudad: false, modelos: true, espacios: true, rutas: true, recorrido: true, calco: false, lamina: false }
 
 export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, onNuevo, onFalla, edicion = {}, enfocado = null }) {
   // edicion: { modoEdicion, editandoPuntos, rutaSel, onMoverEspacio(id, pctCentroX, pctCentroY), onAgregarPunto(pctX, pctY) }
@@ -506,8 +514,15 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addSource('pac-contorno', { type: 'geojson', data: geojsonContorno(CONTORNO_PAC) })
       m.addSource('nucleo-contorno', { type: 'geojson', data: geojsonContorno(CONTORNO_ZONA_NUCLEO) })
       m.addSource('auditoria-pac', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      m.addSource('expansion-pac', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      m.addSource('catalogo-pac', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'pac-relleno', type: 'fill', source: 'pac-contorno', paint: { 'fill-color': '#E2B24A', 'fill-opacity': 0.08 } })
       m.addLayer({ id: 'nucleo-relleno', type: 'fill', source: 'nucleo-contorno', paint: { 'fill-color': '#D44D2A', 'fill-opacity': 0.11 } })
+      m.addLayer({ id: 'catalogo-pac-relleno', type: 'fill', source: 'catalogo-pac', filter: ['!=', '$type', 'Point'], layout: { visibility: 'none' }, paint: { 'fill-color': ['match', ['get', 'ola'], 'ola_a', '#10B981', 'ola_b', '#0EA5E9', '#A855F7'], 'fill-opacity': 0.28 } })
+      m.addLayer({ id: 'catalogo-pac-borde', type: 'line', source: 'catalogo-pac', filter: ['!=', '$type', 'Point'], layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'ola'], 'ola_a', '#047857', 'ola_b', '#0369A1', '#7E22CE'], 'line-width': 1.8, 'line-opacity': 0.9 } })
+      m.addLayer({ id: 'expansion-pac-plazas', type: 'fill', source: 'expansion-pac', filter: ['==', ['get', 'tipo'], 'plaza'], paint: { 'fill-color': ['coalesce', ['get', 'color'], '#8FB084'], 'fill-opacity': 0.72 } })
+      m.addLayer({ id: 'expansion-pac-3d', type: 'fill-extrusion', source: 'expansion-pac', filter: ['in', ['get', 'tipo'], ['literal', ['edificio', 'hito']]], paint: { 'fill-extrusion-color': ['coalesce', ['get', 'color'], '#D7CBB8'], 'fill-extrusion-height': ['coalesce', ['get', 'altura'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'base'], 0], 'fill-extrusion-opacity': 0.94, 'fill-extrusion-vertical-gradient': true } })
+      m.addLayer({ id: 'expansion-pac-borde', type: 'line', source: 'expansion-pac', filter: ['in', ['get', 'tipo'], ['literal', ['edificio', 'hito']]], paint: { 'line-color': '#5C5043', 'line-width': 0.8, 'line-opacity': 0.45 } })
       m.addLayer({ id: 'auditoria-pac-relleno', type: 'fill', source: 'auditoria-pac', filter: ['!=', '$type', 'Point'], layout: { visibility: 'none' }, paint: { 'fill-color': ['match', ['get', 'estado'], 'dentro_nucleo', '#22A85A', 'parcial_nucleo', '#EAB308', 'dentro_pac', '#3B82F6', 'parcial_pac', '#F97316', '#E11D48'], 'fill-opacity': 0.34 } })
       m.addLayer({ id: 'auditoria-pac-borde', type: 'line', source: 'auditoria-pac', filter: ['!=', '$type', 'Point'], layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'estado'], 'dentro_nucleo', '#15803D', 'parcial_nucleo', '#B45309', 'dentro_pac', '#1D4ED8', 'parcial_pac', '#C2410C', '#BE123C'], 'line-width': 2, 'line-opacity': 0.9 } })
 
@@ -538,6 +553,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addLayer({ id: 'nucleo-halo', type: 'line', source: 'nucleo-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFDF8', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 4, 16, 5.2, 18, 6.4], 'line-opacity': 0.8 } })
       m.addLayer({ id: 'nucleo-linea', type: 'line', source: 'nucleo-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#D6482A', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 2, 16, 2.8, 18, 3.6], 'line-dasharray': [3.5, 1.8], 'line-opacity': 0.95 } })
       const fuenteTxt = m.getStyle().layers.find((l) => l.layout?.['text-font'])?.layout['text-font'] || ['Noto Sans Regular']
+      m.addLayer({ id: 'expansion-pac-hitos', type: 'symbol', source: 'expansion-pac', filter: ['==', ['get', 'tipo'], 'etiqueta_hito'], minzoom: 14.5, layout: { 'text-field': ['get', 'nombre'], 'text-font': fuenteTxt, 'text-size': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#2C231C', 'text-halo-color': '#FFFDF8', 'text-halo-width': 1.8 } })
+      m.addLayer({ id: 'catalogo-pac-etiqueta', type: 'symbol', source: 'catalogo-pac', filter: ['==', '$type', 'Point'], layout: { visibility: 'none', 'text-field': ['get', 'etiqueta'], 'text-font': fuenteTxt, 'text-size': 10.5, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#1F1812', 'text-halo-width': 1.5 } })
       m.addLayer({ id: 'auditoria-pac-etiqueta', type: 'symbol', source: 'auditoria-pac', filter: ['==', '$type', 'Point'], layout: { visibility: 'none', 'text-field': ['get', 'etiqueta'], 'text-font': fuenteTxt, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#1F1812', 'text-halo-width': 1.6 } })
       m.addSource('paradas', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'paradas', type: 'circle', source: 'paradas', paint: { 'circle-radius': 5, 'circle-color': '#141010', 'circle-stroke-color': '#C9A45C', 'circle-stroke-width': 2 } })
@@ -905,6 +922,42 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     }).catch(() => { auditoriaCargada.current = false })
   }, [listo, capas.auditoriaPac])
 
+  const expansionCargada = useRef(false)
+  useEffect(() => {
+    const m = mapa.current
+    if (!m || !listo || !capas.expansionPac || expansionCargada.current) return
+    expansionCargada.current = true
+    const archivos = ['ola-a-mercado.geojson', 'ola-a-norte.geojson', 'ola-b-oriente.geojson', 'ola-c-poniente.geojson']
+    Promise.all(archivos.map((f) => fetch(`${BASE}expansion-pac/${f}`).then((r) => (r.ok ? r.json() : { features: [] }))))
+      .then((lotes) => {
+        const features = lotes.flatMap((d) => (Array.isArray(d?.features) ? d.features : []))
+        m.getSource('expansion-pac')?.setData({ type: 'FeatureCollection', features })
+      })
+      .catch(() => { expansionCargada.current = false })
+  }, [listo, capas.expansionPac])
+
+  const catalogoCargado = useRef(false)
+  useEffect(() => {
+    const m = mapa.current
+    if (!m || !listo || !capas.catalogoPac || catalogoCargado.current) return
+    catalogoCargado.current = true
+    fetch(`${BASE}expansion-pac/manzanas-inegi-pac.geojson`).then((r) => r.json()).then((d) => {
+      const features = [...(d?.features || [])]
+      for (const f of d?.features || []) {
+        const p = f.properties || {}
+        if (Number.isFinite(p.cx) && Number.isFinite(p.cy)) {
+          const olaNom = p.ola === 'ola_a' ? 'A' : p.ola === 'ola_b' ? 'B' : 'C'
+          features.push({
+            type: 'Feature',
+            properties: { id: p.id, ola: p.ola, etiqueta: `${p.id} · ${olaNom}` },
+            geometry: { type: 'Point', coordinates: [p.cx, p.cy] },
+          })
+        }
+      }
+      m.getSource('catalogo-pac')?.setData({ type: 'FeatureCollection', features })
+    }).catch(() => { catalogoCargado.current = false })
+  }, [listo, capas.catalogoPac])
+
   // --- visibilidad de capas ---------------------------------------
   useEffect(() => {
     const m = mapa.current
@@ -913,6 +966,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     // La entrada por capas va encendiendo lo que el usuario tiene prendido.
     vis('pac-relleno', capas.pac); vis('pac-halo', capas.pac); vis('pac-linea', capas.pac)
     vis('nucleo-relleno', capas.nucleo); vis('nucleo-halo', capas.nucleo); vis('nucleo-linea', capas.nucleo)
+    vis('expansion-pac-plazas', capas.expansionPac && etapa >= 1)
+    vis('expansion-pac-3d', capas.expansionPac && etapa >= 1)
+    vis('expansion-pac-borde', capas.expansionPac && etapa >= 1)
+    vis('expansion-pac-hitos', capas.expansionPac && etapa >= 1)
+    vis('catalogo-pac-relleno', capas.catalogoPac); vis('catalogo-pac-borde', capas.catalogoPac); vis('catalogo-pac-etiqueta', capas.catalogoPac)
     vis('auditoria-pac-relleno', capas.auditoriaPac); vis('auditoria-pac-borde', capas.auditoriaPac); vis('auditoria-pac-etiqueta', capas.auditoriaPac)
     vis('satelite', capas.satelite && !respaldoMapa)
     vis('suelo-respaldo', respaldoMapa)
@@ -1120,6 +1178,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
               {[
                 ['pac', 'Contorno PAC Amalaya (36.6 ha · Puebla Arq.)'],
                 ['nucleo', 'Zona Núcleo Amalaya (6.45 ha)'],
+                ['expansionPac', 'Expansión 3D del PAC (Olas A·B·C)'],
+                ['catalogoPac', 'Catálogo C34+ (manzanas por ola)'],
                 ['auditoriaPac', 'Auditoría: 33 cuadras 3D vs PAC'],
                 ['modelos', 'Volúmenes de la lámina (3D)'],
                 ['espacios', 'Espacios de Amalaya'],
@@ -1135,6 +1195,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                   <span className="txt">{titulo}</span>
                 </button>
               ))}
+              {capas.catalogoPac && (
+                <p className="panel-nota">
+                  Verde: Ola A Norte · Azul: Ola B Oriente · Violeta: Ola C Poniente.
+                </p>
+              )}
               {capas.auditoriaPac && (
                 <p className="panel-nota">
                   Verde: Núcleo · Azul: PAC · Ámbar: borde · Rojo: contexto. Sólo interior PAC: {TOTALES_PAC.enPac} de {TOTALES_PAC.totalEdificios} edificios ({TOTALES_PAC.enNucleo} Núcleo · {TOTALES_PAC.enPacFueraNucleo} PAC) · {TOTALES_PAC.fueraPac} contexto urbano.

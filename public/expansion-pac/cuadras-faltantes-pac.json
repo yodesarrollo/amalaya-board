@@ -1,0 +1,983 @@
+{
+  "version": 1,
+  "meta": "M12",
+  "fuente": "INEGI · Marco Geoestadístico dic 2025 (wscatgeo completo)",
+  "bboxPac": [
+    -110.960095,
+    29.07277,
+    -110.948156,
+    29.080721
+  ],
+  "totales": {
+    "totalFaltantes": 47,
+    "ola_a": 11,
+    "ola_b": 7,
+    "ola_c": 29,
+    "areaPacM2": 157736.9,
+    "areaPorOlaM2": {
+      "ola_a": 32779.4,
+      "ola_b": 29091.5,
+      "ola_c": 95866.0
+    }
+  },
+  "blocks": [
+    {
+      "id": "C34",
+      "cvegeo": "2603000015240013",
+      "ola": "ola_a",
+      "nombre": "Guerrero / Doctor Noriega",
+      "calles": [
+        "Guerrero",
+        "Doctor Noriega"
+      ],
+      "areaPacM2": 1347.4,
+      "pctEnPac": 11.4,
+      "enNucleo": false,
+      "cx": -110.953649,
+      "cy": 29.080402,
+      "centro": [
+        -110.953649,
+        29.080402
+      ]
+    },
+    {
+      "id": "C35",
+      "cvegeo": "2603000015240030",
+      "ola": "ola_a",
+      "nombre": "Guerrero / Doctor Noriega",
+      "calles": [
+        "Guerrero",
+        "Doctor Noriega"
+      ],
+      "areaPacM2": 1810.9,
+      "pctEnPac": 23.7,
+      "enNucleo": false,
+      "cx": -110.953294,
+      "cy": 29.08041,
+      "centro": [
+        -110.953294,
+        29.08041
+      ]
+    },
+    {
+      "id": "C36",
+      "cvegeo": "2603000015240031",
+      "ola": "ola_a",
+      "nombre": "Guerrero / Morelia",
+      "calles": [
+        "Guerrero",
+        "Morelia",
+        "Doctor Noriega"
+      ],
+      "areaPacM2": 3471.0,
+      "pctEnPac": 45.7,
+      "enNucleo": false,
+      "cx": -110.953169,
+      "cy": 29.079689,
+      "centro": [
+        -110.953169,
+        29.079689
+      ]
+    },
+    {
+      "id": "C37",
+      "cvegeo": "2603000015240014",
+      "ola": "ola_a",
+      "nombre": "Guerrero / Morelia",
+      "calles": [
+        "Guerrero",
+        "Morelia",
+        "Doctor Noriega"
+      ],
+      "areaPacM2": 2888.3,
+      "pctEnPac": 27.1,
+      "enNucleo": false,
+      "cx": -110.953606,
+      "cy": 29.079639,
+      "centro": [
+        -110.953606,
+        29.079639
+      ]
+    },
+    {
+      "id": "C38",
+      "cvegeo": "2603000013352030",
+      "ola": "ola_a",
+      "nombre": "Guerrero / Morelia",
+      "calles": [
+        "Guerrero",
+        "Morelia",
+        "Monterrey"
+      ],
+      "areaPacM2": 1785.7,
+      "pctEnPac": 22.8,
+      "enNucleo": false,
+      "cx": -110.953484,
+      "cy": 29.07894,
+      "centro": [
+        -110.953484,
+        29.07894
+      ]
+    },
+    {
+      "id": "C39",
+      "cvegeo": "2603000013352031",
+      "ola": "ola_a",
+      "nombre": "Morelia / Guerrero",
+      "calles": [
+        "Morelia",
+        "Guerrero",
+        "Monterrey"
+      ],
+      "areaPacM2": 3398.0,
+      "pctEnPac": 65.1,
+      "enNucleo": false,
+      "cx": -110.953009,
+      "cy": 29.078941,
+      "centro": [
+        -110.953009,
+        29.078941
+      ]
+    },
+    {
+      "id": "C40",
+      "cvegeo": "2603000013352033",
+      "ola": "ola_a",
+      "nombre": "Matamoros / Plutarco Elias Calles",
+      "calles": [
+        "Matamoros",
+        "Plutarco Elias Calles",
+        "Monterrey"
+      ],
+      "areaPacM2": 1961.1,
+      "pctEnPac": 28.6,
+      "enNucleo": false,
+      "cx": -110.952136,
+      "cy": 29.078391,
+      "centro": [
+        -110.952136,
+        29.078391
+      ]
+    },
+    {
+      "id": "C41",
+      "cvegeo": "2603000013352010",
+      "ola": "ola_a",
+      "nombre": "Plutarco Elias Calles / Matamoros",
+      "calles": [
+        "Plutarco Elias Calles",
+        "Matamoros",
+        "Monterrey",
+        "Plutarco Elías Calles"
+      ],
+      "areaPacM2": 7801.8,
+      "pctEnPac": 67.6,
+      "enNucleo": false,
+      "cx": -110.953096,
+      "cy": 29.078304,
+      "centro": [
+        -110.953096,
+        29.078304
+      ]
+    },
+    {
+      "id": "C42",
+      "cvegeo": "2603000013352008",
+      "ola": "ola_a",
+      "nombre": "Garcia Morales / Monterrey",
+      "calles": [
+        "Garcia Morales",
+        "Monterrey",
+        "Plutarco Elías Calles",
+        "Yañez"
+      ],
+      "areaPacM2": 3613.6,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.955523,
+      "cy": 29.078105,
+      "centro": [
+        -110.955523,
+        29.078105
+      ]
+    },
+    {
+      "id": "C43",
+      "cvegeo": "2603000013352009",
+      "ola": "ola_a",
+      "nombre": "Garcia Morales / Plutarco Elías Calles",
+      "calles": [
+        "Garcia Morales",
+        "Plutarco Elías Calles",
+        "Monterrey"
+      ],
+      "areaPacM2": 839.7,
+      "pctEnPac": 19.6,
+      "enNucleo": false,
+      "cx": -110.955102,
+      "cy": 29.078122,
+      "centro": [
+        -110.955102,
+        29.078122
+      ]
+    },
+    {
+      "id": "C44",
+      "cvegeo": "2603000013352007",
+      "ola": "ola_a",
+      "nombre": "Calle Pino Suárez / Avenida Monterrey",
+      "calles": [
+        "Calle Pino Suárez",
+        "Avenida Monterrey",
+        "Yañez",
+        "Avenida Plutarco Elías Calles"
+      ],
+      "areaPacM2": 3861.9,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.956212,
+      "cy": 29.078043,
+      "centro": [
+        -110.956212,
+        29.078043
+      ]
+    },
+    {
+      "id": "C45",
+      "cvegeo": "2603000013367014",
+      "ola": "ola_b",
+      "nombre": "Arista / Serdán",
+      "calles": [
+        "Arista",
+        "Serdán",
+        "Jesus Garcia",
+        "Manuel Gonzalez"
+      ],
+      "areaPacM2": 2895.9,
+      "pctEnPac": 65.8,
+      "enNucleo": false,
+      "cx": -110.949006,
+      "cy": 29.077775,
+      "centro": [
+        -110.949006,
+        29.077775
+      ]
+    },
+    {
+      "id": "C46",
+      "cvegeo": "2603000013367025",
+      "ola": "ola_b",
+      "nombre": "Chihuahua / Juárez",
+      "calles": [
+        "Chihuahua",
+        "Juárez",
+        "Manuel Gonzalez",
+        "Serdán"
+      ],
+      "areaPacM2": 12669.6,
+      "pctEnPac": 80.0,
+      "enNucleo": false,
+      "cx": -110.950219,
+      "cy": 29.077111,
+      "centro": [
+        -110.950219,
+        29.077111
+      ]
+    },
+    {
+      "id": "C47",
+      "cvegeo": "2603000013367013",
+      "ola": "ola_b",
+      "nombre": "Manuel Gonzalez / Jesus Garcia",
+      "calles": [
+        "Manuel Gonzalez",
+        "Jesus Garcia",
+        "Chihuahua",
+        "Arista"
+      ],
+      "areaPacM2": 11505.2,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.94894,
+      "cy": 29.077093,
+      "centro": [
+        -110.94894,
+        29.077093
+      ]
+    },
+    {
+      "id": "C48",
+      "cvegeo": "2603000013352035",
+      "ola": "ola_b",
+      "nombre": "Chihuahua / Juárez",
+      "calles": [
+        "Chihuahua",
+        "Juárez",
+        "Angel Flores"
+      ],
+      "areaPacM2": 541.9,
+      "pctEnPac": 16.3,
+      "enNucleo": false,
+      "cx": -110.951272,
+      "cy": 29.076526,
+      "centro": [
+        -110.951272,
+        29.076526
+      ]
+    },
+    {
+      "id": "C49",
+      "cvegeo": "2603000013367032",
+      "ola": "ola_b",
+      "nombre": "Chihuahua / Juárez",
+      "calles": [
+        "Chihuahua",
+        "Juárez"
+      ],
+      "areaPacM2": 314.2,
+      "pctEnPac": 15.3,
+      "enNucleo": false,
+      "cx": -110.950543,
+      "cy": 29.076544,
+      "centro": [
+        -110.950543,
+        29.076544
+      ]
+    },
+    {
+      "id": "C50",
+      "cvegeo": "2603000013367024",
+      "ola": "ola_b",
+      "nombre": "Chihuahua / Manuel Gonzalez",
+      "calles": [
+        "Chihuahua",
+        "Manuel Gonzalez"
+      ],
+      "areaPacM2": 340.4,
+      "pctEnPac": 13.6,
+      "enNucleo": false,
+      "cx": -110.949883,
+      "cy": 29.076542,
+      "centro": [
+        -110.949883,
+        29.076542
+      ]
+    },
+    {
+      "id": "C51",
+      "cvegeo": "2603000013367023",
+      "ola": "ola_b",
+      "nombre": "Chihuahua / Jesus Garcia",
+      "calles": [
+        "Chihuahua",
+        "Jesus Garcia",
+        "Manuel Gonzalez",
+        "No Releccion"
+      ],
+      "areaPacM2": 824.3,
+      "pctEnPac": 32.7,
+      "enNucleo": false,
+      "cx": -110.948747,
+      "cy": 29.076486,
+      "centro": [
+        -110.948747,
+        29.076486
+      ]
+    },
+    {
+      "id": "C52",
+      "cvegeo": "2603000013352025",
+      "ola": "ola_c",
+      "nombre": "Avenida Plutarco Elías Calles / Calle Rosales",
+      "calles": [
+        "Avenida Plutarco Elías Calles",
+        "Calle Rosales",
+        "Calle Pino Suárez"
+      ],
+      "areaPacM2": 1160.9,
+      "pctEnPac": 40.1,
+      "enNucleo": false,
+      "cx": -110.956943,
+      "cy": 29.077808,
+      "centro": [
+        -110.956943,
+        29.077808
+      ]
+    },
+    {
+      "id": "C53",
+      "cvegeo": "2603000013032030",
+      "ola": "ola_c",
+      "nombre": "Calle Pedro Moreno / Calle Rosales",
+      "calles": [
+        "Calle Pedro Moreno",
+        "Calle Rosales",
+        "Serdán"
+      ],
+      "areaPacM2": 5118.5,
+      "pctEnPac": 99.9,
+      "enNucleo": false,
+      "cx": -110.95743,
+      "cy": 29.077179,
+      "centro": [
+        -110.95743,
+        29.077179
+      ]
+    },
+    {
+      "id": "C54",
+      "cvegeo": "2603000013032010",
+      "ola": "ola_c",
+      "nombre": "Avenida Doctor Ignacio Pesqueira / Calle Ignacio Comonfort",
+      "calles": [
+        "Avenida Doctor Ignacio Pesqueira",
+        "Calle Ignacio Comonfort"
+      ],
+      "areaPacM2": 1551.8,
+      "pctEnPac": 4.9,
+      "enNucleo": false,
+      "cx": -110.958957,
+      "cy": 29.076776,
+      "centro": [
+        -110.958957,
+        29.076776
+      ]
+    },
+    {
+      "id": "C55",
+      "cvegeo": "2603000013032021",
+      "ola": "ola_c",
+      "nombre": "Calle Pedro Moreno / Ignacio Pesqueira",
+      "calles": [
+        "Calle Pedro Moreno",
+        "Ignacio Pesqueira",
+        "Calle Ignacio Comonfort",
+        "Calle Plutarco Elías Calles"
+      ],
+      "areaPacM2": 4710.6,
+      "pctEnPac": 44.0,
+      "enNucleo": false,
+      "cx": -110.95804,
+      "cy": 29.076638,
+      "centro": [
+        -110.95804,
+        29.076638
+      ]
+    },
+    {
+      "id": "C56",
+      "cvegeo": "2603000013032011",
+      "ola": "ola_c",
+      "nombre": "Avenida Doctor Aguilar / Calle Ignacio Comonfort",
+      "calles": [
+        "Avenida Doctor Aguilar",
+        "Calle Ignacio Comonfort",
+        "Avenida Doctor Ignacio Pesqueira"
+      ],
+      "areaPacM2": 936.8,
+      "pctEnPac": 8.4,
+      "enNucleo": false,
+      "cx": -110.958924,
+      "cy": 29.076344,
+      "centro": [
+        -110.958924,
+        29.076344
+      ]
+    },
+    {
+      "id": "C57",
+      "cvegeo": "2603000013032022",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Ignacio Pesqueira",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Ignacio Pesqueira",
+        "Calle Ignacio Comonfort",
+        "Calle Pedro Moreno"
+      ],
+      "areaPacM2": 3985.4,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.95809,
+      "cy": 29.076132,
+      "centro": [
+        -110.95809,
+        29.076132
+      ]
+    },
+    {
+      "id": "C58",
+      "cvegeo": "2603000013032024",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Avenida Doctor Aguilar",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Avenida Doctor Aguilar",
+        "Calle Melchor Ocampo",
+        "Calle Ignacio Comonfort"
+      ],
+      "areaPacM2": 2379.6,
+      "pctEnPac": 82.9,
+      "enNucleo": false,
+      "cx": -110.959113,
+      "cy": 29.076003,
+      "centro": [
+        -110.959113,
+        29.076003
+      ]
+    },
+    {
+      "id": "C59",
+      "cvegeo": "2603000013032033",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Calle Ignacio Allende",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Calle Ignacio Allende",
+        "Calle Ignacio Comonfort"
+      ],
+      "areaPacM2": 1155.5,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.958341,
+      "cy": 29.075788,
+      "centro": [
+        -110.958341,
+        29.075788
+      ]
+    },
+    {
+      "id": "C60",
+      "cvegeo": "2603000013032032",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Calle Pedro Moreno",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Calle Pedro Moreno",
+        "Calle Ignacio Allende"
+      ],
+      "areaPacM2": 1149.1,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.957697,
+      "cy": 29.075839,
+      "centro": [
+        -110.957697,
+        29.075839
+      ]
+    },
+    {
+      "id": "C61",
+      "cvegeo": "2603000013032034",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Calle Melchor Ocampo",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Calle Melchor Ocampo",
+        "Calle Ignacio Comonfort"
+      ],
+      "areaPacM2": 1769.6,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.959128,
+      "cy": 29.075713,
+      "centro": [
+        -110.959128,
+        29.075713
+      ]
+    },
+    {
+      "id": "C62",
+      "cvegeo": "2603000013032035",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Calle Melchor Ocampo",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Calle Melchor Ocampo"
+      ],
+      "areaPacM2": 804.4,
+      "pctEnPac": 44.1,
+      "enNucleo": false,
+      "cx": -110.95984,
+      "cy": 29.075633,
+      "centro": [
+        -110.95984,
+        29.075633
+      ]
+    },
+    {
+      "id": "C63",
+      "cvegeo": "2603000013032040",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Calle Pedro Moreno",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Calle Pedro Moreno",
+        "Calle Ignacio Allende",
+        "Callejón Velazco"
+      ],
+      "areaPacM2": 2711.0,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.957636,
+      "cy": 29.075459,
+      "centro": [
+        -110.957636,
+        29.075459
+      ]
+    },
+    {
+      "id": "C64",
+      "cvegeo": "2603000013032041",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Calle Ignacio Allende",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Calle Ignacio Allende",
+        "Callejón Velazco",
+        "Calle Ignacio Comonfort"
+      ],
+      "areaPacM2": 2367.4,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.958301,
+      "cy": 29.07543,
+      "centro": [
+        -110.958301,
+        29.07543
+      ]
+    },
+    {
+      "id": "C65",
+      "cvegeo": "2603000013032045",
+      "ola": "ola_c",
+      "nombre": "Boulevard Miguel Hidalgo y Costilla / Avenida Doctor Paliza",
+      "calles": [
+        "Boulevard Miguel Hidalgo y Costilla",
+        "Avenida Doctor Paliza",
+        "Calle Nicolás Bravo",
+        "Calle Ignacio Comonfort"
+      ],
+      "areaPacM2": 13485.9,
+      "pctEnPac": 99.6,
+      "enNucleo": false,
+      "cx": -110.959271,
+      "cy": 29.075048,
+      "centro": [
+        -110.959271,
+        29.075048
+      ]
+    },
+    {
+      "id": "C66",
+      "cvegeo": "2603000013032043",
+      "ola": "ola_c",
+      "nombre": "Avenida Doctor Paliza / Calle Ignacio Allende",
+      "calles": [
+        "Avenida Doctor Paliza",
+        "Calle Ignacio Allende",
+        "Calle Pedro Moreno",
+        "Callejón Velazco"
+      ],
+      "areaPacM2": 3005.7,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.957586,
+      "cy": 29.074978,
+      "centro": [
+        -110.957586,
+        29.074978
+      ]
+    },
+    {
+      "id": "C67",
+      "cvegeo": "2603000013032044",
+      "ola": "ola_c",
+      "nombre": "Calle Ignacio Allende / Avenida Doctor Paliza",
+      "calles": [
+        "Calle Ignacio Allende",
+        "Avenida Doctor Paliza",
+        "Calle Ignacio Comonfort",
+        "Callejón Velazco"
+      ],
+      "areaPacM2": 2988.2,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.95823,
+      "cy": 29.074919,
+      "centro": [
+        -110.95823,
+        29.074919
+      ]
+    },
+    {
+      "id": "C68",
+      "cvegeo": "2603000013047035",
+      "ola": "ola_c",
+      "nombre": "Avenida Doctor Paliza / Calle Pedro Moreno",
+      "calles": [
+        "Avenida Doctor Paliza",
+        "Calle Pedro Moreno",
+        "Calle Ignacio Allende",
+        "Hofer"
+      ],
+      "areaPacM2": 2846.1,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.95752,
+      "cy": 29.074473,
+      "centro": [
+        -110.95752,
+        29.074473
+      ]
+    },
+    {
+      "id": "C69",
+      "cvegeo": "2603000013047023",
+      "ola": "ola_c",
+      "nombre": "Avenida Doctor Paliza / Calle Ignacio Comonfort",
+      "calles": [
+        "Avenida Doctor Paliza",
+        "Calle Ignacio Comonfort",
+        "Calle Ignacio Allende"
+      ],
+      "areaPacM2": 2704.7,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.958169,
+      "cy": 29.074401,
+      "centro": [
+        -110.958169,
+        29.074401
+      ]
+    },
+    {
+      "id": "C70",
+      "cvegeo": "2603000013047022",
+      "ola": "ola_c",
+      "nombre": "Avenida Doctor Paliza / Hofer",
+      "calles": [
+        "Avenida Doctor Paliza",
+        "Hofer",
+        "Calle Melchor Ocampo",
+        "Calle Ignacio Comonfort"
+      ],
+      "areaPacM2": 3997.6,
+      "pctEnPac": 97.6,
+      "enNucleo": false,
+      "cx": -110.958934,
+      "cy": 29.074307,
+      "centro": [
+        -110.958934,
+        29.074307
+      ]
+    },
+    {
+      "id": "C71",
+      "cvegeo": "2603000013047036",
+      "ola": "ola_c",
+      "nombre": "Calle Pedro Moreno / Avenida Tehuantepec",
+      "calles": [
+        "Calle Pedro Moreno",
+        "Avenida Tehuantepec",
+        "Hofer",
+        "Calle Ignacio Allende"
+      ],
+      "areaPacM2": 3017.3,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.957465,
+      "cy": 29.073971,
+      "centro": [
+        -110.957465,
+        29.073971
+      ]
+    },
+    {
+      "id": "C72",
+      "cvegeo": "2603000013047024",
+      "ola": "ola_c",
+      "nombre": "Calle Ignacio Comonfort / Avenida Tehuantepec",
+      "calles": [
+        "Calle Ignacio Comonfort",
+        "Avenida Tehuantepec",
+        "Calle Ignacio Allende"
+      ],
+      "areaPacM2": 2804.2,
+      "pctEnPac": 100.0,
+      "enNucleo": false,
+      "cx": -110.958111,
+      "cy": 29.0739,
+      "centro": [
+        -110.958111,
+        29.0739
+      ]
+    },
+    {
+      "id": "C73",
+      "cvegeo": "2603000013047010",
+      "ola": "ola_c",
+      "nombre": "Avenida Tehuantepec / Hofer",
+      "calles": [
+        "Avenida Tehuantepec",
+        "Hofer",
+        "Calle Melchor Ocampo",
+        "Calle Ignacio Comonfort"
+      ],
+      "areaPacM2": 3811.4,
+      "pctEnPac": 94.5,
+      "enNucleo": false,
+      "cx": -110.958863,
+      "cy": 29.073832,
+      "centro": [
+        -110.958863,
+        29.073832
+      ]
+    },
+    {
+      "id": "C74",
+      "cvegeo": "2603000013371006",
+      "ola": "ola_c",
+      "nombre": "Mina / Pino Suarez",
+      "calles": [
+        "Mina",
+        "Pino Suarez",
+        "Bavispe",
+        "Oposura"
+      ],
+      "areaPacM2": 2564.5,
+      "pctEnPac": 93.3,
+      "enNucleo": false,
+      "cx": -110.955685,
+      "cy": 29.073768,
+      "centro": [
+        -110.955685,
+        29.073768
+      ]
+    },
+    {
+      "id": "C75",
+      "cvegeo": "2603000013371017",
+      "ola": "ola_c",
+      "nombre": "Calle Rosales / Pino Suarez",
+      "calles": [
+        "Calle Rosales",
+        "Pino Suarez",
+        "Avenida Tehuantepec"
+      ],
+      "areaPacM2": 1419.5,
+      "pctEnPac": 99.0,
+      "enNucleo": false,
+      "cx": -110.956128,
+      "cy": 29.073549,
+      "centro": [
+        -110.956128,
+        29.073549
+      ]
+    },
+    {
+      "id": "C76",
+      "cvegeo": "2603000013047037",
+      "ola": "ola_c",
+      "nombre": "Calle Ignacio Allende / Calle Pedro Moreno",
+      "calles": [
+        "Calle Ignacio Allende",
+        "Calle Pedro Moreno",
+        "Avenida Manuel Z. Cubillas",
+        "Avenida Tehuantepec"
+      ],
+      "areaPacM2": 5018.0,
+      "pctEnPac": 96.3,
+      "enNucleo": false,
+      "cx": -110.957389,
+      "cy": 29.073295,
+      "centro": [
+        -110.957389,
+        29.073295
+      ]
+    },
+    {
+      "id": "C77",
+      "cvegeo": "2603000013047047",
+      "ola": "ola_c",
+      "nombre": "Calle Rosales / Avenida Manuel Z. Cubillas",
+      "calles": [
+        "Calle Rosales",
+        "Avenida Manuel Z. Cubillas",
+        "Calle Pedro Moreno",
+        "Avenida Tehuantepec"
+      ],
+      "areaPacM2": 5984.3,
+      "pctEnPac": 95.9,
+      "enNucleo": false,
+      "cx": -110.956661,
+      "cy": 29.073323,
+      "centro": [
+        -110.956661,
+        29.073323
+      ]
+    },
+    {
+      "id": "C78",
+      "cvegeo": "2603000013371005",
+      "ola": "ola_c",
+      "nombre": "Mina / Oposura",
+      "calles": [
+        "Mina",
+        "Oposura",
+        "Pino Suarez"
+      ],
+      "areaPacM2": 1592.8,
+      "pctEnPac": 48.4,
+      "enNucleo": false,
+      "cx": -110.955634,
+      "cy": 29.07331,
+      "centro": [
+        -110.955634,
+        29.07331
+      ]
+    },
+    {
+      "id": "C79",
+      "cvegeo": "2603000013047011",
+      "ola": "ola_c",
+      "nombre": "Calle Melchor Ocampo / Calle Ignacio Comonfort",
+      "calles": [
+        "Calle Melchor Ocampo",
+        "Calle Ignacio Comonfort",
+        "Avenida Manuel Z. Cubillas",
+        "Avenida Tehuantepec"
+      ],
+      "areaPacM2": 6148.5,
+      "pctEnPac": 84.6,
+      "enNucleo": false,
+      "cx": -110.958773,
+      "cy": 29.073177,
+      "centro": [
+        -110.958773,
+        29.073177
+      ]
+    },
+    {
+      "id": "C80",
+      "cvegeo": "2603000013047025",
+      "ola": "ola_c",
+      "nombre": "Calle Ignacio Allende / Calle Ignacio Comonfort",
+      "calles": [
+        "Calle Ignacio Allende",
+        "Calle Ignacio Comonfort",
+        "Avenida Manuel Z. Cubillas",
+        "Avenida Tehuantepec"
+      ],
+      "areaPacM2": 4676.7,
+      "pctEnPac": 95.4,
+      "enNucleo": false,
+      "cx": -110.958035,
+      "cy": 29.073233,
+      "centro": [
+        -110.958035,
+        29.073233
+      ]
+    }
+  ]
+}
