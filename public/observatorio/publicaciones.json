@@ -1,5 +1,7 @@
 {
-  "updatedAt": "2026-10-20",
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11",
+  "sourceNote": "Corte ampliado del Observatorio Amalaya (base 25 fuentes del 20-oct-2026 + 12 fuentes verificadas de mayo a diciembre 2026). Incluye sitio oficial amalayasonora.com, 2 notas de prensa adicionales de mayo, 1 conversatorio en NORO/Luma de octubre, 4 episodios de YouTube y sus fichas en NORO Radio Webflow (con vistas observadas el 11-dic-2026) y el perfil oficial de Instagram declarado en el sitio web. Métricas no visibles o detrás de login permanecen en null.",
   "publications": [
     {
       "id": "expreso-lanzamiento",
@@ -1068,6 +1070,636 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "id": "amalaya-sitio-oficial",
+      "title": "Amalaya Tierra Sonora | Distrito Creativo (Sitio web oficial)",
+      "url": "https://amalayasonora.com/",
+      "date": null,
+      "dateLabel": "Sitio oficial vivo (verificado 11 dic 2026)",
+      "medium": "Amalaya Tierra Sonora",
+      "platform": "Sitio oficial",
+      "account": "amalayasonora.com",
+      "author": null,
+      "speaker": "Antonio Astiazarán Gutiérrez; Secretario de Economía y Turismo de Sonora",
+      "summary": "Portal público oficial de Amalaya Tierra Sonora (Sonoran Music Town): presenta Manifiesto Tierra Sonora, 4 infraestructuras ancla (El Amalaya Venue, Estudios y Co-Working, Corredor de Alta Gastronomía, Música en Vivo a Pie de Calle y Foros Ultra-Íntimos), alianza con Coparmex/Estado/Municipio, carácter ciudadano independiente y canal oficial en Instagram.",
+      "topics": [
+        "Visión",
+        "Infraestructura",
+        "Instituciones",
+        "Turismo"
+      ],
+      "actors": [
+        "Amalaya Tierra Sonora",
+        "Coparmex Sonora Norte",
+        "Gobierno de Sonora",
+        "Ayuntamiento de Hermosillo",
+        "Antonio Astiazarán"
+      ],
+      "image": null,
+      "imageSourceUrl": "https://amalayasonora.com/",
+      "imageStatus": "Sitio SPA en React; sin meta og:image pública en HTML inicial",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": null
+      },
+      "metricHistory": [],
+      "evidence": "directa",
+      "relations": [
+        {
+          "actor": "Amalaya Tierra Sonora",
+          "role": "Publicador del portal oficial"
+        },
+        {
+          "actor": "Coparmex Sonora Norte",
+          "role": "Alianza presentada en el sitio"
+        },
+        {
+          "actor": "Gobierno de Sonora",
+          "role": "Respaldo institucional citado en el sitio"
+        },
+        {
+          "actor": "Ayuntamiento de Hermosillo",
+          "role": "Respaldo institucional citado en el sitio"
+        },
+        {
+          "actor": "Antonio Astiazarán",
+          "role": "Cita pública incluida en el portal"
+        }
+      ],
+      "notes": "El código público del sitio enlaza a Instagram @amalayatierrasonora como único medio oficial autorizado e incluye ruta privada cerrada para portal de inversionistas/presentaciones y Pongo Studio."
+    },
+    {
+      "id": "paralosdeapie-compromiso",
+      "title": "Firman compromiso para impulsar proyecto “Amalaya: Sonoran Music Town” en Hermosillo",
+      "url": "https://paralosdeapie.com.mx/2026/05/12/firman-compromiso-para-impulsar-proyecto-amalaya-sonoran-music-town-en-hermosillo/",
+      "date": "2026-05-12",
+      "dateLabel": "2026-05-12",
+      "medium": "Para los de a Pie",
+      "platform": "Prensa",
+      "account": "Para los de a Pie",
+      "author": null,
+      "speaker": "Fernando Rojo de la Vega",
+      "summary": "Cobertura de la firma de compromiso en el Encuentro de Jóvenes de Coparmex Sonora Norte para impulsar Amalaya: Sonoran Music Town y evitar la fuga de talento musical.",
+      "topics": [
+        "Instituciones",
+        "Lanzamiento",
+        "Talento"
+      ],
+      "actors": [
+        "Fernando Rojo de la Vega",
+        "Alfonso Durazo",
+        "Antonio Astiazarán",
+        "Jaime Félix Gándara",
+        "Carlos Díaz Romero",
+        "Coparmex Sonora Norte"
+      ],
+      "image": "https://paralosdeapie.com.mx/wp-content/uploads/2026/05/3fc0c532-074e-4d84-8df6-b29686785adb.jpg",
+      "imageSourceUrl": "https://paralosdeapie.com.mx/wp-content/uploads/2026/05/3fc0c532-074e-4d84-8df6-b29686785adb.jpg",
+      "imageStatus": "URL og:image verificada directamente en el artículo (11 dic 2026)",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": null
+      },
+      "metricHistory": [],
+      "evidence": "cobertura",
+      "relations": [
+        {
+          "actor": "Fernando Rojo de la Vega",
+          "role": "Firmante en representación del gobernador Alfonso Durazo"
+        },
+        {
+          "actor": "Alfonso Durazo",
+          "role": "Representado por Fernando Rojo de la Vega según la nota"
+        },
+        {
+          "actor": "Antonio Astiazarán",
+          "role": "Firmante como alcalde de Hermosillo"
+        },
+        {
+          "actor": "Jaime Félix Gándara",
+          "role": "Firmante como presidente de Coparmex Sonora Norte"
+        },
+        {
+          "actor": "Carlos Díaz Romero",
+          "role": "Firmante como presidente de Jóvenes Coparmex"
+        },
+        {
+          "actor": "Coparmex Sonora Norte",
+          "role": "Organizador del encuentro"
+        }
+      ],
+      "notes": "Amplía cobertura de prensa local no registrada en el corte 20-oct-2026."
+    },
+    {
+      "id": "entorno-compromiso",
+      "title": "Impulsarán a Sonora en la industria musical a nivel nacional e internacional",
+      "url": "https://entornoinformativo.com.mx/impulsaran-a-sonora-en-la-industria-musical-a-nivel-nacional-e-internacional/",
+      "date": "2026-05-13",
+      "dateLabel": "2026-05-13",
+      "medium": "Entorno Informativo",
+      "platform": "Prensa",
+      "account": "Entorno Informativo",
+      "author": "Redacción Entorno Informativo",
+      "speaker": "Fernando Rojo de la Vega",
+      "summary": "Nota de Entorno Informativo sobre la firma de compromiso entre autoridades estatales, municipales y Coparmex Sonora Norte para impulsar Amalaya: Sonoran Music Town.",
+      "topics": [
+        "Instituciones",
+        "Talento",
+        "Lanzamiento"
+      ],
+      "actors": [
+        "Fernando Rojo de la Vega",
+        "Alfonso Durazo",
+        "Antonio Astiazarán",
+        "Jaime Félix Gándara",
+        "Carlos Díaz Romero",
+        "Coparmex Sonora Norte"
+      ],
+      "image": null,
+      "imageSourceUrl": null,
+      "imageStatus": "Metadato og:image apunta a plantilla genérica de metatags.io; se omite portada",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": null
+      },
+      "metricHistory": [],
+      "evidence": "cobertura",
+      "relations": [
+        {
+          "actor": "Fernando Rojo de la Vega",
+          "role": "Firmante y vocero citado"
+        },
+        {
+          "actor": "Alfonso Durazo",
+          "role": "Representado por Secretaría de Bienestar"
+        },
+        {
+          "actor": "Antonio Astiazarán",
+          "role": "Firmante como alcalde de Hermosillo"
+        },
+        {
+          "actor": "Jaime Félix Gándara",
+          "role": "Firmante como presidente de Coparmex Sonora Norte"
+        },
+        {
+          "actor": "Carlos Díaz Romero",
+          "role": "Firmante como presidente de Jóvenes Coparmex"
+        },
+        {
+          "actor": "Coparmex Sonora Norte",
+          "role": "Organizador del encuentro"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "yt-amiga-date-cuenta",
+      "title": "Amalaya Sonoran Music Town: El proyecto que busca transformar #Sonora",
+      "url": "https://www.youtube.com/watch?v=_1XHfDqIVAo",
+      "date": "2026-06-09",
+      "dateLabel": "2026-06-09",
+      "medium": "Amiga date cuenta",
+      "platform": "YouTube",
+      "account": "Amiga date cuenta",
+      "author": "Amiga date cuenta",
+      "speaker": null,
+      "summary": "Video de difusión en YouTube sobre Amalaya Sonoran Music Town como espacio para que músicos, compositores y productores sonorenses crezcan sin emigrar.",
+      "topics": [
+        "Visión",
+        "Talento",
+        "Conversación"
+      ],
+      "actors": [
+        "Amalaya Tierra Sonora"
+      ],
+      "image": "https://i.ytimg.com/vi/_1XHfDqIVAo/hqdefault.jpg",
+      "imageSourceUrl": "https://i.ytimg.com/vi/_1XHfDqIVAo/hqdefault.jpg",
+      "imageStatus": "Miniatura oEmbed verificada en YouTube",
+      "metrics": {
+        "views": 32,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": "2026-12-12T05:25:00Z"
+      },
+      "metricHistory": [
+        {
+          "views": 32,
+          "likes": null,
+          "comments": null,
+          "shares": null,
+          "observedAt": "2026-12-12T05:25:00Z"
+        }
+      ],
+      "evidence": "directa",
+      "relations": [
+        {
+          "actor": "Amalaya Tierra Sonora",
+          "role": "Tema del video"
+        }
+      ],
+      "notes": "Solo vistas observadas directamente en YouTube el 11 dic 2026 (likes/comentarios/compartidos permanecen en null)."
+    },
+    {
+      "id": "noro-en-el-noro-8",
+      "title": "Octava edición de En El NORO reúne a cinco voces de la industria creativa sonorense",
+      "url": "https://noro.mx/industrias-creativas/en-el-noro-octava-edicion-hermosillo/",
+      "date": "2026-10-09",
+      "dateLabel": "2026-10-09",
+      "medium": "NORO",
+      "platform": "Prensa",
+      "account": "NORO",
+      "author": "Nancy Valenzuela",
+      "speaker": null,
+      "summary": "Convocatoria de la 8va edición de En El NORO (12 octubre en Parque La Ruina, antesala de Punto Norte); identifica a Etel Ayvar como fundadora de Las Musas Entertainment, Punto Norte y Amalaya Tierra Sonora.",
+      "topics": [
+        "Conversación",
+        "Programa",
+        "Relaciones"
+      ],
+      "actors": [
+        "Etel Ayvar",
+        "Punto Norte"
+      ],
+      "image": "https://noro.mx/wp-content/uploads/2026/10/en-el-noro-octava-edicion-hermosillo.png",
+      "imageSourceUrl": "https://noro.mx/wp-content/uploads/2026/10/en-el-noro-octava-edicion-hermosillo.png",
+      "imageStatus": "URL og:image verificada en NORO",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": null
+      },
+      "metricHistory": [],
+      "evidence": "cobertura",
+      "relations": [
+        {
+          "actor": "Etel Ayvar",
+          "role": "Speaker anunciada; presentada como fundadora de Amalaya Tierra Sonora"
+        },
+        {
+          "actor": "Punto Norte",
+          "role": "Congreso cuya apertura acompaña el conversatorio"
+        }
+      ],
+      "notes": "Otros speakers del panel (Felipe García, Alejandro Karo, Ana Patricia Ortiz Ayala y Victoria Arellano) participan en En El NORO, no se presentan como socios de Amalaya."
+    },
+    {
+      "id": "luma-en-el-noro-8",
+      "title": "EN EL NORO Conversatorios - Octava edición (Registro Luma)",
+      "url": "https://luma.com/1sxaixfa",
+      "date": null,
+      "dateLabel": "Publicación sin fecha · evento: 12 octubre 2026",
+      "medium": "Luma · NORO",
+      "platform": "Sitio oficial",
+      "account": "Noro Mx",
+      "author": null,
+      "speaker": null,
+      "summary": "Página oficial de registro del evento En El NORO (72 asistentes registrados según ficha pública) que presenta a Etel Ayvar como fundadora de Amalaya Tierra Sonora.",
+      "topics": [
+        "Programa",
+        "Relaciones",
+        "Conversación"
+      ],
+      "actors": [
+        "Etel Ayvar",
+        "Punto Norte"
+      ],
+      "image": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/4o/4f7c40f4-3ea1-4b26-8fb6-0ace843ec846.png",
+      "imageSourceUrl": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/4o/4f7c40f4-3ea1-4b26-8fb6-0ace843ec846.png",
+      "imageStatus": "URL og:image verificada en Luma",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": null
+      },
+      "metricHistory": [],
+      "evidence": "directa",
+      "relations": [
+        {
+          "actor": "Etel Ayvar",
+          "role": "Ponente presentada como fundadora de Amalaya Tierra Sonora"
+        },
+        {
+          "actor": "Punto Norte",
+          "role": "Coanfitrión del conversatorio según ficha"
+        }
+      ],
+      "notes": "La ficha pública registra 72 asistentes al evento En El NORO del 12 de octubre de 2026 en Parque La Ruina."
+    },
+    {
+      "id": "yt-noro-economia-creativa",
+      "title": "Amalaya | Economía en las Industrias Creativas | NORO Radio",
+      "url": "https://www.youtube.com/watch?v=mCagET074qE",
+      "date": "2026-10-26",
+      "dateLabel": "2026-10-26",
+      "medium": "NORO Community Radio",
+      "platform": "YouTube",
+      "account": "@NoroCommunityRadio",
+      "author": "NORO Community Radio",
+      "speaker": null,
+      "summary": "Episodio publicado posterior al corte de octubre sobre cómo Amalaya busca fortalecer la industria creativa de Hermosillo conectando música, desarrollo urbano y comunidad.",
+      "topics": [
+        "Radio",
+        "Conversación",
+        "Territorio",
+        "Talento"
+      ],
+      "actors": [
+        "Amalaya Tierra Sonora",
+        "NORO Community Radio"
+      ],
+      "image": "https://i.ytimg.com/vi/mCagET074qE/hqdefault.jpg",
+      "imageSourceUrl": "https://i.ytimg.com/vi/mCagET074qE/hqdefault.jpg",
+      "imageStatus": "Miniatura oEmbed verificada en YouTube",
+      "metrics": {
+        "views": 36,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": "2026-12-12T05:25:00Z"
+      },
+      "metricHistory": [
+        {
+          "views": 36,
+          "likes": null,
+          "comments": null,
+          "shares": null,
+          "observedAt": "2026-12-12T05:25:00Z"
+        }
+      ],
+      "evidence": "directa",
+      "relations": [
+        {
+          "actor": "Amalaya Tierra Sonora",
+          "role": "Tema del episodio"
+        },
+        {
+          "actor": "NORO Community Radio",
+          "role": "Productor y difusor del episodio"
+        }
+      ],
+      "notes": "Publicación posterior al corte original del 20 octubre 2026."
+    },
+    {
+      "id": "ncr-webflow-economia",
+      "title": "Amalaya | Economía en las Industrias Creativas | NORO Radio (ficha web)",
+      "url": "https://noro-radio.webflow.io/videos/amalaya-economia-en-las-industrias-creativas-noro-radio",
+      "date": null,
+      "dateLabel": "Ficha web · episodio publicado 26 octubre 2026",
+      "medium": "NORO Community Radio",
+      "platform": "Sitio oficial",
+      "account": "NORO Community Radio",
+      "author": null,
+      "speaker": null,
+      "summary": "Ficha permanente en el portal web de NORO Radio correspondiente al episodio sobre economía en las industrias creativas y Amalaya.",
+      "topics": [
+        "Radio",
+        "Conversación",
+        "Territorio"
+      ],
+      "actors": [
+        "Amalaya Tierra Sonora",
+        "NORO Community Radio"
+      ],
+      "image": "https://cdn.prod.website-files.com/67913ce98f4d603aef2b6228/6ae254e6f018290ce13030b2_REEL.jpg",
+      "imageSourceUrl": "https://cdn.prod.website-files.com/67913ce98f4d603aef2b6228/6ae254e6f018290ce13030b2_REEL.jpg",
+      "imageStatus": "URL og:image verificada en noro-radio.webflow.io",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": null
+      },
+      "metricHistory": [],
+      "evidence": "directa",
+      "relations": [
+        {
+          "actor": "Amalaya Tierra Sonora",
+          "role": "Tema del episodio"
+        },
+        {
+          "actor": "NORO Community Radio",
+          "role": "Publicador"
+        }
+      ],
+      "notes": "Complementa el registro previo de programación semanal (ncr.mx/programacion) con la ficha directa del episodio."
+    },
+    {
+      "id": "yt-en-contexto-hermosillo",
+      "title": "Hermosillo en el mapa global | Con el Dr. Luis Puebla y Chito Díaz | En Contexto",
+      "url": "https://www.youtube.com/watch?v=DO1PeXseSZM",
+      "date": "2026-11-02",
+      "dateLabel": "2026-11-02",
+      "medium": "En Contexto por Juan Carlos Puebla",
+      "platform": "YouTube",
+      "account": "En Contexto por Juan Carlos Puebla",
+      "author": "Juan Carlos Puebla",
+      "speaker": "Luis Fernando Puebla; Carlos «Chito» Díaz Romero",
+      "summary": "Arranque de la temporada 2 de En Contexto: conversación sobre el potencial estratégico y urbano de Hermosillo frente al mundo y el papel de Amalaya Sonora, enlazando directamente a amalayasonora.com.",
+      "topics": [
+        "Conversación",
+        "Visión",
+        "Territorio",
+        "Turismo"
+      ],
+      "actors": [
+        "Luis Fernando Puebla",
+        "Carlos Díaz",
+        "Juan Carlos Puebla",
+        "Amalaya Tierra Sonora"
+      ],
+      "image": "https://i.ytimg.com/vi/DO1PeXseSZM/hqdefault.jpg",
+      "imageSourceUrl": "https://i.ytimg.com/vi/DO1PeXseSZM/hqdefault.jpg",
+      "imageStatus": "Miniatura oEmbed verificada en YouTube",
+      "metrics": {
+        "views": 363,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": "2026-12-12T05:25:00Z"
+      },
+      "metricHistory": [
+        {
+          "views": 363,
+          "likes": null,
+          "comments": null,
+          "shares": null,
+          "observedAt": "2026-12-12T05:25:00Z"
+        }
+      ],
+      "evidence": "directa",
+      "relations": [
+        {
+          "actor": "Luis Fernando Puebla",
+          "role": "Invitado en entrevista"
+        },
+        {
+          "actor": "Carlos Díaz",
+          "role": "Invitado en entrevista; presentado como creador de Amalaya Sonora"
+        },
+        {
+          "actor": "Juan Carlos Puebla",
+          "role": "Conductor del podcast"
+        },
+        {
+          "actor": "Amalaya Tierra Sonora",
+          "role": "Proyecto analizado y enlazado"
+        }
+      ],
+      "notes": "Publicación clave de noviembre 2026 (363 vistas observadas el 11 dic 2026); la descripción enlaza oficialmente a https://amalayasonora.com/."
+    },
+    {
+      "id": "yt-noro-sonoran-music-town",
+      "title": "Amalaya Sonoran Music Town | NORO Radio",
+      "url": "https://www.youtube.com/watch?v=arxmbW7iaqo",
+      "date": "2026-11-13",
+      "dateLabel": "2026-11-13",
+      "medium": "NORO Community Radio",
+      "platform": "YouTube",
+      "account": "@NoroCommunityRadio",
+      "author": "NORO Community Radio",
+      "speaker": "Equipo de Amalaya",
+      "summary": "Segundo episodio de NORO Radio posterior al corte de octubre: el equipo de Amalaya plantea construir un distrito con actividad diaria donde convivan artistas, negocios y vida urbana.",
+      "topics": [
+        "Radio",
+        "Conversación",
+        "Territorio",
+        "Infraestructura"
+      ],
+      "actors": [
+        "Amalaya Tierra Sonora",
+        "NORO Community Radio"
+      ],
+      "image": "https://i.ytimg.com/vi/arxmbW7iaqo/hqdefault.jpg",
+      "imageSourceUrl": "https://i.ytimg.com/vi/arxmbW7iaqo/hqdefault.jpg",
+      "imageStatus": "Miniatura oEmbed verificada en YouTube",
+      "metrics": {
+        "views": 18,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": "2026-12-12T05:25:00Z"
+      },
+      "metricHistory": [
+        {
+          "views": 18,
+          "likes": null,
+          "comments": null,
+          "shares": null,
+          "observedAt": "2026-12-12T05:25:00Z"
+        }
+      ],
+      "evidence": "directa",
+      "relations": [
+        {
+          "actor": "Amalaya Tierra Sonora",
+          "role": "Tema e interlocutor presentado como equipo de Amalaya"
+        },
+        {
+          "actor": "NORO Community Radio",
+          "role": "Productor y difusor"
+        }
+      ],
+      "notes": "Publicado el 13 de noviembre de 2026 en YouTube y Spotify."
+    },
+    {
+      "id": "ncr-webflow-music-town",
+      "title": "Amalaya Sonoran Music Town | NORO Radio (ficha web)",
+      "url": "https://noro-radio.webflow.io/videos/amalaya-sonoran-music-town-noro-radio",
+      "date": null,
+      "dateLabel": "Ficha web · episodio publicado 13 noviembre 2026",
+      "medium": "NORO Community Radio",
+      "platform": "Sitio oficial",
+      "account": "NORO Community Radio",
+      "author": null,
+      "speaker": null,
+      "summary": "Ficha permanente en el portal web de NORO Radio sobre la conversación de distrito diario permanente con el equipo de Amalaya.",
+      "topics": [
+        "Radio",
+        "Conversación",
+        "Infraestructura"
+      ],
+      "actors": [
+        "Amalaya Tierra Sonora",
+        "NORO Community Radio"
+      ],
+      "image": "https://cdn.prod.website-files.com/67913ce98f4d603aef2b6228/6b0775e819a7fe0be5178c53_IMAGEN4.jpg",
+      "imageSourceUrl": "https://cdn.prod.website-files.com/67913ce98f4d603aef2b6228/6b0775e819a7fe0be5178c53_IMAGEN4.jpg",
+      "imageStatus": "URL og:image verificada en noro-radio.webflow.io",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": null
+      },
+      "metricHistory": [],
+      "evidence": "directa",
+      "relations": [
+        {
+          "actor": "Amalaya Tierra Sonora",
+          "role": "Tema del episodio"
+        },
+        {
+          "actor": "NORO Community Radio",
+          "role": "Publicador"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "ig-amalayatierrasonora",
+      "title": "Perfil oficial en Instagram @amalayatierrasonora (único medio oficial autorizado)",
+      "url": "https://www.instagram.com/amalayatierrasonora/",
+      "date": null,
+      "dateLabel": "Enlace oficial vigente (lectura directa bloqueada)",
+      "medium": "Instagram oficial",
+      "platform": "Instagram",
+      "account": "@amalayatierrasonora",
+      "author": null,
+      "speaker": null,
+      "summary": "Cuenta oficial enlazada desde https://amalayasonora.com/ donde la iniciativa declara que es el único medio autorizado para publicar novedades, coordenadas y evitar especulaciones. Contenido del feed inaccesible sin sesión.",
+      "topics": [
+        "Enlace localizado",
+        "Instituciones"
+      ],
+      "actors": [
+        "Amalaya Tierra Sonora"
+      ],
+      "image": null,
+      "imageSourceUrl": null,
+      "imageStatus": "Perfil no leído directamente por muro de inicio de sesión de Instagram",
+      "metrics": {
+        "views": null,
+        "likes": null,
+        "comments": null,
+        "shares": null,
+        "observedAt": null
+      },
+      "metricHistory": [],
+      "evidence": "enlace sin acceso",
+      "relations": [
+        {
+          "actor": "Amalaya Tierra Sonora",
+          "role": "Cuenta oficial declarada en amalayasonora.com"
+        }
+      ],
+      "notes": "Identificado en el código fuente público de amalayasonora.com el 11 dic 2026. Requiere revisión manual con sesión autenticada para capturar publicaciones y métricas."
     }
   ]
 }

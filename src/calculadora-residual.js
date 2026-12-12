@@ -19,6 +19,7 @@ export const DEFAULTS_RESIDUAL = Object.freeze({
   plazoAnios: 15,
   precioPedido: 0,
   horizontesPacAnios: 5,
+  rentaAccesibleTopeM2Mes: 250,
 })
 
 export const ESTATUS_PREDIOS = Object.freeze([
@@ -73,6 +74,7 @@ export function calcularValorResidual(params = {}) {
   const plazoAnios = normalizarNumero(src.plazoAnios, DEFAULTS_RESIDUAL.plazoAnios, { min: 0, max: 50 })
   const precioPedido = normalizarNumero(src.precioPedido, DEFAULTS_RESIDUAL.precioPedido)
   const horizontesPacAnios = normalizarNumero(src.horizontesPacAnios, DEFAULTS_RESIDUAL.horizontesPacAnios, { min: 0, max: 50 })
+  const rentaAccesibleTopeM2Mes = normalizarNumero(src.rentaAccesibleTopeM2Mes, DEFAULTS_RESIDUAL.rentaAccesibleTopeM2Mes)
 
   // 1. Separación explícita Inmobiliaria vs. Operadora
   const noiOperativoTotal = rentaAnualBruta * (1 - opexPct / 100)
@@ -155,6 +157,28 @@ export function calcularValorResidual(params = {}) {
     }
   }
 
+  // 5. Termómetro anti-especulación ("Ciudad feudal"): contrasta renta requerida vs. tope accesible
+  const rentaRequeridaM2Mes = m2Construibles > 0 ? rentaAnualBruta / (m2Construibles * 12) : 0
+  const excesoPct = m2Construibles > 0 && rentaAccesibleTopeM2Mes > 0
+    ? ((rentaRequeridaM2Mes - rentaAccesibleTopeM2Mes) / rentaAccesibleTopeM2Mes) * 100
+    : 0
+  let estatusAsequibilidad = 'sin_referencia'
+  if (m2Construibles > 0 && rentaAccesibleTopeM2Mes > 0) {
+    if (rentaRequeridaM2Mes <= rentaAccesibleTopeM2Mes) {
+      estatusAsequibilidad = 'accesible'
+    } else if (excesoPct <= 35) {
+      estatusAsequibilidad = 'tension_moderada'
+    } else {
+      estatusAsequibilidad = 'riesgo_desplazamiento'
+    }
+  }
+  const asequibilidad = {
+    rentaRequeridaM2Mes,
+    topeAccesibleM2Mes: rentaAccesibleTopeM2Mes,
+    excesoPct,
+    estatus: estatusAsequibilidad,
+  }
+
   return {
     parametros: {
       m2Terreno,
@@ -171,6 +195,7 @@ export function calcularValorResidual(params = {}) {
       plazoAnios,
       precioPedido,
       horizontesPacAnios,
+      rentaAccesibleTopeM2Mes,
     },
     noiOperativoTotal,
     noiInmobiliario,
@@ -191,5 +216,6 @@ export function calcularValorResidual(params = {}) {
     diferenciaPct,
     recomendacion,
     comparativaPac,
+    asequibilidad,
   }
 }

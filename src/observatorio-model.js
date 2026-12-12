@@ -17,7 +17,7 @@ export function mergePublications(base,added){const map=new Map();for(const p of
 export function ordered(items,order='old'){return [...items].sort((a,b)=>{if(!a.date&&!b.date)return a.title.localeCompare(b.title,'es');if(!a.date)return 1;if(!b.date)return -1;return order==='new'?b.date.localeCompare(a.date):a.date.localeCompare(b.date)})}
 export function hasMetrics(p){return METRICS.some(k=>p.metrics?.[k]!=null)}
 export function engagement(p){const m=p.metrics;if(!m||!(m.views>0)||!['likes','comments','shares'].every(k=>m[k]!=null))return null;return 100*(m.likes+m.comments+m.shares)/m.views}
-export function actorName(name){const aliases={'eter ayvar':'Etel Ayvar','chito diaz':'Carlos «Chito» Díaz Romero','carlos diaz':'Carlos «Chito» Díaz Romero','carlos diaz romero':'Carlos «Chito» Díaz Romero'};return aliases[fold(name)]||name}
+export function actorName(name){const aliases={'eter ayvar':'Etel Ayvar','chito diaz':'Carlos «Chito» Díaz Romero','carlos diaz':'Carlos «Chito» Díaz Romero','carlos diaz romero':'Carlos «Chito» Díaz Romero','luis puebla':'Luis Fernando Puebla Corella','luis fernando puebla':'Luis Fernando Puebla Corella','luis fernando puebla corella':'Luis Fernando Puebla Corella'};return aliases[fold(name)]||name}
 export function buildGraph(publications,{topics=true,accounts=true}={}){
  const nodes=new Map([['project:amalaya',{id:'project:amalaya',label:'Amalaya',type:'proyecto',publications:[]}]]),edges=[]
  const node=(id,label,type,p)=>{if(!nodes.has(id))nodes.set(id,{id,label,type,publications:[]});const n=nodes.get(id);if(!n.publications.includes(p.id))n.publications.push(p.id);return id}

@@ -99,3 +99,12 @@ nice -n 19 ionice -c3 node scripts/pruebas-observatorio.mjs
 - [scripts/pruebas-diagnostico.mjs](../scripts/pruebas-diagnostico.mjs): verifica que la ausencia de evidencia pública en el mapa diagnóstico no se convierta en cero (`score === null`), además de validar escala, conexiones y rechazo de URLs `javascript:`.
 - [scripts/pruebas-careta.mjs](../scripts/pruebas-careta.mjs): verifica la premisa de careta pública (`public/data.json` con `demo: true`, sin `Usuarios` ni `codigo_acceso`, contraste WCAG `4.5:1` y `src/config.js` sin IDs de Sheets ni Drive).
 - Referencias cruzadas de Meta M9 y M2: [BIBLIOTECA-PORTAL-M9-01.md](BIBLIOTECA-PORTAL-M9-01.md) · [MATRIZ-PERFILES-ACCESOS-M9-02.md](MATRIZ-PERFILES-ACCESOS-M9-02.md) · [MESA-AMALAYA-M2.md](MESA-AMALAYA-M2.md) · [MATRIZ-CRUCES-M2.md](MATRIZ-CRUCES-M2.md) · [REGISTRO-DECISIONES-M2.md](REGISTRO-DECISIONES-M2.md).
+
+---
+
+## 6. Actualización de corte (11 dic 2026)
+
+- **Corte ampliado (`25 → 37` fuentes verificadas):** se incorporan `https://amalayasonora.com/`, 2 notas de prensa adicionales de mayo (*Para los de a Pie* y *Entorno Informativo*), cobertura de En El NORO 8ª edición (`noro.mx` + Luma), 4 episodios verificados en YouTube (*Amiga date cuenta*, *En Contexto* EP S2 con Dr. Luis Puebla y Chito Díaz, y 2 episodios en *NORO Community Radio*) con sus 2 fichas en `noro-radio.webflow.io`, y el perfil oficial `@amalayatierrasonora` declarado en el sitio web oficial (`enlace sin acceso` anónimo).
+- **Métricas observadas y fechadas (`4/37`):** los 4 registros de YouTube incluyen conteo de vistas observado con `observedAt` en ISO-8601 y `metricHistory[]`; likes/comentarios/compartidos no verificados permanecen en `null` (`null ≠ 0`).
+- **Normalización de actor:** `actorName()` unifica `Luis Puebla`, `Luis Fernando Puebla` y `Luis Fernando Puebla Corella`.
+- **Persistencia:** se mantiene almacenamiento estático + `localStorage` local hasta la conexión compartida en Sheet / Apps Script definida en `PM9-01`.
