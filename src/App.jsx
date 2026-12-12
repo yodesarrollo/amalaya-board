@@ -28,6 +28,7 @@ import './brand-mapa.css'
 import { BIBLIOTECA_3D } from './modelos3d.js'
 const Recintos = lazy(() => import('./componentes/Recintos.jsx'))
 const Biblioteca3D = lazy(() => import('./componentes/Biblioteca3D.jsx'))
+const Predios = lazy(() => import('./componentes/Predios.jsx'))
 
 // La Chinche de Amalaya (pila propia, public/chinche.js): se carga solo con
 // sesión y para los roles de trabajo; quien clava sale de la sesión.
@@ -106,12 +107,13 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
       <main id="portal-contenido" tabIndex="-1" className="portal-content">
         {seccion === 'mapa' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}>
           <CambioSeleccionRecorrido.Provider value={setSeleccionRecorrido}>
-            <Mapa />
+            <Mapa onIrFinanzas={() => navigate('finanzas')} />
           </CambioSeleccionRecorrido.Provider>
         </Suspense>}
         {seccion === 'recintos' && <Suspense fallback={<p className="p-4">Cargando recintos…</p>}><Recintos /></Suspense>}
         {seccion === 'modelos' && BIBLIOTECA_3D && <Suspense fallback={<p className="p-4">Cargando biblioteca…</p>}><Biblioteca3D /></Suspense>}
         {seccion === 'finanzas' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Financiero /></Suspense>}
+        {seccion === 'predios' && <Suspense fallback={<p className="p-6">Abriendo predios…</p>}><Predios /></Suspense>}
         {seccion === 'reporte' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Reporte /></Suspense>}
         {seccion === 'plan' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><PlanAccion /></Suspense>}
         {seccion === 'ayuda' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Ayuda /></Suspense>}

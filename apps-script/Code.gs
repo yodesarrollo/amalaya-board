@@ -60,7 +60,7 @@ const TABS = {
   },
   Espacios: {
     keyField: 'id',
-    headers: ['id', 'nombre', 'tipo', 'estado_desarrollo', 'descripcion', 'm2', 'pos_x', 'pos_y', 'ancho', 'alto', 'notas'],
+    headers: ['id', 'nombre', 'tipo', 'estado_desarrollo', 'descripcion', 'm2', 'pos_x', 'pos_y', 'ancho', 'alto', 'notas', 'cuadra_id', 'edificio_id'],
     prefix: 'E-',
   },
   Factores: {
@@ -165,6 +165,31 @@ const TABS = {
     ],
     prefix: 'PR-',
   },
+  // Predios: padrón privado de negociación de tierra y suelo.
+  // Fuera de PESTANAS_POR_ROL y ESCRITURA_POR_ROL (patrón Portal_Revisiones);
+  // solo se opera vía acciones dedicadas listarPredios/guardarPredio/eliminarPredio
+  // para roles admin y master.
+  Predios: {
+    keyField: 'id',
+    headers: [
+      'id',
+      'cuadra_id',
+      'edificio_id',
+      'alias',
+      'frente_calle',
+      'm2_terreno',
+      'contacto_ref',
+      'estatus_negociacion',
+      'precio_pedido',
+      'valor_banqueta_m2',
+      'valor_residual_max',
+      'esquema_propuesto',
+      'notas',
+      'actualizado_por',
+      'actualizado_en',
+    ],
+    prefix: 'PD-',
+  },
 };
 
 // Qué pestañas recibe cada rol. El filtrado es AQUÍ, no en la pantalla.
@@ -185,9 +210,9 @@ const PESTANAS_POR_ROL = {
 
 // Qué pestañas puede ESCRIBIR cada rol.
 const ESCRITURA_POR_ROL = {
-  // Historial, Versiones, Chinches y Portal_Revisiones solo los escribe el servidor.
+  // Historial, Versiones, Chinches, Portal_Revisiones y Predios solo los escribe el servidor.
   admin: Object.keys(TABS).filter(function (t) {
-    return t !== 'Historial' && t !== 'Versiones' && t !== 'Chinches' && t !== 'Portal_Revisiones';
+    return t !== 'Historial' && t !== 'Versiones' && t !== 'Chinches' && t !== 'Portal_Revisiones' && t !== 'Predios';
   }),
   editor: ['Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas', 'Tareas', 'Metas', 'Objetivos', 'Conocimientos', 'Archivos'],
   master: ['Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas', 'Tareas', 'Metas', 'Objetivos', 'Conocimientos', 'Archivos'],
@@ -340,6 +365,9 @@ function blindarColumnas(hoja, headers) {
     'pos_x', 'pos_y', 'ancho', 'alto', 'm2',
     'version_seq', 'contenido_json', 'contenido_sha256', 'autor_nombre',
     'creado_en', 'revisor_nombre', 'revisado_en', 'motivo_revision', 'publicado_en',
+    'cuadra_id', 'edificio_id', 'alias', 'frente_calle', 'm2_terreno', 'contacto_ref',
+    'estatus_negociacion', 'precio_pedido', 'valor_banqueta_m2', 'valor_residual_max',
+    'esquema_propuesto', 'notas', 'actualizado_por', 'actualizado_en',
   ];
   const maxFilas = Math.max(hoja.getMaxRows() - 1, 1);
   headers.forEach(function (col, i) {
@@ -470,6 +498,12 @@ function doPost(e) {
         return accPortalPublicar(usuario, body);
       case 'portalRestaurar':
         return accPortalRestaurar(usuario, body);
+      case 'listarPredios':
+        return accListarPredios(usuario, body);
+      case 'guardarPredio':
+        return accGuardarPredio(usuario, body);
+      case 'eliminarPredio':
+        return accEliminarPredio(usuario, body);
       default:
         return jsonOut({ ok: false, error: 'Acción no reconocida.' });
     }
@@ -2293,6 +2327,227 @@ function accPortalRestaurar(usuario, body) {
       v: v,
       revision: Object.assign({}, nueva, { version_seq: seq, contenido_valido: true, contenido: integridad.contenido }),
     };
+  });
+}
+
+// ---------------------------------------------------------------------------
+//  Predios — Padrón confidencial de negociación de tierra y suelo (P1-1)
+//  - Acceso EXCLUSIVO para roles admin y master (fail-closed en servidor).
+//  - Fuera de PESTANAS_POR_ROL y ESCRITURA_POR_ROL (no viaja en getAll ni se
+//    edita vía guardar/crear/borrar genéricos ni se filtra en Historial).
+// ---------------------------------------------------------------------------
+const ESTATUS_PREDIOS_VALIDOS = ['sin_contacto', 'negociando', 'carta_intencion', 'aportado_pac', 'descartado'];
+const PREDIOS_CAMPOS_TEXTO = {
+  edificio_id: 60,
+  alias: 160,
+  frente_calle: 200,
+  contacto_ref: 200,
+  esquema_propuesto: 120,
+  notas: 2000,
+};
+const PREDIOS_CAMPOS_NUM = ['m2_terreno', 'precio_pedido', 'valor_banqueta_m2', 'valor_residual_max'];
+
+function tienePermisoPredios(usuario) {
+  return Boolean(usuario && (usuario.rol === 'admin' || usuario.rol === 'master'));
+}
+
+function obtenerHojaPredios(yaConCandado) {
+  return obtenerHojaSeguro('Predios', yaConCandado);
+}
+
+function limpiarApostrofeFormulaPredio(v) {
+  const s = String(v === undefined || v === null ? '' : v);
+  if (s.charAt(0) === "'" && /^[=+\-@\t\r]/.test(s.slice(1))) return s.slice(1);
+  return s;
+}
+
+function formatearFilaPredio(fila) {
+  const obj = {};
+  TABS.Predios.headers.forEach(function (col) {
+    obj[col] = limpiarApostrofeFormulaPredio(fila[col]);
+  });
+  return obj;
+}
+
+function validarCuadraPredio(raw) {
+  if (raw === undefined) return { ok: true, omitido: true };
+  if (raw === null) return { ok: true, valor: '' };
+  if (typeof raw !== 'string' && typeof raw !== 'number') {
+    return { ok: false, error: 'La cuadra debe ser texto C01..C33 o vacía.' };
+  }
+  const s = String(raw).trim();
+  if (!s) return { ok: true, valor: '' };
+  const m = /^c(0[1-9]|[12][0-9]|3[0-3])$/i.exec(s);
+  if (!m) {
+    return { ok: false, error: 'La cuadra debe estar entre C01 y C33 (o vacía).' };
+  }
+  return { ok: true, valor: 'C' + m[1] };
+}
+
+function validarEstatusPredio(raw) {
+  if (raw === undefined) return { ok: true, omitido: true };
+  if (raw === null || raw === '') return { ok: true, valor: 'sin_contacto' };
+  if (typeof raw !== 'string') {
+    return { ok: false, error: 'El estatus de negociación debe ser texto.' };
+  }
+  const s = raw.trim().toLowerCase();
+  if (!s) return { ok: true, valor: 'sin_contacto' };
+  if (ESTATUS_PREDIOS_VALIDOS.indexOf(s) === -1) {
+    return { ok: false, error: 'Estatus de negociación inválido.' };
+  }
+  return { ok: true, valor: s };
+}
+
+function validarNumeroPredio(raw, nombreCampo) {
+  if (raw === undefined) return { ok: true, omitido: true };
+  if (raw === null || raw === '') return { ok: true, valor: '' };
+  if (typeof raw !== 'number' && typeof raw !== 'string') {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' debe ser numérico.' };
+  }
+  const s = String(raw).trim();
+  if (!s) return { ok: true, valor: '' };
+  const n = Number(s);
+  if (!isFinite(n) || n < 0) {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' debe ser un número mayor o igual a 0.' };
+  }
+  return { ok: true, valor: String(n) };
+}
+
+function validarTextoPredio(raw, maxLen, nombreCampo) {
+  if (raw === undefined) return { ok: true, omitido: true };
+  if (raw === null) return { ok: true, valor: '' };
+  if (typeof raw !== 'string' && typeof raw !== 'number') {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' debe ser texto.' };
+  }
+  const str = String(raw);
+  if (PORTAL_CONTENIDO_ESQUEMA_V1.caracteresControlRe.test(str)) {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' contiene caracteres de control no permitidos.' };
+  }
+  const s = str.trim();
+  if (s.length > maxLen) {
+    return { ok: false, error: 'El campo ' + nombreCampo + ' excede ' + maxLen + ' caracteres.' };
+  }
+  return { ok: true, valor: s };
+}
+
+function accListarPredios(usuario, body) {
+  if (!tienePermisoPredios(usuario)) {
+    return jsonOut({ ok: false, error: 'Permiso denegado: solo Administración o Máster pueden ver Predios.' });
+  }
+  obtenerHojaPredios(false);
+  const filas = leerHoja('Predios').map(formatearFilaPredio);
+  return jsonOut({ ok: true, filas: filas, v: versionActual() });
+}
+
+function accGuardarPredio(usuario, body) {
+  if (!tienePermisoPredios(usuario)) {
+    return jsonOut({ ok: false, error: 'Permiso denegado: solo Administración o Máster pueden guardar Predios.' });
+  }
+  const crudo = body && (body.predio !== undefined ? body.predio : (body.fila !== undefined ? body.fila : body));
+  if (!esObjetoPlanoPortal(crudo)) {
+    return jsonOut({ ok: false, error: 'El predio debe enviarse como un objeto válido.' });
+  }
+
+  const idObjetivo = crudo.id !== undefined && crudo.id !== null ? String(crudo.id).trim() : '';
+
+  const cuadraRes = validarCuadraPredio(Object.prototype.hasOwnProperty.call(crudo, 'cuadra_id') ? crudo.cuadra_id : undefined);
+  if (!cuadraRes.ok) return jsonOut({ ok: false, error: cuadraRes.error });
+
+  const estatusRes = validarEstatusPredio(Object.prototype.hasOwnProperty.call(crudo, 'estatus_negociacion') ? crudo.estatus_negociacion : undefined);
+  if (!estatusRes.ok) return jsonOut({ ok: false, error: estatusRes.error });
+
+  const nums = {};
+  for (let i = 0; i < PREDIOS_CAMPOS_NUM.length; i++) {
+    const k = PREDIOS_CAMPOS_NUM[i];
+    const r = validarNumeroPredio(Object.prototype.hasOwnProperty.call(crudo, k) ? crudo[k] : undefined, k);
+    if (!r.ok) return jsonOut({ ok: false, error: r.error });
+    nums[k] = r;
+  }
+
+  const textos = {};
+  const textoKeys = Object.keys(PREDIOS_CAMPOS_TEXTO);
+  for (let i = 0; i < textoKeys.length; i++) {
+    const k = textoKeys[i];
+    const r = validarTextoPredio(Object.prototype.hasOwnProperty.call(crudo, k) ? crudo[k] : undefined, PREDIOS_CAMPOS_TEXTO[k], k);
+    if (!r.ok) return jsonOut({ ok: false, error: r.error });
+    textos[k] = r;
+  }
+
+  return conCandado(function () {
+    const conf = TABS.Predios;
+    const hoja = obtenerHojaPredios(true);
+    const ahora = new Date().toISOString();
+    const actor = String(usuario.nombre || usuario.id || '');
+
+    let numFila = -1;
+    let previa = {};
+    let idFinal = idObjetivo;
+
+    if (idObjetivo) {
+      numFila = buscarFila(hoja, conf, idObjetivo);
+      if (numFila < 0) {
+        return { ok: false, error: 'No se encontró el predio «' + idObjetivo + '».' };
+      }
+      const vals = hoja.getRange(numFila, 1, 1, conf.headers.length).getValues()[0];
+      conf.headers.forEach(function (col, i) { previa[col] = limpiarApostrofeFormulaPredio(vals[i]); });
+    } else {
+      idFinal = conf.prefix + siguienteNumero(hoja, conf);
+    }
+
+    const nuevo = {
+      id: idFinal,
+      cuadra_id: !cuadraRes.omitido ? cuadraRes.valor : (previa.cuadra_id || ''),
+      edificio_id: !textos.edificio_id.omitido ? textos.edificio_id.valor : (previa.edificio_id || ''),
+      alias: !textos.alias.omitido ? textos.alias.valor : (previa.alias || ''),
+      frente_calle: !textos.frente_calle.omitido ? textos.frente_calle.valor : (previa.frente_calle || ''),
+      m2_terreno: !nums.m2_terreno.omitido ? nums.m2_terreno.valor : (previa.m2_terreno || ''),
+      contacto_ref: !textos.contacto_ref.omitido ? textos.contacto_ref.valor : (previa.contacto_ref || ''),
+      estatus_negociacion: !estatusRes.omitido ? estatusRes.valor : (previa.estatus_negociacion || 'sin_contacto'),
+      precio_pedido: !nums.precio_pedido.omitido ? nums.precio_pedido.valor : (previa.precio_pedido || ''),
+      valor_banqueta_m2: !nums.valor_banqueta_m2.omitido ? nums.valor_banqueta_m2.valor : (previa.valor_banqueta_m2 || ''),
+      valor_residual_max: !nums.valor_residual_max.omitido ? nums.valor_residual_max.valor : (previa.valor_residual_max || ''),
+      esquema_propuesto: !textos.esquema_propuesto.omitido ? textos.esquema_propuesto.valor : (previa.esquema_propuesto || ''),
+      notas: !textos.notas.omitido ? textos.notas.valor : (previa.notas || ''),
+      actualizado_por: actor,
+      actualizado_en: ahora,
+    };
+
+    const filaSerializada = conf.headers.map(function (col) {
+      return col === 'id' ? nuevo.id : sanitizarValor(nuevo[col]);
+    });
+
+    if (numFila > 0) {
+      hoja.getRange(numFila, 1, 1, conf.headers.length).setValues([filaSerializada]);
+    } else {
+      hoja.appendRow(filaSerializada);
+    }
+
+    const v = subirVersion();
+    return { ok: true, predio: nuevo, fila: nuevo, v: v };
+  });
+}
+
+function accEliminarPredio(usuario, body) {
+  if (!tienePermisoPredios(usuario)) {
+    return jsonOut({ ok: false, error: 'Permiso denegado: solo Administración o Máster pueden eliminar Predios.' });
+  }
+  if (!dentroDeLimite('borrar_predio_' + usuario.id, 25, 3600)) {
+    return jsonOut({ ok: false, error: 'Demasiados borrados seguidos; espera una hora o pide ayuda a una cuenta maestra.' });
+  }
+  const id = String((body && (body.id || body.key)) || '').trim();
+  if (!id) {
+    return jsonOut({ ok: false, error: 'Falta el identificador del predio.' });
+  }
+
+  return conCandado(function () {
+    const conf = TABS.Predios;
+    const hoja = obtenerHojaPredios(true);
+    const numFila = buscarFila(hoja, conf, id);
+    if (numFila < 0) {
+      return { ok: false, error: 'No se encontró el predio «' + id + '».' };
+    }
+    hoja.deleteRow(numFila);
+    return { ok: true, id: id, v: subirVersion() };
   });
 }
 

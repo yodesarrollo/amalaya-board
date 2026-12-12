@@ -34,7 +34,7 @@ const ESCRITURA_POR_ROL = {
   inversionista: [],
 }
 const TABS_VALIDAS = new Set([
-  'Config', 'Usuarios', ...TABS_OPERATIVAS, 'Historial', 'Versiones', 'Chinches', 'Portal_Revisiones',
+  'Config', 'Usuarios', ...TABS_OPERATIVAS, 'Historial', 'Versiones', 'Chinches', 'Portal_Revisiones', 'Predios',
 ])
 const CAMPOS_SECRETOS = new Set(['codigo_acceso', 'liga_token'])
 
@@ -77,6 +77,7 @@ function crearDbInicial() {
   estado.Objetivos = []
   estado.Portal_Revisiones = []
   estado.Archivos.push({ id: 'A-900', espacio_id: PUNTO_CON_RENDER, tipo: 'render360', nombre: 'render-prueba.png', file_id: 'SIM-RENDER', privado: 'si', fecha: '2026-09-24' })
+  if (!Array.isArray(estado.Predios)) estado.Predios = []
   return estado
 }
 
@@ -137,7 +138,7 @@ const anotar = (quien, tab, llave, campo, antesVal, despuesVal) =>
     despues: redactarValorHistorial(campo, despuesVal),
   })
 
-const prefijo = { Espacios: 'E-', Factores: 'F-', Finanzas_Lineas: 'L-', Rutas: 'R-', Paradas: 'P-', Tareas: 'T-', Conocimientos: 'C-', Archivos: 'A-', Escenarios: 'ESC-', Usuarios: 'U-', Metas: 'M-', Objetivos: 'O-' }
+const prefijo = { Espacios: 'E-', Factores: 'F-', Finanzas_Lineas: 'L-', Rutas: 'R-', Paradas: 'P-', Tareas: 'T-', Conocimientos: 'C-', Archivos: 'A-', Escenarios: 'ESC-', Usuarios: 'U-', Metas: 'M-', Objetivos: 'O-', Predios: 'PD-' }
 const llave = (fila) => fila.id ?? fila.clave
 function siguienteId(tab) {
   const p = prefijo[tab] || ''
@@ -624,6 +625,118 @@ export function servidor(accion, b = {}) {
       db.Portal_Revisiones.push(nueva)
       anotar(quien, 'Portal_Revisiones', nueva.id, '(fila restaurada)', origen.id, nueva.id)
       return { ok: true, revision: structuredClone(nueva), id: nueva.id, version_seq: nueva.version_seq, estado: nueva.estado, restaurada_de_id: origen.id, contenido_sha256: nueva.contenido_sha256, v: ++v }
+    }
+    case 'listarPredios': {
+      if (!['admin', 'master'].includes(quien.rol)) {
+        return { ok: false, error: 'Permiso denegado: solo Administración o Máster pueden ver Predios.' }
+      }
+      return { ok: true, filas: structuredClone(db.Predios || []), v }
+    }
+    case 'guardarPredio': {
+      if (!['admin', 'master'].includes(quien.rol)) {
+        return { ok: false, error: 'Permiso denegado: solo Administración o Máster pueden guardar Predios.' }
+      }
+      const crudo = body.predio !== undefined ? body.predio : (body.fila !== undefined ? body.fila : body)
+      if (!esObjetoPlano(crudo) || Object.getOwnPropertyNames(crudo).some((k) => k === '__proto__' || k === 'constructor' || k === 'prototype')) {
+        return { ok: false, error: 'El predio debe enviarse como un objeto válido.' }
+      }
+      const ESTATUS_OK = ['sin_contacto', 'negociando', 'carta_intencion', 'aportado_pac', 'descartado']
+      const idObjetivo = crudo.id !== undefined && crudo.id !== null ? String(crudo.id).trim() : ''
+
+      let cuadraVal
+      if (Object.hasOwn(crudo, 'cuadra_id') && crudo.cuadra_id !== undefined) {
+        if (crudo.cuadra_id === null || crudo.cuadra_id === '') cuadraVal = ''
+        else if (typeof crudo.cuadra_id !== 'string' && typeof crudo.cuadra_id !== 'number') return { ok: false, error: 'La cuadra debe ser texto C01..C33 o vacía.' }
+        else {
+          const s = String(crudo.cuadra_id).trim()
+          if (!s) cuadraVal = ''
+          else {
+            const m = /^c(0[1-9]|[12][0-9]|3[0-3])$/i.exec(s)
+            if (!m) return { ok: false, error: 'La cuadra debe estar entre C01 y C33 (o vacía).' }
+            cuadraVal = 'C' + m[1]
+          }
+        }
+      }
+
+      let estatusVal
+      if (Object.hasOwn(crudo, 'estatus_negociacion') && crudo.estatus_negociacion !== undefined) {
+        if (crudo.estatus_negociacion === null || crudo.estatus_negociacion === '') estatusVal = 'sin_contacto'
+        else if (typeof crudo.estatus_negociacion !== 'string') return { ok: false, error: 'El estatus de negociación debe ser texto.' }
+        else {
+          const s = crudo.estatus_negociacion.trim().toLowerCase()
+          if (!s) estatusVal = 'sin_contacto'
+          else if (!ESTATUS_OK.includes(s)) return { ok: false, error: 'Estatus de negociación inválido.' }
+          else estatusVal = s
+        }
+      }
+
+      const numVals = {}
+      for (const k of ['m2_terreno', 'precio_pedido', 'valor_banqueta_m2', 'valor_residual_max']) {
+        if (!Object.hasOwn(crudo, k) || crudo[k] === undefined) continue
+        const raw = crudo[k]
+        if (raw === null || raw === '') { numVals[k] = ''; continue }
+        if (typeof raw !== 'number' && typeof raw !== 'string') return { ok: false, error: `El campo ${k} debe ser numérico.` }
+        const s = String(raw).trim()
+        if (!s) { numVals[k] = ''; continue }
+        const n = Number(s)
+        if (!Number.isFinite(n) || n < 0) return { ok: false, error: `El campo ${k} debe ser un número mayor o igual a 0.` }
+        numVals[k] = String(n)
+      }
+
+      const limitesTexto = { edificio_id: 60, alias: 160, frente_calle: 200, contacto_ref: 200, esquema_propuesto: 120, notas: 2000 }
+      const txtVals = {}
+      for (const [k, maxLen] of Object.entries(limitesTexto)) {
+        if (!Object.hasOwn(crudo, k) || crudo[k] === undefined) continue
+        const raw = crudo[k]
+        if (raw === null) { txtVals[k] = ''; continue }
+        if (typeof raw !== 'string' && typeof raw !== 'number') return { ok: false, error: `El campo ${k} debe ser texto.` }
+        const str = String(raw)
+        if (CTRL_PROHIBIDOS.test(str)) return { ok: false, error: `El campo ${k} contiene caracteres de control no permitidos.` }
+        const s = str.trim()
+        if (s.length > maxLen) return { ok: false, error: `El campo ${k} excede ${maxLen} caracteres.` }
+        txtVals[k] = s
+      }
+
+      let existente = null
+      if (idObjetivo) {
+        existente = db.Predios.find((p) => p.id === idObjetivo)
+        if (!existente) return { ok: false, error: `No se encontró el predio «${idObjetivo}».` }
+      }
+      const ahora = new Date().toISOString()
+      const nuevo = {
+        id: existente ? existente.id : siguienteId('Predios'),
+        cuadra_id: cuadraVal !== undefined ? cuadraVal : (existente?.cuadra_id || ''),
+        edificio_id: txtVals.edificio_id !== undefined ? txtVals.edificio_id : (existente?.edificio_id || ''),
+        alias: txtVals.alias !== undefined ? txtVals.alias : (existente?.alias || ''),
+        frente_calle: txtVals.frente_calle !== undefined ? txtVals.frente_calle : (existente?.frente_calle || ''),
+        m2_terreno: numVals.m2_terreno !== undefined ? numVals.m2_terreno : (existente?.m2_terreno || ''),
+        contacto_ref: txtVals.contacto_ref !== undefined ? txtVals.contacto_ref : (existente?.contacto_ref || ''),
+        estatus_negociacion: estatusVal !== undefined ? estatusVal : (existente?.estatus_negociacion || 'sin_contacto'),
+        precio_pedido: numVals.precio_pedido !== undefined ? numVals.precio_pedido : (existente?.precio_pedido || ''),
+        valor_banqueta_m2: numVals.valor_banqueta_m2 !== undefined ? numVals.valor_banqueta_m2 : (existente?.valor_banqueta_m2 || ''),
+        valor_residual_max: numVals.valor_residual_max !== undefined ? numVals.valor_residual_max : (existente?.valor_residual_max || ''),
+        esquema_propuesto: txtVals.esquema_propuesto !== undefined ? txtVals.esquema_propuesto : (existente?.esquema_propuesto || ''),
+        notas: txtVals.notas !== undefined ? txtVals.notas : (existente?.notas || ''),
+        actualizado_por: quien.nombre || quien.id,
+        actualizado_en: ahora,
+      }
+      if (existente) {
+        Object.assign(existente, nuevo)
+      } else {
+        db.Predios.push(nuevo)
+      }
+      return { ok: true, predio: structuredClone(nuevo), fila: structuredClone(nuevo), v: ++v }
+    }
+    case 'eliminarPredio': {
+      if (!['admin', 'master'].includes(quien.rol)) {
+        return { ok: false, error: 'Permiso denegado: solo Administración o Máster pueden eliminar Predios.' }
+      }
+      const id = String(body.id || body.key || '').trim()
+      if (!id) return { ok: false, error: 'Falta el identificador del predio.' }
+      const existe = db.Predios.some((p) => p.id === id)
+      if (!existe) return { ok: false, error: `No se encontró el predio «${id}».` }
+      db.Predios = db.Predios.filter((p) => p.id !== id)
+      return { ok: true, id, v: ++v }
     }
     default: return { ok: false, error: 'Acción no reconocida: ' + accion }
   }

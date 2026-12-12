@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Printer, Snowflake, Eye, X, FileText } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { moneda, metros2, fechaHora } from '../formato.js'
-import { resumenGlobal, mapaConfig, normalizarId, m2Construidos, lineasVigentes } from '../calc.js'
+import { resumenGlobal, mapaConfig, normalizarId, m2Construidos, lineasVigentes, configNum } from '../calc.js'
+import { leerRecintos, consolidarRecintos } from '../recintos.js'
 import { leerPuntos } from './Rutas.jsx'
 import { puedeCongelarRol } from '../roles.js'
 import { nombreTipo } from '../tipos.js'
@@ -34,13 +35,28 @@ const INDICE = [
 ]
 
 const COLORES_ESPACIO = ['#B85C38', '#C9A45C', '#8FA382', '#8FB8D9', '#D98FA3', '#E8923A', '#9E8D78', '#E9D36A']
+const ESCENARIOS_LISTA = [
+  ['prudente', 'Prudente'],
+  ['base', 'Base'],
+  ['impulso', 'Impulso'],
+]
+
+function porcentajeSeguro(parte, totalSeguro) {
+  if (!Number.isFinite(parte) || !Number.isFinite(totalSeguro) || totalSeguro <= 0) return 0
+  return Math.max(0, Math.min(100, (parte / totalSeguro) * 100))
+}
 
 export default function Reporte() {
-  const { sesion, datos: datosVivos, modo, ultimaSync, congelada, apiAccion, actualizar } = usarDatos()
-  const sesionEsAdmin = modo !== 'demo' && sesion?.rol === 'admin'
+  const { sesion, datos: datosVivos, modo, ultimaSync, congelada, apiAccion, actualizar, editarFila, crearFila } = usarDatos()
+  const puedeEditarResumen = ['admin', 'master'].includes(sesion?.rol) && modo !== 'demo'
   const puedeCongelar = modo !== 'demo' && puedeCongelarRol(sesion?.rol)
   const [viendo, setViendo] = useState(null)   // {version, datos} al abrir una versión congelada
   const [papel, setPapel] = useState(false)     // vista previa del PDF
+  const [editandoResumen, setEditandoResumen] = useState(false)
+  const [borradorResumen, setBorradorResumen] = useState('')
+  const [guardandoResumen, setGuardandoResumen] = useState(false)
+  const [errorResumen, setErrorResumen] = useState(null)
+  const [escenarioRecintos, setEscenarioRecintos] = useState('base')
   const datos = viendo?.datos || datosVivos
   const versionMostrada = viendo?.version || congelada
   const config = mapaConfig(datos?.Config || [])
@@ -57,11 +73,65 @@ export default function Reporte() {
     config,
   })
   const v = g.valorPorAccion
-  const totalValor = Math.max(v.total, 1)
+  const totalValor = Number.isFinite(v.total) ? v.total : 0
+  const totalSeguro = totalValor > 0 ? totalValor : 1
+  const accionesEmitidas = configNum(config, 'acciones_emitidas', 0)
+  const rawAcciones = v.porAccion !== null && v.porAccion !== 0 ? v.total / v.porAccion : 0
+  const accionesEf = accionesEmitidas > 0
+    ? accionesEmitidas
+    : (Number.isFinite(rawAcciones) && rawAcciones > 0 ? rawAcciones : 0)
+
+  const recintosLeidos = leerRecintos(datos)
+  const planesValidados = recintosLeidos.validos.map((x) => x.plan)
+  const consolidadoRecintos = planesValidados.length > 0
+    ? consolidarRecintos(planesValidados, accionesEmitidas, escenarioRecintos)
+    : null
+  const tieneErroresRecintos = Boolean(consolidadoRecintos?.errores?.length || recintosLeidos.errores.length)
+  const dscrConsolidado = !tieneErroresRecintos && consolidadoRecintos
+    && Number.isFinite(consolidadoRecintos.flujo)
+    && Number.isFinite(consolidadoRecintos.servicio)
+    && consolidadoRecintos.servicio > 0
+    ? consolidadoRecintos.flujo / consolidadoRecintos.servicio
+    : null
+  const valorPorAccionRecintos = !tieneErroresRecintos && accionesEmitidas > 0
+    && Number.isFinite(consolidadoRecintos?.porAccion)
+    ? consolidadoRecintos.porAccion
+    : null
+
+  const indice = planesValidados.length > 0
+    ? [...INDICE.slice(0, 4), ['r-recintos', 'Consolidado de recintos'], ...INDICE.slice(4)]
+    : INDICE
 
   const nombre = config[normalizarId('nombre_proyecto')] || 'Amalaya'
   const resumen = config[normalizarId('resumen_proyecto')] || ''
   const hoy = new Date()
+
+  function abrirEditorResumen() {
+    if (!puedeEditarResumen || viendo) return
+    setBorradorResumen(resumen)
+    setErrorResumen(null)
+    setEditandoResumen(true)
+  }
+
+  async function guardarResumen() {
+    if (!puedeEditarResumen || viendo) return
+    setGuardandoResumen(true)
+    setErrorResumen(null)
+    try {
+      const valor = borradorResumen.trim()
+      const existente = (datosVivos?.Config || []).find((f) => normalizarId(f.clave) === 'resumen_proyecto')
+      if (existente) {
+        editarFila('Config', existente.clave, { valor })
+      } else {
+        await crearFila('Config', { clave: 'resumen_proyecto', valor, notas: 'Editado desde Reporte' })
+      }
+      setEditandoResumen(false)
+    } catch (e) {
+      setErrorResumen(e.message || 'No se pudo guardar el resumen.')
+    } finally {
+      setGuardandoResumen(false)
+    }
+  }
 
   return (
     <div className={`reporte max-w-3xl mx-auto px-5 py-8 ${papel ? 'modo-papel' : ''}`}>
@@ -109,24 +179,82 @@ export default function Reporte() {
       <nav className="mt-8 imp-seccion" aria-label="Índice del reporte">
         <div className="text-xs uppercase tracking-[0.25em] text-terciario mb-2">Índice</div>
         <ol className="text-sm space-y-1 list-decimal list-inside text-arena">
-          {INDICE.map(([id, t]) => <li key={id}><a className="hover:text-marfil" href={`#${id}`}>{t}</a></li>)}
+          {indice.map(([id, t]) => <li key={id}><a className="hover:text-marfil" href={`#${id}`}>{t}</a></li>)}
         </ol>
       </nav>
 
       {/* Resumen */}
       {resumen ? (
         <section id="r-proyecto" className="mt-10 imp-seccion">
-          <h2 className="font-titulo text-2xl mb-3">El proyecto</h2>
-          <p className="text-arena leading-relaxed whitespace-pre-line">{resumen}</p>
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h2 className="font-titulo text-2xl">El proyecto</h2>
+            {puedeEditarResumen && !viendo && !editandoResumen && (
+              <button type="button" className="no-imprimir boton-secundario !px-3 !py-1.5 text-xs" onClick={abrirEditorResumen}>
+                Editar resumen
+              </button>
+            )}
+          </div>
+          {editandoResumen && puedeEditarResumen && !viendo ? (
+            <div className="no-imprimir tarjeta p-4 space-y-3">
+              <label className="block text-xs text-arena">
+                Resumen ejecutivo (clave <b>resumen_proyecto</b> en Config)
+                <textarea
+                  className="campo mt-1.5 min-h-[120px] text-sm"
+                  value={borradorResumen}
+                  onChange={(e) => setBorradorResumen(e.target.value)}
+                  disabled={guardandoResumen}
+                  placeholder="Describe la visión ejecutiva y alcance del proyecto…"
+                />
+              </label>
+              {errorResumen && <p className="text-ladrillo text-xs" role="alert">{errorResumen}</p>}
+              <div className="flex items-center gap-2">
+                <button type="button" className="boton-primario !px-4 !py-1.5 text-xs" onClick={guardarResumen} disabled={guardandoResumen}>
+                  {guardandoResumen ? 'Guardando…' : 'Guardar resumen'}
+                </button>
+                <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={() => setEditandoResumen(false)} disabled={guardandoResumen}>
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-arena leading-relaxed whitespace-pre-line">{resumen}</p>
+          )}
         </section>
-      ) : sesionEsAdmin && (
+      ) : (puedeEditarResumen && !viendo) && (
         <section className="mt-10 imp-seccion no-imprimir">
-          <div className="tarjeta p-4">
-            <p className="text-terciario text-sm">
-              El texto de presentación del proyecto se captura en el Sheet:
-              pestaña <b>Config</b>, clave <b>resumen_proyecto</b>. Mientras esté
-              vacío, el PDF sale sin esta sección.
-            </p>
+          <div className="tarjeta p-4 space-y-3">
+            {editandoResumen ? (
+              <>
+                <label className="block text-xs text-arena">
+                  Resumen ejecutivo (clave <b>resumen_proyecto</b> en Config)
+                  <textarea
+                    className="campo mt-1.5 min-h-[120px] text-sm"
+                    value={borradorResumen}
+                    onChange={(e) => setBorradorResumen(e.target.value)}
+                    disabled={guardandoResumen}
+                    placeholder="Describe la visión ejecutiva y alcance del proyecto…"
+                  />
+                </label>
+                {errorResumen && <p className="text-ladrillo text-xs" role="alert">{errorResumen}</p>}
+                <div className="flex items-center gap-2">
+                  <button type="button" className="boton-primario !px-4 !py-1.5 text-xs" onClick={guardarResumen} disabled={guardandoResumen}>
+                    {guardandoResumen ? 'Guardando…' : 'Guardar resumen'}
+                  </button>
+                  <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={() => setEditandoResumen(false)} disabled={guardandoResumen}>
+                    Cancelar
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-terciario text-sm flex-1 min-w-[14rem]">
+                  Aún no hay resumen ejecutivo en <b>Config → resumen_proyecto</b>. Mientras esté vacío, el PDF sale sin esta sección.
+                </p>
+                <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={abrirEditorResumen}>
+                  Editar resumen
+                </button>
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -168,9 +296,9 @@ export default function Reporte() {
           </div>
           {versionMostrada?.cifras?.porAccion == null && <><div className="mt-2"><AvisoIncompleto g={g} centrado /></div><ListaErrores g={g} /></>}
           <div className="flex h-2.5 rounded-full overflow-hidden mt-5 bg-linea imp-barra max-w-md mx-auto">
-            <div className="bg-terracota" style={{ width: `${(v.inmobiliario / totalValor) * 100}%` }} />
-            <div className="bg-oro" style={{ width: `${(v.operativo / totalValor) * 100}%` }} />
-            <div className="bg-salvia" style={{ width: `${(v.regalias / totalValor) * 100}%` }} />
+            <div className="bg-terracota" style={{ width: `${porcentajeSeguro(v.inmobiliario, totalSeguro)}%` }} />
+            <div className="bg-oro" style={{ width: `${porcentajeSeguro(v.operativo, totalSeguro)}%` }} />
+            <div className="bg-salvia" style={{ width: `${porcentajeSeguro(v.regalias, totalSeguro)}%` }} />
           </div>
           <div className="grid grid-cols-3 gap-2 mt-4 max-w-md mx-auto text-sm">
             <div><div className="text-terciario text-xs">Inmobiliario</div><div className="cifra">{moneda(v.inmobiliario)}</div></div>
@@ -212,7 +340,7 @@ export default function Reporte() {
           <>
             <div className="flex h-4 rounded-full overflow-hidden bg-linea imp-barra" role="img" aria-label="Valor por acción por espacio">
               {g.porEspacio.filter((x) => x.valor > 0).map((x, i) => (
-                <div key={x.espacio.id} title={`${x.espacio.nombre}: ${moneda(x.porAccion)}`} style={{ width: `${(x.valor / totalValor) * 100}%`, background: COLORES_ESPACIO[i % COLORES_ESPACIO.length] }} />
+                <div key={x.espacio.id} title={`${x.espacio.nombre}: ${moneda(x.porAccion)}`} style={{ width: `${porcentajeSeguro(x.valor, totalSeguro)}%`, background: COLORES_ESPACIO[i % COLORES_ESPACIO.length] }} />
               ))}
             </div>
             <table className="w-full text-sm mt-3">
@@ -230,11 +358,11 @@ export default function Reporte() {
                 {g.porEspacio.filter((x) => x.valor !== 0).map((x, i) => (
                   <tr key={x.espacio.id} className="border-t border-linea">
                     <td className="py-1.5"><span className="inline-block w-2.5 h-2.5 rounded-full mr-2 imp-barra" style={{ background: COLORES_ESPACIO[i % COLORES_ESPACIO.length] }} />{x.espacio.nombre}</td>
-                    <td className="cifra text-right text-arena">{moneda(x.inmobiliario / (v.total / v.porAccion))}</td>
-                    <td className="cifra text-right text-arena">{moneda(x.operativo / (v.total / v.porAccion))}</td>
-                    <td className="cifra text-right text-arena">{moneda(x.regaliasValor / (v.total / v.porAccion))}</td>
+                    <td className="cifra text-right text-arena">{moneda(accionesEf > 0 ? x.inmobiliario / accionesEf : 0)}</td>
+                    <td className="cifra text-right text-arena">{moneda(accionesEf > 0 ? x.operativo / accionesEf : 0)}</td>
+                    <td className="cifra text-right text-arena">{moneda(accionesEf > 0 ? x.regaliasValor / accionesEf : 0)}</td>
                     <td className="cifra text-right text-marfil imp-oro">{moneda(x.porAccion)}</td>
-                    <td className="cifra text-right text-terciario">{((x.valor / totalValor) * 100).toFixed(1)}%</td>
+                    <td className="cifra text-right text-terciario">{totalValor > 0 ? porcentajeSeguro(x.valor, totalSeguro).toFixed(1) : '0.0'}%</td>
                   </tr>
                 ))}
                 <tr className="border-t border-linea font-medium">
@@ -327,6 +455,95 @@ export default function Reporte() {
                 </div>
               )
             })}
+          </div>
+        </section>
+      )}
+
+      {/* Consolidado de recintos y estructura financiera */}
+      {planesValidados.length > 0 && (
+        <section id="r-recintos" className="mt-10 imp-seccion">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 className="font-titulo text-2xl">Consolidado de recintos y estructura financiera (Deuda, DSCR y escenarios)</h2>
+              <p className="text-terciario text-xs mt-1">
+                Escenario activo: <b className="text-arena capitalize">{escenarioRecintos}</b>
+                {accionesEmitidas > 0 ? ` · ${accionesEmitidas.toLocaleString('es-MX')} acciones emitidas` : ''}
+              </p>
+            </div>
+            <div className="no-imprimir flex flex-wrap gap-1.5" role="group" aria-label="Escenario de recintos">
+              {ESCENARIOS_LISTA.map(([claveEsc, etqEsc]) => (
+                <button
+                  key={claveEsc}
+                  type="button"
+                  className={escenarioRecintos === claveEsc ? 'boton-primario !px-3 !py-1.5 text-xs' : 'boton-secundario !px-3 !py-1.5 text-xs'}
+                  onClick={() => setEscenarioRecintos(claveEsc)}
+                  aria-pressed={escenarioRecintos === claveEsc}
+                >
+                  {etqEsc}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {tieneErroresRecintos && (
+            <p role="alert" className="text-ladrillo text-xs border border-ladrillo/40 rounded-lg p-3 mb-4">
+              Revisar recintos: {[...(consolidadoRecintos?.errores || []), ...recintosLeidos.errores].join(' · ')}. No se consolida un total parcial.
+            </p>
+          )}
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            {[
+              ['Valor inmobiliario total', tieneErroresRecintos ? '—' : moneda(consolidadoRecintos?.activo)],
+              ['Saldo de deuda', tieneErroresRecintos ? '—' : moneda(consolidadoRecintos?.deuda)],
+              ['Flujo anual libre', tieneErroresRecintos ? '—' : moneda(consolidadoRecintos?.libre)],
+              ['DSCR consolidado', dscrConsolidado === null ? '—' : `${dscrConsolidado.toFixed(2)}×`],
+              ['Valor neto por acción de recintos', valorPorAccionRecintos === null ? '—' : moneda(valorPorAccionRecintos)],
+            ].map(([titulo, valor]) => (
+              <div key={titulo} className="tarjeta p-3.5">
+                <div className="text-[11px] text-terciario leading-tight">{titulo}</div>
+                <div className="cifra text-marfil text-base mt-1 imp-oro">{valor}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="overflow-x-auto mt-4">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-xs text-terciario text-left">
+                  <th className="font-normal py-1.5">Recinto</th>
+                  <th className="font-normal py-1.5 text-right">Área</th>
+                  <th className="font-normal py-1.5 text-right">Deuda</th>
+                  <th className="font-normal py-1.5 text-right">Flujo libre</th>
+                  <th className="font-normal py-1.5 text-right">DSCR</th>
+                  <th className="font-normal py-1.5 text-right">Valor neto</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recintosLeidos.validos.map((item, idx) => {
+                  const res = consolidadoRecintos?.recintos?.[idx]
+                  const esp = espacios.find((e) => String(e.id) === String(item.fila.espacio_id))
+                  const nombreRecinto = esp?.nombre || item.plan?.nombre || item.fila.espacio_id || `Recinto ${idx + 1}`
+                  const conError = Boolean(res?.error)
+                  const areaRecinto = !conError && Number.isFinite(res?.area) ? res.area : item.plan?.area
+                  const dscrFila = !conError && Number.isFinite(res?.servicio) && res.servicio > 0 && Number.isFinite(res?.dscr)
+                    ? `${res.dscr.toFixed(2)}×`
+                    : '—'
+                  return (
+                    <tr key={item.fila.id || item.fila.espacio_id || idx} className="border-t border-linea">
+                      <td className="py-2 pr-2">
+                        <div className="text-marfil">{nombreRecinto}</div>
+                        {conError && <div className="text-[11px] text-ladrillo">{res.error}</div>}
+                      </td>
+                      <td className="cifra text-right text-arena">{metros2(areaRecinto)}</td>
+                      <td className="cifra text-right text-arena">{conError ? '—' : moneda(res?.deuda)}</td>
+                      <td className="cifra text-right text-arena">{conError ? '—' : moneda(res?.libre)}</td>
+                      <td className="cifra text-right text-arena">{dscrFila}</td>
+                      <td className="cifra text-right text-marfil imp-oro">{conError ? '—' : moneda(res?.valor)}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
           </div>
         </section>
       )}

@@ -268,7 +268,7 @@ export function configNum(config, clave, porDefecto = 0) {
 export function resumenGlobal({ espacios = [], lineas = [], factores = [], escenarios = [], config = {}, ajuste = null }) {
   const porEspacio = []
   let utilidadTotal = 0
-  let regaliasTotal = 0
+  let regaliasBrutasTotal = 0
   let inmobiliario = 0
   let costoConstruccion = 0
 
@@ -277,7 +277,7 @@ export function resumenGlobal({ espacios = [], lineas = [], factores = [], escen
     const entrada = { espacio: e, ...r }
     porEspacio.push(entrada)
     utilidadTotal += r.utilidad
-    regaliasTotal += r.regalias
+    regaliasBrutasTotal += r.regalias
 
     // Área construida (m² × COS × pisos), no el puro predio.
     const { m2c } = m2Construidos(e, factores)
@@ -293,7 +293,14 @@ export function resumenGlobal({ espacios = [], lineas = [], factores = [], escen
   const multRegalias = configNum(config, 'multiplo_regalias', 4)
   const acciones = configNum(config, 'acciones_emitidas', 0)
 
-  const utilidadOperativa = utilidadTotal - regaliasTotal
+  // Si Config define split_distrito, el distrito retiene ese porcentaje sobre las
+  // regalías brutas antes de aplicar el múltiplo. Sin la clave, se conserva 100%.
+  const tieneSplit = config && typeof config === 'object' && 'split_distrito' in config && String(config.split_distrito ?? '').trim() !== ''
+  const splitDistritoPct = tieneSplit ? Math.max(0, Math.min(100, configNum(config, 'split_distrito', 100))) : 100
+  const splitFactor = splitDistritoPct / 100
+  const regaliasTotal = regaliasBrutasTotal * splitFactor
+
+  const utilidadOperativa = utilidadTotal - regaliasBrutasTotal
   const compOperativo = utilidadOperativa * multOperativo
   const compRegalias = regaliasTotal * multRegalias
   const valorProyecto = inmobiliario + compOperativo + compRegalias
@@ -303,7 +310,7 @@ export function resumenGlobal({ espacios = [], lineas = [], factores = [], escen
   // todos los espacios es exactamente el valor por acción.
   for (const x of porEspacio) {
     x.operativo = (x.utilidad - x.regalias) * multOperativo
-    x.regaliasValor = x.regalias * multRegalias
+    x.regaliasValor = x.regalias * splitFactor * multRegalias
     x.valor = x.inmobiliario + x.operativo + x.regaliasValor
     x.porAccion = acciones > 0 ? x.valor / acciones : null
   }
@@ -329,7 +336,9 @@ export function resumenGlobal({ espacios = [], lineas = [], factores = [], escen
     porEspacio,
     utilidadTotal,
     utilidadOperativa,
+    regaliasBrutasTotal,
     regaliasTotal,
+    splitDistritoPct,
     costoConstruccion,
     aniosRecuperacion: utilidadTotal > 0 ? costoConstruccion / utilidadTotal : null,
     valorPorAccion: {
