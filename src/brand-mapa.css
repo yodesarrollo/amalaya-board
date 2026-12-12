@@ -83,3 +83,6 @@ body:has(.portal-map-active) #root>.portal-account-header>div:first-child{min-he
  border-color:var(--amalaya-line)!important;box-shadow:0 12px 32px rgba(44,41,37,.14)!important
 }
 .portal-map-active .lista-espacios .fila-espacio:hover{background:#F4E9DC}
+.portal-map-active .mapa3d .cartela-ley i.linea-pac{width:15px;height:3px;border-radius:2px;background:#E5B24C;box-shadow:0 0 0 1px rgba(31,24,18,.35)}
+.portal-map-active .mapa3d .cartela-ley i.linea-nucleo{width:15px;height:0;border-top:2.5px dashed #D6482A;background:transparent}
+.portal-map-active .mapa3d .grupo-ctrl button.btn-pac{width:auto;padding:0 9px;font-size:11px;font-weight:700;letter-spacing:.04em}

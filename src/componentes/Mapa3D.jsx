@@ -13,7 +13,7 @@ import { m2Construidos } from '../calc.js'
 import { recuperarCartografia } from '../mapa-recuperacion.js'
 import referenciaSuelo from '../../public/levantamiento/ground-reference.json'
 import { montarLevantamiento } from '../levantamiento-mapa.js'
-import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos } from '../territorio.js'
+import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, bboxDeAnillo } from '../territorio.js'
 import { registrarContextoChinche, describirToqueMapa } from '../chinche-contexto.js'
 
 // ============================================================
@@ -105,6 +105,7 @@ export function geoAPct(geo, lng, lat) {
 
 // Caja que envuelve las 4 esquinas del plano, para encuadrar siempre el polígono.
 const BBOX_LAMINA = (() => { const p = Object.values(ZONAS).flatMap((z) => z.anillo); const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]); return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] })()
+const BBOX_PAC = bboxDeAnillo(CONTORNO_PAC.anillo)
 const ENCUADRE = { top: 70, bottom: 96, left: 120, right: 120 }
 export function bboxDe(geo) {
   const xs = geo.map((p) => p[0]); const ys = geo.map((p) => p[1])
@@ -189,6 +190,17 @@ function geojsonParadas(paradas, geo) {
   }
 }
 
+function geojsonContorno(c) {
+  return {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      properties: { nombre: c.nombre },
+      geometry: { type: 'Polygon', coordinates: [c.anillo] },
+    }],
+  }
+}
+
 // Dos vestidos para la misma cartografía. «Lámina» copia el carácter del
 // dibujo "Zona Núcleo" de la presentación: papel blanco, calles como
 // dibujo de línea, ciudad en gris claro y los espacios en colores planos.
@@ -209,6 +221,7 @@ export const TEMAS = {
 
 function vestir(m, t) {
   for (const capa of m.getStyle().layers) {
+    if (/^(pac|nucleo)-/.test(capa.id)) continue
     try {
       if (capa.type === 'background') m.setPaintProperty(capa.id, 'background-color', t.fondo)
       else if (capa.type === 'fill') m.setPaintProperty(capa.id, 'fill-color', /water|ocean|river|lake/i.test(capa.id) ? t.agua : (/park|grass|wood|green|garden/i.test(capa.id) ? t.verde : t.tierra))
@@ -232,6 +245,9 @@ function vestir(m, t) {
   if (m.getLayer('espacios-borde')) m.setPaintProperty('espacios-borde', 'line-color', t.borde)
   if (m.getLayer('espacios-3d')) m.setPaintProperty('espacios-3d', 'fill-extrusion-opacity', t.espacioOp)
   if (m.getLayer('paradas')) { m.setPaintProperty('paradas', 'circle-color', t.halo); m.setPaintProperty('paradas', 'circle-stroke-color', t.borde) }
+  if (m.getLayer('nucleo-halo')) m.setPaintProperty('nucleo-halo', 'line-color', t.fondo === '#151110' ? '#1F1812' : '#FFFDF8')
+  if (m.getLayer('pac-relleno')) m.setPaintProperty('pac-relleno', 'fill-opacity', t.fondo === '#151110' ? 0.11 : 0.09)
+  if (m.getLayer('nucleo-relleno')) m.setPaintProperty('nucleo-relleno', 'fill-opacity', t.fondo === '#151110' ? 0.15 : 0.13)
   // 24-sep (chinche «que se vea de primer nivel»): luz de maqueta. Una sola fuente cálida y baja,
   // fija al mapa (no a la cámara), para que cada volumen tenga cara iluminada y cara en sombra
   // al girar — la diferencia entre «bloques de color» y una maqueta de despacho.
@@ -263,7 +279,7 @@ function escalaDe(m) {
 }
 const NOMBRE_ETAPA = { idea: 'idea', negociacion: 'negociación', proyecto: 'proyecto', obra: 'obra', operando: 'operando' }
 
-const CAPAS_DEF = { satelite: true, ciudad: false, modelos: true, espacios: true, rutas: true, recorrido: true, calco: false, lamina: false }
+const CAPAS_DEF = { pac: true, nucleo: true, satelite: true, ciudad: false, modelos: true, espacios: true, rutas: true, recorrido: true, calco: false, lamina: false }
 
 export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, onNuevo, onFalla, edicion = {}, enfocado = null }) {
   // edicion: { modoEdicion, editandoPuntos, rutaSel, onMoverEspacio(id, pctCentroX, pctCentroY), onAgregarPunto(pctX, pctY) }
@@ -484,6 +500,12 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addSource('calco', { type: 'image', url: `${BASE}mapa-poligono.jpg`, coordinates: geoSheet })
       m.addLayer({ id: 'calco', type: 'raster', source: 'calco', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.55, 'raster-fade-duration': 0 } }, primeraEtiqueta)
 
+      // Contornos PAC Amalaya (32.7 ha) y Zona Núcleo (5.85 ha) — lámina 3 Puebla Arquitectos
+      m.addSource('pac-contorno', { type: 'geojson', data: geojsonContorno(CONTORNO_PAC) })
+      m.addSource('nucleo-contorno', { type: 'geojson', data: geojsonContorno(CONTORNO_ZONA_NUCLEO) })
+      m.addLayer({ id: 'pac-relleno', type: 'fill', source: 'pac-contorno', paint: { 'fill-color': '#E2B24A', 'fill-opacity': 0.08 } })
+      m.addLayer({ id: 'nucleo-relleno', type: 'fill', source: 'nucleo-contorno', paint: { 'fill-color': '#D44D2A', 'fill-opacity': 0.11 } })
+
       // Espacios como volúmenes
       m.addSource('espacios', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({
@@ -506,6 +528,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addSource('rutas', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'rutas-halo', type: 'line', source: 'rutas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#141010', 'line-width': ['+', ['get', 'grosor'], 4], 'line-opacity': 0.5 } })
       m.addLayer({ id: 'rutas', type: 'line', source: 'rutas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'grosor'], 'line-opacity': ['get', 'opacidad'] } })
+      m.addLayer({ id: 'pac-halo', type: 'line', source: 'pac-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#1F1812', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 4.5, 16, 6.5, 18, 8], 'line-opacity': 0.62 } })
+      m.addLayer({ id: 'pac-linea', type: 'line', source: 'pac-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#F2C14E', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 2.2, 16, 3.2, 18, 4.2], 'line-opacity': 0.96 } })
+      m.addLayer({ id: 'nucleo-halo', type: 'line', source: 'nucleo-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFDF8', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 4, 16, 5.2, 18, 6.4], 'line-opacity': 0.8 } })
+      m.addLayer({ id: 'nucleo-linea', type: 'line', source: 'nucleo-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#D6482A', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 2, 16, 2.8, 18, 3.6], 'line-dasharray': [3.5, 1.8], 'line-opacity': 0.95 } })
       m.addSource('paradas', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'paradas', type: 'circle', source: 'paradas', paint: { 'circle-radius': 5, 'circle-color': '#141010', 'circle-stroke-color': '#C9A45C', 'circle-stroke-width': 2 } })
 
@@ -845,6 +871,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     if (!m || !listo) return
     const vis = (id, on) => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
     // La entrada por capas va encendiendo lo que el usuario tiene prendido.
+    vis('pac-relleno', capas.pac); vis('pac-halo', capas.pac); vis('pac-linea', capas.pac)
+    vis('nucleo-relleno', capas.nucleo); vis('nucleo-halo', capas.nucleo); vis('nucleo-linea', capas.nucleo)
     vis('satelite', capas.satelite && !respaldoMapa)
     vis('suelo-respaldo', respaldoMapa)
     vis('amalaya-levantamiento', capas.modelos && etapa >= 1)
@@ -897,6 +925,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const bearing = inclinado ? cara * 90 : 0
     const cam = m.cameraForBounds(bboxDe(geo), { padding: ENCUADRE, bearing }) || {}
     m.easeTo({ center: cam.center || centroGeo(geo), zoom: cam.zoom ?? 16.4, pitch: inclinado ? 58 : 0, bearing, duration: reducido ? 0 : 800 })
+  }
+  function verPacCompleto() {
+    const m = mapa.current
+    if (!m) return
+    const bearing = inclinado ? cara * 90 : 0
+    const cam = m.cameraForBounds(BBOX_PAC, { padding: { top: 68, bottom: 130, left: 100, right: 95 }, bearing }) || {}
+    const zoomAjustado = inclinado ? (cam.zoom ?? 15.0) + 0.06 : (cam.zoom ?? 15.0)
+    m.easeTo({ center: cam.center || centroGeo(geo), zoom: zoomAjustado, pitch: inclinado ? 50 : 0, bearing, duration: reducido ? 0 : 850 })
   }
   const centrarRef = useRef(centrar)
   centrarRef.current = centrar
@@ -1041,6 +1077,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
             {escenario === 'amalaya' && <p className="panel-nota">Estudio de sombra y estancia; conceptual, pendiente de aprobación.</p>}
             <div className="panel-lista">
               {[
+                ['pac', 'Contorno PAC Amalaya (32.7 ha · Puebla Arq.)'],
+                ['nucleo', 'Zona Núcleo Amalaya (5.85 ha)'],
                 ['modelos', 'Volúmenes de la lámina (3D)'],
                 ['espacios', 'Espacios de Amalaya'],
                 ['ciudad', 'Edificios de la ciudad'],
@@ -1132,6 +1170,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           <button onClick={() => girar(1)} title="Girar a la derecha" aria-label="Girar a la derecha">↻</button>
         </div>
         <div className="grupo-ctrl">
+          <button type="button" className="btn-pac" onClick={verPacCompleto} title="Encuadrar todo el PAC Amalaya (32.7 ha)" aria-label="Encuadrar todo el PAC Amalaya">PAC</button>
           <button onClick={centrar} title="Centrar polígono" aria-label="Centrar polígono"><Crosshair size={14} /></button>
         </div>
       </div>
@@ -1174,6 +1213,24 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
               </button>
             ))}
             <span><i className="linea" />ruta</span>
+            <button
+              type="button"
+              className={`ley-tipo ${capas.pac ? '' : 'apagado'}`}
+              aria-pressed={!!capas.pac}
+              title={capas.pac ? 'Ocultar contorno PAC Amalaya' : 'Mostrar contorno PAC Amalaya'}
+              onClick={() => setCapas({ ...capas, pac: !capas.pac })}
+            >
+              <i className="linea-pac" />PAC (32.7 ha)
+            </button>
+            <button
+              type="button"
+              className={`ley-tipo ${capas.nucleo ? '' : 'apagado'}`}
+              aria-pressed={!!capas.nucleo}
+              title={capas.nucleo ? 'Ocultar Zona Núcleo' : 'Mostrar Zona Núcleo'}
+              onClick={() => setCapas({ ...capas, nucleo: !capas.nucleo })}
+            >
+              <i className="linea-nucleo" />Núcleo (5.85 ha)
+            </button>
           </div>
           <div className="cartela-pie">
             {escala && (
