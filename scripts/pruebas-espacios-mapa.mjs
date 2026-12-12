@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { pinesDeEspacios } from '../src/espacios-mapa.js'
 import { pctAGeo, geoAPct, leerGeo, GEO_DEF } from '../src/mapa-geo.js'
 import { centroDeZonas, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, bboxDeAnillo, puntoEnAnillo, clasificarCuadraEnPac } from '../src/territorio.js'
+import { clasificarEdificiosEnPac, RESUMEN_CUADRAS_PAC, TOTALES_PAC, obtenerZonaPacDeCuadra, edificioDentroDePac } from '../src/cuadras-pac.js'
 const geo=[[-111,30],[-110,30.1],[-109.9,29.1],[-110.9,29]]
 const config=[{clave:'mapa_geo',valor:JSON.stringify(geo)}]
 const [p]=pinesDeEspacios([{id:'interno-7',nombre:'Espacio <prueba>',pos_x:10,pos_y:20,ancho:20,alto:10}],config)
@@ -30,4 +32,23 @@ assert.equal(puntoEnAnillo([-110.954, 29.0715], CONTORNO_PAC.anillo), false, 'Pu
 assert.equal(clasificarCuadraEnPac([cuadro([-110.9548, 29.076])]).estado, 'dentro_nucleo')
 assert.equal(clasificarCuadraEnPac([cuadro([-110.9591, 29.0751])]).estado, 'dentro_pac')
 assert.equal(clasificarCuadraEnPac([cuadro([-110.954, 29.0715])]).estado, 'fuera_pac')
-console.log('Espacios: IDs preservados, anclas y calibración compartidas, zona explícita, modo libre, contornos PAC/Zona Núcleo y clasificador verificados.')
+
+const cuadrasJson = JSON.parse(readFileSync('public/levantamiento/cuadras.json', 'utf8'))
+const asignacionesJson = JSON.parse(readFileSync('public/levantamiento/cuadras/asignaciones.json', 'utf8'))
+const refSuelo = JSON.parse(readFileSync('public/levantamiento/ground-reference.json', 'utf8'))
+const calcPac = clasificarEdificiosEnPac(cuadrasJson, asignacionesJson, refSuelo)
+assert.deepEqual(calcPac.porCuadra, RESUMEN_CUADRAS_PAC, 'RESUMEN_CUADRAS_PAC coincide 1:1 con asignaciones reales')
+assert.deepEqual(calcPac.totales, TOTALES_PAC, 'TOTALES_PAC coincide con cálculo geométrico')
+assert.equal(TOTALES_PAC.totalCuadras, 33)
+assert.equal(TOTALES_PAC.enPac, 116)
+assert.equal(TOTALES_PAC.enNucleo, 74)
+assert.equal(TOTALES_PAC.enPacFueraNucleo, 42)
+assert.equal(TOTALES_PAC.fueraPac, 23)
+assert.equal(TOTALES_PAC.cuadrasContexto, 4)
+assert.equal(TOTALES_PAC.cuadrasParciales, 3)
+assert.equal(edificioDentroDePac('C30', 'ISC-58'), true)
+assert.equal(edificioDentroDePac('C30', 'CH-YG-BBVA'), false)
+assert.equal(edificioDentroDePac('C30', 'CH-YG-BIB'), false)
+assert.equal(obtenerZonaPacDeCuadra('C31')?.estado, 'contexto_urbano')
+
+console.log('Espacios: IDs preservados, anclas y calibración compartidas, zona explícita, modo libre, contornos PAC/Zona Núcleo, clasificador y regla PAC (116/139 edificios) verificados.')

@@ -17,6 +17,7 @@ import { usarDatos } from '../datos.jsx'
 import { BACKEND_LISTO, BASE } from '../config.js'
 import { fechaHora, metros2, moneda, monedaCorta, numero, porcentaje } from '../formato.js'
 import { CUADRA_IDS, urlVisorCuadra } from '../ficha-cuadra.js'
+import { obtenerZonaPacDeCuadra, ZONAS_PAC_FILTRO } from '../cuadras-pac.js'
 import {
   DEFAULTS_RESIDUAL,
   ESTATUS_PREDIOS,
@@ -57,6 +58,13 @@ const BADGE_RECOMENDACION = {
     texto: 'Renegociar o descartar',
     clase: 'border-ladrillo text-ladrillo',
   },
+}
+
+const BADGE_ZONA_PAC = {
+  zona_nucleo: { clase: 'border-salvia text-salvia', texto: () => 'Zona Núcleo' },
+  pac: { clase: 'border-oro text-oro', texto: () => 'PAC Amalaya' },
+  parcial_pac: { clase: 'border-ambar text-ambar', texto: (z) => `Borde PAC (${z.enPac}/${z.total} edif.)` },
+  contexto_urbano: { clase: 'border-ladrillo text-ladrillo', texto: () => 'Fuera del PAC · contexto' },
 }
 
 const BADGE_ESTATUS = {
@@ -146,6 +154,7 @@ export default function Predios() {
   const [mensajeOk, setMensajeOk] = useState(null)
 
   const [filtroCuadra, setFiltroCuadra] = useState('')
+  const [filtroZonaPac, setFiltroZonaPac] = useState('')
   const [filtroEstatus, setFiltroEstatus] = useState('')
   const [busqueda, setBusqueda] = useState('')
 
@@ -193,6 +202,15 @@ export default function Predios() {
     const q = busqueda.trim().toLowerCase()
     return predios.filter((p) => {
       if (filtroCuadra && String(p.cuadra_id || '') !== filtroCuadra) return false
+      if (filtroZonaPac) {
+        const infoPac = obtenerZonaPacDeCuadra(p.cuadra_id)
+        const estadoPac = infoPac?.estado || 'sin_cuadra'
+        if (filtroZonaPac === 'en_pac') {
+          if (!infoPac || infoPac.enPac <= 0) return false
+        } else if (estadoPac !== filtroZonaPac) {
+          return false
+        }
+      }
       if (filtroEstatus && String(p.estatus_negociacion || 'sin_contacto') !== filtroEstatus) return false
       if (q) {
         const texto = `${p.id || ''} ${p.alias || ''} ${p.frente_calle || ''} ${p.cuadra_id || ''} ${p.notas || ''}`.toLowerCase()
@@ -200,7 +218,7 @@ export default function Predios() {
       }
       return true
     })
-  }, [predios, filtroCuadra, filtroEstatus, busqueda])
+  }, [predios, filtroCuadra, filtroZonaPac, filtroEstatus, busqueda])
 
   function actualizarCalc(clave, valor) {
     setCalcParams((prev) => ({
@@ -764,7 +782,7 @@ export default function Predios() {
         </div>
 
         {/* Filtros */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <label className="block space-y-1">
             <span className="text-xs text-arena">Filtrar por cuadra</span>
             <select
@@ -775,6 +793,20 @@ export default function Predios() {
               <option value="">Todas las cuadras (C01–C33)</option>
               {CUADRA_IDS.map((cid) => (
                 <option key={cid} value={cid}>{cid}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-xs text-arena">Filtrar por zona PAC</span>
+            <select
+              className="campo !py-2 !px-3 text-sm"
+              value={filtroZonaPac}
+              onChange={(e) => setFiltroZonaPac(e.target.value)}
+            >
+              <option value="">Todas las zonas</option>
+              {ZONAS_PAC_FILTRO.map((z) => (
+                <option key={z.id} value={z.id}>{z.label}</option>
               ))}
             </select>
           </label>
@@ -1003,6 +1035,8 @@ export default function Predios() {
           ) : (
             prediosFiltrados.map((p) => {
               const visorUrl = p.cuadra_id ? urlVisorCuadra(p.cuadra_id, { base: BASE }) : null
+              const zonaPac = p.cuadra_id ? obtenerZonaPacDeCuadra(p.cuadra_id) : null
+              const badgeZona = zonaPac ? BADGE_ZONA_PAC[zonaPac.estado] : null
               const claseEstatus = BADGE_ESTATUS[p.estatus_negociacion] || 'border-linea text-arena'
               const seleccionado = predioSeleccionadoId === p.id
               return (
@@ -1019,6 +1053,11 @@ export default function Predios() {
                     {p.cuadra_id && (
                       <span className="cifra text-xs text-marfil border border-linea rounded-md px-2 py-0.5">
                         {p.cuadra_id}
+                      </span>
+                    )}
+                    {badgeZona && (
+                      <span className={`text-xs border rounded-full px-2.5 py-0.5 ${badgeZona.clase}`}>
+                        {badgeZona.texto(zonaPac)}
                       </span>
                     )}
                     <span className={`text-xs border rounded-full px-2.5 py-0.5 ${claseEstatus}`}>
