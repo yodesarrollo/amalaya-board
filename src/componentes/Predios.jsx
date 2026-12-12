@@ -561,6 +561,13 @@ export default function Predios() {
             paso="1"
             sufijo="años"
           />
+          <CampoNumero
+            etiqueta="Tope renta accesible (m²/mes)"
+            valor={calcParams.rentaAccesibleTopeM2Mes}
+            onCambio={(v) => actualizarCalc('rentaAccesibleTopeM2Mes', v)}
+            sufijo="MXN"
+            ayuda="Candado anti-especulación para talento local"
+          />
         </div>
 
         {/* Separación Inmobiliaria vs. Operadora + Estructura 70/30 */}
@@ -659,6 +666,57 @@ export default function Predios() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Termómetro anti-especulación ("Ciudad feudal") y regla PAC */}
+        <div className="border-t border-linea pt-4">
+          <div className="bg-noche/60 border border-linea rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1 min-w-[220px] flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs uppercase tracking-wider text-oro">
+                  Termómetro anti-especulación · Ciudad feudal
+                </span>
+                <span
+                  className={`text-[11px] border rounded-full px-2.5 py-0.5 ${
+                    resultado.asequibilidad.estatus === 'accesible'
+                      ? 'border-salvia text-salvia'
+                      : resultado.asequibilidad.estatus === 'tension_moderada'
+                        ? 'border-oro text-oro'
+                        : resultado.asequibilidad.estatus === 'riesgo_desplazamiento'
+                          ? 'border-ladrillo text-ladrillo'
+                          : 'border-linea text-arena'
+                  }`}
+                >
+                  {resultado.asequibilidad.estatus === 'accesible'
+                    ? 'Accesible para talento local'
+                    : resultado.asequibilidad.estatus === 'tension_moderada'
+                      ? 'Tensión moderada (+≤35%)'
+                      : resultado.asequibilidad.estatus === 'riesgo_desplazamiento'
+                        ? 'Riesgo de desplazamiento · requiere PAC o subsidio cruzado'
+                        : 'Sin referencia'}
+                </span>
+              </div>
+              <p className="text-xs text-arena">
+                Renta bruta requerida para cubrir este retorno:{' '}
+                <strong className="cifra text-marfil">
+                  {moneda(resultado.asequibilidad.rentaRequeridaM2Mes)}/m²/mes
+                </strong>{' '}
+                vs. tope accesible{' '}
+                <strong className="cifra text-marfil">
+                  {moneda(resultado.asequibilidad.topeAccesibleM2Mes)}/m²/mes
+                </strong>
+                {resultado.asequibilidad.estatus !== 'sin_referencia' && (
+                  <span className="cifra text-terciario">
+                    {' '}({resultado.asequibilidad.excesoPct >= 0 ? '+' : ''}
+                    {resultado.asequibilidad.excesoPct.toFixed(1)}%)
+                  </span>
+                )}
+              </p>
+              <p className="text-[11px] text-terciario">
+                Regla PAC: los beneficios comerciales del Fideicomiso aplican únicamente a predios integrados a una ruta urbanizada activa.
+              </p>
+            </div>
+          </div>
         </div>
       </article>
 

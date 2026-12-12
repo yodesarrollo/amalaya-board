@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f1e7"><title>Amalaya por capas</title><meta name="description" content="Explora las propuestas de Amalaya por etapas y enciende cada capa sobre una misma vista."><link rel="stylesheet" href="../brand/brand.css"><link rel="stylesheet" href="./style.css?v=marca-4"></head><body>
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f1e7"><title>Amalaya por capas</title><meta name="description" content="Explora las propuestas de Amalaya por etapas y enciende cada capa sobre una misma vista."><link rel="stylesheet" href="../brand/brand.css"><link rel="stylesheet" href="./style.css?v=marca-5"></head><body>
 <a class="skip" href="#scene">Ir a la vista</a><header class="top"><a class="brand" href="../?seccion=mapa" target="_top"><img class="amalaya-logo" src="../brand/logo-amalaya-tierra-sonora.webp" width="1000" height="631" alt="Amalaya Tierra Sonora"><span>Regresar al tablero ↗</span></a><div><p class="eyebrow">Laboratorio del espacio</p><h1>El mismo corte, capa por capa</h1></div><button id="share">Compartir vista</button></header>
 <main><section class="intro"><p>Un corte transversal a plumón, de lado a lado de la calle. Suma una mejora a la vez sobre el mismo dibujo.</p><p class="disclosure">Edificios, banquetas y calle en sección. Proporciones aproximadas, sin escala.</p></section>
 <div class="journey"><div class="modes" role="group" aria-label="Forma de recorrer"><button data-mode="tema" aria-pressed="true">Por tema</button><button data-mode="acumulativo" aria-pressed="false">Acumulativo</button></div><nav id="themes" aria-label="Familias de propuestas"></nav></div>
@@ -62,6 +62,49 @@
     <p id="budget-disclaimer" class="budget-note"></p>
     <div id="budget-items" class="budget-items"></div>
   </details>
+  <section id="cam-module" class="budget-subpanel cam-module" aria-label="Operación CAM e ingresos propios">
+    <div class="subpanel-head">
+      <h3>Operación CAM, cuotas e ingresos propios</h3>
+      <span class="budget-badge">Estudio anual · Supuestos paramétricos</span>
+    </div>
+    <div class="budget-controls cam-controls">
+      <div class="budget-field">
+        <label for="cam-locales">Locales adheridos al Fideicomiso</label>
+        <input id="cam-locales" type="number" min="0" max="500" step="1" value="12">
+      </div>
+      <div class="budget-field">
+        <label for="cam-cuota">Cuota CAM mensual por local (MXN)</label>
+        <input id="cam-cuota" type="number" min="0" max="200000" step="250" value="4500">
+      </div>
+    </div>
+    <div class="budget-kpis">
+      <div class="budget-kpi"><span>OPEX CAM anual</span><strong id="cam-opex" class="budget-kpi-value">—</strong><small id="cam-opex-note" class="budget-note"></small></div>
+      <div class="budget-kpi"><span>Ingresos propios anuales</span><strong id="cam-ingresos-propios" class="budget-kpi-value">—</strong><small id="cam-ingresos-note" class="budget-note"></small></div>
+      <div class="budget-kpi"><span>Balance operativo anual</span><strong id="cam-balance" class="budget-kpi-value">—</strong><small id="cam-balance-note" class="budget-note"></small></div>
+    </div>
+    <p class="cam-equilibrio-line">Cuota CAM de equilibrio por local (tras ingresos propios): <strong id="cam-equilibrio">—</strong> / mes · Cobertura del OPEX: <strong id="cam-cobertura">0%</strong>.</p>
+  </section>
+  <section id="fideicomiso-module" class="budget-subpanel fideicomiso-module" aria-label="Reglas y beneficios del Fideicomiso PAC">
+    <div class="subpanel-head">
+      <h3>Reglas y beneficios del Fideicomiso PAC</h3>
+      <span class="budget-badge">Ruta activa · Sin cuota no hay vía pública</span>
+    </div>
+    <ul id="fideicomiso-list" class="fideicomiso-list"></ul>
+  </section>
+  <section id="atributos-module" class="budget-subpanel atributos-module" aria-label="Matriz de atributos por capa">
+    <div class="subpanel-head">
+      <div>
+        <h3>Matriz de atributos, responsables y dependencias</h3>
+        <p class="budget-note">Cruce paramétrico de las capas activas: inversión, mantenimiento anual, ingreso propio, responsable y requisito.</p>
+      </div>
+      <div class="atributos-actions">
+        <button type="button" id="copy-finanzas" class="atributos-btn">Copiar resumen</button>
+        <button type="button" id="export-atributos-csv" class="atributos-btn">Exportar CSV</button>
+        <span id="atributos-feedback" class="budget-note" aria-live="polite"></span>
+      </div>
+    </div>
+    <div id="atributos-table" class="atributos-table-wrap"></div>
+  </section>
 </section>
 <details class="evidence"><summary>Referencia y alcance del estudio</summary><p>Fotografía P10, banqueta sur de Obregón, frente 21, entre Garmendia y Abasolo. Fecha de captura no confirmada. Se conserva el archivo original del levantamiento público.</p><p>El corte y los recortes se generaron con IA con un lenguaje de dibujo arquitectónico de los años noventa y plumones tipo Chartpak. El corte se dibujó desde cero y se ajustó la altura de los edificios. La foto se conserva como referencia separada. Anchos y alturas son proporciones de estudio, no medidas de campo. Los elementos de ambientación se muestran en proyección; las huellas tienen un detalle ampliado. Las piezas se superponen exclusivamente al corte y conservan posiciones fijas para comparar ideas, sin certificar dimensiones, accesibilidad, sombras, drenaje o capacidad energética. No son correcciones al levantamiento.</p><p>El diseño de obra requiere medir el tramo completo y revisar accesos, servicios, tránsito y acuerdos. Arte, permisos comerciales y conexiones de seguridad son propuestas, no convenios existentes.</p><a href="../levantamiento/sidewalk-real-v1/images/photo-P10-south.jpg" target="_blank" rel="noopener">Abrir fotografía original ↗</a><a href="https://www.implanhermosillo.gob.mx/wp-content/uploads/dictamen/listado-especies-paleta-vegetal.pdf" target="_blank" rel="noopener">Paleta vegetal de Hermosillo ↗</a></details>
-</main><script type="module" src="./app.js?v=marca-4" onerror="document.getElementById('notice').textContent='El corte está disponible, pero no cargaron los controles. Recarga esta página para volver a intentarlo.'"></script></body></html>
+</main><script type="module" src="./app.js?v=marca-5" onerror="document.getElementById('notice').textContent='El corte está disponible, pero no cargaron los controles. Recarga esta página para volver a intentarlo.'"></script></body></html>

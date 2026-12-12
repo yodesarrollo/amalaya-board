@@ -4,8 +4,11 @@ import { readFileSync } from 'node:fs'
 import {
   LAYERS,
   PARAMETRIC_UNIT_COSTS,
+  PARAMETRIC_CAM_SPECS,
+  FIDEICOMISO_BENEFICIOS,
   NADBANK_CRITERIA,
   estimateCorridorCapex,
+  estimateCorridorOperations,
   decode,
   encode,
 } from '../public/capas/model.js'
@@ -138,4 +141,90 @@ for (const hook of [
 assert.ok(styleCss.includes('.budget-module'))
 assert.ok(styleCss.includes('@media(max-width:480px)') || styleCss.includes('@media(max-width:700px)'))
 
-console.log('Capas presupuesto: costos lineales, intervalos 20/50/100m, saneamiento anti-NaN, NADBank y enlaces verificados.')
+// 5. Operación CAM, ingresos propios, Fideicomiso PAC y matriz de atributos (Lámina 14)
+assert.equal(FIDEICOMISO_BENEFICIOS.length, 5, 'Debe incluir los 5 beneficios/reglas del Fideicomiso PAC')
+assert.equal(FIDEICOMISO_BENEFICIOS[0].id, 'regla_activa')
+for (const l of LAYERS) {
+  const cam = PARAMETRIC_CAM_SPECS[l.id]
+  assert.ok(cam, `Falta especificación CAM para ${l.id}`)
+  assert.ok(['metro', 'intervalo', 'fijo'].includes(cam.opexModo), `Modo OPEX inválido en ${l.id}`)
+  assert.ok(['metro', 'intervalo', 'fijo'].includes(cam.ingresoModo), `Modo ingreso inválido en ${l.id}`)
+  assert.ok(Number.isFinite(cam.opexAnualUnitario) && cam.opexAnualUnitario > 0)
+  assert.ok(Number.isFinite(cam.ingresoAnualUnitario) && cam.ingresoAnualUnitario >= 0)
+  assert.ok(cam.responsable && cam.dependencia && cam.estado)
+}
+
+const opsTodo = estimateCorridorOperations(LAYERS.map(l => l.id), {
+  lengthMeters: 200,
+  totemSpacing: 50,
+  localesAdheridos: 12,
+  cuotaMensualCam: 4500,
+})
+assert.equal(opsTodo.matrizAtributos.length, LAYERS.length)
+assert.ok(Number.isFinite(opsTodo.opexAnual) && opsTodo.opexAnual > 0)
+assert.ok(Number.isFinite(opsTodo.ingresosPropiosAnuales) && opsTodo.ingresosPropiosAnuales > 0)
+assert.equal(opsTodo.aportacionCamAnual, 12 * 4500 * 12)
+assert.equal(opsTodo.ingresosTotalesAnuales, opsTodo.ingresosPropiosAnuales + opsTodo.aportacionCamAnual)
+assert.equal(opsTodo.balanceOperativoAnual, Math.round((opsTodo.ingresosTotalesAnuales - opsTodo.opexAnual) * 100) / 100)
+
+const opsSoloUrbano = estimateCorridorOperations(['piso', 'arboles'], {
+  lengthMeters: 200,
+  totemSpacing: 50,
+  localesAdheridos: 10,
+  cuotaMensualCam: 0,
+})
+assert.equal(opsSoloUrbano.ingresosPropiosAnuales, 0)
+assert.equal(opsSoloUrbano.balanceOperativoAnual, -opsSoloUrbano.opexAnual)
+assert.ok(opsSoloUrbano.cuotaEquilibrioMensualPorLocal > 0)
+
+for (const edge of [
+  estimateCorridorOperations([], { lengthMeters: 'x', totemSpacing: -1, localesAdheridos: 0, cuotaMensualCam: 'bad' }),
+  estimateCorridorOperations(['invalid', 'piso'], { localesAdheridos: -5, cuotaMensualCam: -100 }),
+]) {
+  for (const key of [
+    'opexAnual',
+    'ingresosPropiosAnuales',
+    'aportacionCamAnual',
+    'ingresosTotalesAnuales',
+    'balanceOperativoAnual',
+    'coberturaOpexPct',
+    'cuotaEquilibrioMensualPorLocal',
+  ]) {
+    assert.ok(Number.isFinite(edge[key]), `${key} debe ser finito ante entradas extremas`)
+  }
+}
+
+for (const token of [
+  'id="cam-module"',
+  'id="cam-locales"',
+  'id="cam-cuota"',
+  'id="cam-opex"',
+  'id="cam-ingresos-propios"',
+  'id="cam-balance"',
+  'id="cam-equilibrio"',
+  'id="fideicomiso-module"',
+  'id="fideicomiso-list"',
+  'id="atributos-module"',
+  'id="atributos-table"',
+  'id="copy-finanzas"',
+  'id="export-atributos-csv"',
+]) {
+  assert.ok(html.includes(token), `public/capas/index.html debe incluir ${token}`)
+}
+
+for (const hook of [
+  'estimateCorridorOperations',
+  '#cam-module',
+  '#cam-opex',
+  '#cam-ingresos-propios',
+  '#cam-balance',
+  '#cam-equilibrio',
+  '#fideicomiso-list',
+  '#atributos-table',
+  '#copy-finanzas',
+  '#export-atributos-csv',
+]) {
+  assert.ok(appJs.includes(hook), `public/capas/app.js debe enlazar ${hook}`)
+}
+
+console.log('Capas presupuesto: costos lineales, intervalos 20/50/100m, saneamiento anti-NaN, NADBank, CAM, Fideicomiso PAC y enlaces verificados.')

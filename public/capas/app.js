@@ -1,4 +1,4 @@
-import {THEMES,LAYERS,sequence,decode,encode,estimateCorridorCapex} from './model.js?v=marca-4'
+import {THEMES,LAYERS,sequence,decode,encode,estimateCorridorCapex,estimateCorridorOperations} from './model.js?v=marca-5'
 import {scene} from './scene.js?v=marca-3'
 const $=s=>document.querySelector(s)
 const fmtMxn=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0})
@@ -6,7 +6,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const formatMxn=n=>Number.isFinite(n)?`${fmtMxn.format(Math.round(n))} MXN`:'—'
 const labelForId=id=>LAYERS.find(l=>l.id===id)?.label||id
 if(new URLSearchParams(location.search).get('integrado')==='1')document.body.classList.add('capas-integrado')
-let state=decode(location.hash),selected=new Set(state.layers),comparing=false,step=0,lengthMeters=200,totemSpacing=50
+let state=decode(location.hash),selected=new Set(state.layers),comparing=false,step=0,lengthMeters=200,totemSpacing=50,localesAdheridos=12,cuotaMensualCam=4500,lastBudgetEst=null,lastOpsEst=null
 $('#scene').innerHTML=scene()
 $('#themes').innerHTML=THEMES.map(t=>`<button data-theme="${t.id}" aria-pressed="false">${t.label}</button>`).join('')+'<button data-theme="todo" aria-pressed="false">Todo el proyecto</button>'
 $('#controls').innerHTML=THEMES.map(t=>`<details class="layer-group" data-group="${t.id}" open><summary>${t.label}</summary>${LAYERS.filter(l=>l.theme===t.id).map(l=>`<label class="layer-row"><input type="checkbox" value="${l.id}" aria-label="${l.label}"><span>${l.label}</span><small>${String(LAYERS.indexOf(l)+1).padStart(2,'0')}</small></label>`).join('')}</details>`).join('')
@@ -60,6 +60,36 @@ function renderBudget(){
   const modoTxt=it.modo==='metro'?`${it.quantity} m × ${formatMxn(it.unitCost)}/m`:it.modo==='intervalo'?`${it.quantity} pza (c/${est.totemSpacing} m) × ${formatMxn(it.unitCost)}`:`1 tramo × ${formatMxn(it.unitCost)}`
   return `<div class="budget-item"><div class="budget-item-main"><strong>${esc(it.label)}</strong><small>${esc(modoTxt)} · ${esc(it.supuesto)}</small></div><div class="budget-item-cost">${esc(formatMxn(it.subtotal))}</div></div>`
  }).join(''):'<p class="budget-empty">Enciende una o más capas para estimar partidas del tramo.</p>'
+ const ops=estimateCorridorOperations([...selected],{lengthMeters,totemSpacing,localesAdheridos,cuotaMensualCam})
+ lastBudgetEst=est
+ lastOpsEst=ops
+ renderOperations(ops)
+}
+function renderOperations(ops){
+ if(!$('#cam-module'))return
+ localesAdheridos=ops.localesAdheridos
+ cuotaMensualCam=ops.cuotaMensualCam
+ $('#cam-opex').textContent=formatMxn(ops.opexAnual)
+ $('#cam-opex-note').textContent=`${formatMxn(ops.opexAnual/12)} / mes estimado`
+ $('#cam-ingresos-propios').textContent=formatMxn(ops.ingresosPropiosAnuales)
+ $('#cam-ingresos-note').textContent=`+ ${formatMxn(ops.aportacionCamAnual)} cuotas CAM (${ops.localesAdheridos} locales)`
+ $('#cam-balance').textContent=formatMxn(ops.balanceOperativoAnual)
+ $('#cam-balance-note').textContent=ops.balanceOperativoAnual>=0?'Superávit anual para reserva CAM':'Déficit por cubrir con cuota o pauta'
+ $('#cam-equilibrio').textContent=ops.localesAdheridos>0?formatMxn(ops.cuotaEquilibrioMensualPorLocal):'Sin locales adheridos'
+ $('#cam-cobertura').textContent=`${ops.coberturaOpexPct}%`
+ const fidList=$('#fideicomiso-list')
+ if(fidList){
+  fidList.innerHTML=ops.beneficiosFideicomiso.map(b=>`<li class="fideicomiso-item"><strong>${esc(b.titulo)}</strong><span>${esc(b.regla)}</span><small>${esc(b.impacto)}</small></li>`).join('')
+ }
+ const tbl=$('#atributos-table')
+ if(tbl){
+  tbl.innerHTML=ops.matrizAtributos.length?`<table class="atributos-table"><thead><tr><th>Capa</th><th>CAPEX est.</th><th>OPEX/año</th><th>Ingreso propio/año</th><th>Responsable</th><th>Dependencia</th><th>Estado</th></tr></thead><tbody>${ops.matrizAtributos.map(r=>`<tr><td><strong>${esc(r.label)}</strong></td><td class="atributos-num">${esc(formatMxn(r.capexSubtotal))}</td><td class="atributos-num">${esc(formatMxn(r.opexAnual))}</td><td class="atributos-num">${esc(formatMxn(r.ingresoAnual))}</td><td>${esc(r.responsable)}</td><td>${esc(r.dependencia)}</td><td>${esc(r.estado)}</td></tr>`).join('')}</tbody></table>`:'<p class="budget-empty">Enciende una o más capas para consultar su matriz operativa.</p>'
+ }
+}
+function csvCell(val){
+ let s=String(val??'')
+ if(/^[=+\-@]/.test(s))s="'"+s
+ return '"'+s.replaceAll('"','""')+'"'
 }
 function applyStep(n){const seq=list();step=Math.max(0,Math.min(seq.length,n));selected=new Set(seq.slice(0,step));comparing=false;state.background='croquis';render()}
 function openGroup(){document.querySelectorAll('[data-group]').forEach(d=>d.open=state.theme==='todo'||d.dataset.group===state.theme||state.mode==='acumulativo')}
@@ -118,3 +148,57 @@ document.querySelectorAll('[data-spacing]').forEach(b=>b.onclick=()=>{
  totemSpacing=Number(b.dataset.spacing)||50
  renderBudget()
 })
+function bindNumberInput(el,maxVal,fallbackVal,setter){
+ if(!el)return
+ el.addEventListener('input',e=>{
+  const v=Number(e.target.value)
+  if(Number.isFinite(v)&&v>=0){setter(Math.min(maxVal,v));renderBudget()}
+ })
+ el.addEventListener('change',e=>{
+  const v=Number(e.target.value)
+  const clean=Number.isFinite(v)?Math.min(maxVal,Math.max(0,v)):fallbackVal
+  setter(clean)
+  e.target.value=String(clean)
+  renderBudget()
+ })
+}
+bindNumberInput($('#cam-locales'),500,12,v=>{localesAdheridos=Math.round(v)})
+bindNumberInput($('#cam-cuota'),200000,4500,v=>{cuotaMensualCam=v})
+const copyFinBtn=$('#copy-finanzas'),exportCsvBtn=$('#export-atributos-csv'),feedbackEl=$('#atributos-feedback')
+if(copyFinBtn){
+ copyFinBtn.onclick=async()=>{
+  if(!lastBudgetEst||!lastOpsEst)return
+  const summary=[
+   `Amalaya por capas — Resumen paramétrico (${lastOpsEst.lengthMeters} m, tótem c/${lastOpsEst.totemSpacing} m)`,
+   `Capas activas: ${lastOpsEst.matrizAtributos.length} | Locales adheridos: ${lastOpsEst.localesAdheridos} | Cuota CAM: ${formatMxn(lastOpsEst.cuotaMensualCam)}/mes`,
+   `CAPEX estudio: ${formatMxn(lastBudgetEst.totalCapex)} (${formatMxn(lastBudgetEst.capexPerMeter)}/m) | NADBank: ${lastBudgetEst.nadbank.met}/${lastBudgetEst.nadbank.total}`,
+   `OPEX CAM anual: ${formatMxn(lastOpsEst.opexAnual)} | Ingresos propios: ${formatMxn(lastOpsEst.ingresosPropiosAnuales)} | Balance operativo: ${formatMxn(lastOpsEst.balanceOperativoAnual)} (${lastOpsEst.coberturaOpexPct}% cobertura)`,
+   `Cuota de equilibrio tras ingresos propios: ${formatMxn(lastOpsEst.cuotaEquilibrioMensualPorLocal)}/mes por local`,
+   `Regla Fideicomiso PAC: ${lastOpsEst.reglaFideicomiso}`,
+  ].join('\n')
+  try{
+   if(navigator.clipboard?.writeText){
+    await navigator.clipboard.writeText(summary)
+    if(feedbackEl)feedbackEl.textContent='Resumen copiado.'
+   }else if(feedbackEl){feedbackEl.textContent='Portapapeles no disponible.'}
+  }catch{
+   if(feedbackEl)feedbackEl.textContent='No se pudo copiar; usa Exportar CSV.'
+  }
+ }
+}
+if(exportCsvBtn){
+ exportCsvBtn.onclick=()=>{
+  if(!lastOpsEst)return
+  const headers=['Capa','CAPEX_MXN','OPEX_Anual_MXN','Ingreso_Propio_Anual_MXN','Responsable','Dependencia','Estado']
+  const rows=lastOpsEst.matrizAtributos.map(r=>[r.label,r.capexSubtotal,r.opexAnual,r.ingresoAnual,r.responsable,r.dependencia,r.estado])
+  const csv='\uFEFF'+[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n')
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'})
+  const url=URL.createObjectURL(blob)
+  const a=document.createElement('a')
+  a.href=url
+  a.download='amalaya-capas-atributos-cam.csv'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+  if(feedbackEl)feedbackEl.textContent='CSV descargado.'
+ }
+}

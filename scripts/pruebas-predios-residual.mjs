@@ -416,6 +416,25 @@ test('Bloque 1 · Ceros, vacíos, NaN, negativos y tasa 0% jamás producen NaN n
   assert.ok(Math.abs(rTasaCero.servicioDeudaAnual - rTasaCero.montoDeuda / 10) < 1e-6)
 })
 
+test('Bloque 1 · Termómetro anti-especulación (Ciudad feudal) cubre los 4 estatus sin NaN', () => {
+  const accesible = calcularValorResidual({ m2Construibles: 1000, rentaAnualBruta: 2400000, rentaAccesibleTopeM2Mes: 250 })
+  afirmarSinNaN(accesible)
+  assert.equal(accesible.asequibilidad.estatus, 'accesible')
+  assert.equal(accesible.asequibilidad.rentaRequeridaM2Mes, 200)
+
+  const tension = calcularValorResidual({ m2Construibles: 1000, rentaAnualBruta: 3600000, rentaAccesibleTopeM2Mes: 250 })
+  afirmarSinNaN(tension)
+  assert.equal(tension.asequibilidad.estatus, 'tension_moderada')
+
+  const riesgo = calcularValorResidual({ m2Construibles: 1000, rentaAnualBruta: 6000000, rentaAccesibleTopeM2Mes: 250 })
+  afirmarSinNaN(riesgo)
+  assert.equal(riesgo.asequibilidad.estatus, 'riesgo_desplazamiento')
+
+  const sinRef = calcularValorResidual({ m2Construibles: 0, rentaAnualBruta: 1000000, rentaAccesibleTopeM2Mes: 0 })
+  afirmarSinNaN(sinRef)
+  assert.equal(sinRef.asequibilidad.estatus, 'sin_referencia')
+})
+
 // ===========================================================================
 // BLOQUE 2 · Backend Apps Script (Node VM) + Espejo en Simulador
 // ===========================================================================

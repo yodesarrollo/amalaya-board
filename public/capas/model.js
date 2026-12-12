@@ -73,7 +73,7 @@ export function estimateCorridorCapex(selectedIds,options={}){
   const spec=PARAMETRIC_UNIT_COSTS[id]
   const rawCustom=custom[id]!==undefined&&custom[id]!==null&&String(custom[id]).trim()!==''?Number(custom[id]):NaN
   const unitCost=Number.isFinite(rawCustom)&&rawCustom>=0?rawCustom:spec.unitCost
-  const quantity=spec.modo==='metro'?lengthMeters:spec.modo==='intervalo'?Math.max(1,Math.ceil(lengthMeters/totemSpacing)):1
+  const quantity=quantityByMode(spec.modo,lengthMeters,totemSpacing)
   const subtotal=Math.round(unitCost*quantity*100)/100
   return {
    id,
@@ -114,5 +114,105 @@ export function estimateCorridorCapex(selectedIds,options={}){
   items,
   nadbank:{met,total,percent,checks},
   disclaimer:'Supuestos paramétricos de estudio; no equivale a presupuesto ejecutivo de obra.',
+ }
+}
+
+export function quantityByMode(modo,lengthMeters=200,totemSpacing=50){
+ const len=Number.isFinite(lengthMeters)&&lengthMeters>0?lengthMeters:200
+ const spacing=Number.isFinite(totemSpacing)&&totemSpacing>0?totemSpacing:50
+ if(modo==='metro')return len
+ if(modo==='intervalo')return Math.max(1,Math.ceil(len/spacing))
+ return 1
+}
+
+// Supuestos paramétricos anuales de operación CAM, ingresos propios y matriz de atributos (Lámina 14).
+export const PARAMETRIC_CAM_SPECS={
+ piso:{opexAnualUnitario:420,opexModo:'metro',opexConcepto:'Limpieza profunda, hidrolavado y resane de pavimento',ingresoAnualUnitario:0,ingresoModo:'fijo',ingresoConcepto:'Infraestructura base; sin cobro directo',responsable:'Fideicomiso PAC / Obra pública',dependencia:'Nivelación topográfica y permiso municipal de vialidad',estado:'En definición técnica'},
+ drenaje:{opexAnualUnitario:280,opexModo:'metro',opexConcepto:'Desazolve de rejillas y limpieza previa a lluvias',ingresoAnualUnitario:0,ingresoModo:'fijo',ingresoConcepto:'Mitigación pluvial y elegibilidad NADBank',responsable:'Fideicomiso PAC / Agua de Hermosillo',dependencia:'Estudio de cuenca pluvial y descarga municipal',estado:'En definición técnica'},
+ arboles:{opexAnualUnitario:2400,opexModo:'intervalo',opexConcepto:'Riego por goteo, poda formativa y sanidad vegetal',ingresoAnualUnitario:0,ingresoModo:'fijo',ingresoConcepto:'Confort térmico; extiende horas de estadía peatonal',responsable:'Fideicomiso PAC / Parques y Jardines',dependencia:'Paleta vegetal nativa y red de riego por tramo',estado:'Listo para piloto 60 días'},
+ bancas:{opexAnualUnitario:1500,opexModo:'intervalo',opexConcepto:'Limpieza diaria, sellador y reposición de herrajes',ingresoAnualUnitario:0,ingresoModo:'fijo',ingresoConcepto:'Amenidad pública sin cobro directo',responsable:'Fideicomiso PAC (CAM operativo)',dependencia:'Ubicación en sombra sin obstruir circulación libre',estado:'Listo para piloto 60 días'},
+ murales:{opexAnualUnitario:28000,opexModo:'fijo',opexConcepto:'Sellador antigrafiti y retoque anual con artistas',ingresoAnualUnitario:18000,ingresoModo:'fijo',ingresoConcepto:'Patrocinio cultural o adopta-un-mural',responsable:'Comité cultural / Artistas locales',dependencia:'Curaduría por pasaje y anuencia de propietarios de fachada',estado:'Listo para piloto 60 días'},
+ esculturas:{opexAnualUnitario:36000,opexModo:'fijo',opexConcepto:'Conservación, seguro de obra y limpieza especializada',ingresoAnualUnitario:12000,ingresoModo:'fijo',ingresoConcepto:'Mecenazgo y placas de patrocinio cultural',responsable:'Fideicomiso PAC / Alianza artística',dependencia:'Contrato de custodia, anclaje estructural y seguro',estado:'En definición técnica'},
+ exposiciones:{opexAnualUnitario:48000,opexModo:'fijo',opexConcepto:'Curaduría rotativa, montaje y seguros temporales',ingresoAnualUnitario:30000,ingresoModo:'fijo',ingresoConcepto:'Comisión por venta y patrocinio de exhibición',responsable:'Foro / Curaduría y Fideicomiso PAC',dependencia:'Calendario rotativo y condiciones con artistas',estado:'Listo para piloto 60 días'},
+ huellas:{opexAnualUnitario:14000,opexModo:'fijo',opexConcepto:'Limpieza y nivelación de placas conmemorativas',ingresoAnualUnitario:18000,ingresoModo:'fijo',ingresoConcepto:'Patrocinio de placas al ras sin tropiezos',responsable:'Comité de identidad Amalaya',dependencia:'Reglamento de accesibilidad al ras del pavimento',estado:'En definición técnica'},
+ luces:{opexAnualUnitario:310,opexModo:'metro',opexConcepto:'Consumo nocturno, reemplazo de luminarias y control',ingresoAnualUnitario:0,ingresoModo:'fijo',ingresoConcepto:'Extiende horario comercial nocturno',responsable:'Fideicomiso PAC / Alumbrado municipal',dependencia:'Contrato de suministro y estudio de confort visual',estado:'En definición técnica'},
+ solar:{opexAnualUnitario:450,opexModo:'metro',opexConcepto:'Limpieza de paneles, inversores y estructura',ingresoAnualUnitario:240,ingresoModo:'metro',ingresoConcepto:'Ahorro energético neto / cesión CFE estimada',responsable:'Fideicomiso PAC / Proveedor solar',dependencia:'Memoria de cálculo estructural e interconexión CFE',estado:'En definición técnica'},
+ bocinas:{opexAnualUnitario:3600,opexModo:'intervalo',opexConcepto:'Programación de audio, licencias y soporte técnico',ingresoAnualUnitario:0,ingresoModo:'fijo',ingresoConcepto:'Ambientación cultural sin cobro directo',responsable:'Operación del corredor Amalaya',dependencia:'Reglamento de decibeles y horarios con vecinos',estado:'Listo para piloto 60 días'},
+ pantallas:{opexAnualUnitario:14500,opexModo:'intervalo',opexConcepto:'Gestión de pauta, conectividad, energía y refacciones',ingresoAnualUnitario:28000,ingresoModo:'intervalo',ingresoConcepto:'Renta de espacios publicitarios en tótems',responsable:'Fideicomiso PAC / Operador comercial',dependencia:'Licencia municipal de anuncios y límite de brillo',estado:'Requiere convenio municipal'},
+ conectividad:{opexAnualUnitario:7200,opexModo:'intervalo',opexConcepto:'Enlace de fibra/Wi-Fi, soporte y directorio digital',ingresoAnualUnitario:0,ingresoModo:'fijo',ingresoConcepto:'Atrae registro al directorio de comercios adheridos',responsable:'Fideicomiso PAC / Proveedor telecom',dependencia:'Contrato ISP y portal de directorio de locales',estado:'Listo para piloto 60 días'},
+ seguridad:{opexAnualUnitario:9600,opexModo:'intervalo',opexConcepto:'Monitoreo, enlace de botones de auxilio y soporte',ingresoAnualUnitario:0,ingresoModo:'fijo',ingresoConcepto:'Percepción segura y coordinación institucional',responsable:'Fideicomiso PAC + Municipio / C5',dependencia:'Convenio de enlace C5 y aviso de privacidad',estado:'Requiere convenio municipal'},
+ terrazas:{opexAnualUnitario:42000,opexModo:'fijo',opexConcepto:'Ordenamiento de franja exterior, limpieza y supervisión',ingresoAnualUnitario:84000,ingresoModo:'fijo',ingresoConcepto:'Derecho de uso de terraza frente a local adherido',responsable:'Comercios adheridos / Fideicomiso PAC',dependencia:'Permiso municipal de vía pública y libre tránsito ≥ 1.5 m',estado:'Requiere regla en Fideicomiso'},
+ venta:{opexAnualUnitario:32000,opexModo:'fijo',opexConcepto:'Gafetes, verificación de padrón y limpieza de puntos',ingresoAnualUnitario:24000,ingresoModo:'fijo',ingresoConcepto:'Activaciones y eventos temporales autorizados',responsable:'Fideicomiso PAC (Padrón activo)',dependencia:'Reglamento interior: solo comercios adheridos vigentes',estado:'Requiere regla en Fideicomiso'},
+ marcas:{opexAnualUnitario:60000,opexModo:'fijo',opexConcepto:'Gestión de licencias, diseño y operación de coleccionables',ingresoAnualUnitario:96000,ingresoModo:'fijo',ingresoConcepto:'Regalías de coleccionables y colaboraciones Amalaya',responsable:'Comité comercial / Marca Amalaya',dependencia:'Acuerdos de marca compartida con comercios y artistas',estado:'Requiere regla en Fideicomiso'},
+}
+
+export const FIDEICOMISO_BENEFICIOS=[
+ {id:'regla_activa',titulo:'Regla de ruta activa',regla:'La venta en calle, terrazas y activaciones culturales son exclusivas para comercios adheridos al Fideicomiso PAC.',impacto:'Evita aprovechamiento gratuito sin cuota CAM y alinea incentivos del corredor.'},
+ {id:'ventanilla_unica',titulo:'Ventanilla de permisos y terraza',regla:'Gestión coordinada de franja de mesas, horarios y permisos de vía pública bajo criterios comunes.',impacto:'Reduce fricción administrativa individual ante Ayuntamiento.'},
+ {id:'marca_distrito',titulo:'Visibilidad y directorio del corredor',regla:'Presencia prioritaria en directorio web, tótems digitales, eventos ancla y activaciones de temporada.',impacto:'Convierte el flujo peatonal en consumo medible por local.'},
+ {id:'mantenimiento_cam',titulo:'Estándar CAM garantizado',regla:'Limpieza, riego de arbolado, iluminación y vigilancia operando con presupuesto transparente.',impacto:'Protege la plusvalía y evita el deterioro tras la inauguración.'},
+ {id:'antiespeculacion',titulo:'Cláusula anti-especulación',regla:'Condiciones de ocupación activa y plazos de desarrollo para frenar lotes ociosos dentro del perímetro.',impacto:'Impide que la inversión del corredor premie únicamente la especulación pasiva.'},
+]
+
+export function estimateCorridorOperations(selectedIds,options={}){
+ const opts=options&&typeof options==='object'?options:{}
+ const capex=estimateCorridorCapex(selectedIds,opts)
+ const rawLocales=opts.localesAdheridos!==undefined&&opts.localesAdheridos!==null&&String(opts.localesAdheridos).trim()!==''?Number(opts.localesAdheridos):12
+ const localesAdheridos=Number.isFinite(rawLocales)?Math.min(500,Math.max(0,Math.round(rawLocales))):12
+ const rawCuota=opts.cuotaMensualCam!==undefined&&opts.cuotaMensualCam!==null&&String(opts.cuotaMensualCam).trim()!==''?Number(opts.cuotaMensualCam):4500
+ const cuotaMensualCam=Number.isFinite(rawCuota)?Math.min(200000,Math.max(0,rawCuota)):4500
+
+ const matrizAtributos=capex.items.map(item=>{
+  const cam=PARAMETRIC_CAM_SPECS[item.id]
+  const opexCantidad=quantityByMode(cam.opexModo,capex.lengthMeters,capex.totemSpacing)
+  const opexAnual=Math.round(cam.opexAnualUnitario*opexCantidad*100)/100
+  const ingresoCantidad=quantityByMode(cam.ingresoModo,capex.lengthMeters,capex.totemSpacing)
+  const ingresoAnual=Math.round(cam.ingresoAnualUnitario*ingresoCantidad*100)/100
+  return {
+   id:item.id,
+   label:item.label,
+   theme:item.theme,
+   responsable:cam.responsable,
+   dependencia:cam.dependencia,
+   estado:cam.estado,
+   capexSubtotal:item.subtotal,
+   opexModo:cam.opexModo,
+   opexCantidad,
+   opexAnualUnitario:cam.opexAnualUnitario,
+   opexAnual,
+   opexConcepto:cam.opexConcepto,
+   ingresoModo:cam.ingresoModo,
+   ingresoCantidad,
+   ingresoAnualUnitario:cam.ingresoAnualUnitario,
+   ingresoAnual,
+   ingresoConcepto:cam.ingresoConcepto,
+  }
+ })
+
+ const opexAnual=Math.round(matrizAtributos.reduce((acc,r)=>acc+r.opexAnual,0)*100)/100
+ const ingresosPropiosAnuales=Math.round(matrizAtributos.reduce((acc,r)=>acc+r.ingresoAnual,0)*100)/100
+ const aportacionCamAnual=Math.round(localesAdheridos*cuotaMensualCam*12*100)/100
+ const ingresosTotalesAnuales=Math.round((ingresosPropiosAnuales+aportacionCamAnual)*100)/100
+ const balanceOperativoAnual=Math.round((ingresosTotalesAnuales-opexAnual)*100)/100
+ const coberturaOpexPct=opexAnual>0?Math.round((ingresosTotalesAnuales/opexAnual)*1000)/10:(ingresosTotalesAnuales>0?100:0)
+ const opexNetoCam=Math.max(0,opexAnual-ingresosPropiosAnuales)
+ const cuotaEquilibrioMensualPorLocal=localesAdheridos>0?Math.round((opexNetoCam/(localesAdheridos*12))*100)/100:0
+
+ return {
+  lengthMeters:capex.lengthMeters,
+  totemSpacing:capex.totemSpacing,
+  localesAdheridos,
+  cuotaMensualCam,
+  opexAnual,
+  ingresosPropiosAnuales,
+  aportacionCamAnual,
+  ingresosTotalesAnuales,
+  balanceOperativoAnual,
+  coberturaOpexPct,
+  cuotaEquilibrioMensualPorLocal,
+  beneficiosFideicomiso:FIDEICOMISO_BENEFICIOS,
+  matrizAtributos,
+  reglaFideicomiso:FIDEICOMISO_BENEFICIOS[0].regla,
+  disclaimer:'Supuestos paramétricos de operación CAM e ingresos propios; sujetos a reglamento del Fideicomiso PAC.',
  }
 }
