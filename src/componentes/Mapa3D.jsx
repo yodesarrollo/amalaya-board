@@ -14,6 +14,7 @@ import { recuperarCartografia } from '../mapa-recuperacion.js'
 import referenciaSuelo from '../../public/levantamiento/ground-reference.json'
 import { montarLevantamiento } from '../levantamiento-mapa.js'
 import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, bboxDeAnillo, clasificarCuadraEnPac } from '../territorio.js'
+import { TOTALES_PAC } from '../cuadras-pac.js'
 import { pixelToGeo } from '../calco2d-model.js'
 import { registrarContextoChinche, describirToqueMapa } from '../chinche-contexto.js'
 
@@ -1135,7 +1136,9 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 </button>
               ))}
               {capas.auditoriaPac && (
-                <p className="panel-nota">Verde: en Zona Núcleo (8) · Azul: en PAC (14) · Ámbar: parcial en borde (8) · Rojo: fuera del PAC (3).</p>
+                <p className="panel-nota">
+                  Verde: Núcleo · Azul: PAC · Ámbar: borde · Rojo: contexto. Sólo interior PAC: {TOTALES_PAC.enPac} de {TOTALES_PAC.totalEdificios} edificios ({TOTALES_PAC.enNucleo} Núcleo · {TOTALES_PAC.enPacFueraNucleo} PAC) · {TOTALES_PAC.fueraPac} contexto urbano.
+                </p>
               )}
               {capas.calco && (
                 <div className="px-1 pt-1">
