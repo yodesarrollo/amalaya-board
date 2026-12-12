@@ -1,15 +1,12 @@
 import '../mapa-workspace.css'
-import { useState, useRef, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { Plus, Pencil, Check, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ClipboardList, X } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
-import { BASE } from '../config.js'
-import FichaEspacio, { caraDeEspacio } from './FichaEspacio.jsx'
-import ImagenDrive from './ImagenDrive.jsx'
+import FichaEspacio from './FichaEspacio.jsx'
 import ManijaSheet from './ManijaSheet.jsx'
 import Peticiones from './Peticiones.jsx'
-import { RutasCapa, PuntosEdicion, BarraRutas, Recorrido, leerPuntos, guardarRuta } from './Rutas.jsx'
-import { GLIFO_TIPO, NOMBRE_TIPO } from './Glifos.jsx'
+import { BarraRutas, Recorrido, leerPuntos, guardarRuta } from './Rutas.jsx'
 import Mapa3D from './Mapa3D.jsx'
 import RecorridoModelo from './RecorridoModelo.jsx'
 import { usarDialogo } from '../usarDialogo.js'
@@ -17,35 +14,9 @@ import { usarDialogo } from '../usarDialogo.js'
 // ============================================================
 // Mapa interactivo del polígono — la pantalla principal.
 // Dos capas sobre el plano: ESPACIOS (zonas) y RUTAS (polilíneas).
-//
-// - Todo vive en PORCENTAJES relativos a la imagen.
-// - La "cámara" (zoom cinematográfico) es una sola: viaja al
-//   espacio abierto o a la parada activa del recorrido.
-// - Reglas táctiles de edición: Pointer Events + setPointerCapture,
-//   umbral de 8 px tocar-vs-arrastrar, touch-action:none solo en
-//   zonas y solo en edición, escritura únicamente al soltar,
-//   pointercancel revierte.
 // ============================================================
 
 import { TIPOS } from '../tipos.js'
-const UMBRAL_ARRASTRE = 8
-
-const fmtMiles = (n) => Number(n).toLocaleString('es-MX')
-
-// "Estacionamiento · 4 pisos · 300 cajones" — con lo que haya en
-// los factores del espacio; si no, tipo + m².
-function subtituloEspacio(e, factores) {
-  const partes = []
-  const tipo = NOMBRE_TIPO[String(e.tipo).toLowerCase()]
-  if (tipo && tipo.toLowerCase() !== String(e.nombre || '').toLowerCase()) partes.push(tipo)
-  const propios = (factores || []).filter((f) => String(f.espacio_id) === String(e.id))
-  const pisos = propios.find((f) => /piso/i.test(f.etiqueta || ''))
-  const cajones = propios.find((f) => /cajon/i.test(f.etiqueta || ''))
-  if (pisos && num(pisos.valor, 0)) partes.push(`${num(pisos.valor, 0)} pisos`)
-  if (cajones && num(cajones.valor, 0)) partes.push(`${fmtMiles(num(cajones.valor, 0))} cajones`)
-  else if (num(e.m2, 0)) partes.push(`${fmtMiles(num(e.m2, 0))} m²`)
-  return partes.join(' · ')
-}
 
 function num(v, porDefecto) {
   const n = parseFloat(v)
@@ -63,7 +34,7 @@ function zonaDeFila(e) {
 
 const acot = (v, min, max) => Math.min(Math.max(v, min), max)
 
-export default function Mapa() {
+export default function Mapa({ onIrFinanzas }) {
   const { sesion, datos, modo, editarFila, crearFila } = usarDatos()
   const espaciosSheet = datos?.Espacios || []
   // UX-02: mover es una PREVISUALIZACIÓN. Nada llega al Sheet hasta «Aplicar»;
@@ -76,7 +47,7 @@ export default function Mapa() {
   const puedeEditar = modo !== 'demo' && puedeEditarRol(sesion?.rol)
 
   // Capa activa
-  const [vista, setVista] = useState('3d') // '3d' | 'espacios' | 'rutas'
+  const [vista, setVista] = useState('3d') // '3d' | 'rutas'
   const [mapaLigero, setMapaLigero] = useState(false)
 
   // Espacios
@@ -84,83 +55,12 @@ export default function Mapa() {
   const [seleccion, setSeleccion] = useState(null)
   const [abierto, setAbierto] = useState(null)
   const [creando, setCreando] = useState(false)
-  const [tempArrastre, setTempArrastre] = useState(null)
 
   // Rutas
   const [rutaSel, setRutaSel] = useState(null)
   const [editandoPuntos, setEditandoPuntos] = useState(false)
   const [recorrido, setRecorrido] = useState(null) // {rutaId, idx}
   const [verPeticiones, setVerPeticiones] = useState(false)
-
-  const contRef = useRef(null)
-  const gesto = useRef(null)
-  const tempRef = useRef(null)
-  const [proporcion, setProporcion] = useState('842 / 692')
-
-  // --- gestos de edición de zonas ---------------------------
-  const alBajar = useCallback((ev, espacio, tipo) => {
-    if (!modoEdicion) return
-    ev.preventDefault()
-    ev.stopPropagation()
-    ev.currentTarget.setPointerCapture(ev.pointerId)
-    gesto.current = {
-      id: espacio.id,
-      tipo,
-      x0px: ev.clientX,
-      y0px: ev.clientY,
-      zona0: zonaDeFila(espacio),
-      arrastrando: false,
-    }
-  }, [modoEdicion])
-
-  const alMover = useCallback((ev) => {
-    const g = gesto.current
-    if (!g) return
-    const dx = ev.clientX - g.x0px
-    const dy = ev.clientY - g.y0px
-    if (!g.arrastrando && Math.hypot(dx, dy) < UMBRAL_ARRASTRE) return
-    g.arrastrando = true
-
-    const rect = contRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const dxp = (dx / rect.width) * 100
-    const dyp = (dy / rect.height) * 100
-    const z = g.zona0
-
-    const t = g.tipo === 'mover'
-      ? { id: g.id, x: acot(z.x + dxp, 0, 100 - z.w), y: acot(z.y + dyp, 0, 100 - z.h), w: z.w, h: z.h }
-      : { id: g.id, x: z.x, y: z.y, w: acot(z.w + dxp, 3, 100 - z.x), h: acot(z.h + dyp, 3, 100 - z.y) }
-    tempRef.current = t
-    setTempArrastre(t)
-  }, [])
-
-  const alSoltar = useCallback(() => {
-    const g = gesto.current
-    gesto.current = null
-    if (!g) return
-    if (!g.arrastrando) {
-      setSeleccion(g.id)
-      return
-    }
-    const t = tempRef.current
-    if (t && t.id === g.id) {
-      proponer(g.id, {
-        pos_x: t.x.toFixed(2),
-        pos_y: t.y.toFixed(2),
-        ancho: t.w.toFixed(2),
-        alto: t.h.toFixed(2),
-      })
-    }
-    tempRef.current = null
-    setTempArrastre(null)
-    setSeleccion(g.id)
-  }, [proponer])
-
-  const alCancelar = useCallback(() => {
-    gesto.current = null
-    tempRef.current = null
-    setTempArrastre(null)
-  }, [])
 
   const empujar = useCallback((dx, dy) => {
     const e = espacios.find((x) => x.id === seleccion)
@@ -190,23 +90,6 @@ export default function Mapa() {
     setSeleccion(fila.id)
   }
 
-  // --- toques al mapa para trazar la ruta peatonal ------------
-  // El trazo se guarda con guardarRuta para conservar el estilo
-  // (ancho/transparencia) que viaja en la misma columna `puntos`.
-  const alTocarMapa = useCallback((ev) => {
-    if (!editandoPuntos || !rutaSel) return
-    const rect = contRef.current?.getBoundingClientRect()
-    if (!rect) return
-    const x = acot(((ev.clientX - rect.left) / rect.width) * 100, 0, 100)
-    const y = acot(((ev.clientY - rect.top) / rect.height) * 100, 0, 100)
-    const ruta = rutas.find((r) => r.id === rutaSel)
-    if (!ruta) return
-    const pts = leerPuntos(ruta)
-    editarFila('Rutas', rutaSel, {
-      puntos: guardarRuta(ruta, { puntos: [...pts, [Number(x.toFixed(2)), Number(y.toFixed(2))]] }),
-    })
-  }, [editandoPuntos, rutaSel, rutas, editarFila])
-
   const deshacerPunto = useCallback(() => {
     const ruta = rutas.find((r) => r.id === rutaSel)
     if (!ruta) return
@@ -214,27 +97,12 @@ export default function Mapa() {
     editarFila('Rutas', rutaSel, { puntos: guardarRuta(ruta, { puntos: pts.slice(0, -1) }) })
   }, [rutas, rutaSel, editarFila])
 
-  // --- la cámara (una sola, para espacios y recorridos) ------
+  // --- ficha abierta y recorrido activo ----------------------
   const espacioAbierto = espacios.find((e) => e.id === abierto)
   const refFicha = usarDialogo(!!espacioAbierto, () => setAbierto(null), 'button[title="Lista y buscador de espacios"]')
   const rutaRecorrida = recorrido ? rutas.find((r) => r.id === recorrido.rutaId) : null
-  const paradasDeRuta = rutaRecorrida
-    ? paradas
-        .filter((p) => String(p.ruta_id) === String(rutaRecorrida.id))
-        .sort((a, b) => num(a.orden, 999) - num(b.orden, 999))
-    : []
-  const paradaActiva = rutaRecorrida ? paradasDeRuta[recorrido.idx] : null
-
-  let camara = null
-  if (paradaActiva) {
-    camara = { escala: 1.7, origen: `${num(paradaActiva.pos_x, 50)}% ${num(paradaActiva.pos_y, 50)}%` }
-  } else if (espacioAbierto) {
-    const z = zonaDeFila(espacioAbierto)
-    camara = { escala: 2.2, origen: `${z.x + z.w / 2}% ${z.y + z.h / 2}%` }
-  }
 
   const enRutas = vista === 'rutas'
-  const en3d = vista === '3d'
 
   return (
     <div className="relative mapa-workspace">
@@ -348,205 +216,6 @@ export default function Mapa() {
             />
             {!mapaLigero && <RecorridoModelo />}
           </div>
-        <div
-          ref={contRef}
-          className="relative mx-auto rounded-2xl overflow-hidden border border-linea"
-          style={{
-            display: 'none',
-            aspectRatio: proporcion,
-            maxHeight: 'calc(100dvh - 150px)',
-            maxWidth: '100%',
-            cursor: editandoPuntos ? 'crosshair' : 'default',
-          }}
-          onClick={alTocarMapa}
-        >
-          {/* Lienzo con zoom cinematográfico: todo viaja junto */}
-          <div
-            className="absolute inset-0 transition-transform duration-cine ease-casa"
-            style={{
-              transform: camara ? `scale(${camara.escala})` : 'scale(1)',
-              transformOrigin: camara ? camara.origen : '50% 50%',
-            }}
-          >
-            <img
-              src={`${BASE}mapa-poligono.jpg`}
-              alt="Plano del polígono de Amalaya"
-              className="absolute inset-0 w-full h-full object-cover select-none"
-              draggable={false}
-              onLoad={(ev) => {
-                const im = ev.currentTarget
-                if (im.naturalWidth && im.naturalHeight) {
-                  setProporcion(`${im.naturalWidth} / ${im.naturalHeight}`)
-                }
-              }}
-            />
-
-            {/* Duotono noche-oro sobre el plano (el "óleo crudo"). La capa
-                extra atenúa el catastro (números y colores técnicos del plano),
-                que el panel leyó como ruido: los pines son los protagonistas. */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background: 'linear-gradient(180deg, rgba(201,164,92,0.12), rgba(20,16,16,0.35))',
-                mixBlendMode: 'overlay',
-              }}
-            />
-            {!modoEdicion && (
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{ background: 'rgba(20,16,16,0.30)' }}
-              />
-            )}
-
-            {/* Velo al abrir ficha o recorrido */}
-            <div
-              className="absolute inset-0 bg-noche transition-opacity duration-micro ease-casa pointer-events-none"
-              style={{ opacity: camara ? 0.55 : 0 }}
-            />
-
-            {/* Rutas: siempre visibles como contexto; interactivas en su capa */}
-            <RutasCapa
-              rutas={rutas}
-              paradas={paradas}
-              interactivas={enRutas && !editandoPuntos}
-              rutaSel={rutaSel}
-              recorriendo={rutaRecorrida?.id || null}
-              onElegirRuta={(id) => {
-                setRutaSel(id)
-                setRecorrido({ rutaId: id, idx: 0 })
-              }}
-            />
-            {editandoPuntos && rutaSel && (
-              <PuntosEdicion ruta={rutas.find((r) => r.id === rutaSel) || { puntos: '[]' }} />
-            )}
-
-            {/* Espacios. En modo normal: PINES con ícono, grandes y tocables
-                (petición 6/6 del panel). En modo edición: las zonas
-                rectangulares de siempre, para posicionar con precisión. */}
-            {espacios.map((e) => {
-              const z = tempArrastre?.id === e.id ? tempArrastre : zonaDeFila(e)
-              const seleccionada = seleccion === e.id && modoEdicion
-              const esLaAbierta = abierto === e.id
-
-              if (!modoEdicion) {
-                const Glifo = GLIFO_TIPO[String(e.tipo).toLowerCase()] || GLIFO_TIPO.otro
-                const cara = caraDeEspacio(datos, e.id)
-                const linea2 = cara?.nombre || subtituloEspacio(e, datos?.Factores)
-                return (
-                  <button
-                    key={e.id}
-                    aria-label={e.nombre}
-                    className={`absolute flex flex-col items-center transition-transform duration-micro ease-casa
-                      ${enRutas ? 'opacity-30 pointer-events-none' : 'hover:scale-110'}
-                      ${esLaAbierta ? 'z-10 scale-110' : ''}`}
-                    style={{
-                      left: `${z.x + z.w / 2}%`,
-                      top: `${z.y + z.h / 2}%`,
-                      transform: 'translate(-50%, -50%)',
-                      cursor: 'pointer',
-                    }}
-                    onClick={(ev) => { ev.stopPropagation(); if (!enRutas) setAbierto(e.id) }}
-                  >
-                    {cara?.file_id ? (
-                      /* La cara del representante + la insignia del tipo:
-                         una no borra a la otra */
-                      <span className="relative block">
-                        <span className={`block w-12 h-12 rounded-full overflow-hidden border-2 shadow-lg bg-noche
-                          ${esLaAbierta ? 'border-marfil' : 'border-oro'}`}>
-                          <ImagenDrive fileId={cara.file_id} sz="w200" alt={cara.nombre || e.nombre} className="w-full h-full object-cover" />
-                        </span>
-                        <span className={`absolute -bottom-1 -right-1.5 w-6 h-6 rounded-full flex items-center justify-center border shadow
-                          ${esLaAbierta ? 'bg-ambar border-marfil' : 'bg-oro border-noche/60'}`}>
-                          <span className="text-noche"><Glifo size={13} /></span>
-                        </span>
-                      </span>
-                    ) : (
-                      <span className={`w-12 h-12 rounded-full flex items-center justify-center border-2 shadow-lg
-                        ${esLaAbierta ? 'bg-ambar border-marfil' : 'bg-oro border-noche/60'}`}>
-                        <span className="text-noche"><Glifo size={23} /></span>
-                      </span>
-                    )}
-                    <span className="mt-1 flex flex-col items-center bg-noche/85 rounded px-1.5 py-0.5 max-w-[10.5rem]">
-                      <span className="font-cartel font-normal uppercase tracking-wider text-[11px] text-marfil whitespace-nowrap max-w-full overflow-hidden text-ellipsis leading-tight">
-                        {e.nombre}
-                      </span>
-                      {linea2 && (
-                        <span className="text-[9px] text-arena whitespace-nowrap max-w-full overflow-hidden text-ellipsis leading-tight">
-                          {linea2}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                )
-              }
-
-              return (
-                <div
-                  key={e.id}
-                  role="button"
-                  aria-label={e.nombre}
-                  className={`absolute rounded-lg border transition-all duration-micro ease-casa
-                    ${esLaAbierta ? 'border-oro bg-oro/20 z-10' : seleccionada ? 'border-oro bg-oro/25' : 'border-oro/70 bg-oro/10 hover:bg-oro/20'}`}
-                  style={{
-                    left: `${z.x}%`,
-                    top: `${z.y}%`,
-                    width: `${z.w}%`,
-                    height: `${z.h}%`,
-                    touchAction: 'none',
-                    cursor: 'move',
-                  }}
-                  onPointerDown={(ev) => alBajar(ev, e, 'mover')}
-                  onPointerMove={alMover}
-                  onPointerUp={alSoltar}
-                  onPointerCancel={alCancelar}
-                >
-                  <span className="absolute -top-6 left-0 font-cartel font-normal uppercase tracking-wider text-xs text-marfil bg-noche/85 border-l-2 border-l-ambar rounded px-2 py-0.5 whitespace-nowrap max-w-[16rem] overflow-hidden text-ellipsis">
-                    {e.nombre}
-                  </span>
-                  {seleccionada && (
-                    <span
-                      className="absolute -bottom-3 -right-3 w-6 h-6 rounded-md bg-oro border-2 border-noche"
-                      style={{ touchAction: 'none', cursor: 'nwse-resize' }}
-                      aria-label="Redimensionar"
-                      onPointerDown={(ev) => alBajar(ev, e, 'tamano')}
-                      onPointerMove={alMover}
-                      onPointerUp={alSoltar}
-                      onPointerCancel={alCancelar}
-                    />
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          {espacios.length === 0 && !enRutas && (
-            <div className="absolute inset-x-4 bottom-4 tarjeta p-4 text-center bg-noche/85">
-              <p className="text-marfil text-sm font-medium">Aún no hay espacios en el mapa.</p>
-              <p className="text-terciario text-xs mt-1">
-                {puedeEditar ? 'Toca “+ Espacio” para crear el primero y arrástralo a su lugar.' : 'Un admin o editor los irá colocando.'}
-              </p>
-            </div>
-          )}
-          {enRutas && editandoPuntos && (
-            <div className="absolute inset-x-4 top-3 text-center pointer-events-none">
-              <span className="text-xs text-noche bg-oro rounded-full px-3 py-1 font-medium">
-                Toca el mapa para agregar puntos a la ruta
-              </span>
-            </div>
-          )}
-
-          {/* La leyenda del mapa (petición 6/6: que se explique solo) */}
-          {espacios.length > 0 && !modoEdicion && (
-            <div className="absolute left-3 bottom-3 bg-noche/85 border border-linea rounded-xl px-3 py-2 text-[11px] text-arena leading-relaxed pointer-events-none">
-              <span className="inline-flex items-center gap-1.5 mr-3">
-                <span className="w-3.5 h-3.5 rounded-full bg-oro inline-block" /> espacios del proyecto
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-5 h-0.5 bg-oro inline-block rounded" /> rutas peatonales
-              </span>
-            </div>
-          )}
-        </div>
       </div>
 
       {/* FAB de alta en teléfono: al alcance del pulgar, arriba de la nav */}
@@ -580,8 +249,10 @@ export default function Mapa() {
           <>
             <ManijaSheet onCerrar={() => setAbierto(null)} />
             <FichaEspacio
+              key={espacioAbierto.id}
               espacio={espacioAbierto}
               onCerrar={() => setAbierto(null)}
+              onIrFinanzas={onIrFinanzas}
               posicion={`${espacios.indexOf(espacioAbierto) + 1} de ${espacios.length}`}
               onAnterior={espacios.length > 1 ? () => setAbierto(espacios[(espacios.indexOf(espacioAbierto) - 1 + espacios.length) % espacios.length].id) : null}
               onSiguiente={espacios.length > 1 ? () => setAbierto(espacios[(espacios.indexOf(espacioAbierto) + 1) % espacios.length].id) : null}

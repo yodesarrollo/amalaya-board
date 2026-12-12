@@ -27,13 +27,13 @@ export function accionesSinObjetivo(tareas = [], objetivos = []) {
   return tareas.filter((t) => !ids.has(String(t.objetivo_id || '')))
 }
 
-// Cada elemento deseado de cada parada es una petición. Su id es estable
-// mientras no se reordenen los elementos: `${parada.id}#${índice}`.
+// Cada elemento deseado de cada parada es una petición. Si trae id
+// propio se conserva estable aunque cambie el orden; si no, usa el índice.
 export function peticionesDe(paradas = [], rutas = [], leerElementos) {
   return paradas.flatMap((p) => {
     const ruta = rutas.find((r) => String(r.id) === String(p.ruta_id))
     return leerElementos(p).map((el, i) => ({
-      id: `${p.id}#${i}`,
+      id: el.id ? `${p.id}#${el.id}` : `${p.id}#${i}`,
       texto: el.texto,
       estado: ['pendiente', 'gestionado', 'logrado'].includes(el.estado) ? el.estado : 'pendiente',
       parada: p,

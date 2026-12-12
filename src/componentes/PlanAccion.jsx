@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Plus, Target, Flag, CircleAlert, Check } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Plus, Target, Flag, CircleAlert, Check, Pencil, Trash2 } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { leerElementos } from './Rutas.jsx'
@@ -27,14 +27,62 @@ export default function PlanAccion() {
   const metas = datos?.Metas || []
   const objetivos = datos?.Objetivos || []
   const tareas = datos?.Tareas || []
+  const espacios = datos?.Espacios || []
   const sinObjetivo = accionesSinObjetivo(tareas, objetivos)
   const [nuevaMeta, setNuevaMeta] = useState('')
+  const [creandoMeta, setCreandoMeta] = useState(false)
+  const [errorMeta, setErrorMeta] = useState(null)
+
+  const [filtroEspacio, setFiltroEspacio] = useState('')
+  const [filtroResponsable, setFiltroResponsable] = useState('')
+  const [filtroSemaforo, setFiltroSemaforo] = useState('todos')
+
+  const peticiones = useMemo(
+    () => peticionesDe(datos?.Paradas || [], datos?.Rutas || [], leerElementos),
+    [datos?.Paradas, datos?.Rutas],
+  )
+
+  const responsables = useMemo(() => {
+    const vistos = new Set()
+    for (const t of tareas) {
+      const r = String(t.responsable || '').trim()
+      if (r) vistos.add(r)
+    }
+    return [...vistos].sort((a, b) => a.localeCompare(b, 'es'))
+  }, [tareas])
+  const haySinResponsable = tareas.some((t) => !String(t.responsable || '').trim())
+
+  const filtroActivo = filtroEspacio !== '' || filtroResponsable !== '' || filtroSemaforo !== 'todos'
+  const tareasFiltradas = useMemo(() => {
+    if (!filtroActivo) return tareas
+    return tareas.filter((t) => {
+      if (filtroEspacio && String(t.espacio_id || '') !== String(filtroEspacio)) return false
+      if (filtroResponsable === '__sin') {
+        if (String(t.responsable || '').trim() !== '') return false
+      } else if (filtroResponsable && String(t.responsable || '').trim() !== filtroResponsable) {
+        return false
+      }
+      if (filtroSemaforo !== 'todos' && semaforo(t) !== filtroSemaforo) return false
+      return true
+    })
+  }, [tareas, filtroActivo, filtroEspacio, filtroResponsable, filtroSemaforo])
+
+  const filtradasSet = useMemo(() => new Set(tareasFiltradas), [tareasFiltradas])
+  const sinObjetivoVisibles = filtroActivo ? sinObjetivo.filter((t) => filtradasSet.has(t)) : sinObjetivo
 
   async function agregarMeta(ev) {
     ev.preventDefault()
-    if (!nuevaMeta.trim()) return
-    await crearFila('Metas', { texto: nuevaMeta.trim(), responsable: sesion?.nombre || '', fecha: '', estado: 'activa' })
-    setNuevaMeta('')
+    if (!nuevaMeta.trim() || creandoMeta) return
+    setErrorMeta(null)
+    setCreandoMeta(true)
+    try {
+      await crearFila('Metas', { texto: nuevaMeta.trim(), responsable: sesion?.nombre || '', fecha: '', estado: 'activa' })
+      setNuevaMeta('')
+    } catch (e) {
+      setErrorMeta(e?.message || 'No se pudo crear la meta.')
+    } finally {
+      setCreandoMeta(false)
+    }
   }
 
   return (
@@ -55,28 +103,88 @@ export default function PlanAccion() {
         </div>
       </div>
 
+      {/* Barra de filtros para las acciones */}
+      <div className="tarjeta p-3 flex flex-wrap items-center gap-2" role="region" aria-label="Filtros de acciones">
+        <select
+          className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
+          value={filtroEspacio}
+          onChange={(e) => setFiltroEspacio(e.target.value)}
+          aria-label="Filtrar por espacio"
+        >
+          <option value="">Todos los espacios</option>
+          {espacios.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
+        </select>
+        <select
+          className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
+          value={filtroResponsable}
+          onChange={(e) => setFiltroResponsable(e.target.value)}
+          aria-label="Filtrar por responsable"
+        >
+          <option value="">Todos los responsables</option>
+          {responsables.map((r) => <option key={r} value={r}>{r}</option>)}
+          {haySinResponsable && <option value="__sin">Sin responsable</option>}
+        </select>
+        <select
+          className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
+          value={filtroSemaforo}
+          onChange={(e) => setFiltroSemaforo(e.target.value)}
+          aria-label="Filtrar por semáforo"
+        >
+          <option value="todos">Semáforo: todos</option>
+          <option value="rojo">Vencidas (rojo)</option>
+          <option value="ambar">Esta semana (ámbar)</option>
+          <option value="verde">A tiempo (verde)</option>
+          <option value="sin-fecha">Sin fecha</option>
+          <option value="hecho">Hechas</option>
+        </select>
+        {filtroActivo && (
+          <>
+            <span className="text-xs text-terciario cifra">{tareasFiltradas.length} de {tareas.length}</span>
+            <button
+              type="button"
+              className="text-xs text-oro hover:underline ml-auto"
+              onClick={() => { setFiltroEspacio(''); setFiltroResponsable(''); setFiltroSemaforo('todos') }}
+            >
+              Limpiar filtros
+            </button>
+          </>
+        )}
+      </div>
+
       {metas.length === 0 && (
         <p className="tarjeta p-5 text-terciario text-sm">Todavía no hay metas. Empieza por la meta grande del proyecto.</p>
       )}
 
       {metas.map((m) => (
-        <Meta key={m.id} meta={m} objetivos={objetivos.filter((o) => String(o.meta) === String(m.id))} tareas={tareas} editable={editable} />
+        <Meta
+          key={m.id}
+          meta={m}
+          objetivos={objetivos.filter((o) => String(o.meta) === String(m.id))}
+          tareas={tareasFiltradas}
+          todasTareas={tareas}
+          filtroActivo={filtroActivo}
+          peticiones={peticiones}
+          editable={editable}
+        />
       ))}
 
       {editable && (
         <form className="flex gap-2" onSubmit={agregarMeta}>
-          <input className="campo !py-2 flex-1 text-sm" placeholder="Nueva meta (ej. Foro operando en 2028)" value={nuevaMeta} onChange={(e) => setNuevaMeta(e.target.value)} aria-label="Nueva meta" />
-          <button type="submit" className="boton-primario !px-3 !py-2 text-sm" disabled={!nuevaMeta.trim()}>
-            <span className="flex items-center gap-1.5"><Plus size={14} /> Meta</span>
+          <input className="campo !py-2 flex-1 text-sm" placeholder="Nueva meta (ej. Foro operando en 2028)" value={nuevaMeta} onChange={(e) => setNuevaMeta(e.target.value)} aria-label="Nueva meta" disabled={creandoMeta} />
+          <button type="submit" className="boton-primario !px-3 !py-2 text-sm" disabled={creandoMeta || !nuevaMeta.trim()}>
+            <span className="flex items-center gap-1.5"><Plus size={14} /> {creandoMeta ? 'Creando…' : 'Meta'}</span>
           </button>
         </form>
       )}
+      {errorMeta && <p className="text-ladrillo text-sm" role="alert">{errorMeta}</p>}
 
-      {sinObjetivo.length > 0 && (
+      {sinObjetivoVisibles.length > 0 && (
         <section className="tarjeta p-4 border-oro/60">
           <div className="text-xs uppercase tracking-wide text-oro mb-2">Acciones sin objetivo · asígnales uno</div>
           <ul className="space-y-2">
-            {sinObjetivo.map((t) => <Accion key={t.id} tarea={t} objetivos={objetivos} editable={editable} mostrarObjetivo />)}
+            {sinObjetivoVisibles.map((t) => (
+              <Accion key={t.id} tarea={t} objetivos={objetivos} peticiones={peticiones} editable={editable} mostrarObjetivo />
+            ))}
           </ul>
         </section>
       )}
@@ -84,14 +192,25 @@ export default function PlanAccion() {
   )
 }
 
-function Meta({ meta, objetivos, tareas, editable }) {
+function Meta({ meta, objetivos, tareas, todasTareas, filtroActivo, peticiones, editable }) {
   const { crearFila, sesion } = usarDatos()
   const [nuevo, setNuevo] = useState('')
+  const [creando, setCreando] = useState(false)
+  const [error, setError] = useState(null)
+
   async function agregarObjetivo(ev) {
     ev.preventDefault()
-    if (!nuevo.trim()) return
-    await crearFila('Objetivos', { meta: meta.id, texto: nuevo.trim(), responsable: sesion?.nombre || '', fecha: '', estado: 'activo' })
-    setNuevo('')
+    if (!nuevo.trim() || creando) return
+    setError(null)
+    setCreando(true)
+    try {
+      await crearFila('Objetivos', { meta: meta.id, texto: nuevo.trim(), responsable: sesion?.nombre || '', fecha: '', estado: 'activo' })
+      setNuevo('')
+    } catch (e) {
+      setError(e?.message || 'No se pudo crear el objetivo.')
+    } finally {
+      setCreando(false)
+    }
   }
   return (
     <section className="tarjeta p-4" aria-label={`Meta ${meta.texto}`}>
@@ -101,25 +220,36 @@ function Meta({ meta, objetivos, tareas, editable }) {
         {meta.responsable && <span className="text-xs text-terciario">{meta.responsable}</span>}
       </div>
       <div className="mt-3 space-y-3 pl-5 border-l border-linea">
-        {objetivos.map((o) => <Objetivo key={o.id} objetivo={o} tareas={tareas} editable={editable} />)}
+        {objetivos.map((o) => (
+          <Objetivo
+            key={o.id}
+            objetivo={o}
+            tareas={tareas}
+            todasTareas={todasTareas}
+            filtroActivo={filtroActivo}
+            peticiones={peticiones}
+            editable={editable}
+          />
+        ))}
         {objetivos.length === 0 && <p className="text-terciario text-xs">Sin objetivos todavía.</p>}
         {editable && (
           <form className="flex gap-2" onSubmit={agregarObjetivo}>
-            <input className="campo !py-1.5 flex-1 text-xs" placeholder="Nuevo objetivo de esta meta" value={nuevo} onChange={(e) => setNuevo(e.target.value)} aria-label={`Nuevo objetivo para ${meta.texto}`} />
-            <button type="submit" className="boton-secundario !px-2.5 !py-1.5 text-xs" disabled={!nuevo.trim()}>
-              <span className="flex items-center gap-1"><Plus size={12} /> Objetivo</span>
+            <input className="campo !py-1.5 flex-1 text-xs" placeholder="Nuevo objetivo de esta meta" value={nuevo} onChange={(e) => setNuevo(e.target.value)} aria-label={`Nuevo objetivo para ${meta.texto}`} disabled={creando} />
+            <button type="submit" className="boton-secundario !px-2.5 !py-1.5 text-xs" disabled={creando || !nuevo.trim()}>
+              <span className="flex items-center gap-1"><Plus size={12} /> {creando ? 'Creando…' : 'Objetivo'}</span>
             </button>
           </form>
         )}
+        {error && <p className="text-ladrillo text-xs" role="alert">{error}</p>}
       </div>
     </section>
   )
 }
 
-function Objetivo({ objetivo, tareas, editable }) {
+function Objetivo({ objetivo, tareas, todasTareas, filtroActivo, peticiones, editable }) {
   const { datos } = usarDatos()
   const suyas = tareas.filter((t) => String(t.objetivo_id) === String(objetivo.id))
-  const { total, hechas } = avanceObjetivo(objetivo, tareas)
+  const { total, hechas } = avanceObjetivo(objetivo, todasTareas || tareas)
   const [creando, setCreando] = useState(false)
   return (
     <div aria-label={`Objetivo ${objetivo.texto}`}>
@@ -129,61 +259,188 @@ function Objetivo({ objetivo, tareas, editable }) {
         <span className="text-xs text-terciario cifra">{hechas}/{total}</span>
       </div>
       <ul className="mt-1.5 space-y-1.5 pl-5">
-        {suyas.map((t) => <Accion key={t.id} tarea={t} objetivos={datos?.Objetivos || []} editable={editable} />)}
+        {suyas.map((t) => <Accion key={t.id} tarea={t} objetivos={datos?.Objetivos || []} peticiones={peticiones} editable={editable} />)}
+        {filtroActivo && suyas.length === 0 && total > 0 && (
+          <li className="text-[11px] text-terciario">Sin acciones con el filtro actual.</li>
+        )}
       </ul>
       {editable && (creando
-        ? <FormaAccion objetivo={objetivo} onListo={() => setCreando(false)} />
+        ? <FormaAccion objetivo={objetivo} peticiones={peticiones} onListo={() => setCreando(false)} />
         : <button className="text-xs text-arena hover:text-marfil mt-1.5 pl-5 flex items-center gap-1" onClick={() => setCreando(true)}><Plus size={12} /> Acción</button>
       )}
     </div>
   )
 }
 
-function Accion({ tarea, objetivos, editable, mostrarObjetivo = false }) {
-  const { datos, editarFila } = usarDatos()
+function Accion({ tarea, objetivos, peticiones: peticionesProp, editable, mostrarObjetivo = false }) {
+  const { datos, editarFila, borrarFila } = usarDatos()
   const s = semaforo(tarea)
   const espacio = (datos?.Espacios || []).find((e) => String(e.id) === String(tarea.espacio_id))
-  const peticion = tarea.peticion_id ? peticionesDe(datos?.Paradas || [], datos?.Rutas || [], leerElementos).find((p) => p.id === tarea.peticion_id) : null
+  const peticionesLista = peticionesProp || peticionesDe(datos?.Paradas || [], datos?.Rutas || [], leerElementos)
+  const peticion = tarea.peticion_id ? peticionesLista.find((p) => p.id === tarea.peticion_id) : null
   const hecha = s === 'hecho'
+
+  const [editando, setEditando] = useState(false)
+  const [textoEdit, setTextoEdit] = useState(tarea.texto || '')
+  const [respEdit, setRespEdit] = useState(tarea.responsable || '')
+  const [fechaEdit, setFechaEdit] = useState(String(tarea.fecha || '').slice(0, 10))
+  const [confirmarBorrar, setConfirmarBorrar] = useState(false)
+  const [borrando, setBorrando] = useState(false)
+  const [error, setError] = useState(null)
+
+  function abrirEdicion() {
+    setTextoEdit(tarea.texto || '')
+    setRespEdit(tarea.responsable || '')
+    setFechaEdit(String(tarea.fecha || '').slice(0, 10))
+    setError(null)
+    setConfirmarBorrar(false)
+    setEditando(true)
+  }
+
+  async function guardarEdicion(ev) {
+    ev.preventDefault()
+    if (!textoEdit.trim()) return
+    setError(null)
+    try {
+      await Promise.resolve(editarFila('Tareas', tarea.id, {
+        texto: textoEdit.trim(),
+        responsable: respEdit.trim(),
+        fecha: fechaEdit,
+      }))
+      setEditando(false)
+    } catch (e) {
+      setError(e?.message || 'No se pudo editar la acción.')
+    }
+  }
+
+  async function alternarHecha() {
+    setError(null)
+    try {
+      await Promise.resolve(editarFila('Tareas', tarea.id, { hecho: hecha ? 'no' : 'si' }))
+    } catch (e) {
+      setError(e?.message || 'No se pudo actualizar la acción.')
+    }
+  }
+
+  async function asignarObjetivo(ev) {
+    const val = ev.target.value
+    if (!val) return
+    setError(null)
+    try {
+      await Promise.resolve(editarFila('Tareas', tarea.id, { objetivo_id: val }))
+    } catch (e) {
+      setError(e?.message || 'No se pudo asignar el objetivo.')
+    }
+  }
+
+  async function eliminarAccion() {
+    setError(null)
+    setBorrando(true)
+    try {
+      await borrarFila('Tareas', tarea.id)
+    } catch (e) {
+      setError(e?.message || 'No se pudo borrar la acción.')
+      setBorrando(false)
+      setConfirmarBorrar(false)
+    }
+  }
+
   return (
     <li className="flex items-start gap-2 text-sm">
       <span className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${COLOR_SEMAFORO[s]}`} title={TITULO_SEMAFORO[s]} aria-label={TITULO_SEMAFORO[s]} />
       <div className="flex-1 min-w-0">
-        <div className={hecha ? 'text-terciario line-through' : 'text-marfil'}>{tarea.texto}</div>
-        <div className="text-[11px] text-terciario">
-          {tarea.responsable || 'sin responsable'} · {tarea.fecha || 'sin fecha'}
-          {espacio ? ` · espacio: ${espacio.nombre}` : ''}
-          {peticion ? ` · petición: ${peticion.texto}` : ''}
-        </div>
-        {mostrarObjetivo && editable && (
-          <select className="campo !py-1 !px-2 text-xs !w-auto mt-1" value="" onChange={(e) => e.target.value && editarFila('Tareas', tarea.id, { objetivo_id: e.target.value })} aria-label={`Objetivo para ${tarea.texto}`}>
-            <option value="">elige su objetivo…</option>
-            {objetivos.map((o) => <option key={o.id} value={o.id}>{o.texto}</option>)}
-          </select>
+        {editando ? (
+          <form className="space-y-2" onSubmit={guardarEdicion} aria-label={`Editar acción ${tarea.texto}`}>
+            <input
+              className="campo !py-1 text-sm"
+              value={textoEdit}
+              onChange={(e) => setTextoEdit(e.target.value)}
+              aria-label="Texto de la acción"
+              autoFocus
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                className="campo !py-1 text-xs"
+                value={respEdit}
+                onChange={(e) => setRespEdit(e.target.value)}
+                placeholder="Responsable"
+                aria-label="Responsable"
+              />
+              <input
+                className="campo !py-1 text-xs"
+                type="date"
+                value={fechaEdit}
+                onChange={(e) => setFechaEdit(e.target.value)}
+                aria-label="Fecha"
+              />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <button type="button" className="boton-secundario !px-2.5 !py-1 text-xs" onClick={() => setEditando(false)}>Cancelar</button>
+              <button type="submit" className="boton-primario !px-2.5 !py-1 text-xs" disabled={!textoEdit.trim()}>Guardar</button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className={hecha ? 'text-terciario line-through' : 'text-marfil'}>{tarea.texto}</div>
+            <div className="text-[11px] text-terciario">
+              {tarea.responsable || 'sin responsable'} · {tarea.fecha || 'sin fecha'}
+              {espacio ? ` · espacio: ${espacio.nombre}` : ''}
+              {peticion ? ` · petición: ${peticion.texto}` : ''}
+            </div>
+            {mostrarObjetivo && editable && (
+              <select className="campo !py-1 !px-2 text-xs !w-auto mt-1" value="" onChange={asignarObjetivo} aria-label={`Objetivo para ${tarea.texto}`}>
+                <option value="">elige su objetivo…</option>
+                {objetivos.map((o) => <option key={o.id} value={o.id}>{o.texto}</option>)}
+              </select>
+            )}
+          </>
         )}
+        {error && <p className="text-ladrillo text-xs mt-1" role="alert">{error}</p>}
       </div>
-      {editable && (
-        <button className="text-[11px] text-arena hover:text-marfil shrink-0" onClick={() => editarFila('Tareas', tarea.id, { hecho: hecha ? 'no' : 'si' })}>
-          {hecha ? 'Reabrir' : 'Hecha'}
-        </button>
+      {editable && !editando && (
+        <div className="flex items-center gap-2 shrink-0">
+          <button type="button" className="text-[11px] text-arena hover:text-marfil" onClick={alternarHecha} disabled={borrando}>
+            {hecha ? 'Reabrir' : 'Hecha'}
+          </button>
+          <button type="button" className="text-terciario hover:text-marfil p-1" onClick={abrirEdicion} disabled={borrando} aria-label={`Editar ${tarea.texto}`} title="Editar acción">
+            <Pencil size={12} />
+          </button>
+          {!confirmarBorrar ? (
+            <button type="button" className="text-terciario hover:text-ladrillo p-1" onClick={() => { setError(null); setConfirmarBorrar(true) }} disabled={borrando} aria-label={`Borrar ${tarea.texto}`} title="Borrar acción">
+              <Trash2 size={12} />
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-[11px]">
+              <span className="text-ladrillo">¿Borrar?</span>
+              <button type="button" className="text-ladrillo font-semibold hover:underline" onClick={eliminarAccion} disabled={borrando}>
+                {borrando ? 'Borrando…' : 'Sí'}
+              </button>
+              <button type="button" className="text-arena hover:text-marfil" onClick={() => setConfirmarBorrar(false)} disabled={borrando}>
+                No
+              </button>
+            </span>
+          )}
+        </div>
       )}
     </li>
   )
 }
 
-function FormaAccion({ objetivo, onListo }) {
+function FormaAccion({ objetivo, peticiones: peticionesProp, onListo }) {
   const { datos, crearFila, sesion } = usarDatos()
   const [texto, setTexto] = useState('')
   const [responsable, setResponsable] = useState(sesion?.nombre || '')
   const [fecha, setFecha] = useState('')
   const [liga, setLiga] = useState('') // 'e:E-001' | 'p:P-001#0'
   const [ocupado, setOcupado] = useState(false)
-  const peticiones = peticionesDe(datos?.Paradas || [], datos?.Rutas || [], leerElementos)
+  const [error, setError] = useState(null)
+  const peticiones = peticionesProp || peticionesDe(datos?.Paradas || [], datos?.Rutas || [], leerElementos)
 
   async function enviar(ev) {
     ev.preventDefault()
-    if (!texto.trim()) return
+    if (!texto.trim() || ocupado) return
     setOcupado(true)
+    setError(null)
     try {
       await crearFila('Tareas', {
         texto: texto.trim(), responsable, fecha, hecho: 'no', objetivo_id: objetivo.id,
@@ -191,6 +448,8 @@ function FormaAccion({ objetivo, onListo }) {
         peticion_id: liga.startsWith('p:') ? liga.slice(2) : '',
       })
       onListo()
+    } catch (e) {
+      setError(e?.message || 'No se pudo guardar la acción.')
     } finally {
       setOcupado(false)
     }
@@ -211,8 +470,9 @@ function FormaAccion({ objetivo, onListo }) {
           {peticiones.map((p) => <option key={p.id} value={`p:${p.id}`}>{p.texto} · {p.parada.nombre}</option>)}
         </optgroup>
       </select>
+      {error && <p className="text-ladrillo text-xs" role="alert">{error}</p>}
       <div className="flex gap-2 justify-end">
-        <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={onListo}>Cancelar</button>
+        <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={onListo} disabled={ocupado}>Cancelar</button>
         <button type="submit" className="boton-primario !px-3 !py-1.5 text-xs" disabled={ocupado || !texto.trim()}>{ocupado ? 'Guardando…' : 'Guardar acción'}</button>
       </div>
     </form>

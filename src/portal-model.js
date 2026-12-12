@@ -9,6 +9,7 @@ export const SECTIONS = [
   {id:'seguimiento',label:'Levantamiento',group:'Explorar',icon:'scan',description:'Evidencias, matriz por cuadra y revisión del territorio.'},
   {id:'recintos',label:'Recintos y negocios',group:'Desarrollar',icon:'building',description:'Unidades de negocio, operación y escenarios por recinto.'},
   {id:'finanzas',label:'Finanzas',group:'Desarrollar',icon:'chart',description:'Ingresos, costos, factores y comparación de escenarios.'},
+  {id:'predios',label:'Predios y suelo',group:'Desarrollar',icon:'map',description:'Padrón privado de negociación de tierra y calculadora residual.'},
   {id:'reporte',label:'Reporte',group:'Desarrollar',icon:'file',description:'Síntesis del proyecto, versiones y presentación.'},
   {id:'plan',label:'Plan de acción',group:'Coordinar',icon:'check',description:'Metas, objetivos, acciones, responsables y fechas.'},
   {id:'observatorio',label:'Observatorio',group:'Coordinar',icon:'network',description:'Publicaciones, portadas y red de comunicación.'},
@@ -19,7 +20,7 @@ export const PUBLIC_SECTIONS=['mapa','capas','seguimiento','observatorio','siste
 export function availableSections({role,data,models=false,publicMode=false}) {
  if(publicMode)return SECTIONS.filter(x=>PUBLIC_SECTIONS.includes(x.id))
  if(role==='inversionista')return SECTIONS.filter(x=>x.id==='reporte')
- return SECTIONS.filter(x=>!(x.id==='modelos'&&!models)&&!(x.id==='recintos'&&!Array.isArray(data?.Conocimientos))&&!(x.id==='finanzas'&&!Array.isArray(data?.Finanzas_Lineas))&&!(x.id==='plan'&&(!puedeEditarRol(role)||!Array.isArray(data?.Metas))))
+ return SECTIONS.filter(x=>!(x.id==='modelos'&&!models)&&!(x.id==='recintos'&&!Array.isArray(data?.Conocimientos))&&!(x.id==='finanzas'&&!Array.isArray(data?.Finanzas_Lineas))&&!(x.id==='plan'&&(!puedeEditarRol(role)||!Array.isArray(data?.Metas)))&&!(x.id==='predios'&&!['admin','master'].includes(role)))
 }
 export function resolveSection(requested,sections){return sections.some(s=>s.id===requested)?requested:(sections[0]?.id||'mapa')}
 export const STATUS={solid:{label:'Base funcional',color:'salvia',meaning:'Existe un flujo utilizable y comprobable. No certifica que sus datos estén completos.'},partial:{label:'Por completar',color:'oro',meaning:'Hay herramientas disponibles; requiere más evidencia, contenido o validación.'},pending:{label:'Por conectar',color:'ladrillo',meaning:'Capacidad propuesta o conexión pendiente. No está activa.'}}

@@ -72,7 +72,56 @@ const SECCIONES = [
       'La forma más fácil de entrar es «Continuar con Google» con el correo que el admin registró. '+
       'También puedes entrar con tu liga personal (una dirección que abre el board directo) o pedir que te llegue al correo registrado desde la pantalla de entrada. La liga es tan personal como el código; el admin puede revocarla cuando quiera.',
       'Los datos del proyecto viven protegidos en Google (Sheet privado + servidor que valida tu acceso en cada llamada). El sitio público solo lleva la careta.',
-      'La Chinche (📌, abajo a la derecha): señala algo que quieras cambiar —también sobre el mapa, la imagen del Street View o la caminata 3D, donde guarda la foto de lo que tocaste—, escríbelo o toca «Dictar» y dilo en voz alta, y se clava. Luego «Mandar a Claude» lo vuelve un issue en GitHub y la revisión diaria lo atiende.',
+      'La Chinche (📌, abajo a la derecha, para admin, máster, editor y visor): señala algo que quieras cambiar —también sobre el mapa, el Street View o la caminata 3D, donde guarda la captura y ubicación de lo que tocaste—, escríbelo o toca «Dictar» y dilo en voz alta, y se envía automáticamente al servidor (pestaña Chinches) para su seguimiento y revisión.',
+    ],
+  },
+  {
+    titulo: 'Amalaya por capas',
+    lineas: [
+      'Comparador público en corte transversal («Por tema» o «Acumulativo») para activar 17 propuestas urbanas una a la vez sobre la foto de referencia o el croquis dibujado.',
+      'Incluye estimación paramétrica preliminar del tramo (longitud, separación de tótems y criterios verdes), exportación de lámina, impresión y enlace compartido sin modificar los datos del tablero ni el modelo 3D.',
+    ],
+  },
+  {
+    titulo: 'Levantamiento por cuadras',
+    lineas: [
+      'Seguimiento público del inventario digital: 33 cuadras (C01–C33) y 139 edificios vinculados, más espacio público, organizados en 11 etapas por cuadra.',
+      'Desde cada cuadra o edificio puedes abrir su comparación antes/después, el calco 2D y su evidencia fotográfica; las sesiones autorizadas (admin, máster, editor y visor) pueden dejar indicaciones o fotos de campo en Chinches.',
+    ],
+  },
+  {
+    titulo: 'Recintos y negocios',
+    lineas: [
+      'Modela la operación de cada recinto por unidades de negocio (capacidad, ocupación, precios, costos y regalías) y calcula su contribución patrimonial, flujo libre y cobertura de deuda.',
+      'Compara escenarios Prudente, Base e Impulso sin alterar el borrador base y registra decisiones de socios; todas las cifras son supuestos de trabajo y no sustituyen el Reporte congelado.',
+    ],
+  },
+  {
+    titulo: 'Plan de acción',
+    lineas: [
+      'Tablero de coordinación (para editor, máster y admin) organizado como Metas → objetivos → acciones sobre la pestaña Tareas.',
+      'Cada acción tiene responsable, fecha, semáforo (rojo vencida, ámbar esta semana, verde a tiempo, sin fecha o hecha), filtros, edición y vínculo opcional a un espacio o petición a la ciudad; el contador superior cuida que ninguna acción quede sin objetivo.',
+    ],
+  },
+  {
+    titulo: 'Observatorio',
+    lineas: [
+      'Archivo público de publicaciones y red interactiva de actores, medios y temas alrededor de Amalaya.',
+      'Permite capturar publicaciones y métricas observadas localmente en tu navegador, además de exportar e importar respaldos en JSON.',
+    ],
+  },
+  {
+    titulo: 'Editor del portal',
+    lineas: [
+      'Botón en el encabezado para editor, máster y admin que permite preparar borradores de los textos y enlaces públicos del portal con vista previa en escritorio y celular.',
+      'Aplica regla de dos personas: quien redacta envía a revisión, y un máster o admin distinto aprueba, publica o restaura versiones anteriores sin tocar finanzas, predios ni usuarios.',
+    ],
+  },
+  {
+    titulo: 'Predios y suelo (dirección/master)',
+    lineas: [
+      'Espacio reservado a dirección (admin) y máster para dar seguimiento a predios de interés, su estatus de negociación (Sin contacto, Negociando, Carta de intención, Aportado a PAC o Descartado) y la calculadora residual de suelo.',
+      'Separa el NOI inmobiliario del margen operativo, calcula el valor residual máximo pagable por tierra, modela deuda y DSCR, y compara compra directa contra aportación al fideicomiso / PAC.',
     ],
   },
 ]

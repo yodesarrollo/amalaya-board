@@ -16,7 +16,7 @@ import { fechaHora } from '../formato.js'
 
 
 export default function Usuarios() {
-  const { datos, modo, crearFila, editarFila, apiAccion } = usarDatos()
+  const { datos, modo, crearFila, editarFila, apiAccion, actualizar } = usarDatos()
   const usuarios = datos?.Usuarios || []
   const [creando, setCreando] = useState(false)
   const [codigoNuevo, setCodigoNuevo] = useState(null) // {nombre, codigo} — se muestra una vez
@@ -35,6 +35,7 @@ export default function Usuarios() {
       const r = await apiAccion('nuevoCodigo', { usuario_id: u.id })
       setCodigoNuevo({ tipo: 'código', nombre: u.nombre, valor: r.codigo })
       setCopiado(false)
+      await actualizar()
     } catch (e) {
       setError(e.message)
     } finally {
@@ -49,6 +50,7 @@ export default function Usuarios() {
       const r = await apiAccion('generarLiga', { usuario_id: u.id })
       setCodigoNuevo({ tipo: 'liga', nombre: u.nombre, valor: r.liga })
       setCopiado(false)
+      await actualizar()
     } catch (e) {
       setError(e.message)
     } finally {
@@ -62,6 +64,7 @@ export default function Usuarios() {
     try {
       await apiAccion('revocarLiga', { usuario_id: u.id })
       setRespaldo(`La liga de ${u.nombre} quedó revocada.`)
+      await actualizar()
     } catch (e) {
       setError(e.message)
     } finally {

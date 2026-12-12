@@ -688,10 +688,17 @@ test('Paridad exacta entre src/roles.js, src/portal-model.js y apps-script/Code.
       assert.deepEqual(secs, ['reporte'])
     } else if (rol === 'visor') {
       assert.equal(secs.includes('plan'), false)
+      assert.equal(secs.includes('predios'), false)
+      assert.equal(secs.includes('recintos'), true)
+      assert.equal(secs.includes('finanzas'), true)
+    } else if (rol === 'editor') {
+      assert.equal(secs.includes('plan'), true)
+      assert.equal(secs.includes('predios'), false)
       assert.equal(secs.includes('recintos'), true)
       assert.equal(secs.includes('finanzas'), true)
     } else {
       assert.equal(secs.includes('plan'), true)
+      assert.equal(secs.includes('predios'), true)
       assert.equal(secs.includes('recintos'), true)
       assert.equal(secs.includes('finanzas'), true)
     }
@@ -708,10 +715,12 @@ test('Paridad exacta entre src/roles.js, src/portal-model.js y apps-script/Code.
   assert.equal('Usuarios' in demoJson.datos, false)
   const demoSecs = availableSections({ role: 'demo', data: demoJson.datos, models: true }).map((s) => s.id)
   assert.equal(demoSecs.includes('plan'), false)
+  assert.equal(demoSecs.includes('predios'), false)
 
   const pubSecs = availableSections({ publicMode: true }).map((s) => s.id)
   assert.deepEqual(pubSecs, PUBLIC_SECTIONS)
-  assert.equal(SECTIONS.length, 11)
+  assert.equal(SECTIONS.length, 12)
+  assert.equal(pubSecs.includes('predios'), false)
   assert.equal(resolveSection('finanzas', availableSections({ publicMode: true })), 'mapa')
 })
 

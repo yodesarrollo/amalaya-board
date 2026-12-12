@@ -1,5 +1,6 @@
-import { useState, useRef, lazy, Suspense } from 'react'
+import { useState, useRef, useEffect, lazy, Suspense } from 'react'
 import { X, Upload, FileText, Download, Plus, Check, Share2, ChevronLeft, ChevronRight, History, ArrowRight, Box, ExternalLink } from 'lucide-react'
+import { BASE } from '../config.js'
 import { ARTISTAS_SONORA, FUENTE_RECINTO } from '../recintos.js'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
@@ -22,7 +23,7 @@ import { compartirCard } from '../compartir.js'
 
 import { BIBLIOTECA_3D, moduloDeEspacio } from '../modelos3d.js'
 import { MODULOS, zonasDeEspacio } from '../territorio.js'
-import { resolverVinculo3DEspacio, urlIdentificar3D } from '../ficha-cuadra.js'
+import { CUADRA_IDS, normalizarIdCuadra, resolverVinculo3DEspacio, urlIdentificar3D } from '../ficha-cuadra.js'
 const Recintos = lazy(() => import('./Recintos.jsx'))
 const Biblioteca3D = lazy(() => import('./Biblioteca3D.jsx'))
 
@@ -66,7 +67,7 @@ export function inicialesDe(nombre) {
     .join('')
 }
 
-export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguiente, posicion }) {
+export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguiente, posicion, onIrFinanzas }) {
   const { sesion, datos, modo, editarFila } = usarDatos()
   const editable = modo !== 'demo' && puedeEditarRol(sesion?.rol)
   const [pestana, setPestana] = useState((datos?.Conocimientos || []).some(c => c.espacio_id === espacio.id && c.fuente === FUENTE_RECINTO) ? 'negocio' : 'factores')
@@ -162,8 +163,10 @@ export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguient
         />
       </label>
 
+      {editable && <Vinculo3DEditable espacio={espacio} onEditar={editarFila} />}
+
       <M2Construidos espacio={espacio} />
-      <Llenado espacio={espacio} editable={editable} onIr={setPestana} />
+      <Llenado espacio={espacio} editable={editable} onIr={setPestana} onIrFinanzas={onIrFinanzas} />
 
       <Representante espacio={espacio} editable={editable} />
 
@@ -223,7 +226,7 @@ function M2Construidos({ espacio }) {
 // Termómetro de llenado: qué ya está capturado y qué falta para
 // que este espacio cuente completo en el reporte.
 // ------------------------------------------------------------
-function Llenado({ espacio, editable, onIr }) {
+function Llenado({ espacio, editable, onIr, onIrFinanzas }) {
   const { datos } = usarDatos()
   const id = String(espacio.id)
   const lineas = (datos?.Finanzas_Lineas || []).filter((l) => String(l.espacio_id) === id)
@@ -245,7 +248,7 @@ function Llenado({ espacio, editable, onIr }) {
     const destino = siguiente?.[2]
     if (!destino) return
     if (destino.startsWith('campo-')) document.getElementById(destino)?.focus()
-    else if (destino === 'finanzas') onIr?.('factores')
+    else if (destino === 'finanzas') onIrFinanzas ? onIrFinanzas() : onIr?.('factores')
     else onIr?.(destino)
   }
   const hechos = pasos.filter(([, ok]) => ok).length
@@ -928,6 +931,82 @@ function Vinculo3DEspacio({ espacio }) {
           <ExternalLink size={11} aria-hidden="true" />
         </a>
       )}
+    </div>
+  )
+}
+
+let catalogoCuadrasCache = null
+let catalogoCuadrasPromesa = null
+function cargarCatalogoCuadras() {
+  if (catalogoCuadrasCache) return Promise.resolve(catalogoCuadrasCache)
+  if (!catalogoCuadrasPromesa) {
+    catalogoCuadrasPromesa = fetch(`${BASE}levantamiento/cuadras.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const blocks = Array.isArray(json?.blocks) ? json.blocks : []
+        catalogoCuadrasCache = blocks
+        return blocks
+      })
+      .catch(() => null)
+  }
+  return catalogoCuadrasPromesa
+}
+
+// Selector editable de cuadra 3D (cuadra_id) y edificio (edificio_id) para ligar espacios al modelo 3D.
+function Vinculo3DEditable({ espacio, onEditar }) {
+  const [bloques, setBloques] = useState(() => catalogoCuadrasCache || [])
+  useEffect(() => {
+    let activo = true
+    cargarCatalogoCuadras().then((b) => {
+      if (activo && Array.isArray(b) && b.length) setBloques(b)
+    })
+    return () => { activo = false }
+  }, [])
+
+  const porId = new Map(bloques.map((b) => [b.id, b]))
+  const cuadraActual = normalizarIdCuadra(
+    espacio.cuadra_id !== undefined ? espacio.cuadra_id : (espacio.cuadraId || espacio.cuadra)
+  ) || ''
+  const edificioActual = espacio.edificio_id ?? (espacio.edificioId ?? espacio.inmueble_id ?? '')
+  const edificiosSugeridos = cuadraActual && porId.has(cuadraActual)
+    ? (porId.get(cuadraActual).buildingIds || [])
+    : bloques.flatMap((b) => b.buildingIds || [])
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+      <label className="block">
+        <span className="text-xs text-arena">Cuadra 3D vinculada</span>
+        <select
+          id="campo-cuadra-3d"
+          className="campo !py-2 mt-1"
+          value={cuadraActual}
+          onChange={(e) => onEditar('Espacios', espacio.id, { cuadra_id: e.target.value })}
+        >
+          <option value="">Sin asignar</option>
+          {CUADRA_IDS.map((id) => {
+            const b = porId.get(id)
+            const etiqueta = b ? `${id} · Cuadra ${b.displayNumber} (${b.name})` : `Cuadra ${id}`
+            return <option key={id} value={id}>{etiqueta}</option>
+          })}
+        </select>
+      </label>
+      <label className="block">
+        <span className="text-xs text-arena">Edificio 3D (opcional)</span>
+        <input
+          id="campo-edificio-3d"
+          type="text"
+          list={edificiosSugeridos.length ? `edificios-3d-${espacio.id}` : undefined}
+          className="campo !py-2 mt-1"
+          value={edificioActual}
+          onChange={(e) => onEditar('Espacios', espacio.id, { edificio_id: e.target.value.trim() })}
+          placeholder="Ej. D1-08, SER-HSBC"
+        />
+        {edificiosSugeridos.length > 0 && (
+          <datalist id={`edificios-3d-${espacio.id}`}>
+            {edificiosSugeridos.map((bid) => <option key={bid} value={bid} />)}
+          </datalist>
+        )}
+      </label>
     </div>
   )
 }

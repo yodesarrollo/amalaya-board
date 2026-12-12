@@ -48,5 +48,11 @@ export const datos={
           {id:'P-002',ruta_id:'R-002',nombre:'Serdán y Garmendia',foto_actual_id:'',foto_vision_id:'',elementos:JSON.stringify([{texto:'Bocinas con música',estado:'pendiente'},{texto:'Murales',estado:'gestionado'}]),notas:'',orden:'1',pos_x:'30',pos_y:'26'}],
  Tareas:[{id:'T-001',espacio_id:'E-001',texto:'Pedir precios por m² a propietarios',responsable:'Alejandro',fecha:'2026-09-30',hecho:'no'}],
  Conocimientos:[{id:'C-001',espacio_id:'E-001',texto:'Trámite INAH-02-002 modalidad A',estado:'nos falta',fuente:'presentación'}],
- Archivos:[{id:'A-001',espacio_id:'E-001',tipo:'cara',nombre:'Carin León',file_id:'local:carin-leon.jpg',privado:'no',fecha:'2026-09-01'},{id:'A-002',espacio_id:'E-001',tipo:'documento',nombre:'Documento de prueba.pdf',file_id:'SIM-DOC-1',privado:'si',fecha:'2026-09-02'}]
+ Archivos:[{id:'A-001',espacio_id:'E-001',tipo:'cara',nombre:'Carin León',file_id:'local:carin-leon.jpg',privado:'no',fecha:'2026-09-01'},{id:'A-002',espacio_id:'E-001',tipo:'documento',nombre:'Documento de prueba.pdf',file_id:'SIM-DOC-1',privado:'si',fecha:'2026-09-02'}],
+ Predios:[{
+  id:'PD-001',cuadra_id:'C10',edificio_id:'',alias:'Ejemplo sintético · C10',frente_calle:'Calle de ejemplo sintético 100',
+  m2_terreno:'1200',contacto_ref:'Referencia sintética (sin datos reales)',estatus_negociacion:'negociando',
+  precio_pedido:'25000000',valor_banqueta_m2:'12000',valor_residual_max:'16244889',esquema_propuesto:'aportacion_pac',
+  notas:'Ejemplo sintético para pruebas del simulador; cero datos reales.',actualizado_por:'Alejandro Puebla',actualizado_en:'2026-12-11T00:00:00Z'
+ }]
 }
