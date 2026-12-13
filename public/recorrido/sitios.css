@@ -132,3 +132,16 @@ nav button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
 #adelante svg{filter:drop-shadow(0 2px 2px #0008)}
 #adelante:hover{background:#1323218a}
 @media(max-height:640px){#adelante{display:none}}
+#ambiente{display:flex;align-items:center;gap:9px;position:absolute;top:16px;right:clamp(14px,3vw,52px);padding:0 13px;font-size:.91rem;background:#0e1c1bed;box-shadow:0 3px 15px #17222117}
+#ambiente:disabled{opacity:.85}
+#ambiente span{position:relative;width:27px;height:16px;border-radius:16px;background:#677574}
+#ambiente span:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:white}
+#ambiente[aria-pressed=true] span{background:var(--gold)}
+#ambiente[aria-pressed=true] span:after{left:13px;background:var(--ink)}
+#detalle3d{top:68px}
+@media(max-width:395px){
+ .luces,#ambiente{top:10px}
+ .luces{left:8px}
+ #luz{font-size:.83rem;max-width:126px;padding-left:8px}
+ #ambiente{right:8px;font-size:.8rem;gap:6px;padding:0 9px}
+}

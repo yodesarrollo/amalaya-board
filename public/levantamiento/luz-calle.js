@@ -1,3 +1,6 @@
+import {entorno,escucharEntorno} from './urbano-estado.js'
+import {montarEntorno} from './urbano.js'
+
 // Visualización orientativa. La fecha y dirección solar no son un estudio de asoleamiento.
 export function iluminarCalle(scene, R, query) {
   if (!scene.isScene || !query || query.get('embed') !== '1' || query.get('clean') !== '1' ||
@@ -6,6 +9,8 @@ export function iluminarCalle(scene, R, query) {
   const skyLight = scene.children.find(o => o.isHemisphereLight)
   if (!sun || !skyLight) return
 
+  const conEntorno=escucharEntorno(query)
+  let lotes,visible=false
   const previous = scene.onBeforeRender
   let ready = false, x = Infinity, z = Infinity
   scene.onBeforeRender = function(renderer, world, camera, ...rest) {
@@ -31,7 +36,10 @@ export function iluminarCalle(scene, R, query) {
             mat.userData.surface === 'architectural-stone' && mat.metalness === 1
           if (mineral || matte || stone) {
             const axis = o.userData.visualFit?.kind === 'sidewalk' ? pavingAxis(o) : [0,0]
-            surfaces.set(mat, [...axis,stone ? 1 : 0])
+            // El material de la calzada hereda la plantilla de fachada. Su
+            // identidad procede del levantamiento y no del nombre del material.
+            const vial = o.userData.visualFit?.kind === 'road'
+            surfaces.set(mat, [...axis,vial ? -1 : stone ? 1 : 0])
           }
         }
       })
@@ -64,6 +72,12 @@ export function iluminarCalle(scene, R, query) {
       renderer.shadowMap.enabled = query.get('luz') !== 'ligera' &&
         !(globalThis.navigator?.deviceMemory <= 2 || globalThis.navigator?.connection?.saveData)
       renderer.shadowMap.autoUpdate = false
+    }
+    if(conEntorno&&visible!==entorno.visible){
+      visible=entorno.visible
+      if(visible)lotes??=montarEntorno(scene,R)
+      for(const m of lotes||[])m.visible=visible
+      renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled
     }
     const p = camera.position
     if (Math.hypot(p.x-x,p.z-z) > 12) {
@@ -128,7 +142,7 @@ function pavingAxis(mesh) {
   }
   return axis
 }
-function streetProgram() { return 'amalaya-mineral-v2' }
+function streetProgram() { return 'amalaya-mineral-v3' }
 function enliven(shader, finish) {
   shader.uniforms.streetFinish = { value:finish }
   const varying = 'varying vec3 streetPos;\n'
@@ -152,6 +166,21 @@ function enliven(shader, finish) {
       return mix(mix(streetHash(i), streetHash(i+vec2(1,0)),a.x),
                  mix(streetHash(i+vec2(0,1)),streetHash(i+vec2(1,1)),a.x),a.y);
     }
+    // Reparaciones de presentación. Se comparte la distribución en metros
+    // con la vista móvil, sin crear paños nuevos ni modificar las cotas.
+    float repaved(vec2 local, float grit, float patches, float span) {
+      vec2 cell = floor(local / 5.);
+      float seed = mod(147.*cell.x + 53.*cell.y + 89.*cell.x*cell.y,256.)/256.;
+      if (seed < .62) return 0.;
+      vec2 offset = fract(seed * vec2(23.,41.));
+      vec2 center = (cell + .27 + .46*offset)*5.;
+      vec2 distanceToEdge = abs(local-center)-vec2(.34+.61*offset.y,.29+.68*offset.x);
+      float edge = max(distanceToEdge.x,distanceToEdge.y)+.076*grit+.12*patches;
+      float aa = .016+span*.6;
+      float cut = 1.-smoothstep(-aa,aa,edge);
+      float seam = (1.-smoothstep(.005,.016+aa,abs(edge)))*min(1.,.035/aa);
+      return (.12+.12*offset.x)*cut+.12*seam;
+    }
   ` + shader.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     vec3 face = normalize(cross(dFdx(streetPos),dFdy(streetPos)));
@@ -165,6 +194,15 @@ function enliven(shader, finish) {
     float visible = 1.-smoothstep(.009,.049,span);
     float grain = streetHash(floor(road*105.));
     grade += mix(.30,.14,wall)*grain*visible;
+    if (streetFinish.z < -.5) {
+      vec2 local = mat2(1.,.106,-.106,1.)*road;
+      float nearRoad = 1.-smoothstep(.13,.62,span);
+      float wear = aggregate(local*vec2(.31,.48));
+      float stoneDust = aggregate(local*36.)*(1.-smoothstep(.015,.068,span));
+      float repair = repaved(local,grit,patches,span);
+      grade *= 1. + nearRoad*(.19*wear+.23*stoneDust-repair);
+      diffuseColor.rgb *= vec3(1.04,1.,.959);
+    }
     float base = max(0.,streetPos.y-.09);
     float contact = 1.-.44*exp(-base*2.6)-.19*exp(-base*14.);
     grade *= mix(1.,contact,wall);
@@ -179,7 +217,7 @@ function enliven(shader, finish) {
     diffuseColor.rgb *= grade;
   `).replace('#include <metalnessmap_fragment>',`
     #include <metalnessmap_fragment>
-    metalnessFactor *= 1.-streetFinish.z;
+    if (streetFinish.z > .5) metalnessFactor *= 1.-streetFinish.z;
   `).replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
     #if defined(USE_SHADOWMAP) && !defined(USE_NORMALMAP) && !defined(USE_BUMPMAP) && !defined(USE_MAP)

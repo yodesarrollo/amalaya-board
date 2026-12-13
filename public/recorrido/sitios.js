@@ -387,7 +387,9 @@ function render360(deVisor=false){
  const alternativa=entrada?.idCercano ? entrada : null
  const url=entrada?.url
  const page=new URL(location.href)
+ const oculto=page.searchParams.get('paisaje')==='0'
  page.search=new URLSearchParams({vista:'360',r:route.id,p:p.id})
+ if(oculto)page.searchParams.set('paisaje','0')
  history.replaceState(null,'',page)
  ui.entradas.value=route.id+'/'+p.id
  ui.prev360.disabled=step===0
