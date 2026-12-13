@@ -34,6 +34,56 @@ for (const extra of ['&cuadra=C29','&luz=base']) {
   const { scene,before } = fixture(extra,true)
   assert.equal(scene.onBeforeRender,before)
 }
+
+// In the actual walk the asphalt and sidewalks are both concrete without UVs.
+// The sidewalk is identified by visualFit, independently of the surface colour.
+for (const indexed of [true,false]) {
+  const {scene,ground} = fixture('',false)
+  const material = (surface, options={}) => {
+    const m = new THREE.MeshStandardMaterial(options)
+    m.userData.surface = surface
+    return m
+  }
+  const paving = material('concrete'), road = material('concrete')
+  const stone = material('architectural-stone',{metalness:1,color:'#9e5950'})
+  const mapped = material('architectural-stone',{metalness:1,map:new THREE.Texture()})
+  const steel = material('architectural-painted-steel',{metalness:1})
+  const glass = material('concrete',{transparent:true})
+  const custom = material('stone')
+  const original = custom.onBeforeCompile = () => {}
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, 2,0,1, 4,0,0],3))
+  if (indexed) geometry.setIndex([0,1,2])
+  const sidewalk = new THREE.Mesh(geometry,paving)
+  sidewalk.receiveShadow = true
+  sidewalk.userData.visualFit = {kind:'sidewalk'}
+  sidewalk.rotation.y = Math.PI/2
+  sidewalk.updateMatrixWorld()
+  ground.material = [road, stone, mapped, steel, glass, custom]
+  scene.add(sidewalk)
+  scene.onBeforeRender({shadowMap:{}},scene,{position:new THREE.Vector3()})
+  function compile(mat) {
+    const shader = {...THREE.ShaderLib.standard, uniforms:{}}
+    mat.onBeforeCompile(shader)
+    assert(shader.vertexShader.includes('instanceMatrix'))
+    assert(shader.fragmentShader.includes('metalnessFactor *= 1.-streetFinish.z'))
+    assert(shader.fragmentShader.includes('uniform vec3 streetFinish'))
+    assert.deepEqual(Object.keys(shader.uniforms),['streetFinish'])
+    return shader.uniforms.streetFinish.value
+  }
+  const [x,z,flag] = compile(paving)
+  assert(Math.abs(x) < 1e-6 && Math.abs(z) === 1)
+  assert.equal(flag,0)
+  assert.deepEqual(compile(road),[0,0,0])
+  assert.deepEqual(compile(stone),[0,0,1])
+  assert.equal(paving.customProgramCacheKey(),stone.customProgramCacheKey())
+  assert.equal(stone.metalness,1)
+  assert.equal(stone.color.getHexString(),'9e5950')
+  assert.deepEqual(Object.keys(geometry.attributes),['position'])
+  for (const m of [mapped,steel,glass]) assert(!Object.hasOwn(m,'onBeforeCompile'))
+  assert.equal(custom.onBeforeCompile,original)
+}
+
 for (const [extra, touch] of [['',true],['',false],['&luz=ligera',true]]) {
   const {scene,sun,ground,body} = fixture(extra,touch)
   const position = new THREE.Vector3(0,1.74,0)

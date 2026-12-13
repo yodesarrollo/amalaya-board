@@ -18,18 +18,25 @@ export function iluminarCalle(scene, R, query) {
       for (const actor of scene.children.filter(o => o.userData?.gait)) {
         actor.traverse(o => { o.castShadow = false; moving.add(o) })
       }
-      const surfaces = new Set()
+      const surfaces = new Map()
       scene.traverse(o => {
         if (!o.isMesh || moving.has(o) || !o.receiveShadow) return
         for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
           if (!mat.isMeshStandardMaterial || mat.transparent || Object.hasOwn(mat,'onBeforeCompile')) continue
           const mineral = ['asphalt','concrete','stone','heritage-plaster'].includes(mat.userData.surface)
           const matte = !mat.map && mat.roughness >= .7 && mat.metalness < .12
-          if (mineral || matte) surfaces.add(mat)
+          // Some untextured stone exports use the metallic default of 1.
+          // Without reflections those facades render almost black.
+          const stone = !mat.map && !mat.metalnessMap && !mat.envMap && !scene.environment &&
+            mat.userData.surface === 'architectural-stone' && mat.metalness === 1
+          if (mineral || matte || stone) {
+            const axis = o.userData.visualFit?.kind === 'sidewalk' ? pavingAxis(o) : [0,0]
+            surfaces.set(mat, [...axis,stone ? 1 : 0])
+          }
         }
       })
-      for (const surface of surfaces) {
-        surface.onBeforeCompile = enliven
+      for (const [surface, finish] of surfaces) {
+        surface.onBeforeCompile = shader => enliven(shader, finish)
         surface.customProgramCacheKey = streetProgram
         surface.needsUpdate = true
       }
@@ -103,8 +110,27 @@ function sky(scene,R) {
 
 // Several pavement meshes lack UV coordinates. Reuse one shader for all mineral
 // surfaces; the fine grain fades before it can shimmer at oblique angles.
-function streetProgram() { return 'amalaya-mineral-v1' }
-function enliven(shader) {
+function pavingAxis(mesh) {
+  // Orient the finish of each sidewalk to its longest edge, using metres.
+  const {index, attributes:{position:p}} = mesh.geometry, m = mesh.matrixWorld.elements
+  const count = index?.count ?? p.count
+  let axis = [0,0], longest = 0
+  for (let k = 0; k < count; k++) {
+    const next = k % 3 === 2 ? k-2 : k+1
+    const i = index ? index.getX(k) : k, j = index ? index.getX(next) : next
+    const x = p.getX(j)-p.getX(i), z = p.getZ(j)-p.getZ(i)
+    const dx = x*m[0]+z*m[8], dz = x*m[2]+z*m[10]
+    const length = Math.hypot(dx,dz)
+    if (length > longest) {
+      longest = length
+      axis = [dx/length,dz/length]
+    }
+  }
+  return axis
+}
+function streetProgram() { return 'amalaya-mineral-v2' }
+function enliven(shader, finish) {
+  shader.uniforms.streetFinish = { value:finish }
   const varying = 'varying vec3 streetPos;\n'
   shader.vertexShader = varying + shader.vertexShader.replace('#include <project_vertex>', `
     #include <project_vertex>
@@ -114,6 +140,7 @@ function enliven(shader) {
     #endif
   `)
   shader.fragmentShader = varying + `
+    uniform vec3 streetFinish;
     float streetHash(vec2 p) {
       vec3 h = fract(p.xyx * vec3(.1031,.1030,.0973));
       h += dot(h,h.yzx + 33.33);
@@ -131,10 +158,38 @@ function enliven(shader) {
     float wall = 1.0-abs(face.y);
     vec2 facade = abs(face.x) > abs(face.z) ? streetPos.zy : streetPos.xy;
     vec2 road = wall > .5 ? facade : streetPos.xz;
-    float grade = .95 + (.165*aggregate(road*1.2) + .10*aggregate(road*6.))*(1.-.42*wall);
-    float contact = mix(.61,1.,smoothstep(.09,.85,streetPos.y));
-    float visible = 1.0 - smoothstep(.012,.045,length(fwidth(streetPos)));
-    float grain = streetHash(floor(road*83.));
-    diffuseColor.rgb *= (grade + .19*visible*grain) * mix(1.0,contact,wall);
+    float span = length(fwidth(streetPos));
+    float patches = aggregate(road * mix(vec2(.8),vec2(2.4,.57),wall));
+    float grit = aggregate(road*8.);
+    float grade = .94 + mix(.22,.13,wall)*patches + .135*grit*(1.-smoothstep(.06,.18,span));
+    float visible = 1.-smoothstep(.009,.049,span);
+    float grain = streetHash(floor(road*105.));
+    grade += mix(.30,.14,wall)*grain*visible;
+    float base = max(0.,streetPos.y-.09);
+    float contact = 1.-.44*exp(-base*2.6)-.19*exp(-base*14.);
+    grade *= mix(1.,contact,wall);
+    vec2 pavingAxis = streetFinish.xy;
+    if (dot(pavingAxis,pavingAxis) > .5) {
+      vec2 tile = mat2(pavingAxis.x,-pavingAxis.y,pavingAxis.y,pavingAxis.x)*road/1.65;
+      vec2 width = max(fwidth(tile),vec2(.0001));
+      vec2 edge = .5-abs(fract(tile)-.5);
+      vec2 joint = (1.-smoothstep(vec2(.002),.006+width,edge))*min(vec2(1.),.013/width);
+      grade *= 1.+(.086*streetHash(floor(tile))-.39*max(joint.x,joint.y))*(1.-smoothstep(.1,.6,span));
+    }
+    diffuseColor.rgb *= grade;
+  `).replace('#include <metalnessmap_fragment>',`
+    #include <metalnessmap_fragment>
+    metalnessFactor *= 1.-streetFinish.z;
+  `).replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    #if defined(USE_SHADOWMAP) && !defined(USE_NORMALMAP) && !defined(USE_BUMPMAP) && !defined(USE_MAP)
+      // A few millimetres of relief from the same aggregate. No extra maps.
+      float relief = .004*grit + .00055*grain;
+      vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+      vec3 rx = cross(sy,normal), ry = cross(normal,sx);
+      float det = dot(sx,rx);
+      vec3 grad = rx*dFdx(relief)+ry*dFdy(relief);
+      normal = normalize(max(abs(det),1e-8)*normal-sign(det)*grad*visible);
+    #endif
   `)
 }

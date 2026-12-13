@@ -113,3 +113,22 @@ nav button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
  #pieReal label{display:none}
  #avisoReal{font-size:.75rem;margin:1px auto}
 }
+#espera{z-index:2;justify-items:center}
+#espera button,#detalle3d{background:var(--gold);color:var(--ink);margin-top:8px}
+#detalle3d{position:absolute;right:clamp(14px,3vw,52px);top:16px;margin:0}
+#capas select{max-width:calc(100% - 148px)}
+#itinerario{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:370px){
+ #play{min-width:0;padding:0 6px}
+ header{gap:3px}
+ nav button{padding:0 4px}
+ #aviso{font-size:.77rem}
+}
+#sinToma{display:grid;height:100%;padding:16px;align-content:center;justify-items:center;gap:15px;text-align:center;background:#203532;overflow:auto}
+#sinToma strong{font:1.4rem Georgia,serif}
+#sinToma span{color:var(--sub);max-width:35ch}
+#proxima{color:var(--ink);background:var(--gold)}
+#adelante{position:absolute;top:64%;left:50%;transform:translate(-50%,-50%);width:82px;height:48px;border:1px solid #ffffff48;border-radius:50%;background:#0f1c213d;box-shadow:0 3px 6px #14212038;display:grid;place-items:center;color:#fff}
+#adelante svg{filter:drop-shadow(0 2px 2px #0008)}
+#adelante:hover{background:#1323218a}
+@media(max-height:640px){#adelante{display:none}}

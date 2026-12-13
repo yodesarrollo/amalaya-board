@@ -21,6 +21,7 @@ export default function SitiosPAC({ ruta, punto, alAbrir, alVolver, foto = false
   const dialogo = useRef(null)
   const marco = useRef(null)
   const [src, setSrc] = useState('')
+  const ultima = useRef(null)
   const vista = foto ? { vista: '360' } : { mapa: 'anclas' }
   const titulo = foto ? 'Abrir Street View en Amalaya' : 'Mapa PAC y recorrido 360°'
   const href = `${pagina}?${new URLSearchParams({ ...vista, r: ruta, p: punto })}`
@@ -30,11 +31,16 @@ export default function SitiosPAC({ ruta, punto, alAbrir, alVolver, foto = false
     evento.preventDefault()
     dialogo.current.showModal()
     alAbrir?.()
-    setSrc(href)
+    const sitio = ultima.current
+    setSrc(sitio?.base === href ? sitio.url : href)
   }
 
   function cerrar() {
     const seleccion = seleccionDelVisor(marco.current)
+    ultima.current = null
+    if (/^S\d{4}$/.test(seleccion?.punto)) {
+      ultima.current = { base: href, url: marco.current.contentDocument.URL }
+    }
     setSrc('')
     alVolver?.(seleccion)
     enlace.current?.focus({ preventScroll: true })

@@ -1,10 +1,10 @@
-// Cámara en primera persona para equipos sin WebGL. Reutiliza el LOD móvil,
-// las caras del levantamiento y su búfer de profundidad. Sin capturas en disco.
+// Cámara en primera persona sin WebGL. Reutiliza las caras del LOD móvil.
+// Coordenadas en metros. Misma dirección de luz que en luz-calle.js.
 import {expandFacePages} from '../levantamiento/delta-caras-v1.js'
 import {createDepthFrame,drawDepthFrame} from '../levantamiento/depth-raster.js'
 
-const rad=Math.PI/180
-const clamp=v=>Math.max(0,Math.min(255,Math.round(v)))
+const rad=Math.PI/180,eye=1.74,sx=-73/68,sz=55/68,sl=1/Math.hypot(sx,1,sz)
+const unit=v=>Math.max(0,Math.min(1,v))
 const mix=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v))
 function recortar(p,q,r) {
   const out=[]
@@ -16,97 +16,235 @@ function recortar(p,q,r) {
   }
   return out
 }
-export async function iniciarLigera(c,control,parar){
+
+// Ruido periódico interpolado, estable al girar y avanzar. Se genera una sola vez.
+const grano=new Int8Array(256*256)
+for(let i=0,seed=21;i<grano.length;i++){
+  seed=Math.imul(seed,1664525)+1013904223|0
+  grano[i]=seed>>24
+}
+function noise(x,z){
+  const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j
+  const a=i&255,b=(i+1)&255,c=(j&255)<<8,d=((j+1)&255)<<8
+  return (1-v)*((1-u)*grano[c+a]+u*grano[c+b])+v*((1-u)*grano[d+a]+u*grano[d+b])
+}
+
+// Las profundidades inversas de un plano tienen pendiente constante.
+// Sólo los encuentros cóncavos cercanos reducen la luz ambiente.
+function contacto(depth,k,p,inv){
+  const a=depth[k-p]-inv,b=depth[k+p]-inv
+  const escala=inv*inv
+  if(Math.max(Math.abs(a),Math.abs(b))>escala*1.5)return 0
+  return unit((a+b)/(.22*escala))
+}
+
+function cielo(pixels,b,rx,vy,rz,base){
+  pixels[b+3]=255
+  if(base){
+    const azul=unit(vy*1.5)
+    pixels[b]=222-144*azul
+    pixels[b+1]=225-73*azul
+    pixels[b+2]=220-12*azul
+    return
+  }
+  const inv=1/Math.sqrt(rx*rx+vy*vy+rz*rz),up=Math.max(0,vy*inv)
+  const azul=1-1/(1+up*(3.1+up*5))
+  const sol=unit((sx*rx+vy+sz*rz)*sl*inv)
+  const s2=sol*sol,s4=s2*s2,halo=s4*s4*sol
+  const u=rx*inv/(up+.18),v=rz*inv/(up+.18)
+  const nube=unit(.003*noise(4*u,4*v)+.0019*noise(19*u,19*v)+.001*noise(58*u,58*v)-.05)*unit(up*6)
+  pixels[b]=227-198*azul+125*halo+70*nube
+  pixels[b+1]=223-107*azul+107*halo+45*nube
+  pixels[b+2]=214-12*azul+70*halo+20*nube
+}
+
+function material(t,rgb,wx,y,wz,q,moving){
+  const plano=!t||t.plano
+  const u=plano?wx:Math.abs(t.nx)>Math.abs(t.nz)?wz:wx,v=plano?wz:y
+  const asfalto=plano&&rgb===0x636665
+  const irregular=noise(u*1.1,v*1.1)+(moving?0:noise(u*4.9,v*4.9)*.7)
+  const fino=grano[(Math.floor(u*87)&255)+((Math.floor(v*87)&255)<<8)]
+  const detalle=irregular*(asfalto ? .00059 : .00034)+fino*(asfalto ? .001 : .00042)*unit(1-q/14)
+  let grade=1+detalle*unit(2-q/22)
+  if(!plano)grade*=.71+.29*unit((y-.09)/.8)
+  if(asfalto)grade*=.92+.18*unit((q-3)/27)
+  // Sólo el material de banqueta del LOD recibe juntas de dilatación.
+  if(plano&&rgb===0xc7bfaa){
+    const a=(wx-.106*wz)/1.25,d=(wz+.106*wx)/1.25
+    const borde=Math.min(Math.abs(a-Math.round(a)),Math.abs(d-Math.round(d)))
+    grade*=1-.20*unit(1-borde*72)*unit(1-q/16)
+  }
+  return grade
+}
+
+function caras(m,data){
+  const bytes=expandFacePages(new Uint8Array(data),m.triangles,m.mobile.pages)
+  const v=new DataView(bytes.buffer),faces=[]
+  const punto=i=>[v.getInt16(i,true)*m.scale,v.getInt16(i+2,true)*m.scale,v.getInt16(i+4,true)*m.scale]
+  for(let i=0;i<m.actualTriangles*20;i+=20){
+    const a=punto(i),b=punto(i+6),d=punto(i+12)
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=d[0]-a[0],wy=d[1]-a[1],wz=d[2]-a[2]
+    const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx
+    const nn=Math.sqrt(nx*nx+ny*ny+nz*nz)||1
+    const rgb=parseInt(m.palette[v.getUint16(i+18,true)].slice(1),16)
+    // Deshacer la luz cenital de generar-vista-ligera antes de iluminar la calle.
+    const shade=.68+.32*Math.abs((nx*-.3+ny+nz*.25)/(nn*1.074))
+    const x=(a[0]+b[0]+d[0])/3,z=(a[2]+b[2]+d[2])/3
+    const radio=Math.max(Math.abs(a[0]-x),Math.abs(a[2]-z),Math.abs(b[0]-x),Math.abs(b[2]-z),Math.abs(d[0]-x),Math.abs(d[2]-z))
+    const alto=Math.max(Math.abs(a[1]-eye),Math.abs(b[1]-eye),Math.abs(d[1]-eye))
+    faces.push({a,b,d,x,z,radio,alto,nx,ny,nz,rgb,shade,plano:Math.abs(ny)>.85*nn,
+      luz:(sx*nx+ny+sz*nz)*sl/nn,directa:0})
+  }
+  return faces
+}
+
+// Comparar antes de interpolar evita sombras dentadas en los bordes de la banqueta.
+function oclusion(depth,x,z,y){
+  if(x<0||z<0||x>=1023||z>=1023)return 0
+  const i=x|0,j=z|0,k=i+1024*j,u=x-i,v=z-j
+  const a=(1-u)*(depth[k]>y)+u*(depth[k+1]>y)
+  const b=(1-u)*(depth[k+1024]>y)+u*(depth[k+1025]>y)
+  return (a+v*(b-a))*unit(Math.min(x,1023-x,z,1023-z)/80)
+}
+
+export async function iniciarLigera(c,control,parar,signal){
   const req=async(url,type)=>{
-    const res=await fetch(new URL('../levantamiento/'+url,import.meta.url))
+    const res=await fetch(new URL('../levantamiento/'+url,import.meta.url),{signal})
     if(!res.ok)throw Error('No se pudo abrir el modelo ligero')
     return res[type]()
   }
   const [m,data]=await Promise.all([req('modelo-ligero.json','json'),req('modelo-ligero-movil.bin','arrayBuffer')])
-  const bytes=expandFacePages(new Uint8Array(data),m.triangles,m.mobile.pages)
-  const v=new DataView(bytes.buffer), faces=[]
-  for(let i=0;i<m.actualTriangles;i++){
-    const pts=[0,1,2].map(j=>[0,1,2].map(k=>v.getInt16(i*20+6*j+2*k,true)*m.scale))
-    const [a,b,d]=pts
-    const u=b.map((x,i)=>x-a[i]),w=d.map((x,i)=>x-a[i])
-    const nx=u[1]*w[2]-u[2]*w[1], ny=u[2]*w[0]-u[0]*w[2],nz=u[0]*w[1]-u[1]*w[0]
-    const nn=Math.hypot(nx,ny,nz)||1
-    const rgb=parseInt(m.palette[v.getUint16(i*20+18,true)].slice(1),16)
-    const lit=.84+.26*Math.abs((nx*.54+ny*.73-nz*.42)/nn)
-    faces.push({a,b,d,rgb,lit,x:(a[0]+b[0]+d[0])/3,z:(a[2]+b[2]+d[2])/3})
-  }
-  const ctx=c.getContext('2d',{alpha:false})
-  let origin,cam={yaw:0,pitch:-.04,apertura:82},pending=0,idle=0,frame
-  const shadow=createDepthFrame(1024,1024)
-  let tile=null
-  function shadowPos(x,y,z){return [512+(x-.74*y-tile[0])*8,512+(z+.58*y-tile[1])*8,y]}
+  if(signal?.aborted)throw signal.reason??new DOMException('Carga cancelada','AbortError')
+  const faces=caras(m,data),ctx=c.getContext('2d',{alpha:false})
+  let origin,cam={yaw:0,pitch:-.04,apertura:82},pending=0,idle=0,frame,shadow,tile
+  function shadowPos(p){return [512+(p[0]-sx*p[1]-tile[0])*12,512+(p[2]-sz*p[1]-tile[1])*12,p[1]]}
   function draw(moving){
     if(!origin||!c.clientWidth||!c.clientHeight)return
     const x=(origin.lng+110.9547151)*97200,z=(29.076115-origin.lat)*110950
     const base=control.value==='base',sun=control.value==='calle'
-    if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>25)){
-      tile=[x,z]
-      drawDepthFrame(shadow,faces.filter(f=>Math.abs(f.x-x)<95&&Math.abs(f.z-z)<95).map(f=>[f.a,f.b,f.d,0]),a=>shadowPos(...a))
+    if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>13)){
+      tile=[Math.round(x),Math.round(z)]
+      shadow??=createDepthFrame(1024,1024)
+      drawDepthFrame(shadow,faces.filter(f=>Math.max(Math.abs(f.x-x),Math.abs(f.z-z))<68+f.radio).map(f=>[f.a,f.b,f.d,0]),shadowPos)
     }
-    const scale=Math.min(devicePixelRatio,(moving?500:1296)/Math.max(c.clientWidth,c.clientHeight))
-    const W=Math.round(c.clientWidth*scale),H=Math.round(c.clientHeight*scale)
+    const scale=Math.min(devicePixelRatio,(moving?448:1296)/Math.max(c.clientWidth,c.clientHeight))
+    const W=Math.max(1,Math.round(c.clientWidth*scale)),H=Math.max(1,Math.round(c.clientHeight*scale))
     if(!frame||W!==frame.width||H!==frame.height){c.width=W;c.height=H;frame=createDepthFrame(W,H)}
     const F=Math.max(W,H)/2/Math.tan(cam.apertura*rad/2)
     const cs=Math.cos(cam.yaw),sn=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch)
     function view(p){
-      const dx=p[0]-x,dy=p[1]-1.74,dz=p[2]-z,fw=dx*sn-dz*cs
+      const dx=p[0]-x,dy=p[1]-eye,dz=p[2]-z,fw=dx*sn-dz*cs
       return [dx*cs+dz*sn,dy*cp-fw*sp,fw*cp+dy*sp]
     }
     const project=p=>[W/2+p[0]*F/p[2],H/2-p[1]*F/p[2],1/p[2]]
-    const tris=[]
-    for(const t of faces){
-      const dx=t.x-x,dz=t.z-z
-      if(Math.abs(dx)>185||Math.abs(dz)>185||dx*sn-dz*cs< -25)continue
-      const a=view(t.a),b=view(t.b),d=view(t.d)
-      if(Math.max(a[2],b[2],d[2])<=.14)continue
-      if(Math.min(a[0],b[0],d[0])>Math.max(a[2],b[2],d[2])*W/(2*F)||Math.max(a[0],b[0],d[0])< -Math.max(a[2],b[2],d[2])*W/(2*F))continue
+    const tris=[],tan=W/(2*F),slope=Math.abs(sp)
+    for(let index=0;index<faces.length;index++){
+      const t=faces[index],dx=t.x-x,dz=t.z-z
+      if(Math.max(Math.abs(dx),Math.abs(dz))>185+t.radio)continue
+      // Descartar sólo si el volumen completo queda fuera del cono de visión.
+      const margin=1.42*t.radio,limit=(dx*sn-dz*cs+margin)*cp+slope*t.alto
+      if(limit<=.14||Math.abs(dx*cs+dz*sn)>margin+limit*tan)continue
+      const a=view(t.a),b=view(t.b),d=view(t.d),far=Math.max(a[2],b[2],d[2])
+      if(far<=.14)continue
+      const half=far*tan
+      if(Math.min(a[0],b[0],d[0])>half||Math.max(a[0],b[0],d[0])< -half)continue
       const points=Math.min(a[2],b[2],d[2])>.14?[a,b,d]:recortar(a,b,d)
-      const k=base?1:t.lit
-      const rgb=(clamp((t.rgb>>16)*k)<<16)+(clamp(((t.rgb>>8)&255)*k)<<8)+clamp((t.rgb&255)*k)
-      for(let j=2;j<points.length;j++)tris.push([points[0],points[j-1],points[j],rgb])
+      // El LOD tiene caras de doble lado. Orientar la normal hacia el observador.
+      const frente=t.nx*(x-t.a[0])+t.ny*(eye-t.a[1])+t.nz*(z-t.a[2])
+      t.directa=Math.max(0,frente>=0?t.luz:-t.luz)
+      // Guardar el índice de la cara en RGB para recuperar material y luz por píxel.
+      for(let j=2;j<points.length;j++)tris.push([points[0],points[j-1],points[j],index])
     }
     drawDepthFrame(frame,tris,project)
     const {depth,pixels}=frame
     for(let j=0,n=0;j<H;j++){
       const dy=(H/2-j-.5)/F,vy=dy*cp+sp,vf=cp-dy*sp
-      const sky=Math.min(1,Math.max(0,vy*1.5))
       for(let i=0;i<W;i++,n++){
-        const b=4*n
-        let q=1/depth[n]
-        if(q<=0){
-          if(vy>=-.0001){pixels[b]=222-144*sky;pixels[b+1]=225-73*sky;pixels[b+2]=220-12*sky;pixels[b+3]=255;continue}
-          q=-1.74/vy
-          pixels[b]=133;pixels[b+1]=132;pixels[b+2]=126;pixels[b+3]=255
+        const b=4*n,vx=(i+.5-W/2)/F,rx=vx*cs+vf*sn,rz=vx*sn-vf*cs
+        const hit=depth[n]>0
+        if(!hit&&vy>=-.0001){
+          cielo(pixels,b,rx,vy,rz,base)
+          continue
         }
-        const vx=(i+.5-W/2)/F
-        const wx=x+(vx*cs+vf*sn)*q,wz=z+(vx*sn-vf*cs)*q,y=1.74+vy*q
-        let lum=1
-        if(sun){
-          const sx=512+(wx-.74*y-tile[0])*8,sz=512+(wz+.58*y-tile[1])*8
-          if(sx>=0&&sx<1024&&sz>=0&&sz<1024&&shadow.depth[(sz|0)*1024+(sx|0)]>y+.26)lum=.74
+        const q=hit?1/depth[n]:-eye/vy
+        const t=hit?faces[pixels[b]*65536+pixels[b+1]*256+pixels[b+2]]:null
+        const rgb=hit?t.rgb:0x85847e
+        // La distancia radial conserva la bruma y el grano al girar la cámara.
+        const dist=base?q:q*Math.sqrt(1+vx*vx+dy*dy)
+        const haze=base?Math.min(.94,Math.max(0,(q-10)*.0036)):unit((dist-10)*(.0033+dist*.000013))
+        let lum=1-haze,r=1,g=1,blue=1
+        if(!base){
+          const wx=x+rx*q,wz=z+rz*q,y=eye+vy*q
+          const luz=hit?t.directa:sl
+          let sol=luz
+          if(sun&&luz>0){
+            sol*=1-oclusion(shadow.depth,511.5+(wx-sx*y-tile[0])*12,511.5+(wz-sz*y-tile[1])*12,y+.14)
+          }
+          lum/=hit?t.shade:1
+          r=.653+.704*sol
+          g=.686+.630*sol
+          blue=.748+.514*sol
+          if(dist<44){
+            lum*=material(t,rgb,wx,y,wz,dist,moving)
+            if(hit&&!moving&&dist<34){
+              // Tres radios intercalados para suavizar la penumbra al detenerse.
+              const radio=Math.min(32,.16*F/q)/3
+              const inicio=.5+grano[n&65535]/256
+              const fuerza=.072*unit((34-dist)/12)
+              for(let paso=0;paso<3;paso++){
+                const d=1+Math.floor(radio*(inicio+paso))
+                if(i>=d&&i<W-d)lum*=1-fuerza*contacto(depth,n,d,depth[n])
+                if(j>=d&&j<H-d)lum*=1-fuerza*contacto(depth,n,d*W,depth[n])
+              }
+            }
+          }
         }
-        if(!base&&q<42){
-          const noise=(((Math.imul((wx+y)*55|0,7517)^Math.imul((wz-y)*53|0,7919))&255)-127)/255
-          lum*=1+noise*(y<.2?.09:.035)*(1-q/42)
-        }
-        const haze=Math.min(.94,Math.max(0,(q-10)*.0036))
-        for(let k=0;k<3;k++)pixels[b+k]=pixels[b+k]*lum*(1-haze)+haze*(218+k*3)
+        pixels[b]=(rgb>>16)*lum*r+haze*(base?218:227)
+        pixels[b+1]=((rgb>>8)&255)*lum*g+haze*(base?221:223)
+        pixels[b+2]=(rgb&255)*lum*blue+haze*(base?224:214)
+        pixels[b+3]=255
       }
     }
     ctx.putImageData(new ImageData(pixels,W,H),0,0)
   }
   function queue(){
     clearTimeout(idle)
-    if(!pending)pending=requestAnimationFrame(()=>{pending=0;draw(true)})
-    idle=setTimeout(()=>draw(false),140)
+    if(!pending)pending=requestAnimationFrame(()=>{
+      pending=0
+      idle=setTimeout(()=>draw(false),140)
+      draw(true)
+    })
   }
-  c.addEventListener('pointerdown',parar)
-  window.Camara360.gestos(c,()=>cam,next=>{cam=next;queue()})
-  addEventListener('resize',queue)
-  return (p,h)=>{origin=p;cam.yaw=h*rad;queue()}
+  // Camara360 combina propiedades onpointer* y wheel. Agrupar sus escuchas
+  // permite retirar sólo las del visor cuando se recupera WebGL.
+  const life=new AbortController(),options={signal:life.signal}
+  const surface={
+    get clientWidth(){return c.clientWidth},get clientHeight(){return c.clientHeight},
+    setPointerCapture:id=>c.setPointerCapture(id),
+    addEventListener:(name,fn,opts)=>c.addEventListener(name,fn,{...opts,...options})
+  }
+  c.addEventListener('pointerdown',parar,options)
+  window.Camara360.gestos(surface,()=>cam,next=>{cam=next;queue()})
+  for(const name of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']){
+    c.addEventListener(name,surface['on'+name],options)
+  }
+  addEventListener('resize',queue,options)
+  const goTo=(p,h)=>{
+    if(life.signal.aborted)return
+    origin=p
+    if(Number.isFinite(h))cam.yaw=h*rad
+    queue()
+  }
+  goTo.dispose=()=>{
+    if(life.signal.aborted)return
+    signal?.removeEventListener('abort',goTo.dispose)
+    life.abort()
+    clearTimeout(idle)
+    cancelAnimationFrame(pending)
+    faces.length=0
+    origin=frame=shadow=null
+    c.width=c.height=1
+  }
+  signal?.addEventListener('abort',goTo.dispose,{once:true})
+  return goTo
 }
