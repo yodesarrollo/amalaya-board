@@ -22,7 +22,7 @@ import PortalRecorrido from './componentes/PortalRecorrido.jsx'
 import { CambioSeleccionRecorrido } from './seleccion-recorrido.js'
 import SistemaAmalaya from './componentes/SistemaAmalaya.jsx'
 import { availableSections, resolveSection } from './portal-model.js'
-import { usePortalNavigation, useEspacioUrl } from './usePortalNavigation.js'
+import { usePortalNavigation, useEspacioUrl, limpiarEspacioInvalidoUrl } from './usePortalNavigation.js'
 import { guardarUltimaSeccion, leerUltimaSeccion, resolverClaveUsuario, sanearIdUrl } from './ux-p1.js'
 import './portal.css'
 import './brand.css'
@@ -235,6 +235,12 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
 export default function App() {
   const { sesion, arrancando, modo } = usarDatos()
   const [previewRevision, setPreviewRevision] = useState(null)
+
+  useEffect(() => {
+    limpiarEspacioInvalidoUrl()
+    window.addEventListener('popstate', limpiarEspacioInvalidoUrl)
+    return () => window.removeEventListener('popstate', limpiarEspacioInvalidoUrl)
+  }, [])
   const puedePreview = Boolean(
     sesion && modo !== 'demo' && puedeRedactarPortal(sesion.rol),
   )

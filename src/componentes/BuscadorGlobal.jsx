@@ -17,7 +17,7 @@ export default function BuscadorGlobal({
   onIrResumen,
   onIrSeccion,
 }) {
-  const { datos } = usarDatos()
+  const { datos, sesion } = usarDatos()
   const [query, setQuery] = useState('')
   const ref = usarDialogo(abierto, onCerrar)
 
@@ -25,7 +25,7 @@ export default function BuscadorGlobal({
     if (!abierto) setQuery('')
   }, [abierto])
 
-  const resultados = useMemo(() => buscarAutorizado(datos, query), [datos, query])
+  const resultados = useMemo(() => buscarAutorizado(datos, query, { sesion }), [datos, query, sesion])
   const tieneMapa = secciones.some((s) => s.id === 'mapa')
   const tienePlan = secciones.some((s) => s.id === 'plan')
   const tieneResumen = secciones.some((s) => s.id === 'resumen')
