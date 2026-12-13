@@ -67,7 +67,7 @@ export function describirToqueMapa({ vista, lat, lng, zoom, rumbo, espacio, para
 export function describirVisorRecorrido({ modo, ruta, indice, version }) {
   const punto = ruta?.puntos?.[indice]
   if (!punto) return null
-  const etiqueta = `P${String(indice + 1).padStart(2, '0')}`
+  const etiqueta = punto.clave || `P${String(indice + 1).padStart(2, '0')}`
   const escenario = version === 'amalaya' ? 'Amalaya' : 'Actual'
   if (modo === 'streetview') {
     return {

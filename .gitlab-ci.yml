@@ -1,0 +1,25 @@
+# Publicación independiente del mismo portal. Mantener el prefijo de Vite en
+# los dominios únicos de Pages y en el dominio compartido del grupo.
+publicar_amalaya:
+  image: node:22-bookworm
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_PATH == "yodesarrollo-group/amalaya-board"'
+  interruptible: true
+  resource_group: pages
+  script:
+    - npm ci
+    - npm run pruebas
+    - python3 scripts/pruebas-puente.py
+    - npm run verificar:publicacion
+    - npm run build
+    - |
+      case "${CI_PAGES_URL%/}" in
+        */amalaya-board) mv dist sitio ;;
+        *)
+          mkdir sitio
+          mv dist sitio/amalaya-board
+          printf '%s\n' '<!doctype html><html lang="es"><meta charset="utf-8"><title>Amalaya</title><script>location.replace("./amalaya-board/"+location.search+location.hash)</script><a href="./amalaya-board/">Entrar a Amalaya</a></html>' > sitio/index.html
+          ;;
+      esac
+  pages:
+    publish: sitio

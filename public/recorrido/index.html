@@ -4,14 +4,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#141010;color:#F2EAD9;font-family:Montserrat,system-ui,sans-serif;overflow:hidden}
-#c{position:fixed;inset:0;display:block;cursor:grab}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
 .top{position:fixed;left:16px;top:16px;z-index:5;display:flex;flex-direction:column;gap:6px;max-width:min(380px,calc(100vw - 28px))}
 .t{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:12px;background:rgba(20,16,16,.92);border:1px solid rgba(201,164,92,.35);padding:8px 12px;border-radius:10px;box-shadow:0 10px 24px -12px rgba(0,0,0,.9)}
 .t small{display:block;font-weight:500;text-transform:none;letter-spacing:0;color:#B7A890;font-size:11px;margin-top:3px}
 .btns{position:fixed;right:16px;top:16px;display:flex;align-items:center;gap:6px;z-index:6}
 button,a.b,select.b{font:inherit;font-size:12px;font-weight:700;color:#F2EAD9;background:rgba(20,16,16,.92);border:1px solid rgba(201,164,92,.45);padding:9px 12px;min-height:38px;border-radius:10px;cursor:pointer;text-decoration:none;text-align:center;box-shadow:0 10px 24px -12px rgba(0,0,0,.9);display:inline-flex;align-items:center;gap:6px;justify-content:center}
 button:hover,a.b:hover{border-color:#C9A45C}
-a.b.fantasma{background:transparent;border-color:rgba(201,164,92,.45);color:#B7A890}
+a.b.fantasma{background:#211c18eb;border-color:rgba(201,164,92,.45);color:#F2EAD9}
 select.b{max-width:15rem;text-overflow:ellipsis}
 button.on{background:linear-gradient(180deg,#E8C466,#C9A45C 50%,#8F6E2E);color:#141010;border-color:#8F6E2E}
 .slider{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;width:min(440px,calc(100vw - 230px));background:rgba(20,16,16,.92);border:1px solid rgba(201,164,92,.45);border-radius:10px;padding:9px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 10px 24px -12px rgba(0,0,0,.9)}
@@ -34,22 +34,37 @@ body.portal .slider input{min-width:0;width:80px}
 body.portal .slider .est{white-space:normal}
 body.portal .brujula{bottom:90px;right:12px}
 @media(max-width:500px){body.portal .slider .est{width:100%;text-align:center}body.portal .slider{padding:8px 10px}}
+button,select.b,a.b{min-height:44px;box-sizing:border-box}
+.rumbo{position:fixed;z-index:6;bottom:86px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#141010eb;padding:4px;border-radius:14px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.rumbo button{width:48px;font-size:20px}.rumbo span{min-width:54px;text-align:center}
+.enlace-ligero{position:fixed;bottom:86px;left:12px;z-index:6} @media(max-width:480px){.enlace-ligero{left:50%;transform:translateX(-50%);bottom:147px;white-space:nowrap}body.portal .enlace-ligero{bottom:80px}}
+.rumbo button:disabled{opacity:.36;cursor:default}body.portal .rumbo{display:none}
+.slider.apagado{opacity:1;width:max-content;max-width:calc(100vw - 32px);justify-content:center}
+.slider.apagado b:not(.est b),.slider.apagado input{display:none}
+.slider .est{font-size:12px;color:#F2EAD9}.slider button[hidden]{display:none}
+@media(max-width:980px){
+  .top{left:12px;right:12px;max-width:none;top:10px}.btns{top:78px;right:12px;left:12px;max-width:none;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}.btns>*{white-space:nowrap;flex-shrink:0}.btns select.b{max-width:172px;flex-shrink:1;min-width:96px}
+  .t{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brujula{bottom:90px}
+}
+@media(prefers-reduced-motion:no-preference){#c.entrando{animation:aparecer .16s ease-out}@keyframes aparecer{from{opacity:.62}to{opacity:1}}}
 </style></head><body>
-<canvas id="c"></canvas>
+<canvas id="c" tabindex="0" aria-label="Vista panorámica. Arrastra para mirar y usa las flechas para cambiar de paso."></canvas>
 <div class="top"><div class="t" id="titulo">Recorrido 360<small id="sub">cargando…</small></div></div>
-<div class="btns"><a class="b fantasma ocultar-embed" href="../" target="_top">← Tablero</a><select id="selRuta" class="b"></select><button id="bAuto">Girar</button><button id="bAccion">Marcar acción</button><button id="bExportar" title="Copia las acciones marcadas para guardarlas en el repositorio">Copiar acciones</button></div>
+<div class="btns"><a class="b fantasma ocultar-embed" href="../" target="_top">← Tablero</a><select id="selRuta" aria-label="Elegir recorrido" class="b"></select><button id="bAuto">Girar</button><button id="bAccion" title="Marcar acción" aria-label="Marcar acción">Marcar</button><button id="bExportar" title="Copiar acciones marcadas" aria-label="Copiar acciones marcadas">Copiar</button></div>
 <div id="formAccion" class="form" style="display:none"><b>Nueva acción en este punto</b><input id="txtAccion" placeholder="Ej. Ampliar banqueta a 3 m · sombra con mezquites · mural de Ortiz Tirado"><div class="fila"><select id="tipoAccion"><option>banqueta</option><option>arbolado</option><option>alumbrado</option><option>mural</option><option>mobiliario</option><option>fachada</option><option>cruce</option><option>otro</option></select><button id="okAccion">Guardar</button><button id="noAccion">Cancelar</button></div></div>
-<div class="slider"><b>Antes</b><input id="mezcla" type="range" min="0" max="100" value="0"><b>Después</b><span class="est" id="estado">…</span></div>
+<div class="rumbo" role="group" aria-label="Cambiar de paso"><button id="previo" disabled aria-label="Anterior">←</button><span id="pasos"></span><button id="proximo" disabled aria-label="Siguiente">→</button></div>
+<div class="slider apagado"><b>Antes</b><input id="mezcla" aria-label="Comparar la vista actual con la propuesta" type="range" min="0" max="100" value="0"><b>Después</b><span class="est" id="estado" role="status">Abriendo panorama…</span><button id="reintentar" hidden>Reintentar</button></div>
 <div class="mini"><svg id="minisvg" width="150" height="48"></svg></div>
 <div class="brujula"><i id="aguja"></i></div>
+<script src="./camara360.js"></script>
 <script src="./vendor/three-0.160.0.min.js"></script>
 <script>
 // ============================================================
-// Recorrido 360 · v2 (14-sep-2026)
-// - Puntos cada ~20 m. Cada punto: panorama «antes» cosido de Street
+// Recorrido 360 · red PAC
+// - Estaciones y pasos intermedios. Cada punto: panorama «antes» cosido de Street
 //   View y, cuando exista, «después» en despues/<id>.jpg (slider).
-// - Solo giro horizontal (el horizonte no se mueve), campo amplio.
-// - Al llegar a un punto la vista queda mirando al SIGUIENTE punto.
+// - Giro, inclinación y zoom conservados entre pasos de cada ruta.
 // - Flechas y acciones viven DENTRO de la esfera (three.js), así se
 //   mueven con la imagen y no «flotan».
 // - ?embed=1: modo pop-up dentro del tablero (avisa al padre el punto).
@@ -57,9 +72,9 @@ body.portal .brujula{bottom:90px;right:12px}
 const params=new URLSearchParams(location.search); const EMBED=params.get('embed')==='1'; if(EMBED) document.body.classList.add('embed'); if(params.get('portal')==='1')document.body.classList.add('portal');
 let RUTAS=null, DATA=null, idx=0, yaw=0, auto=false, modoAccion=false, ACCIONES=[], pendiente=null;
 let ROLL={};
-let PITCH=-0.16; // se ajusta por punto: la calle y la fachada mandan, no el cielo
+let apertura=92,PITCH=-0.16; // se ajusta por punto: la calle y la fachada mandan, no el cielo
 function encuadrar(id){ const r=ROLL[id]||{}; const alto=r.alto||0;
-  PITCH=Math.max(-0.38,Math.min(0.02,alto-0.31)) } // deja el remate de las fachadas en el tercio alto
+  PITCH=r.alto==null?-.075:Math.max(-0.15,Math.min(0.02,alto-0.18)) } // deja el remate de las fachadas en el tercio alto
 const canvas=document.getElementById('c'); let ren;
 try { ren=new THREE.WebGLRenderer({canvas,antialias:true}); }
 catch { import('./panorama-ligero.js').then(m=>m.iniciarPanoramaLigero()).catch(()=>{document.getElementById('estado').textContent='No se pudo abrir el panorama. Recarga para reintentar.';}); }
@@ -68,9 +83,7 @@ const esc=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(100,1,0.1,100
 const geo=new THREE.SphereGeometry(50,64,48); geo.scale(-1,1,1);
 const matA=new THREE.MeshBasicMaterial({color:'#222'}); const matB=new THREE.MeshBasicMaterial({transparent:true,opacity:0,color:'#fff'});
 const esfA=new THREE.Mesh(geo,matA); const esfB=new THREE.Mesh(geo.clone(),matB); esfB.renderOrder=1; esc.add(esfA,esfB);
-// u=0.5 de la equirect = norte (−Z). Además, las fotos de Street View vienen
-// con el horizonte torcido (mediana 6.7°, hasta 16°): por cada punto medimos
-// la inclinación y enderezamos la esfera para que el horizonte quede a nivel.
+// Norte en el centro de la esfera. El perfil anterior se conserva con ?nivel=legacy.
 const Q_BASE=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-Math.PI/2,0));
 function nivelar(id){ const r=ROLL[id]||{roll:0,eje:0};
   const azEje=(Math.PI/2-r.eje)-Math.PI+Math.PI/2;
@@ -100,64 +113,135 @@ function flechaHacia(az,texto,dist,alClic){ const g=new THREE.Group();
 function pinAccion(a){ const az=a.yaw, el=a.pitch||0; const s=spriteTexto([a.texto,(a.tipo||'')+(a.origen==='local'?' · sin subir':'')],{borde:'#8FA382',ancho:260}); s.position.copy(enEsfera(az,el,30));
   const guia=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,10),new THREE.MeshBasicMaterial({color:'#8FA382',depthTest:false})); guia.position.copy(enEsfera(az,el-0.05,30)); grupoUI.add(s,guia);
   s.userData.clic=()=>{ if(a.origen==='local'&&confirm('¿Borrar esta acción?')){ ACCIONES=ACCIONES.filter(x=>x!==a); guardarLocal(); pintarUI() } }; s.userData.rotulo='la acción «'+a.texto+'»'; clicables.push(s) }
-function pintarUI(){ while(grupoUI.children.length) grupoUI.remove(grupoUI.children[0]); clicables=[]; const p=DATA.puntos[idx];
-  [[idx-1,'Anterior'],[idx+1,'Siguiente']].forEach(([j,txt])=>{ if(j<0||j>=DATA.puntos.length) return; const q=DATA.puntos[j]; flechaHacia(rumbo(p,q),txt,metros(p,q),()=>irA(j)) });
-  ACCIONES.filter(a=>a.punto===p.id).forEach(pinAccion) }
-async function irA(i,orientar=true){
-  idx=Math.max(0,Math.min(DATA.puntos.length-1,i)); const p=DATA.puntos[idx];
-  document.getElementById('titulo').firstChild.textContent=p.nombre; document.getElementById('sub').textContent=`${DATA.nombre} · punto ${p.orden} de ${DATA.puntos.length}${modoAccion?' · modo acción: toca lo que quieras mejorar':''}`;
-  history.replaceState(null,'','?'+(EMBED?'embed=1&':'')+'r='+encodeURIComponent(DATA.id)+'&p='+encodeURIComponent(p.id));
-  if(EMBED&&window.parent!==window) window.parent.postMessage({tipo:'recorrido360',ruta:DATA.id,punto:p.id,lat:p.lat,lng:p.lng,orden:p.orden},location.origin);
-  const sig=DATA.puntos[idx+1]||DATA.puntos[idx-1]; if(orientar&&sig) yaw=rumbo(p,sig);
-  let [a,b]=await Promise.all([cargarTex(p.id+'.jpg'),cargarTex('despues/'+p.id+'.jpg')]);
-  if(a){ matA.map=a; matA.color.set('#fff'); matA.needsUpdate=true }
-  nivelar(p.id); encuadrar(p.id);
-  const m=document.getElementById('mezcla'), est=document.getElementById('estado');
-  // El «después»: primero el render de Drive (lo pasa el board, ver render360
-  // abajo); si no hay, el de despues/ del repo; si tampoco, «Render en camino».
-  if(RENDERS[p.id]) b=RENDERS[p.id];
-  pintarDespues(b);
-  pintarUI(); pintarMini();
+function limpiarUI(){
+  grupoUI.traverse(o=>{if(o.geometry && !o.isSprite)o.geometry.dispose(); o.material?.map?.dispose(); o.material?.dispose()})
+  grupoUI.clear(); clicables=[];
 }
-document.getElementById('mezcla').oninput=(e)=>{ matB.opacity=e.target.value/100 };
-const RENDERS={};
-function pintarDespues(b){ const m=document.getElementById('mezcla'), est=document.getElementById('estado'); document.querySelector('.slider').classList.toggle('apagado',!b);
-  if(b){ matB.map=b; matB.needsUpdate=true; m.disabled=false; if(window.amalayaVersion){m.value=window.amalayaVersion==='amalaya'?100:0;matB.opacity=Number(m.value)/100;} est.innerHTML='<b style="color:#8FA382;font-weight:700">listo</b> · render del después' } else { matB.map=null; m.disabled=true; m.value=0; matB.opacity=0; est.innerHTML='<b style="color:#FFB84D;font-weight:700">Render en camino</b>' } }
-// El board (padre) contesta con el render de Drive del punto: {tipo:'render360', punto, dataUrl}
-addEventListener('message', async (ev)=>{ const d=ev.data||{}; if(d.tipo!=='render360'||ev.source!==window.parent||ev.origin!==location.origin) return;
-  if(!d.dataUrl) return; const t=await cargarTex(d.dataUrl); if(!t) return; RENDERS[d.punto]=t;
-  if(DATA.puntos[idx]&&DATA.puntos[idx].id===d.punto) pintarDespues(t) });
+function pintarUI(){ limpiarUI(); solicitar(); const p=DATA.puntos[idx];
+  [[idx-1,'Anterior'],[idx+1,'Siguiente']].forEach(([j,txt])=>{ if(j<0||j>=DATA.puntos.length) return; const q=DATA.puntos[j]; flechaHacia(rumbo(p,q),txt,metros(p,q),()=>navegar(j)) });
+  ACCIONES.filter(a=>a.punto===p.id).forEach(pinAccion) }
+
+let posicion, secuenciaRender=0, listo=false;
+const RENDERS=Object.create(null), est=document.getElementById('estado'), reintentar=document.getElementById('reintentar');
+const actualizarPasos=Camara360.navegacion(()=>navegar(idx-1),()=>navegar(idx+1));
+function navegar(i,heading,repetir=false){
+  const p=DATA?.puntos[i]; if(!p)return;
+  const siguiente=Camara360.destino(posicion,DATA,i,heading);
+  Camara360.avisar(DATA,p);
+  if(siguiente.igual&&!repetir){if(Number.isFinite(heading)){yaw=siguiente.rumbo;solicitar()}return}
+  if(siguiente.rumbo!=null)yaw=siguiente.rumbo;
+  if(siguiente.cambioRuta)encuadrar(p.id);
+  posicion=siguiente; listo=false; secuenciaRender++;
+  reintentar.hidden=true; actualizarPasos(i,DATA.puntos.length);
+  document.getElementById('titulo').firstChild.textContent=p.nombre;
+  document.getElementById('sub').textContent=DATA.nombre+' · paso '+(i+1)+' de '+DATA.puntos.length;
+  limpiarUI();
+  // Evitar que una toma anterior se atribuya al nuevo punto, incluso cuando falla la red.
+  matA.map?.dispose(); matA.map=null; matA.color.set('#211c18'); matA.needsUpdate=true;
+  for(const id in RENDERS)if(id!==p.id)delete RENDERS[id];
+  pintarDespues(null);
+  est.textContent='Abriendo panorama…';
+  canvas.classList.remove('entrando');
+  irA(i);
+}
+reintentar.onclick=()=>navegar(idx,null,true);
+async function irA(i){
+  idx=i; const p=DATA.puntos[i], token=irA.token={};
+  const a=await cargarTex(encodeURIComponent(p.id)+'.jpg');
+  if(token!==irA.token){a?.dispose();return}
+  if(a){
+    matA.map=a; matA.color.set('#fff'); matA.needsUpdate=true;
+    canvas.classList.add('entrando'); listo=true;
+  }
+  nivelar(p.id);
+  pintarDespues(RENDERS[p.id]||null);
+  pintarMini();
+  if(!a && !RENDERS[p.id]){
+    est.textContent='Fotografía no disponible'; reintentar.hidden=false; return;
+  }
+  pintarUI();
+  // La fotografía está lista para moverse sin esperar un «después» opcional.
+  if(!RENDERS[p.id] && (!Array.isArray(RUTAS.renders)||RUTAS.renders.includes(p.id))){
+    const b=await cargarTex('despues/'+encodeURIComponent(p.id)+'.jpg');
+    if(!b)return;
+    if(token!==irA.token||RENDERS[p.id])b.dispose();
+    else pintarDespues(b);
+  }
+}
+document.getElementById('mezcla').oninput=(e)=>{matB.opacity=e.target.value/100;solicitar()};
+function pintarDespues(b){
+  const m=document.getElementById('mezcla');
+  if(matB.map!==b)matB.map?.dispose();
+  matB.map=b; matB.needsUpdate=true; m.disabled=!b;
+  m.value=b && window.amalayaVersion==='amalaya'?100:0; matB.opacity=Number(m.value)/100;
+  document.querySelector('.slider').classList.toggle('apagado',!b);
+  est.textContent=b?'Propuesta disponible':window.amalayaVersion==='amalaya'?'Vista actual · pendiente de render':'Arrastra para mirar · usa dos dedos o la rueda';
+  solicitar();
+}
+addEventListener('message', async (ev)=>{
+  const d=ev.data||{};
+  if(d.tipo!=='render360'||ev.source!==window.parent||ev.origin!==location.origin)return;
+  if(DATA?.puntos[idx]?.id!==d.punto||typeof d.dataUrl!=='string'||!d.dataUrl.startsWith('data:image/'))return;
+  const sec=++secuenciaRender, t=await cargarTex(d.dataUrl);
+  if(!t)return;
+  if(sec!==secuenciaRender){t.dispose();return}
+  RENDERS[d.punto]=t;
+  if(listo)pintarDespues(t);
+});
 function pintarMini(){ const s=document.getElementById('minisvg'); const P=DATA.puntos; const xs=P.map(p=>p.lng), ys=P.map(p=>p.lat);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys); const sx=(v)=>9+(v-x0)/((x1-x0)||1)*132, sy=(v)=>40-(v-y0)/((y1-y0)||1)*32;
   s.innerHTML=`<polyline points="${P.map(p=>sx(p.lng)+','+sy(p.lat)).join(' ')}" fill="none" stroke="${DATA.color||'#8FA382'}" stroke-width="3" stroke-linecap="round"/>`+P.map((p,i)=>`<circle cx="${sx(p.lng)}" cy="${sy(p.lat)}" r="${i===idx?5:3.2}" fill="${i===idx?'#FFB84D':'#141010'}" stroke="#C9A45C" stroke-width="1.5" data-i="${i}"/>`).join('');
-  s.querySelectorAll('circle').forEach(c=>c.onclick=()=>irA(+c.dataset.i)) }
+  s.querySelectorAll('circle').forEach(c=>c.onclick=()=>navegar(+c.dataset.i)) }
 // --- acciones ---
 function cargarAcciones(){ let loc=[]; try{ loc=JSON.parse(localStorage.getItem('amalaya_acciones360')||'[]') }catch{} return fetch('acciones.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(rep=>{ ACCIONES=[...rep.map(a=>({...a,origen:'repo'})),...loc.map(a=>({...a,origen:'local'}))] }) }
 function guardarLocal(){ try{ localStorage.setItem('amalaya_acciones360',JSON.stringify(ACCIONES.filter(a=>a.origen==='local').map(({origen,...a})=>a))) }catch{} }
 document.getElementById('bAccion').onclick=function(){ modoAccion=!modoAccion; this.classList.toggle('on',modoAccion); canvas.style.cursor=modoAccion?'crosshair':'grab' };
-document.getElementById('bExportar').onclick=async function(){ const txt=JSON.stringify(ACCIONES.map(({origen,...a})=>a),null,1); try{ await navigator.clipboard.writeText(txt); this.textContent='Copiado ✓'; setTimeout(()=>this.textContent='Copiar acciones',1500) }catch{ prompt('Copia este JSON:',txt) } };
+document.getElementById('bExportar').onclick=async function(){ const txt=JSON.stringify(ACCIONES.map(({origen,...a})=>a),null,1); try{ await navigator.clipboard.writeText(txt); this.textContent='Copiado ✓'; setTimeout(()=>this.textContent='Copiar',1500) }catch{ prompt('Copia este JSON:',txt) } };
 document.getElementById('okAccion').onclick=()=>{ const t=document.getElementById('txtAccion').value.trim(); if(!t||!pendiente) return; ACCIONES.push({...pendiente,texto:t,tipo:document.getElementById('tipoAccion').value,origen:'local'}); guardarLocal(); pendiente=null; document.getElementById('formAccion').style.display='none'; pintarUI() };
 document.getElementById('noAccion').onclick=()=>{ pendiente=null; document.getElementById('formAccion').style.display='none' };
-// --- controles: solo giro horizontal ---
-let arr=null; const ray=new THREE.Raycaster();
-canvas.addEventListener('pointerdown',e=>{arr={x:e.clientX,y0:yaw,mov:false}; canvas.setPointerCapture(e.pointerId); auto=false; document.getElementById('bAuto').classList.remove('on')});
-canvas.addEventListener('pointermove',e=>{ if(!arr) return; if(Math.abs(e.clientX-arr.x)>4) arr.mov=true; yaw=arr.y0-(e.clientX-arr.x)*0.0035 });
-canvas.addEventListener('pointerup',e=>{ const mov=arr&&arr.mov; arr=null; if(mov) return;
-  const v=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(v,cam);
-  const h=ray.intersectObjects(clicables,false)[0]; if(h&&h.object.userData.clic){ h.object.userData.clic(); return }
-  if(modoAccion&&DATA){ const f=cam.fov*Math.PI/180; const dy=Math.atan(v.x*Math.tan(f/2)*cam.aspect), dp=Math.atan(v.y*Math.tan(f/2)); pendiente={punto:DATA.puntos[idx].id,ruta:DATA.id,yaw:yaw+dy,pitch:PITCH+dp}; document.getElementById('formAccion').style.display='flex'; document.getElementById('txtAccion').value=''; document.getElementById('txtAccion').focus() } });
-canvas.addEventListener('wheel',e=>{ cam.fov=Math.max(55,Math.min(110,cam.fov+e.deltaY*0.03)); cam.updateProjectionMatrix() },{passive:true});
-document.getElementById('bAuto').onclick=function(){ auto=!auto; this.classList.toggle('on',auto) };
-addEventListener('keydown',e=>{ if(e.key==='ArrowRight'&&e.shiftKey) irA(idx+1); if(e.key==='ArrowLeft'&&e.shiftKey) irA(idx-1) });
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.tipo!=='version360')return;if(Number.isFinite(e.data.heading))yaw=e.data.heading*Math.PI/180;});
-const sel=document.getElementById('selRuta'); sel.onchange=()=>{ DATA=RUTAS.rutas.find(r=>r.id===sel.value); irA(0) };
-addEventListener('message',(e)=>{ const d=e.data||{}; if(e.origin===location.origin&&e.source===window.parent&&d.tipo==='ir360'&&RUTAS){ const R=RUTAS.rutas.find(r=>r.id===d.ruta)||RUTAS.rutas.find(r=>r.puntos.some(p=>p.id===d.punto)); if(!R) return; DATA=R; sel.value=R.id; irA(Math.max(0,R.puntos.findIndex(p=>p.id===d.punto))) } });
+// --- cámara táctil y ratón ---
+const ray=new THREE.Raycaster();
+Camara360.gestos(canvas,()=>({yaw,pitch:PITCH,apertura}),vista=>{
+  auto=false; document.getElementById('bAuto').classList.remove('on');
+  yaw=vista.yaw; PITCH=vista.pitch;
+  if(apertura!==vista.apertura){apertura=vista.apertura;proyectar()}
+  solicitar();
+},e=>{
+  if(!listo)return;
+  const v=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(v,cam);
+  const h=ray.intersectObjects(clicables,false)[0]; if(h&&h.object.userData.clic){h.object.userData.clic();return}
+  if(modoAccion&&DATA){
+    const d=ray.ray.direction;
+    pendiente={punto:DATA.puntos[idx].id,ruta:DATA.id,yaw:Math.atan2(d.x,-d.z),pitch:Math.asin(d.y)};
+    document.getElementById('formAccion').style.display='flex'; document.getElementById('txtAccion').value=''; document.getElementById('txtAccion').focus()
+  }
+});
+document.getElementById('bAuto').onclick=function(){auto=!auto;this.classList.toggle('on',auto);solicitar()};
+const sel=document.getElementById('selRuta');
+sel.onchange=()=>{DATA=RUTAS.rutas.find(r=>r.id===sel.value);navegar(0)};
+addEventListener('message',e=>{
+  const d=e.data||{}; if(e.origin!==location.origin||e.source!==window.parent)return;
+  if(d.tipo==='version360'){
+    if(Number.isFinite(d.heading))yaw=d.heading*Math.PI/180;
+    if(['actual','amalaya'].includes(d.version)){
+      window.amalayaVersion=d.version;
+      if(listo)pintarDespues(matB.map)
+    }
+    solicitar()
+  }
+  if(d.tipo==='ir360'&&RUTAS){
+    const ruta=RUTAS.rutas.find(r=>r.id===d.ruta&&r.puntos.some(p=>p.id===d.punto));
+    if(!ruta)return;
+    DATA=ruta; sel.value=ruta.id; navegar(ruta.puntos.findIndex(p=>p.id===d.punto),d.heading)
+  }
+});
 // --- la Chinche señalando DENTRO del panorama ---
 // El tablero (o esta misma página a pantalla completa) pregunta qué hay bajo un
 // toque. Se contesta con el punto del recorrido, hacia dónde apunta el toque y
 // un recorte de lo que se estaba viendo; la flecha roja la pone la Chinche.
 const CARDINAL=['N','NE','E','SE','S','SO','O','NO'];
-function contextoChinche(x,y){ if(!DATA||!isFinite(x)||!isFinite(y)) return null; const p=DATA.puntos[idx], P='P'+String(idx+1).padStart(2,'0');
+function contextoChinche(x,y){ if(!DATA||!isFinite(x)||!isFinite(y)) return null; const p=DATA.puntos[idx], P=p.clave||'P'+String(idx+1).padStart(2,'0');
   const v=new THREE.Vector2((x/innerWidth)*2-1,-(y/innerHeight)*2+1), f=cam.fov*Math.PI/180;
   const az=yaw+Math.atan(v.x*Math.tan(f/2)*cam.aspect), el=Math.round((PITCH+Math.atan(v.y*Math.tan(f/2)))*180/Math.PI);
   const g=Math.round(((az*180/Math.PI)%360+360)%360)%360;
@@ -175,13 +259,31 @@ function contextoChinche(x,y){ if(!DATA||!isFinite(x)||!isFinite(y)) return null
 addEventListener('message',e=>{ const d=e.data||{}; if(e.origin!==location.origin||window.parent===window||e.source!==window.parent||d.chinche!=='contexto?') return;
   window.parent.postMessage({chinche:'contexto',id:d.id,datos:contextoChinche(+d.x,+d.y)},location.origin) });
 window.contextoChinche=contextoChinche;
-function ajustar(){ ren.setSize(innerWidth,innerHeight,false); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix() } addEventListener('resize',ajustar); ajustar();
-function frame(){ if(auto) yaw+=0.002; cam.rotation.set(0,0,0,'YXZ'); cam.rotation.y=-yaw; cam.rotation.x=PITCH; ren.render(esc,cam); document.getElementById('aguja').style.transform=`rotate(${-yaw*180/Math.PI}deg)`; requestAnimationFrame(frame) }
-fetch('rutas.json').then(r=>r.json()).then(async d=>{ RUTAS=d; ROLL=await fetch('roll.json').then(r=>r.ok?r.json():{}).catch(()=>({})); await cargarAcciones(); sel.innerHTML=d.rutas.map(r=>`<option value="${r.id}">${r.nombre} · ${r.puntos.length} pts</option>`).join('');
-  const rq=params.get('r'), q=params.get('p'); DATA=d.rutas.find(r=>r.id===rq)||d.rutas.find(r=>r.puntos.some(p=>p.id===q))||d.rutas[0]; sel.value=DATA.id;
-  irA(Math.max(0,DATA.puntos.findIndex(p=>p.id===q)));
-  if(EMBED&&window.parent!==window) window.parent.postMessage({tipo:'amalaya:360-ready'},location.origin);
-  requestAnimationFrame(frame) });
+function ajustar(){ren.setSize(innerWidth,innerHeight,false); proyectar();solicitar()}
+function proyectar(){
+  cam.aspect=innerWidth/innerHeight;
+  cam.fov=Camara360.proyeccion(innerWidth,innerHeight,apertura).vertical;
+  cam.updateProjectionMatrix()
+}
+let enCola=false;
+function solicitar(){if(!enCola){enCola=true;requestAnimationFrame(frame)}}
+function frame(){
+  enCola=false;
+  if(auto){yaw+=.002;solicitar()}
+  cam.rotation.set(PITCH,-yaw,0,'YXZ');
+  ren.render(esc,cam);
+  document.getElementById('aguja').style.transform='rotate('+(-yaw*180/Math.PI)+'deg)'
+}
+addEventListener('resize',ajustar); ajustar();
+Promise.all([Camara360.cargarRutas(),Camara360.niveles(params),cargarAcciones()]).then(([d,roll])=>{
+  RUTAS=d; ROLL=roll;
+  sel.replaceChildren(...d.rutas.map(r=>new Option(r.nombre+' · '+r.puntos.length+' pasos',r.id)));
+  const rq=params.get('r'), q=params.get('p');
+  DATA=d.rutas.find(r=>r.id===rq)||d.rutas.find(r=>r.puntos.some(p=>p.id===q))||d.rutas[0];
+  sel.value=DATA.id;
+  navegar(Math.max(0,DATA.puntos.findIndex(p=>p.id===q)));
+  if(EMBED&&window.parent!==window)window.parent.postMessage({tipo:'amalaya:360-ready'},location.origin);
+}).catch(()=>{est.textContent='No se pudo abrir el recorrido';reintentar.hidden=false;reintentar.onclick=()=>location.reload()});
 }
 </script><!-- La Chinche de Amalaya: también aquí, para dar retroalimentación de esta pantalla.
      Solo con sesión de Amalaya (misma pila que el board: public/chinche.js). -->
@@ -216,5 +318,3 @@ fetch('rutas.json').then(r=>r.json()).then(async d=>{ RUTAS=d; ROLL=await fetch(
 })();
 </script>
 </body></html>
-
-<script>addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.tipo!=='version360')return;const v=e.data.version;if(v!=='actual'&&v!=='amalaya')return;window.amalayaVersion=v;const m=document.getElementById('mezcla');if(m&&!m.disabled){m.value=v==='amalaya'?100:0;m.dispatchEvent(new Event('input'));}});</script>

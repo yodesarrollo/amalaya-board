@@ -54,6 +54,8 @@ for(const bearing of [0,90,180,270,185.23])for(const firstPerson of [true,false]
     const camera=new THREE.PerspectiveCamera();camera.rotation.order='YXZ';
     const person=new OpenGroundCharacter(new THREE.Group(),camera,[]);
     person.setFirstPerson(firstPerson);person.enter(new THREE.Vector3(),yaw);
+    assert.equal(person.actor.visible,!firstPerson,'El avatar respeta la cámara al cambiar de estación');
+    assert.equal(person.shadow.visible,!firstPerson,'La sombra del avatar respeta la cámara al cambiar de estación');
     const start=person.position.clone();
     const expected=forward.clone().multiplyScalar(movement).addScaledVector(right,strafe).normalize();
     for(let i=0;i<20;i++)person.move(.05,{movement,strafe,fast:false},yaw,pitch);
