@@ -72,7 +72,7 @@ export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguient
   const { sesion, datos, modo, editarFila } = usarDatos()
   const editable = modo !== 'demo' && puedeEditarRol(sesion?.rol)
   const [pestana, setPestana] = useState((datos?.Conocimientos || []).some(c => c.espacio_id === espacio.id && c.fuente === FUENTE_RECINTO) ? 'negocio' : 'factores')
-  const sintesis = construirSintesisFicha(espacio, datos)
+  const sintesis = construirSintesisFicha(espacio, datos, sesion)
 
   function ejecutarProximaAccion() {
     const { destino, tipo } = sintesis.proximaAccion || {}
@@ -581,11 +581,12 @@ function claveFechaArchivo(fecha) {
   return Number.isFinite(t) ? t : 0
 }
 
-export function prepararExpedienteEspacio(archivos, espacioId) {
+export function prepararExpedienteEspacio(archivos, espacioId, { incluirPrivados = true } = {}) {
   const id = String(espacioId ?? '')
   const lista = (Array.isArray(archivos) ? archivos : [])
     .filter((a) => {
       if (!a || String(a.espacio_id) !== id) return false
+      if (!incluirPrivados && esArchivoPrivado(a)) return false
       const t = normalizarTextoArchivo(a.tipo)
       return t !== 'cara' && t !== 'render360'
     })
@@ -802,7 +803,7 @@ function Documentos({ espacio, editable }) {
     subirArchivo,
   })
 
-  const { items: expediente, conteos } = prepararExpedienteEspacio(datos?.Archivos, espacio.id)
+  const { items: expediente, conteos } = prepararExpedienteEspacio(datos?.Archivos, espacio.id, { incluirPrivados: puedePrivados })
   const visibles = filtro === 'Todos'
     ? expediente
     : expediente.filter((item) => item.categoria === filtro)

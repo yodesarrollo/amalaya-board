@@ -27,6 +27,18 @@ export function normalizarBusqueda(str) {
     .trim()
 }
 
+export function esArchivoPrivadoDato(archivo) {
+  const p = normalizarBusqueda(archivo?.privado)
+  if (['si', 'true', '1'].includes(p)) return true
+  if (['no', 'false', '0'].includes(p)) return false
+  return normalizarBusqueda(archivo?.tipo) !== 'foto'
+}
+
+export function puedeVerArchivosPrivados(sesionOrRol) {
+  const rol = typeof sesionOrRol === 'string' ? sesionOrRol : sesionOrRol?.rol
+  return ['admin', 'master', 'editor'].includes(String(rol || '').trim().toLowerCase())
+}
+
 function limpiarFilaPublica(item) {
   if (!item || typeof item !== 'object') return item
   const copia = {}
@@ -51,17 +63,26 @@ function coincideCampos(item, tokens) {
 }
 
 // UX-10: búsqueda insensible a acentos SOLO en pestañas autorizadas presentes en `datos`.
-// Jamás inspecciona `Predios`, `Usuarios` ni pestañas ausentes.
-export function buscarAutorizado(datos, query) {
+// Jamás inspecciona `Predios`, `Usuarios` ni pestañas ausentes; oculta archivos privados salvo rol editor+.
+export function buscarAutorizado(datos, query, opciones = null) {
   const q = normalizarBusqueda(query)
   if (!q || !datos || typeof datos !== 'object') {
     return { espacios: [], rutas: [], tareas: [], documentos: [], total: 0 }
   }
+  const incluirPrivados =
+    typeof opciones?.incluirPrivados === 'boolean'
+      ? opciones.incluirPrivados
+      : puedeVerArchivosPrivados(opciones?.sesion ?? opciones?.rol)
   const tokens = q.split(/\s+/).filter(Boolean)
   const buscarEn = (nombreTab) => {
     const lista = datos[nombreTab]
     if (!Array.isArray(lista)) return []
-    return lista.filter((item) => coincideCampos(item, tokens)).map(limpiarFilaPublica)
+    return lista
+      .filter((item) => {
+        if (nombreTab === 'Archivos' && !incluirPrivados && esArchivoPrivadoDato(item)) return false
+        return coincideCampos(item, tokens)
+      })
+      .map(limpiarFilaPublica)
   }
 
   const espacios = buscarEn('Espacios')
@@ -129,8 +150,10 @@ export function construirResumenProyecto(datos, sesion, hoy = new Date()) {
     conteos.rutas = d.Rutas.length
   }
 
+  const puedePrivados = puedeVerArchivosPrivados(sesion)
+
   if (tieneArchivos) {
-    conteos.archivos = d.Archivos.length
+    conteos.archivos = d.Archivos.filter((a) => a && (puedePrivados || !esArchivoPrivadoDato(a))).length
   }
 
   let hitos = null
@@ -211,6 +234,7 @@ export function construirResumenProyecto(datos, sesion, hoy = new Date()) {
   let cambiosRecientes = null
   if (tieneHistorial) {
     const tabsRestringidas = new Set(['usuarios', 'predios', 'portal_revisiones', 'chinches', 'historial', 'versiones'])
+    if (!puedePrivados) tabsRestringidas.add('archivos')
     const tabsDisponibles = new Set(
       Object.keys(d)
         .filter((k) => Array.isArray(d[k]))
@@ -534,12 +558,15 @@ export function aplicarPresetMapa(presetId) {
 // UX-18: síntesis superior de la ficha.
 // REGLA CRÍTICA: `responsable` viene ÚNICAMENTE de `espacio?.responsable`.
 // Jamás se deduce de `Historial`.
-export function construirSintesisFicha(espacio, datos = {}) {
+export function construirSintesisFicha(espacio, datos = {}, sesion = undefined) {
   const e = espacio && typeof espacio === 'object' ? espacio : {}
   const d = datos && typeof datos === 'object' ? datos : {}
   const id = String(e.id ?? '')
 
-  const archivos = Array.isArray(d.Archivos) ? d.Archivos.filter((a) => String(a?.espacio_id) === id) : []
+  const incluirPrivados = sesion === undefined ? true : puedeVerArchivosPrivados(sesion)
+  const archivos = Array.isArray(d.Archivos)
+    ? d.Archivos.filter((a) => String(a?.espacio_id) === id && (incluirPrivados || !esArchivoPrivadoDato(a)))
+    : []
   const fotos = archivos.filter((a) => String(a?.tipo || '').toLowerCase() === 'foto').length
   const documentos = archivos.filter((a) => String(a?.tipo || '').toLowerCase() === 'documento').length
 

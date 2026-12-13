@@ -144,6 +144,7 @@ function cargarModuloJsx(rel, mocks = {}) {
     __h: mocks.__h,
     __Frag: mocks.__Frag,
     URL,
+    URLSearchParams,
     Date,
     Math,
     Promise,
@@ -164,7 +165,12 @@ function cargarModuloJsx(rel, mocks = {}) {
     clearTimeout,
     AbortController: globalThis.AbortController || class { abort() {}; signal = {} },
     fetch: mocks.fetch || (() => Promise.reject(new Error('fetch no mockeado'))),
-    document: mocks.document || { createElement: () => ({ click() {} }), getElementById: () => null },
+    document: mocks.document || { createElement: () => ({ click() {} }), getElementById: () => null, querySelector: () => null },
+    window: mocks.window,
+    location: mocks.location,
+    history: mocks.history,
+    requestAnimationFrame: mocks.requestAnimationFrame || (() => 0),
+    CustomEvent: globalThis.CustomEvent,
     atob: globalThis.atob || ((s) => Buffer.from(s, 'base64').toString('binary')),
   }
   vm.runInNewContext(code, ctx, { timeout: 2000 })
@@ -240,11 +246,20 @@ test('normalizarBusqueda y buscarAutorizado buscan sin acentos y excluyen Predio
   const rUsr = buscarAutorizado(datosMix, 'Árbol Admin')
   assert.equal(rUsr.total, 0)
 
-  // Búsqueda por acento y responsable en Espacios y Archivos
+  // Búsqueda por acento y responsable en Espacios y Archivos (privados solo para rol editor+)
   const rAc = buscarAutorizado(datosMix, 'acustica')
   assert.deepEqual(rAc.espacios.map((x) => x.id), ['E-001'])
-  const rDoc = buscarAutorizado(datosMix, 'acustico')
-  assert.deepEqual(rDoc.documentos.map((x) => x.id), ['A-001'])
+  const rDocEditor = buscarAutorizado(datosMix, 'acustico', { rol: 'editor' })
+  assert.deepEqual(rDocEditor.documentos.map((x) => x.id), ['A-001'])
+  assert.deepEqual(buscarAutorizado(datosMix, 'acustico', { rol: 'visor' }).documentos, [])
+  assert.deepEqual(buscarAutorizado(datosMix, 'acustico').documentos, [])
+  const rFotoPub = buscarAutorizado({
+    Archivos: [
+      { id: 'A-PRIV', espacio_id: 'E-001', nombre: 'Foto privada', tipo: 'foto', privado: 'si' },
+      { id: 'A-PUB', espacio_id: 'E-001', nombre: 'Foto fachada', tipo: 'foto', privado: 'no' },
+    ],
+  }, 'foto', { rol: 'visor' })
+  assert.deepEqual(rFotoPub.documentos.map((x) => x.id), ['A-PUB'])
   const rResp = buscarAutorizado(datosMix, 'lucia')
   assert.deepEqual(rResp.espacios.map((x) => x.id), ['E-001'])
 
@@ -978,12 +993,26 @@ test('sanearIdUrl rechaza formatos de código de acceso y token sin romper IDs r
   }
 })
 
-// 15. FichaEspacio bloquea documentos privados con URL HTTP(S) para visor + datos.jsx persiste congelada
-await testAsync('Visor no puede abrir documento privado HTTP(S) y datos.jsx conserva congelada en caché', async () => {
+// 15. Visor no ve nombres ni conteos de archivos privados (FichaEspacio/BuscadorGlobal/Resumen) y URL pública limpia ?espacio=
+await testAsync('Visor excluye nombres y conteos de archivos privados y URL pública limpia ?espacio=U-003', async () => {
   const mr = crearMiniReact()
   const linksVisor = []
   const fotosRendered = []
   const ImagenDriveStub = (p) => { fotosRendered.push(p.fileId); return null }
+  const archivosMix = [
+    { id: 'A-PRIV', espacio_id: 'E-001', tipo: 'documento', nombre: 'contrato-confidencial.pdf', file_id: 'https://ejemplo.local/privado.pdf', privado: 'si', fecha: '2026-12-13' },
+    { id: 'A-FOTO-PRIV', espacio_id: 'E-001', tipo: 'foto', nombre: 'foto-interna.jpg', file_id: 'https://ejemplo.local/privada.jpg', privado: 'si', fecha: '2026-12-13' },
+    { id: 'A-PUB', espacio_id: 'E-001', tipo: 'foto', nombre: 'vista-publica.jpg', file_id: 'https://ejemplo.local/publica.jpg', privado: 'no', fecha: '2026-12-13' },
+  ]
+  const datosVisor = {
+    Espacios: [{ id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue', m2: '2442' }],
+    Archivos: archivosMix,
+    Factores: [],
+    Finanzas_Lineas: [],
+    Tareas: [],
+    Conocimientos: [],
+    Historial: [{ fecha: '2026-12-13', usuario: 'Ana', tab: 'Archivos', llave: 'A-1', campo: 'nombre', antes: 'x', despues: 'contrato-confidencial.pdf' }],
+  }
   const mod = cargarModuloJsx('src/componentes/FichaEspacio.jsx', {
     __h: mr.h,
     __Frag: mr.Fragment,
@@ -993,19 +1022,7 @@ await testAsync('Visor no puede abrir documento privado HTTP(S) y datos.jsx cons
     '../datos.jsx': {
       usarDatos: () => ({
         sesion: { rol: 'visor', nombre: 'Invitado' },
-        datos: {
-          Espacios: [{ id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue', m2: '2442' }],
-          Archivos: [
-            { id: 'A-PRIV', espacio_id: 'E-001', tipo: 'documento', nombre: 'contrato-confidencial.pdf', file_id: 'https://ejemplo.local/privado.pdf', privado: 'si', fecha: '2026-12-13' },
-            { id: 'A-FOTO-PRIV', espacio_id: 'E-001', tipo: 'foto', nombre: 'foto-interna.jpg', file_id: 'https://ejemplo.local/privada.jpg', privado: 'si', fecha: '2026-12-13' },
-            { id: 'A-PUB', espacio_id: 'E-001', tipo: 'foto', nombre: 'vista-publica.jpg', file_id: 'https://ejemplo.local/publica.jpg', privado: 'no', fecha: '2026-12-13' },
-          ],
-          Factores: [],
-          Finanzas_Lineas: [],
-          Tareas: [],
-          Conocimientos: [],
-          Historial: [],
-        },
+        datos: datosVisor,
         modo: 'vivo',
         editarFila() {},
         crearFila: async () => ({}),
@@ -1031,17 +1048,84 @@ await testAsync('Visor no puede abrir documento privado HTTP(S) y datos.jsx cons
   })
   const FichaEspacio = mod.default
   let tree = mr.render(FichaEspacio, { espacio: { id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue' }, onCerrar() {} })
+  const txtSintesis = textoDe(nodosDe(tree).find((n) => n.props?.['data-ux'] === 'sintesis-ficha'))
+  assert.ok(txtSintesis.includes('1 fotos · 0 docs'), `Síntesis visor no debe contar privados: ${txtSintesis}`)
+
   nodosDe(tree).find((n) => n.props?.role === 'tab' && textoDe(n) === 'Fotos').props.onClick()
   tree = mr.render(FichaEspacio, { espacio: { id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue' }, onCerrar() {} })
   assert.deepEqual(fotosRendered, ['https://ejemplo.local/publica.jpg'], 'Visor solo debe ver fotos no privadas')
+
   nodosDe(tree).find((n) => n.props?.role === 'tab' && textoDe(n) === 'Documentos').props.onClick()
   tree = mr.render(FichaEspacio, { espacio: { id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue' }, onCerrar() {} })
   const exp = nodosDe(tree).find((n) => n.props?.['data-ux'] === 'expediente-documentos')
-  const btnPrivado = nodosDe(exp).find((n) => n.type === 'button' && String(n.props?.['aria-label'] || '').includes('contrato-confidencial.pdf'))
-  assert.ok(btnPrivado, 'Debe renderizar botón del documento')
-  assert.equal(btnPrivado.props.disabled, true, 'Documento privado debe aparecer deshabilitado para visor')
-  await btnPrivado.props.onClick()
-  assert.equal(linksVisor.length, 0, 'Visor nunca debe abrir URL HTTP(S) de un documento privado')
+  const txtExp = textoDe(exp)
+  assert.equal(txtExp.includes('contrato-confidencial.pdf'), false, 'Visor no debe ver nombre de documento privado')
+  assert.equal(txtExp.includes('foto-interna.jpg'), false, 'Visor no debe ver nombre de foto privada')
+  assert.ok(txtExp.includes('vista-publica.jpg'), 'Visor sí conserva foto pública')
+  assert.equal(linksVisor.length, 0)
+
+  // BuscadorGlobal y construirResumenProyecto filtran privados al visor
+  const mrBuscador = crearMiniReact()
+  const modBusc = cargarModuloJsx('src/componentes/BuscadorGlobal.jsx', {
+    __h: mrBuscador.h,
+    __Frag: mrBuscador.Fragment,
+    react: mrBuscador.api,
+    'react-dom': { createPortal: (node) => node },
+    '../datos.jsx': { usarDatos: () => ({ sesion: { rol: 'visor', nombre: 'Invitado' }, datos: datosVisor }) },
+    '../usarDialogo.js': { usarDialogo: () => ({ current: null }) },
+    '../ux-p1.js': { buscarAutorizado },
+    '../tipos.js': { nombreTipo: () => 'Foro' },
+    '../avance.js': { nombreEstado: () => 'proyecto' },
+  })
+  const BuscadorGlobal = modBusc.default
+  let buscTree = mrBuscador.render(BuscadorGlobal, { abierto: true, onCerrar() {}, secciones: [{ id: 'mapa' }] })
+  const inputBusc = nodosDe(buscTree).find((n) => n.type === 'input')
+  inputBusc.props.onChange({ target: { value: 'contrato' } })
+  buscTree = mrBuscador.render(BuscadorGlobal, { abierto: true, onCerrar() {}, secciones: [{ id: 'mapa' }] })
+  assert.equal(textoDe(buscTree).includes('contrato-confidencial.pdf'), false, 'BuscadorGlobal no debe mostrar doc privado al visor')
+  inputBusc.props.onChange({ target: { value: 'vista-publica' } })
+  buscTree = mrBuscador.render(BuscadorGlobal, { abierto: true, onCerrar() {}, secciones: [{ id: 'mapa' }] })
+  assert.ok(textoDe(buscTree).includes('vista-publica.jpg'), 'BuscadorGlobal sí muestra foto pública al visor')
+
+  const resumenVisor = construirResumenProyecto(datosVisor, { nombre: 'Ana', rol: 'visor' })
+  assert.equal(resumenVisor.conteos.archivos, 1, 'Resumen visor solo debe contar archivo no privado')
+  assert.equal(resumenVisor.cambiosRecientes.length, 0, 'Resumen visor no debe exponer Historial de Archivos')
+
+  // Limpieza de ?espacio=U-003 incluso en navegador sin sesión (usePortalNavigation)
+  const mrNav = crearMiniReact()
+  const navLoc = { href: 'https://yodesarrollo.github.io/amalaya-board/?espacio=U-003', search: '?espacio=U-003' }
+  const histLog = []
+  const navHist = {
+    replaceState: (_s, _t, u) => { navLoc.href = String(u); navLoc.search = new URL(navLoc.href).search; histLog.push(['replace', navLoc.href]) },
+    pushState: (_s, _t, u) => { navLoc.href = String(u); navLoc.search = new URL(navLoc.href).search; histLog.push(['push', navLoc.href]) },
+  }
+  const navWin = { addEventListener() {}, removeEventListener() {}, scrollTo() {}, dispatchEvent() {} }
+  const modNav = cargarModuloJsx('src/usePortalNavigation.js', {
+    __h: mrNav.h,
+    __Frag: mrNav.Fragment,
+    react: mrNav.api,
+    './ux-p1.js': { sanearIdUrl },
+    window: navWin,
+    location: navLoc,
+    history: navHist,
+    document: { querySelector: () => null, getElementById: () => null },
+    requestAnimationFrame: () => 0,
+  })
+  let navApi = null
+  const DummyPublico = () => {
+    navApi = modNav.usePortalNavigation()
+    return mrNav.h('div', {}, navApi[0])
+  }
+  mrNav.render(DummyPublico, {})
+  mrNav.flushEffects()
+  assert.equal(new URL(navLoc.href).searchParams.get('espacio'), null, 'usePortalNavigation sin sesión debe limpiar ?espacio=U-003 al montar')
+  assert.equal(histLog[0][0], 'replace')
+
+  navLoc.href = 'https://yodesarrollo.github.io/amalaya-board/?espacio=U-003'
+  navLoc.search = '?espacio=U-003'
+  navApi[1]('capas')
+  assert.equal(new URL(navLoc.href).searchParams.get('espacio'), null, 'navigate sin sesión debe limpiar ?espacio=U-003 al navegar')
+  assert.equal(new URL(navLoc.href).searchParams.get('seccion'), 'capas')
 
   const datosSrc = leer('src/datos.jsx')
   assert.match(datosSrc, /guardarLocal\(LLAVE_DATOS,\s*\{[^}]*congelada:\s*r\.congelada/)
