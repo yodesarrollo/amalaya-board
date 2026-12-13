@@ -7,8 +7,14 @@ import {
   PARAMETRIC_CAM_SPECS,
   FIDEICOMISO_BENEFICIOS,
   NADBANK_CRITERIA,
+  LAYER_KPI_EVIDENCE,
+  SOLAR_LOAD_WATTS,
+  OPERACION_DISTRITO_CHECKLIST,
+  KPIS_DISTRITO_BASE,
   estimateCorridorCapex,
   estimateCorridorOperations,
+  estimateSolarAutonomy,
+  estimateComplementaryRevenues,
   decode,
   encode,
 } from '../public/capas/model.js'
@@ -227,4 +233,160 @@ for (const hook of [
   assert.ok(appJs.includes(hook), `public/capas/app.js debe enlazar ${hook}`)
 }
 
-console.log('Capas presupuesto: costos lineales, intervalos 20/50/100m, saneamiento anti-NaN, NADBank, CAM, Fideicomiso PAC y enlaces verificados.')
+// 6. M13-04: Matriz con métrica/evidencia (Lámina 14), autonomía solar, ingresos complementarios, checklist operativo y KPIs base
+assert.equal(Object.isFrozen(LAYER_KPI_EVIDENCE), true)
+for (const r of opsTodo.matrizAtributos) {
+  assert.ok(r.metricaKpi && r.metricaKpi.length > 8, `Falta metricaKpi en ${r.id}`)
+  assert.ok(r.evidenciaRequerida && r.evidenciaRequerida.length > 8, `Falta evidenciaRequerida en ${r.id}`)
+  assert.equal(r.metricaKpi, LAYER_KPI_EVIDENCE[r.id].metricaKpi)
+}
+
+for (const id of ['luces', 'bocinas', 'pantallas', 'conectividad', 'seguridad']) {
+  const load = SOLAR_LOAD_WATTS[id]
+  assert.ok(load && Number.isFinite(load.watts) && load.watts > 0, `Carga solar inválida para ${id}`)
+  assert.ok(Number.isFinite(load.horasDia) && load.horasDia > 0)
+}
+
+const solarVacio = estimateSolarAutonomy([], {})
+assert.equal(solarVacio.kwhDiaDemanda, 0)
+assert.equal(solarVacio.kwpInstalados, 0)
+assert.equal(solarVacio.kwhDiaGeneracion, 0)
+assert.equal(solarVacio.coberturaSolarPct, 0)
+assert.equal(solarVacio.bancoBateriasKwh, 0)
+assert.equal(solarVacio.veredicto, 'Sin generación solar activa')
+
+const solarSinCubierta = estimateSolarAutonomy(['luces', 'pantallas'], { lengthMeters: 200, totemSpacing: 50 })
+assert.ok(solarSinCubierta.kwhDiaDemanda > 0)
+assert.equal(solarSinCubierta.kwhDiaGeneracion, 0)
+assert.equal(solarSinCubierta.bancoBateriasKwh, 0)
+assert.equal(solarSinCubierta.veredicto, 'Sin generación solar activa')
+
+const solarCubierto = estimateSolarAutonomy(['luces', 'bocinas', 'pantallas', 'conectividad', 'seguridad', 'solar'], {
+  lengthMeters: 200,
+  totemSpacing: 50,
+})
+assert.equal(solarCubierto.areaSolarM2, 1200)
+assert.equal(solarCubierto.kwpInstalados, 102)
+assert.equal(solarCubierto.kwhDiaGeneracion, 437.58)
+assert.ok(solarCubierto.kwhDiaDemanda > 0)
+assert.ok(solarCubierto.coberturaSolarPct >= 100)
+assert.ok(solarCubierto.bancoBateriasKwh > 0)
+assert.equal(solarCubierto.veredicto, 'Cubierto en estudio preliminar')
+
+const solar12h = estimateSolarAutonomy(['luces', 'solar'], { autonomyHours: 12 })
+const solar6h = estimateSolarAutonomy(['luces', 'solar'], { autonomyHours: 6 })
+assert.equal(solar12h.bancoBateriasKwh, solar6h.bancoBateriasKwh * 2)
+assert.equal(estimateSolarAutonomy(['luces', 'solar'], { autonomyHours: 0 }).bancoBateriasKwh, 0)
+
+const solarParcial = estimateSolarAutonomy(['luces', 'bocinas', 'pantallas', 'conectividad', 'seguridad', 'solar'], {
+  lengthMeters: 200,
+  totemSpacing: 20,
+  coverageRatio: 0.15,
+})
+assert.ok(solarParcial.kwhDiaGeneracion < solarParcial.kwhDiaDemanda)
+assert.ok(solarParcial.coberturaSolarPct < 100)
+assert.equal(solarParcial.veredicto, 'Autonomía parcial · requiere respaldo CFE o ajuste de cargas')
+
+const solarEdge = estimateSolarAutonomy(['invalida', 'solar', 'luces'], {
+  lengthMeters: 'bad',
+  totemSpacing: 0,
+  coverageRatio: Number.NaN,
+  autonomyHours: -5,
+})
+for (const key of ['kwhDiaDemanda', 'kwpInstalados', 'kwhDiaGeneracion', 'coberturaSolarPct', 'bancoBateriasKwh']) {
+  assert.ok(Number.isFinite(solarEdge[key]) && solarEdge[key] >= 0, `${key} solar debe ser finito y >= 0`)
+}
+
+const compVacio = estimateComplementaryRevenues(['piso'], {})
+assert.equal(compVacio.galeriaQrAnual, 0)
+assert.equal(compVacio.publicidadPantallasAnual, 0)
+assert.equal(compVacio.agua10Anual, 0)
+assert.equal(compVacio.totalComplementarioAnual, 0)
+assert.equal(compVacio.habilitarAgua10, false)
+
+const compGaleriaLow = estimateComplementaryRevenues(['exposiciones'], { comisionGaleriaPct: 3 })
+assert.equal(compGaleriaLow.comisionGaleriaPct, 10)
+assert.ok(compGaleriaLow.galeriaQrAnual > 0)
+
+const compGaleriaHigh = estimateComplementaryRevenues(['esculturas'], { comisionGaleriaPct: 40 })
+assert.equal(compGaleriaHigh.comisionGaleriaPct, 15)
+assert.ok(compGaleriaHigh.galeriaQrAnual > compGaleriaLow.galeriaQrAnual)
+assert.match(compGaleriaHigh.partidas[0].nota, /custodia.*seguro/i)
+
+const compPantallas20 = estimateComplementaryRevenues(['pantallas'], { lengthMeters: 200, totemSpacing: 20 })
+const compPantallas50 = estimateComplementaryRevenues(['pantallas'], { lengthMeters: 200, totemSpacing: 50 })
+assert.ok(compPantallas20.publicidadPantallasAnual > compPantallas50.publicidadPantallasAnual)
+assert.match(compPantallas50.partidas[1].nota, /pauta gratuita.*adherentes/i)
+
+const compAguaOn = estimateComplementaryRevenues(['exposiciones', 'pantallas'], {
+  habilitarAgua10: true,
+  aguaServiciosDia: 40,
+  aguaDiasAnio: 300,
+})
+assert.equal(compAguaOn.habilitarAgua10, true)
+assert.equal(compAguaOn.agua10Anual, 120000)
+assert.equal(
+  compAguaOn.totalComplementarioAnual,
+  Math.round((compAguaOn.galeriaQrAnual + compAguaOn.publicidadPantallasAnual + compAguaOn.agua10Anual) * 100) / 100
+)
+assert.match(compAguaOn.partidas[2].nota, /Hipótesis abierta por definir operación, consumo y costo/)
+
+assert.equal(Object.isFrozen(OPERACION_DISTRITO_CHECKLIST), true)
+assert.equal(OPERACION_DISTRITO_CHECKLIST.length, 8)
+const checklistText = OPERACION_DISTRITO_CHECKLIST.map(x => `${x.titulo} ${x.detalle}`).join(' | ')
+for (const pat of [/C5/i, /mujeres/i, /QR/i, /sensores/i, /fallas.*evidencia de cierre/i, /carga.*descarga/i, /residuos/i, /baños públicos/i]) {
+  assert.match(checklistText, pat)
+}
+
+assert.equal(Object.isFrozen(KPIS_DISTRITO_BASE), true)
+assert.equal(KPIS_DISTRITO_BASE.length, 7)
+const kpisText = KPIS_DISTRITO_BASE.map(x => `${x.nombre} ${x.supuesto}`).join(' | ')
+for (const pat of [/permanencia.*afluencia/i, /ocupación comercial/i, /margen.*línea/i, /agua.*energía/i, /tiempo.*fallas/i, /artistas pagados/i, /permanencia.*creadores locales/i]) {
+  assert.match(kpisText, pat)
+}
+
+for (const token of [
+  'id="solar-module"',
+  'id="solar-demanda"',
+  'id="solar-generacion"',
+  'id="solar-baterias"',
+  'id="solar-veredicto"',
+  'id="complementarios-module"',
+  'id="comp-comision-qr"',
+  'id="comp-agua10" type="checkbox"',
+  'id="comp-total"',
+  'id="operacion-kpis-module"',
+  'id="operacion-checklist"',
+  'id="kpis-distrito-list"',
+  './app.js?v=marca-6',
+]) {
+  assert.ok(html.includes(token), `public/capas/index.html debe incluir ${token}`)
+}
+assert.equal(html.includes('id="comp-agua10" type="checkbox" checked'), false, 'Agua $10 debe iniciar apagada por defecto')
+
+for (const hook of [
+  'estimateSolarAutonomy',
+  'estimateComplementaryRevenues',
+  'OPERACION_DISTRITO_CHECKLIST',
+  'KPIS_DISTRITO_BASE',
+  '#solar-module',
+  '#complementarios-module',
+  '#operacion-kpis-module',
+  'Métrica / Evidencia (Lámina 14)',
+]) {
+  assert.ok(appJs.includes(hook), `public/capas/app.js debe enlazar ${hook}`)
+}
+
+for (const cssHook of ['.solar-module', '.complementarios-module', '.operacion-kpis-module']) {
+  assert.ok(styleCss.includes(cssHook), `public/capas/style.css debe estilizar ${cssHook}`)
+}
+
+// 7. Verificación de careta pública en archivos de capas (model.js y app.js)
+const modelJs = readFileSync('public/capas/model.js', 'utf8')
+const capasPublicText = `${modelJs}\n${appJs}`
+for (const prohibido of ['IMPLAN', 'Gilio', 'Ladrillos', 'Ortiz Tirado', '4269', '4,269', '3351', '3,351', '2929', '2,929', '2681', '2,681', '1484', '1,484']) {
+  assert.equal(capasPublicText.includes(prohibido), false, `public/capas no debe exponer término de careta «${prohibido}»`)
+}
+assert.doesNotMatch(capasPublicText, /docs\.google\.com\/spreadsheets|sk-[A-Za-z0-9_-]{20,}/)
+
+console.log('Capas presupuesto: costos lineales, intervalos 20/50/100m, saneamiento anti-NaN, NADBank, CAM, Fideicomiso PAC, M13-04 solar/complementarios/KPIs, careta y enlaces verificados.')

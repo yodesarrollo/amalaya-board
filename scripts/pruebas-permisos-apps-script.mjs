@@ -723,7 +723,8 @@ test('Paridad exacta entre src/roles.js, src/portal-model.js y apps-script/Code.
 
   const pubSecs = availableSections({ publicMode: true }).map((s) => s.id)
   assert.deepEqual(pubSecs, PUBLIC_SECTIONS)
-  assert.equal(SECTIONS.length, 12)
+  assert.equal(SECTIONS.length, 13)
+  assert.equal(pubSecs.includes('presentacion'), true)
   assert.equal(pubSecs.includes('predios'), false)
   assert.equal(resolveSection('finanzas', availableSections({ publicMode: true })), 'mapa')
 })

@@ -56,16 +56,32 @@ export const NADBANK_CRITERIA=[
  {id:'movilidad',label:'Movilidad peatonal y eficiencia',requiredAny:['piso','conectividad'],detail:'Superficie peatonal continua o conectividad y atención'},
 ]
 
-export function estimateCorridorCapex(selectedIds,options={}){
- const opts=options&&typeof options==='object'?options:{}
+function toSanitizedIds(selectedIds){
  const rawIds=selectedIds&&typeof selectedIds[Symbol.iterator]==='function'?[...selectedIds]:[]
- const ids=sanitize(rawIds)
+ return sanitize(rawIds)
+}
+
+function parseCorridorDims(opts){
  const hasLength=opts.lengthMeters!==undefined&&opts.lengthMeters!==null&&String(opts.lengthMeters).trim()!==''
  const rawLength=hasLength?Number(opts.lengthMeters):200
  const lengthMeters=Number.isFinite(rawLength)?Math.min(2000,Math.max(20,rawLength)):200
  const hasSpacing=opts.totemSpacing!==undefined&&opts.totemSpacing!==null&&String(opts.totemSpacing).trim()!==''
  const rawSpacing=hasSpacing?Number(opts.totemSpacing):50
  const totemSpacing=Number.isFinite(rawSpacing)&&rawSpacing>0?rawSpacing:50
+ return {lengthMeters,totemSpacing}
+}
+
+function parseBoundedNumber(val,fallback,min,max,{positiveOnly=false}={}){
+ if(typeof val==='boolean'||val===undefined||val===null||String(val).trim()==='')return fallback
+ const n=Number(val)
+ if(!Number.isFinite(n)||(positiveOnly&&n<=0))return fallback
+ return Math.min(max,Math.max(min,n))
+}
+
+export function estimateCorridorCapex(selectedIds,options={}){
+ const opts=options&&typeof options==='object'?options:{}
+ const ids=toSanitizedIds(selectedIds)
+ const {lengthMeters,totemSpacing}=parseCorridorDims(opts)
  const custom=opts.customUnitCosts&&typeof opts.customUnitCosts==='object'?opts.customUnitCosts:{}
 
  const items=ids.map(id=>{
@@ -154,6 +170,27 @@ export const FIDEICOMISO_BENEFICIOS=[
  {id:'antiespeculacion',titulo:'Cláusula anti-especulación',regla:'Condiciones de ocupación activa y plazos de desarrollo para frenar lotes ociosos dentro del perímetro.',impacto:'Impide que la inversión del corredor premie únicamente la especulación pasiva.'},
 ]
 
+// Métricas KPI y evidencia requerida por capa (Láminas 13 y 14, supuestos de estudio).
+export const LAYER_KPI_EVIDENCE=Object.freeze({
+ piso:Object.freeze({metricaKpi:'Continuidad peatonal >= 1.5 m libres y 0 resaltos en tramo',evidenciaRequerida:'Levantamiento topográfico, pendientes y dictamen de accesibilidad universal'}),
+ drenaje:Object.freeze({metricaKpi:'Escurrimiento pluvial captado sin encharcamientos críticos',evidenciaRequerida:'Estudio hidrológico de cuenca, descarga municipal y bitácora de desazolve'}),
+ arboles:Object.freeze({metricaKpi:'Cobertura de sombra peatonal y reducción de temperatura superficial',evidenciaRequerida:'Paleta vegetal municipal oficial, trazo de raíces/copas y plan de riego'}),
+ bancas:Object.freeze({metricaKpi:'Permanencia peatonal en puntos con sombra sin obstruir circulación',evidenciaRequerida:'Plano de ubicación verificada y bitácora de limpieza/herrajes'}),
+ murales:Object.freeze({metricaKpi:'Identidad por pasaje y artistas sonorenses pagados por intervención',evidenciaRequerida:'Contrato con creador local, anuencia de fachada y registro fotográfico'}),
+ esculturas:Object.freeze({metricaKpi:'Obras instaladas con custodia vigente e interacción cultural QR',evidenciaRequerida:'Contrato de custodia, póliza de seguro, ficha técnica y anclaje estructural'}),
+ exposiciones:Object.freeze({metricaKpi:'Rotación curatorial, escaneos QR y venta de obra local',evidenciaRequerida:'Calendario curatorial, convenio con artista y reporte de ventas/comisión QR'}),
+ huellas:Object.freeze({metricaKpi:'Recorridos completados al ras del pavimento sin riesgo de tropiezo',evidenciaRequerida:'Detalle constructivo al ras y padrón curatorial de relatos participantes'}),
+ luces:Object.freeze({metricaKpi:'Consumo eléctrico nocturno (kWh/día) y extensión de horario peatonal',evidenciaRequerida:'Estudio fotométrico de confort visual y medidor/contrato de suministro'}),
+ solar:Object.freeze({metricaKpi:'Cobertura solar (%) de cargas eléctricas y kWh/día generados',evidenciaRequerida:'Memoria de cálculo estructural, balance kWp/baterías e interconexión CFE'}),
+ bocinas:Object.freeze({metricaKpi:'Cumplimiento de límite de decibeles y horarios acordados con vecinos',evidenciaRequerida:'Medición de dB por franja horaria y bitácora de programación/licencias'}),
+ pantallas:Object.freeze({metricaKpi:'Ocupación de pauta comercial y reserva gratuita a adherentes PAC',evidenciaRequerida:'Licencia municipal de anuncios, límite de brillo nocturno y log de pauta'}),
+ conectividad:Object.freeze({metricaKpi:'Consultas al directorio QR, disponibilidad Wi-Fi y cierre de reportes',evidenciaRequerida:'Bitácora SLA telecom, centro de fallas con evidencia de cierre y privacidad'}),
+ seguridad:Object.freeze({metricaKpi:'Tiempo de atención de incidentes y cobertura operativa con enlace C5',evidenciaRequerida:'Convenio C5, rol de personal de seguridad (incluyendo mujeres) y aviso de privacidad'}),
+ terrazas:Object.freeze({metricaKpi:'Ocupación comercial en franja exterior (meta 35% sujeta a ancho) y margen',evidenciaRequerida:'Permiso municipal de vía pública, adhesión al Fideicomiso y trazo >= 1.5 m libre'}),
+ venta:Object.freeze({metricaKpi:'Vendedores identificados activos del padrón adherido al Fideicomiso',evidenciaRequerida:'Padrón vigente de comercios adheridos, gafetes y bitácora de activaciones'}),
+ marcas:Object.freeze({metricaKpi:'Margen por línea de coleccionables y permanencia de creadores locales',evidenciaRequerida:'Convenios de marca compartida Amalaya, inventario y liquidación a creadores'}),
+})
+
 export function estimateCorridorOperations(selectedIds,options={}){
  const opts=options&&typeof options==='object'?options:{}
  const capex=estimateCorridorCapex(selectedIds,opts)
@@ -164,6 +201,7 @@ export function estimateCorridorOperations(selectedIds,options={}){
 
  const matrizAtributos=capex.items.map(item=>{
   const cam=PARAMETRIC_CAM_SPECS[item.id]
+  const kpi=LAYER_KPI_EVIDENCE[item.id]||{metricaKpi:'Indicador de estudio por definir',evidenciaRequerida:'Evidencia técnica por definir'}
   const opexCantidad=quantityByMode(cam.opexModo,capex.lengthMeters,capex.totemSpacing)
   const opexAnual=Math.round(cam.opexAnualUnitario*opexCantidad*100)/100
   const ingresoCantidad=quantityByMode(cam.ingresoModo,capex.lengthMeters,capex.totemSpacing)
@@ -175,6 +213,8 @@ export function estimateCorridorOperations(selectedIds,options={}){
    responsable:cam.responsable,
    dependencia:cam.dependencia,
    estado:cam.estado,
+   metricaKpi:kpi.metricaKpi,
+   evidenciaRequerida:kpi.evidenciaRequerida,
    capexSubtotal:item.subtotal,
    opexModo:cam.opexModo,
    opexCantidad,
@@ -216,3 +256,192 @@ export function estimateCorridorOperations(selectedIds,options={}){
   disclaimer:'Supuestos paramétricos de operación CAM e ingresos propios; sujetos a reglamento del Fideicomiso PAC.',
  }
 }
+
+// Demanda eléctrica por capa activa y estimación preliminar de autonomía solar (Lámina 13).
+export const SOLAR_LOAD_WATTS=Object.freeze({
+ luces:Object.freeze({modo:'metro',watts:14,horasDia:11,label:'Luz ambiental',supuesto:'Supuesto paramétrico de estudio (W/m lineal LED)'}),
+ bocinas:Object.freeze({modo:'intervalo',watts:100,horasDia:12,label:'Bocinas',supuesto:'Supuesto paramétrico de estudio (W/punto de audio)'}),
+ pantallas:Object.freeze({modo:'intervalo',watts:650,horasDia:14,label:'Pantallas',supuesto:'Supuesto paramétrico de estudio (W/tótem digital)'}),
+ conectividad:Object.freeze({modo:'intervalo',watts:60,horasDia:24,label:'Wi-Fi y atención',supuesto:'Supuesto paramétrico de estudio (W/nodo 24/7)'}),
+ seguridad:Object.freeze({modo:'intervalo',watts:90,horasDia:24,label:'Cámaras y auxilio',supuesto:'Supuesto paramétrico de estudio (W/punto 24/7)'}),
+})
+
+export function estimateSolarAutonomy(selectedIds,options={}){
+ const opts=options&&typeof options==='object'?options:{}
+ const ids=toSanitizedIds(selectedIds)
+ const activeSet=new Set(ids)
+ const {lengthMeters,totemSpacing}=parseCorridorDims(opts)
+ const streetWidthMeters=parseBoundedNumber(opts.streetWidthMeters,10,2,40,{positiveOnly:true})
+ const coverageRatio=parseBoundedNumber(opts.coverageRatio,0.60,0,1)
+ const wpPerM2=parseBoundedNumber(opts.wpPerM2,85,10,300,{positiveOnly:true})
+ const hsp=parseBoundedNumber(opts.hsp,5.5,1,10,{positiveOnly:true})
+ const rendimientoSistema=parseBoundedNumber(opts.rendimientoSistema,0.78,0.1,1,{positiveOnly:true})
+ const autonomyHours=parseBoundedNumber(opts.autonomyHours,6,0,72)
+ const dod=parseBoundedNumber(opts.dod,0.80,0.2,1,{positiveOnly:true})
+ const solarActivo=activeSet.has('solar')
+
+ const cargasActivas=Object.entries(SOLAR_LOAD_WATTS)
+  .filter(([id])=>activeSet.has(id))
+  .map(([id,spec])=>{
+   const cantidad=quantityByMode(spec.modo,lengthMeters,totemSpacing)
+   const wattsTotales=Math.round(spec.watts*cantidad*100)/100
+   const kwhDia=Math.round((wattsTotales*spec.horasDia/1000)*100)/100
+   return {
+    id,
+    label:spec.label,
+    modo:spec.modo,
+    cantidad,
+    wattsPorUnidad:spec.watts,
+    wattsTotales,
+    horasDia:spec.horasDia,
+    kwhDia,
+   }
+  })
+
+ const wattsConectados=Math.round(cargasActivas.reduce((acc,c)=>acc+c.wattsTotales,0)*100)/100
+ const kwhDiaDemanda=Math.round(cargasActivas.reduce((acc,c)=>acc+c.kwhDia,0)*100)/100
+ const areaSolarM2=solarActivo?Math.round(lengthMeters*streetWidthMeters*coverageRatio*100)/100:0
+ const kwpInstalados=solarActivo?Math.round((areaSolarM2*wpPerM2/1000)*100)/100:0
+ const kwhDiaGeneracion=solarActivo?Math.round(kwpInstalados*hsp*rendimientoSistema*100)/100:0
+
+ let coberturaSolarPct=0
+ if(solarActivo&&kwhDiaGeneracion>0){
+  coberturaSolarPct=kwhDiaDemanda>0?Math.round((kwhDiaGeneracion/kwhDiaDemanda)*1000)/10:100
+ }
+
+ const bancoBateriasKwh=(solarActivo&&kwhDiaGeneracion>0&&kwhDiaDemanda>0&&autonomyHours>0)
+  ?Math.round(((wattsConectados/1000)*autonomyHours/dod)*100)/100
+  :0
+
+ const veredicto=(!solarActivo||kwhDiaGeneracion<=0)
+  ?'Sin generación solar activa'
+  :(kwhDiaDemanda===0||kwhDiaGeneracion>=kwhDiaDemanda)
+   ?'Cubierto en estudio preliminar'
+   :'Autonomía parcial · requiere respaldo CFE o ajuste de cargas'
+
+ return {
+  lengthMeters,
+  totemSpacing,
+  streetWidthMeters,
+  coverageRatio,
+  wpPerM2,
+  hsp,
+  rendimientoSistema,
+  autonomyHours,
+  dod,
+  solarActivo,
+  cargasActivas,
+  wattsConectados,
+  kwhDiaDemanda,
+  areaSolarM2,
+  kwpInstalados,
+  kwhDiaGeneracion,
+  coberturaSolarPct,
+  bancoBateriasKwh,
+  veredicto,
+  disclaimer:'Supuesto paramétrico de estudio (vidrio fotovoltaico semitransparente 85 Wp/m², 5.5 HSP Hermosillo, PR 0.78, DoD 0.80); requiere memoria estructural, balance eléctrico e interconexión CFE.',
+ }
+}
+
+// Ingresos complementarios anuales de estudio (Láminas 7, 8, 12 y 13).
+export function estimateComplementaryRevenues(selectedIds,options={}){
+ const opts=options&&typeof options==='object'?options:{}
+ const ids=toSanitizedIds(selectedIds)
+ const activeSet=new Set(ids)
+ const {lengthMeters,totemSpacing}=parseCorridorDims(opts)
+
+ const galeriaActiva=activeSet.has('exposiciones')||activeSet.has('esculturas')
+ const obrasRotativas=Math.round(parseBoundedNumber(opts.obrasRotativas,24,0,500))
+ const precioPromedioObra=parseBoundedNumber(opts.precioPromedioObra,18000,0,5000000)
+ const tasaVentaAnualPct=parseBoundedNumber(opts.tasaVentaAnualPct,35,0,100)
+ const comisionGaleriaPct=parseBoundedNumber(opts.comisionGaleriaPct,12.5,10,15)
+ const galeriaQrAnual=galeriaActiva
+  ?Math.round(obrasRotativas*(tasaVentaAnualPct/100)*precioPromedioObra*(comisionGaleriaPct/100)*100)/100
+  :0
+
+ const pantallasActivas=activeSet.has('pantallas')
+ const pantallasCantidad=pantallasActivas?quantityByMode('intervalo',lengthMeters,totemSpacing):0
+ const rawPauta=opts.pautaMensualPantalla!==undefined?opts.pautaMensualPantalla:opts.tarifaMensualPantalla
+ const pautaMensualPantalla=parseBoundedNumber(rawPauta,3000,0,500000)
+ const publicidadPantallasAnual=pantallasActivas
+  ?Math.round(pantallasCantidad*pautaMensualPantalla*12*100)/100
+  :0
+
+ const habilitarAgua10=opts.habilitarAgua10===true
+ const precioAguaMxn=10
+ const aguaServiciosDia=parseBoundedNumber(opts.aguaServiciosDia,40,0,5000)
+ const aguaDiasAnio=parseBoundedNumber(opts.aguaDiasAnio,300,0,366)
+ const agua10Anual=habilitarAgua10
+  ?Math.round(aguaServiciosDia*aguaDiasAnio*precioAguaMxn*100)/100
+  :0
+
+ const totalComplementarioAnual=Math.round((galeriaQrAnual+publicidadPantallasAnual+agua10Anual)*100)/100
+ const partidas=[
+  {
+   id:'galeria_qr',
+   label:'Galería de arte a la venta por QR',
+   activo:galeriaActiva,
+   montoAnual:galeriaQrAnual,
+   nota:'Comisión de estudio acotada entre 10% y 15% (default 12.5%). Requiere contrato explícito de custodia, conservación y seguro de obra con cada artista.',
+  },
+  {
+   id:'publicidad_pantallas',
+   label:'Publicidad programada en pantallas',
+   activo:pantallasActivas,
+   montoAnual:publicidadPantallasAnual,
+   nota:'Pauta comercial programada; incluye pauta gratuita reservada para comercios adherentes al Fideicomiso PAC y agenda cultural.',
+  },
+  {
+   id:'agua_10',
+   label:'Servicio de agua de $10 MXN',
+   activo:habilitarAgua10,
+   montoAnual:agua10Anual,
+   nota:'Hipótesis abierta por definir operación, consumo y costo.',
+  },
+ ]
+
+ return {
+  lengthMeters,
+  totemSpacing,
+  galeriaActiva,
+  pantallasActivas,
+  habilitarAgua10,
+  obrasRotativas,
+  precioPromedioObra,
+  tasaVentaAnualPct,
+  comisionGaleriaPct,
+  pantallasCantidad,
+  pautaMensualPantalla,
+  precioAguaMxn,
+  aguaServiciosDia,
+  aguaDiasAnio,
+  galeriaQrAnual,
+  publicidadPantallasAnual,
+  agua10Anual,
+  totalComplementarioAnual,
+  partidas,
+  disclaimer:'Supuestos paramétricos de estudio para ingresos complementarios (Láminas 7, 8, 12 y 13); sujetos a contratos de custodia y seguro, licencia municipal de pauta y reglamento del Fideicomiso PAC.',
+ }
+}
+
+// Checklist operativo del distrito y KPIs base de seguimiento (Láminas 13 y 14).
+export const OPERACION_DISTRITO_CHECKLIST=Object.freeze([
+ Object.freeze({id:'enlace_c5',titulo:'Enlace operativo a C5',detalle:'Conexión de videovigilancia y botones de auxilio con despacho C5 y protocolo de privacidad.',requisito:'Convenio municipal / C5'}),
+ Object.freeze({id:'personal_seguridad',titulo:'Personal de seguridad (incluyendo mujeres)',detalle:'Presencia capacitada en sitio con atención peatonal de proximidad y perspectiva incluyente.',requisito:'Rol de turnos en presupuesto CAM'}),
+ Object.freeze({id:'directorio_qr',titulo:'Directorio, agenda y pedidos QR',detalle:'Portal unificado para comercios adheridos, calendario cultural y pedidos sin fricción.',requisito:'Padrón vigente del Fideicomiso PAC'}),
+ Object.freeze({id:'sensores_distrito',titulo:'Sensores de temperatura, agua y energía',detalle:'Medición continua de confort térmico, consumo hídrico y generación/demanda eléctrica.',requisito:'Tablero de lectura periódica y calibración'}),
+ Object.freeze({id:'centro_fallas',titulo:'Centro de reporte de fallas con evidencia de cierre',detalle:'Folio único por incidente con fotografía de entrada, responsable asignado y evidencia de cierre.',requisito:'Bitácora operativa con tiempo objetivo'}),
+ Object.freeze({id:'logistica_carga',titulo:'Logística de carga y descarga',detalle:'Ventanas horarias y puntos delimitados para abasto sin invadir la franja peatonal.',requisito:'Reglamento vial y acuerdo con locatarios'}),
+ Object.freeze({id:'manejo_residuos',titulo:'Manejo de residuos y limpieza continua',detalle:'Separación en puntos estratégicos, rutas de recolección y lavado periódico del piso continuo.',requisito:'Cuadrilla CAM y convenio de recolección'}),
+ Object.freeze({id:'banos_publicos',titulo:'Baños públicos señalizados y accesibles',detalle:'Servicio limpio, iluminado y supervisado para visitantes y operación del corredor.',requisito:'Convenio de mantenimiento, consumo y abasto'}),
+])
+
+export const KPIS_DISTRITO_BASE=Object.freeze([
+ Object.freeze({id:'permanencia_afluencia',nombre:'Permanencia y afluencia peatonal',unidad:'visitas/día · min estancia',supuesto:'Indicador base de estudio por medir en piloto'}),
+ Object.freeze({id:'ocupacion_comercial',nombre:'Ocupación comercial activa',unidad:'% locales activos / adheridos',supuesto:'Seguimiento mensual del padrón del perímetro'}),
+ Object.freeze({id:'margen_linea',nombre:'Margen operativo por línea',unidad:'MXN/año y % por partida',supuesto:'Cruza cuotas CAM, ingresos propios y complementarios'}),
+ Object.freeze({id:'consumo_agua_energia',nombre:'Consumo de agua y energía',unidad:'m³/mes · kWh/día',supuesto:'Contraste de consumo medido frente a generación solar'}),
+ Object.freeze({id:'tiempo_fallas',nombre:'Tiempo de atención de fallas',unidad:'horas a cierre con evidencia',supuesto:'Cierre promedio con fotografía y validación en bitácora'}),
+ Object.freeze({id:'artistas_pagados',nombre:'Artistas pagados en el corredor',unidad:'creadores remunerados / año',supuesto:'Conteo de murales, esculturas, exhibiciones y eventos'}),
+ Object.freeze({id:'permanencia_creadores',nombre:'Permanencia de creadores locales',unidad:'% retención / rotación activa',supuesto:'Seguimiento de colaboraciones, ventas QR y talleres'}),
+])

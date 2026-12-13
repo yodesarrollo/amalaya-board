@@ -84,6 +84,73 @@
     </div>
     <p class="cam-equilibrio-line">Cuota CAM de equilibrio por local (tras ingresos propios): <strong id="cam-equilibrio">—</strong> / mes · Cobertura del OPEX: <strong id="cam-cobertura">0%</strong>.</p>
   </section>
+  <section id="solar-module" class="budget-subpanel solar-module" aria-label="Autonomía solar preliminar y banco de baterías">
+    <div class="subpanel-head">
+      <div>
+        <h3>Autonomía solar preliminar y banco de baterías</h3>
+        <p class="budget-note">Balance eléctrico diario en vivo según capas activas (vidrio fotovoltaico semitransparente 85 Wp/m², 5.5 HSP Hermosillo, PR 0.78).</p>
+      </div>
+      <span class="budget-badge">Estudio solar · Lámina 13</span>
+    </div>
+    <div class="budget-controls solar-controls">
+      <div class="budget-field">
+        <label for="solar-coverage">Cobertura útil de cubierta solar (%)</label>
+        <input id="solar-coverage" type="number" min="0" max="100" step="5" value="60">
+      </div>
+      <div class="budget-field">
+        <label for="solar-autonomy-hours">Respaldo nocturno en baterías (h · DoD 80%)</label>
+        <input id="solar-autonomy-hours" type="number" min="0" max="48" step="1" value="6">
+      </div>
+    </div>
+    <div class="budget-kpis">
+      <div class="budget-kpi"><span>Demanda eléctrica diaria</span><strong id="solar-demanda" class="budget-kpi-value">0 kWh/día</strong><small id="solar-demanda-note" class="budget-note"></small></div>
+      <div class="budget-kpi"><span>Generación solar estimada</span><strong id="solar-generacion" class="budget-kpi-value">0 kWh/día</strong><small id="solar-generacion-note" class="budget-note"></small></div>
+      <div class="budget-kpi"><span>Banco de baterías requerido</span><strong id="solar-baterias" class="budget-kpi-value">0 kWh</strong><small id="solar-baterias-note" class="budget-note"></small></div>
+    </div>
+    <p id="solar-verdict-wrap" class="solar-verdict-line" data-status="none">Cobertura solar estimada: <strong id="solar-cobertura">0%</strong> · Veredicto: <strong id="solar-veredicto">Sin generación solar activa</strong></p>
+    <div id="solar-loads-list" class="solar-loads-list"></div>
+    <p id="solar-disclaimer" class="budget-note"></p>
+  </section>
+  <section id="complementarios-module" class="budget-subpanel complementarios-module" aria-label="Ingresos complementarios de estudio">
+    <div class="subpanel-head">
+      <div>
+        <h3>Ingresos complementarios de estudio (Láminas 7, 8, 12 y 13)</h3>
+        <p class="budget-note">Partidas editables por galería de arte QR (10–15% de comisión), pauta en pantallas y servicio de agua opcional; suma su impacto junto al CAM.</p>
+      </div>
+      <span class="budget-badge">Supuesto anual editable</span>
+    </div>
+    <div class="budget-controls comp-controls">
+      <div class="budget-field">
+        <label for="comp-comision-qr">Comisión galería QR (10–15%)</label>
+        <input id="comp-comision-qr" type="number" min="10" max="15" step="0.5" value="12.5">
+      </div>
+      <div class="budget-field">
+        <label for="comp-obras">Obras rotativas / año</label>
+        <input id="comp-obras" type="number" min="0" max="500" step="1" value="24">
+      </div>
+      <div class="budget-field">
+        <label for="comp-precio-obra">Precio promedio obra (MXN)</label>
+        <input id="comp-precio-obra" type="number" min="0" max="5000000" step="500" value="18000">
+      </div>
+      <div class="budget-field">
+        <label for="comp-tasa-venta">Tasa de venta anual (%)</label>
+        <input id="comp-tasa-venta" type="number" min="0" max="100" step="5" value="35">
+      </div>
+      <div class="budget-field">
+        <label for="comp-pauta-pantalla">Pauta mensual / pantalla (MXN)</label>
+        <input id="comp-pauta-pantalla" type="number" min="0" max="500000" step="250" value="3000">
+      </div>
+    </div>
+    <label class="comp-checkbox-row"><input id="comp-agua10" type="checkbox"><span>Incluir hipótesis abierta: Servicio de agua de $10 MXN <small>(apagada por defecto · hipótesis abierta por definir operación, consumo y costo)</small></span></label>
+    <div class="budget-kpis comp-kpis">
+      <div class="budget-kpi"><span>Galería arte QR</span><strong id="comp-galeria-qr" class="budget-kpi-value">$0 MXN</strong><small id="comp-galeria-note" class="budget-note"></small></div>
+      <div class="budget-kpi"><span>Publicidad en pantallas</span><strong id="comp-pantallas" class="budget-kpi-value">$0 MXN</strong><small id="comp-pantallas-note" class="budget-note"></small></div>
+      <div class="budget-kpi"><span>Servicio de agua ($10 MXN)</span><strong id="comp-agua10-total" class="budget-kpi-value">$0 MXN</strong><small id="comp-agua10-note" class="budget-note"></small></div>
+      <div class="budget-kpi"><span>Total complementario anual</span><strong id="comp-total" class="budget-kpi-value">$0 MXN</strong><small id="comp-total-note" class="budget-note"></small></div>
+    </div>
+    <p class="cam-equilibrio-line comp-cam-line">Impacto acumulado junto al CAM: ingresos combinados <strong id="comp-con-cam-ingresos">—</strong> · balance operativo combinado <strong id="comp-con-cam-balance">—</strong> · cobertura OPEX combinada <strong id="comp-con-cam-cobertura">0%</strong>.</p>
+    <p id="comp-disclaimer" class="budget-note"></p>
+  </section>
   <section id="fideicomiso-module" class="budget-subpanel fideicomiso-module" aria-label="Reglas y beneficios del Fideicomiso PAC">
     <div class="subpanel-head">
       <h3>Reglas y beneficios del Fideicomiso PAC</h3>
@@ -91,11 +158,30 @@
     </div>
     <ul id="fideicomiso-list" class="fideicomiso-list"></ul>
   </section>
+  <section id="operacion-kpis-module" class="budget-subpanel operacion-kpis-module" aria-label="Operación del distrito y KPIs base">
+    <div class="subpanel-head">
+      <div>
+        <h3>Operación del distrito y KPIs base (Láminas 13 y 14)</h3>
+        <p class="budget-note">Requisitos operativos mínimos del corredor y métricas de seguimiento para piloto y operación.</p>
+      </div>
+      <span class="budget-badge">Gobernanza y medición</span>
+    </div>
+    <div class="operacion-kpis-grid">
+      <div>
+        <h4 class="operacion-subtitle">Checklist operativo del distrito</h4>
+        <ul id="operacion-checklist" class="operacion-checklist"></ul>
+      </div>
+      <div>
+        <h4 class="operacion-subtitle">KPIs base del distrito</h4>
+        <ul id="kpis-distrito-list" class="kpis-distrito-list"></ul>
+      </div>
+    </div>
+  </section>
   <section id="atributos-module" class="budget-subpanel atributos-module" aria-label="Matriz de atributos por capa">
     <div class="subpanel-head">
       <div>
         <h3>Matriz de atributos, responsables y dependencias</h3>
-        <p class="budget-note">Cruce paramétrico de las capas activas: inversión, mantenimiento anual, ingreso propio, responsable y requisito.</p>
+        <p class="budget-note">Cruce paramétrico de las capas activas: inversión, mantenimiento anual, ingreso propio, responsable, requisito y métrica/evidencia.</p>
       </div>
       <div class="atributos-actions">
         <button type="button" id="copy-finanzas" class="atributos-btn">Copiar resumen</button>
@@ -107,4 +193,4 @@
   </section>
 </section>
 <details class="evidence"><summary>Referencia y alcance del estudio</summary><p>Fotografía P10, banqueta sur de Obregón, frente 21, entre Garmendia y Abasolo. Fecha de captura no confirmada. Se conserva el archivo original del levantamiento público.</p><p>El corte y los recortes se generaron con IA con un lenguaje de dibujo arquitectónico de los años noventa y plumones tipo Chartpak. El corte se dibujó desde cero y se ajustó la altura de los edificios. La foto se conserva como referencia separada. Anchos y alturas son proporciones de estudio, no medidas de campo. Los elementos de ambientación se muestran en proyección; las huellas tienen un detalle ampliado. Las piezas se superponen exclusivamente al corte y conservan posiciones fijas para comparar ideas, sin certificar dimensiones, accesibilidad, sombras, drenaje o capacidad energética. No son correcciones al levantamiento.</p><p>El diseño de obra requiere medir el tramo completo y revisar accesos, servicios, tránsito y acuerdos. Arte, permisos comerciales y conexiones de seguridad son propuestas, no convenios existentes.</p><a href="../levantamiento/sidewalk-real-v1/images/photo-P10-south.jpg" target="_blank" rel="noopener">Abrir fotografía original ↗</a><a href="https://www.implanhermosillo.gob.mx/wp-content/uploads/dictamen/listado-especies-paleta-vegetal.pdf" target="_blank" rel="noopener">Paleta vegetal de Hermosillo ↗</a></details>
-</main><script type="module" src="./app.js?v=marca-5" onerror="document.getElementById('notice').textContent='El corte está disponible, pero no cargaron los controles. Recarga esta página para volver a intentarlo.'"></script></body></html>
+</main><script type="module" src="./app.js?v=marca-6" onerror="document.getElementById('notice').textContent='El corte está disponible, pero no cargaron los controles. Recarga esta página para volver a intentarlo.'"></script></body></html>

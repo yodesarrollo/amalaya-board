@@ -1,0 +1,574 @@
+:root {
+  --p-paper: #F8F4EC;
+  --p-paper-soft: #F2ECE0;
+  --p-card: #FFFFFF;
+  --p-tobacco: #352B23;
+  --p-tobacco-2: #473A30;
+  --p-ink: #241D17;
+  --p-muted: #5F5448;
+  --p-line: #DDD2C1;
+  --p-terracota: #B85C38;
+  --p-terracota-dark: #934424;
+  --p-oliva: #466141;
+  --p-oro: #7A5E2A;
+  --p-oro-soft: #EFE4CC;
+  --p-shadow: 0 10px 28px rgba(36, 29, 23, 0.08);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--p-paper);
+  color: var(--p-ink);
+  font-family: 'Amalaya Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+}
+
+.pres-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Barra superior tabaco oscuro — fiel al Storyboard 21-oct */
+.pres-topbar {
+  background: var(--p-tobacco);
+  color: #FAF6EE;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.pres-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pres-brand-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #F2E8D5;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(242, 232, 213, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pres-brand-back:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pres-sello {
+  height: 22px;
+  width: auto;
+  filter: brightness(0) invert(0.95);
+}
+
+.pres-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+.pres-tagline {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #D8CBBB;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  padding-left: 14px;
+}
+
+.pres-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pres-btn {
+  appearance: none;
+  border: 1px solid rgba(242, 232, 213, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #FAF6EE;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.pres-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.pres-btn[aria-pressed='true'] {
+  background: var(--p-terracota);
+  border-color: var(--p-terracota);
+  color: #FFFFFF;
+}
+
+.pres-btn-light {
+  appearance: none;
+  border: 1px solid var(--p-line);
+  background: var(--p-card);
+  color: var(--p-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pres-btn-light:hover:not(:disabled) {
+  border-color: var(--p-terracota);
+  color: var(--p-terracota-dark);
+}
+
+.pres-btn-light:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Integrado dentro de iframe */
+body.pres-integrado .pres-brand-back {
+  display: none;
+}
+
+/* Modo Ensayar (presentación limpia sin distraer) */
+body.pres-ensayar .pres-topbar {
+  padding: 7px 18px;
+}
+body.pres-ensayar .pres-footer-extra {
+  display: none;
+}
+
+/* Escenario principal */
+.pres-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 28px 28px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.12fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.pres-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.pres-kicker-bar {
+  display: inline-block;
+  width: 28px;
+  height: 7px;
+  background: #BDA88E;
+  border-radius: 2px;
+}
+
+.pres-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+}
+
+.pres-corte-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--p-oro);
+  background: var(--p-oro-soft);
+  border: 1px solid #DECAA3;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.pres-headline {
+  font-family: Georgia, 'Amalaya Cinzel', 'Times New Roman', serif;
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+  line-height: 1.08;
+  font-weight: 500;
+  color: var(--p-ink);
+  margin: 0 0 16px;
+}
+
+.pres-subtitle {
+  font-size: clamp(1rem, 1.4vw, 1.24rem);
+  color: #463C32;
+  margin: 0 0 22px;
+  max-width: 52ch;
+}
+
+.pres-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: grid;
+  gap: 10px;
+}
+
+.pres-bullet {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--p-muted);
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.pres-bullet.is-lead {
+  color: var(--p-ink);
+  font-weight: 700;
+  background: rgba(184, 92, 56, 0.08);
+}
+
+.pres-bullet::before {
+  content: '•';
+  color: var(--p-terracota);
+  font-size: 18px;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.pres-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pres-portal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--p-terracota-dark);
+  padding: 9px 14px;
+  border-radius: 8px;
+}
+
+.pres-portal-link:hover {
+  background: var(--p-tobacco);
+}
+
+/* Panel visual derecho (Hairline SVG + Switcher 3 estados) */
+.pres-visual-col {
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--p-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pres-visual-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pres-state-tabs {
+  display: inline-flex;
+  background: var(--p-paper-soft);
+  border: 1px solid var(--p-line);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.pres-state-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--p-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pres-state-btn[aria-pressed='true'] {
+  background: var(--p-tobacco);
+  color: #FAF6EE;
+}
+
+.pres-state-kpi {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--p-oliva);
+  background: rgba(70, 97, 65, 0.1);
+  border: 1px solid rgba(70, 97, 65, 0.25);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.pres-canvas {
+  background: var(--p-paper);
+  border: 1px solid var(--p-line);
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 295px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.pres-canvas svg {
+  width: 100%;
+  height: auto;
+  max-height: 315px;
+  display: block;
+}
+
+.pres-caption-bar {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--p-ink);
+  text-align: center;
+  margin-top: 6px;
+}
+
+.pres-state-copy {
+  background: var(--p-paper-soft);
+  border-left: 3px solid var(--p-terracota);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 13px;
+}
+
+.pres-state-copy small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--p-terracota-dark);
+  margin-bottom: 3px;
+}
+
+.pres-state-copy p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--p-ink);
+}
+
+/* Barra inferior de recorrido — fiel al Storyboard */
+.pres-bottom {
+  background: var(--p-paper-soft);
+  border-top: 1px solid var(--p-line);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pres-track-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pres-track-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+}
+
+.pres-dots {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+}
+
+.pres-dot {
+  appearance: none;
+  border: 0;
+  height: 10px;
+  border-radius: 999px;
+  background: #D6CBB8;
+  cursor: pointer;
+  padding: 0;
+  transition: background 140ms ease, transform 140ms ease;
+}
+
+.pres-dot:hover {
+  background: #B49F84;
+}
+
+.pres-dot[aria-current='step'] {
+  background: var(--p-terracota);
+  transform: scaleY(1.25);
+}
+
+/* Cajones de Mapa de Escenas y Guion */
+.pres-drawer {
+  position: fixed;
+  inset: 0;
+  background: rgba(36, 29, 23, 0.56);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 40;
+}
+
+.pres-drawer[hidden] {
+  display: none;
+}
+
+.pres-drawer-card {
+  width: min(560px, 100vw);
+  max-height: 100dvh;
+  overflow-y: auto;
+  background: var(--p-paper);
+  color: var(--p-ink);
+  padding: 22px;
+  border-left: 1px solid var(--p-line);
+  box-shadow: -12px 0 30px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pres-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--p-line);
+  padding-bottom: 10px;
+}
+
+.pres-drawer-head h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+
+.pres-map-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.pres-map-item {
+  appearance: none;
+  text-align: left;
+  border: 1px solid var(--p-line);
+  background: var(--p-card);
+  color: var(--p-ink);
+  padding: 10px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font: inherit;
+}
+
+.pres-map-item[aria-current='true'] {
+  border-color: var(--p-terracota);
+  background: rgba(184, 92, 56, 0.08);
+}
+
+.pres-map-num {
+  font-weight: 800;
+  color: var(--p-terracota-dark);
+  font-size: 13px;
+  min-width: 24px;
+}
+
+.pres-guion-box {
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.pres-notice {
+  font-size: 12px;
+  color: var(--p-oliva);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .pres-stage {
+    grid-template-columns: 1fr;
+    padding: 18px 16px;
+    gap: 20px;
+  }
+  .pres-tagline {
+    display: none;
+  }
+  .pres-bottom {
+    padding: 10px 14px;
+  }
+}
+
+@media print {
+  .pres-topbar,
+  .pres-bottom,
+  .pres-drawer,
+  .pres-state-tabs,
+  .pres-links-row {
+    display: none !important;
+  }
+  body,
+  .pres-stage {
+    background: #FFFFFF;
+    display: block;
+    padding: 0;
+  }
+  .pres-visual-col {
+    box-shadow: none;
+    margin-top: 16px;
+  }
+}

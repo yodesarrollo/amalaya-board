@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#352B23" />
+    <meta
+      name="description"
+      content="Amalaya · Presentación interactiva del proyecto urbano, corredor por capas y actualización diciembre 2026."
+    />
+    <title>Amalaya · Presentación Interactiva</title>
+    <link rel="icon" type="image/webp" href="../brand/logo-amalaya-tierra-sonora.webp" />
+    <link rel="stylesheet" href="../brand/brand.css" />
+    <link rel="stylesheet" href="./presentacion.css?v=m13-1" />
+  </head>
+  <body>
+    <div class="pres-shell">
+      <header class="pres-topbar">
+        <div class="pres-brand">
+          <a class="pres-brand-back" href="../?seccion=mapa" target="_top">← Tablero Amalaya</a>
+          <img class="pres-sello" src="../sello.svg" alt="YoDesarrollo" />
+          <img
+            class="pres-logo"
+            src="../brand/logo-amalaya-tierra-sonora-blanco.webp"
+            width="1000"
+            height="631"
+            alt="Amalaya Tierra Sonora"
+          />
+          <span class="pres-tagline">Del territorio a la experiencia · Corte dic 2026</span>
+        </div>
+        <div class="pres-top-actions" role="toolbar" aria-label="Herramientas de presentación">
+          <button type="button" class="pres-btn" id="btn-mapa" aria-expanded="false">Mapa</button>
+          <button type="button" class="pres-btn" id="btn-guion" aria-expanded="false">Guion</button>
+          <button type="button" class="pres-btn" id="btn-ensayar" aria-pressed="false">Ensayar</button>
+          <button type="button" class="pres-btn" id="btn-compartir">Copiar liga</button>
+          <button type="button" class="pres-btn" id="btn-imprimir">Imprimir / PDF</button>
+        </div>
+      </header>
+
+      <main class="pres-stage" id="pres-stage" aria-live="polite">
+        <section class="pres-text-col">
+          <div class="pres-meta-row">
+            <span class="pres-kicker-bar" aria-hidden="true"></span>
+            <span class="pres-kicker" id="pres-kicker">01 / AMALAYA · CONJUNTO</span>
+            <span class="pres-corte-pill" id="pres-corte">Base 21 oct 2026</span>
+          </div>
+          <h1 class="pres-headline" id="pres-headline">Un distrito. Una experiencia compartida.</h1>
+          <p class="pres-subtitle" id="pres-subtitle"></p>
+          <ul class="pres-bullets" id="pres-bullets"></ul>
+          <div class="pres-links-row" id="pres-links"></div>
+          <p class="pres-notice" id="pres-notice" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="pres-visual-col" aria-label="Diagrama arquitectónico interactivo">
+          <div class="pres-visual-head">
+            <div class="pres-state-tabs" role="group" aria-label="Estado de lectura de la escena">
+              <button type="button" class="pres-state-btn" data-estado="conjunto" aria-pressed="true">Conjunto</button>
+              <button type="button" class="pres-state-btn" data-estado="corte" aria-pressed="false">Corte</button>
+              <button type="button" class="pres-state-btn" data-estado="activacion" aria-pressed="false">Activación</button>
+            </div>
+            <span class="pres-state-kpi" id="pres-state-kpi"></span>
+          </div>
+          <div class="pres-canvas" id="pres-canvas"></div>
+          <div class="pres-caption-bar" id="pres-caption"></div>
+          <div class="pres-state-copy">
+            <small id="pres-state-subtitulo"></small>
+            <p id="pres-state-resumen"></p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="pres-bottom">
+        <button type="button" class="pres-btn-light" id="btn-prev" aria-label="Escena anterior">←</button>
+        <div class="pres-track-wrap">
+          <div class="pres-track-info">
+            <span id="pres-track-label">CONJUNTO · 1 / 14</span>
+            <span class="pres-footer-extra">Atajos: ← / → cambiar escena · 1 / 2 / 3 cambiar vista · M mapa · G guion</span>
+          </div>
+          <div class="pres-dots" id="pres-dots" role="tablist" aria-label="Escenas de la presentación"></div>
+        </div>
+        <button type="button" class="pres-btn-light" id="btn-next" aria-label="Siguiente escena">→</button>
+      </footer>
+    </div>
+
+    <div class="pres-drawer" id="drawer-mapa" hidden>
+      <div class="pres-drawer-card" role="dialog" aria-modal="true" aria-label="Mapa de escenas">
+        <div class="pres-drawer-head">
+          <h2>Mapa de 14 escenas (21 oct → Dic 2026)</h2>
+          <button type="button" class="pres-btn-light" data-close-drawer="drawer-mapa">Cerrar ×</button>
+        </div>
+        <div class="pres-map-grid" id="pres-map-list"></div>
+      </div>
+    </div>
+
+    <div class="pres-drawer" id="drawer-guion" hidden>
+      <div class="pres-drawer-card" role="dialog" aria-modal="true" aria-label="Guion de exposición">
+        <div class="pres-drawer-head">
+          <h2>Guion de exposición para Dirección</h2>
+          <button type="button" class="pres-btn-light" data-close-drawer="drawer-guion">Cerrar ×</button>
+        </div>
+        <div class="pres-guion-box">
+          <strong id="pres-guion-titulo"></strong>
+          <p id="pres-guion-texto"></p>
+        </div>
+        <button type="button" class="pres-btn-light" id="btn-copiar-guion">Copiar guion de esta escena</button>
+      </div>
+    </div>
+
+    <script type="module" src="./presentacion.js?v=m13-1"></script>
+  </body>
+</html>
