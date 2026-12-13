@@ -16,6 +16,12 @@ import {
   ESTATUS_PREDIOS,
   calcularValorResidual,
 } from '../src/calculadora-residual.js'
+import { obtenerZonaPacDeCuadra } from '../src/cuadras-pac.js'
+import {
+  aplicarMarcaRutaActiva,
+  evaluarElegibilidadFideicomiso,
+  extraerMarcaRutaActiva,
+} from '../src/piloto-nodo.js'
 import { datos as datosSim } from '../herramientas/simulador/boards/amalaya/datos.mjs'
 import { servidor, resetSimulador } from '../herramientas/simulador/boards/amalaya/board.mjs'
 
@@ -626,6 +632,83 @@ test('Bloque 2 (Simulador) · datos.mjs sintético y board.mjs fail-closed coinc
   const eAdmin = servidor('eliminarPredio', { codigo: 'SIMULADOR', id: 'PD-002' })
   assert.equal(eAdmin.ok, true)
   assert.equal(servidor('listarPredios', { codigo: 'MASTER1' }).filas.length, 1)
+})
+
+test('Bloque 3 · Integración de en_ruta_activa en Predios (notas retrocompatible con Code.gs y Simulador)', () => {
+  // 1) Persistencia en Code.gs VM sin alterar las 15 columnas de TABS.Predios
+  const env = crearEntornoVM({ crearPredios: false })
+  const notasActivas = aplicarMarcaRutaActiva('Acuerdo preliminar de fachada', true)
+  const guardado = env.post({
+    action: 'guardarPredio',
+    codigo: env.codes.admin,
+    predio: {
+      cuadra_id: 'C10',
+      alias: 'Predio piloto ruta activa',
+      m2_terreno: 1000,
+      notas: notasActivas,
+    },
+  })
+  assert.equal(guardado.ok, true)
+  assert.equal(env.meta.TABS.Predios.headers.length, 15)
+
+  const listado = env.post({ action: 'listarPredios', codigo: env.codes.master })
+  assert.equal(listado.ok, true)
+  const fila = listado.filas.find((x) => x.id === guardado.predio.id)
+  assert.ok(fila)
+
+  const extraida = extraerMarcaRutaActiva(fila.notas)
+  assert.equal(extraida.enRutaActiva, true)
+  assert.equal(extraida.notasLimpias, 'Acuerdo preliminar de fachada')
+
+  const zonaC10 = obtenerZonaPacDeCuadra(fila.cuadra_id)
+  const resRiesgo = calcularValorResidual({ m2Construibles: 1000, rentaAnualBruta: 6000000, rentaAccesibleTopeM2Mes: 250 })
+  const elegC10 = evaluarElegibilidadFideicomiso({
+    zonaPac: zonaC10?.estado,
+    enRutaActiva: extraida.enRutaActiva,
+    estatusAsequibilidad: resRiesgo.asequibilidad.estatus,
+  })
+  assert.equal(elegC10.estado, 'elegible_fideicomiso')
+  assert.equal(elegC10.elegible, true)
+  assert.equal(elegC10.alertaRenta, true)
+
+  // Al desactivar la bandera y guardar, queda limpio y pasa a espera de ruta
+  const actualizado = env.post({
+    action: 'guardarPredio',
+    codigo: env.codes.admin,
+    predio: {
+      id: fila.id,
+      notas: aplicarMarcaRutaActiva(extraida.notasLimpias, false),
+    },
+  })
+  assert.equal(actualizado.ok, true)
+  const extraidaDespues = extraerMarcaRutaActiva(actualizado.predio.notas)
+  assert.equal(extraidaDespues.enRutaActiva, false)
+  assert.equal(extraidaDespues.notasLimpias, 'Acuerdo preliminar de fachada')
+  assert.equal(
+    evaluarElegibilidadFideicomiso({ zonaPac: zonaC10?.estado, enRutaActiva: extraidaDespues.enRutaActiva }).estado,
+    'en_pac_esperando_ruta',
+  )
+
+  // 2) Simulador y cuadra fuera del PAC (C17 -> contexto_urbano)
+  resetSimulador()
+  const simC17 = servidor('guardarPredio', {
+    codigo: 'SIMULADOR',
+    predio: {
+      cuadra_id: 'C17',
+      alias: 'Ejemplo sintético · fuera de PAC',
+      notas: aplicarMarcaRutaActiva('', true),
+    },
+  })
+  assert.equal(simC17.ok, true)
+  const { enRutaActiva: simFlag, notasLimpias: simLimpias } = extraerMarcaRutaActiva(simC17.predio.notas)
+  assert.equal(simFlag, true)
+  assert.equal(simLimpias, '')
+  const elegC17 = evaluarElegibilidadFideicomiso({
+    zonaPac: obtenerZonaPacDeCuadra(simC17.predio.cuadra_id)?.estado,
+    enRutaActiva: simFlag,
+  })
+  assert.equal(elegC17.estado, 'fuera_del_pac')
+  assert.equal(elegC17.elegible, false)
 })
 
 let fallos = 0

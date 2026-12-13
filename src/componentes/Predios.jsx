@@ -24,6 +24,12 @@ import {
   ETIQUETAS_ESTATUS_PREDIOS,
   calcularValorResidual,
 } from '../calculadora-residual.js'
+import {
+  PAQUETE_ADHESION_FIDEICOMISO,
+  aplicarMarcaRutaActiva,
+  evaluarElegibilidadFideicomiso,
+  extraerMarcaRutaActiva,
+} from '../piloto-nodo.js'
 
 // ============================================================================
 // Módulo privado: Predios y suelo + Calculadora Residual ("sistema Walmart").
@@ -75,6 +81,21 @@ const BADGE_ESTATUS = {
   descartado: 'border-ladrillo text-ladrillo',
 }
 
+const BADGE_ELEGIBILIDAD_FIDEICOMISO = {
+  elegible_fideicomiso: {
+    clase: 'border-salvia text-salvia',
+    texto: 'Elegible Fideicomiso PAC',
+  },
+  en_pac_esperando_ruta: {
+    clase: 'border-oro text-oro',
+    texto: 'En PAC · espera ruta',
+  },
+  fuera_del_pac: {
+    clase: 'border-ladrillo text-ladrillo',
+    texto: 'Fuera del PAC',
+  },
+}
+
 function formVacio(cuadraInicial = '') {
   return {
     id: '',
@@ -89,11 +110,13 @@ function formVacio(cuadraInicial = '') {
     valor_banqueta_m2: '',
     valor_residual_max: '',
     esquema_propuesto: 'por_definir',
+    en_ruta_activa: false,
     notas: '',
   }
 }
 
 function predioAForm(p) {
+  const { enRutaActiva, notasLimpias } = extraerMarcaRutaActiva(p?.notas || '')
   return {
     id: String(p?.id || ''),
     cuadra_id: String(p?.cuadra_id || ''),
@@ -109,7 +132,8 @@ function predioAForm(p) {
     valor_banqueta_m2: p?.valor_banqueta_m2 !== undefined && p?.valor_banqueta_m2 !== null ? String(p.valor_banqueta_m2) : '',
     valor_residual_max: p?.valor_residual_max !== undefined && p?.valor_residual_max !== null ? String(p.valor_residual_max) : '',
     esquema_propuesto: String(p?.esquema_propuesto || 'por_definir'),
-    notas: String(p?.notas || ''),
+    en_ruta_activa: enRutaActiva,
+    notas: notasLimpias,
   }
 }
 
@@ -156,6 +180,8 @@ export default function Predios() {
   const [filtroCuadra, setFiltroCuadra] = useState('')
   const [filtroZonaPac, setFiltroZonaPac] = useState('')
   const [filtroEstatus, setFiltroEstatus] = useState('')
+  const [filtroFideicomiso, setFiltroFideicomiso] = useState('')
+  const [soloRutaActiva, setSoloRutaActiva] = useState(false)
   const [busqueda, setBusqueda] = useState('')
 
   const [form, setForm] = useState(() => formVacio())
@@ -202,8 +228,9 @@ export default function Predios() {
     const q = busqueda.trim().toLowerCase()
     return predios.filter((p) => {
       if (filtroCuadra && String(p.cuadra_id || '') !== filtroCuadra) return false
+      const infoPac = obtenerZonaPacDeCuadra(p.cuadra_id)
+      const { enRutaActiva, notasLimpias } = extraerMarcaRutaActiva(p.notas)
       if (filtroZonaPac) {
-        const infoPac = obtenerZonaPacDeCuadra(p.cuadra_id)
         const estadoPac = infoPac?.estado || 'sin_cuadra'
         if (filtroZonaPac === 'en_pac') {
           if (!infoPac || infoPac.enPac <= 0) return false
@@ -211,14 +238,22 @@ export default function Predios() {
           return false
         }
       }
+      if (soloRutaActiva && !enRutaActiva) return false
+      if (filtroFideicomiso) {
+        const elegibilidad = evaluarElegibilidadFideicomiso({
+          zonaPac: infoPac?.estado,
+          enRutaActiva,
+        })
+        if (elegibilidad.estado !== filtroFideicomiso) return false
+      }
       if (filtroEstatus && String(p.estatus_negociacion || 'sin_contacto') !== filtroEstatus) return false
       if (q) {
-        const texto = `${p.id || ''} ${p.alias || ''} ${p.frente_calle || ''} ${p.cuadra_id || ''} ${p.notas || ''}`.toLowerCase()
+        const texto = `${p.id || ''} ${p.alias || ''} ${p.frente_calle || ''} ${p.cuadra_id || ''} ${notasLimpias}`.toLowerCase()
         if (!texto.includes(q)) return false
       }
       return true
     })
-  }, [predios, filtroCuadra, filtroZonaPac, filtroEstatus, busqueda])
+  }, [predios, filtroCuadra, filtroZonaPac, filtroEstatus, filtroFideicomiso, soloRutaActiva, busqueda])
 
   function actualizarCalc(clave, valor) {
     setCalcParams((prev) => ({
@@ -285,7 +320,7 @@ export default function Predios() {
         valor_banqueta_m2: form.valor_banqueta_m2 === '' ? '' : Number(form.valor_banqueta_m2),
         valor_residual_max: form.valor_residual_max === '' ? '' : Number(form.valor_residual_max),
         esquema_propuesto: form.esquema_propuesto,
-        notas: form.notas.trim(),
+        notas: aplicarMarcaRutaActiva(form.notas, Boolean(form.en_ruta_activa)),
       }
       const r = await apiAccion('guardarPredio', { predio: payload })
       const guardado = r?.predio || r?.fila
@@ -839,6 +874,50 @@ export default function Predios() {
           </label>
         </div>
 
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-xs text-arena">
+            <span>Fideicomiso PAC:</span>
+            <select
+              className="campo !py-1.5 !px-2.5 text-xs !w-auto min-w-[11rem]"
+              value={filtroFideicomiso}
+              onChange={(e) => setFiltroFideicomiso(e.target.value)}
+              aria-label="Filtrar por elegibilidad Fideicomiso PAC"
+            >
+              <option value="">Todas las condiciones</option>
+              <option value="elegible_fideicomiso">Elegible Fideicomiso PAC</option>
+              <option value="en_pac_esperando_ruta">En PAC · espera ruta</option>
+              <option value="fuera_del_pac">Fuera del PAC</option>
+            </select>
+          </label>
+
+          <label className="inline-flex items-center gap-2 text-xs text-marfil cursor-pointer bg-noche/50 border border-linea rounded-lg px-3 py-1.5">
+            <input
+              type="checkbox"
+              className="accent-[#8FA382]"
+              checked={soloRutaActiva}
+              onChange={(e) => setSoloRutaActiva(e.target.checked)}
+            />
+            <span>Solo en ruta activa</span>
+          </label>
+
+          {(filtroCuadra || filtroZonaPac || filtroEstatus || filtroFideicomiso || soloRutaActiva || busqueda) && (
+            <button
+              type="button"
+              className="text-xs text-oro hover:underline ml-auto"
+              onClick={() => {
+                setFiltroCuadra('')
+                setFiltroZonaPac('')
+                setFiltroEstatus('')
+                setFiltroFideicomiso('')
+                setSoloRutaActiva(false)
+                setBusqueda('')
+              }}
+            >
+              Limpiar filtros
+            </button>
+          )}
+        </div>
+
         {mensajeOk && (
           <p role="status" className="text-xs text-salvia bg-noche/60 border border-salvia/50 rounded-xl px-3 py-2">
             {mensajeOk}
@@ -1005,6 +1084,21 @@ export default function Predios() {
               </select>
             </label>
 
+            <label className="flex items-start gap-2.5 sm:col-span-2 lg:col-span-3 bg-noche/50 border border-linea rounded-xl p-3 cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 accent-[#8FA382]"
+                checked={Boolean(form.en_ruta_activa)}
+                onChange={(e) => setForm((f) => ({ ...f, en_ruta_activa: e.target.checked }))}
+              />
+              <span className="text-xs text-marfil">
+                <strong>Sobre ruta urbanizada activa (habilita adhesión al Fideicomiso PAC)</strong>
+                <span className="block text-[11px] text-terciario mt-0.5">
+                  Regla 21-oct: aunque el predio esté dentro del PAC, no entra al Fideicomiso si su calle aún no forma parte de una ruta urbanizada activa.
+                </span>
+              </span>
+            </label>
+
             <label className="block space-y-1 sm:col-span-2 lg:col-span-3">
               <span className="text-xs text-arena">Notas privadas de negociación</span>
               <textarea
@@ -1038,6 +1132,14 @@ export default function Predios() {
               const zonaPac = p.cuadra_id ? obtenerZonaPacDeCuadra(p.cuadra_id) : null
               const badgeZona = zonaPac ? BADGE_ZONA_PAC[zonaPac.estado] : null
               const claseEstatus = BADGE_ESTATUS[p.estatus_negociacion] || 'border-linea text-arena'
+              const { enRutaActiva, notasLimpias } = extraerMarcaRutaActiva(p.notas)
+              const elegibilidad = evaluarElegibilidadFideicomiso({
+                zonaPac: zonaPac?.estado,
+                enRutaActiva,
+                estatusAsequibilidad: p.estatus_asequibilidad,
+              })
+              const badgeFideicomiso =
+                BADGE_ELEGIBILIDAD_FIDEICOMISO[elegibilidad.estado] || BADGE_ELEGIBILIDAD_FIDEICOMISO.fuera_del_pac
               const seleccionado = predioSeleccionadoId === p.id
               return (
                 <div
@@ -1060,6 +1162,9 @@ export default function Predios() {
                         {badgeZona.texto(zonaPac)}
                       </span>
                     )}
+                    <span className={`text-xs border rounded-full px-2.5 py-0.5 ${badgeFideicomiso.clase}`}>
+                      {badgeFideicomiso.texto}
+                    </span>
                     <span className={`text-xs border rounded-full px-2.5 py-0.5 ${claseEstatus}`}>
                       {ETIQUETAS_ESTATUS_PREDIOS[p.estatus_negociacion] || p.estatus_negociacion || 'Sin contacto'}
                     </span>
@@ -1117,20 +1222,57 @@ export default function Predios() {
                     </div>
                   </dl>
 
-                  {(p.contacto_ref || p.notas) && (
+                  {(p.contacto_ref || notasLimpias) && (
                     <div className="text-xs text-arena space-y-1 border-t border-linea/60 pt-2">
                       {p.contacto_ref && (
                         <div>
                           <span className="text-terciario">Referencia:</span> {p.contacto_ref}
                         </div>
                       )}
-                      {p.notas && (
+                      {notasLimpias && (
                         <div className="break-words">
-                          <span className="text-terciario">Notas:</span> {p.notas}
+                          <span className="text-terciario">Notas:</span> {notasLimpias}
                         </div>
                       )}
                     </div>
                   )}
+
+                  <details className="border-t border-linea/60 pt-2">
+                    <summary className="cursor-pointer text-xs text-arena hover:text-marfil select-none">
+                      Paquete de adhesión al Fideicomiso PAC · mesa de negociación
+                    </summary>
+                    <div className="mt-2 bg-elevada/70 border border-linea rounded-xl p-3 space-y-2.5 text-xs">
+                      <p className="text-marfil">{elegibilidad.etiqueta}</p>
+                      <p className="text-[11px] text-terciario">{elegibilidad.detalle}</p>
+                      {elegibilidad.advertenciaAntiEspeculacion && (
+                        <p className="text-[11px] text-ladrillo" role="alert">
+                          {elegibilidad.advertenciaAntiEspeculacion}
+                        </p>
+                      )}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <div className="text-[11px] uppercase tracking-wider text-salvia mb-1">
+                            Beneficios al adherirse
+                          </div>
+                          <ul className="space-y-1 text-[11px] text-arena">
+                            {PAQUETE_ADHESION_FIDEICOMISO.beneficios.map((b) => (
+                              <li key={b.id}>• <strong className="text-marfil">{b.titulo}</strong>: {b.detalle}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <div className="text-[11px] uppercase tracking-wider text-oro mb-1">
+                            Contraprestaciones
+                          </div>
+                          <ul className="space-y-1 text-[11px] text-arena">
+                            {PAQUETE_ADHESION_FIDEICOMISO.contraprestaciones.map((c) => (
+                              <li key={c.id}>• <strong className="text-marfil">{c.titulo}</strong>: {c.detalle}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </details>
 
                   <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-linea/60">
                     <span className="text-[11px] text-terciario flex-1 min-w-[160px]">

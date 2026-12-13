@@ -1,9 +1,15 @@
-import { useMemo, useState } from 'react'
-import { Plus, Target, Flag, CircleAlert, Check, Pencil, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Plus, Target, Flag, CircleAlert, Check, Pencil, Trash2, Compass, Copy, Calendar, RotateCcw } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { leerElementos } from './Rutas.jsx'
 import { semaforo, accionesSinObjetivo, peticionesDe, avanceObjetivo } from '../moac.js'
+import {
+  CLAVE_BORRADOR_PILOTO_60,
+  FASES_PILOTO_60_DIAS,
+  NODOS_CANDIDATOS_PILOTO,
+  generarActaArranquePiloto,
+} from '../piloto-nodo.js'
 
 // ============================================================
 // Plan de acción — el mini MOAC de Amalaya (editor en adelante).
@@ -150,6 +156,8 @@ export default function PlanAccion() {
           </>
         )}
       </div>
+
+      <Piloto60Panel />
 
       {metas.length === 0 && (
         <div className="tarjeta p-5 space-y-3">
@@ -496,5 +504,272 @@ function FormaAccion({ objetivo, peticiones: peticionesProp, onListo }) {
         <button type="submit" className="boton-primario !px-3 !py-1.5 text-xs" disabled={ocupado || !texto.trim()}>{ocupado ? 'Guardando…' : 'Guardar acción'}</button>
       </div>
     </form>
+  )
+}
+
+function leerEstadoPiloto() {
+  const defecto = {
+    nodoId: NODOS_CANDIDATOS_PILOTO[0]?.id || 'NODO-A',
+    interlocutor: '',
+    fechaInicio: '',
+    criteriosExito: '',
+    hechos: {},
+  }
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return defecto
+    const crudo = window.localStorage.getItem(CLAVE_BORRADOR_PILOTO_60)
+    if (!crudo) return defecto
+    const parsed = JSON.parse(crudo)
+    if (!parsed || typeof parsed !== 'object') return defecto
+    const nodoValido = NODOS_CANDIDATOS_PILOTO.some((n) => n.id === parsed.nodoId)
+    return {
+      nodoId: nodoValido ? parsed.nodoId : defecto.nodoId,
+      interlocutor: typeof parsed.interlocutor === 'string' ? parsed.interlocutor : '',
+      fechaInicio: typeof parsed.fechaInicio === 'string' ? parsed.fechaInicio : '',
+      criteriosExito: typeof parsed.criteriosExito === 'string' ? parsed.criteriosExito : '',
+      hechos: parsed.hechos && typeof parsed.hechos === 'object' && !Array.isArray(parsed.hechos) ? parsed.hechos : {},
+    }
+  } catch {
+    return defecto
+  }
+}
+
+function Piloto60Panel() {
+  const [piloto, setPiloto] = useState(leerEstadoPiloto)
+  const [estadoCopia, setEstadoCopia] = useState('idle') // 'idle' | 'copiado' | 'manual'
+
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(CLAVE_BORRADOR_PILOTO_60, JSON.stringify(piloto))
+      }
+    } catch {
+      // Sin persistencia si el navegador restringe almacenamiento local
+    }
+  }, [piloto])
+
+  const todosEntregables = useMemo(
+    () => FASES_PILOTO_60_DIAS.flatMap((f) => f.entregables),
+    [],
+  )
+  const totalEntregables = todosEntregables.length
+  const completados = todosEntregables.filter((e) => piloto.hechos[e.id] === true).length
+  const nodoActivo = NODOS_CANDIDATOS_PILOTO.find((n) => n.id === piloto.nodoId) || NODOS_CANDIDATOS_PILOTO[0]
+
+  const actaTexto = useMemo(
+    () =>
+      generarActaArranquePiloto({
+        nodoId: piloto.nodoId,
+        interlocutor: piloto.interlocutor,
+        fechaInicio: piloto.fechaInicio,
+        criteriosExito: piloto.criteriosExito,
+      }),
+    [piloto.nodoId, piloto.interlocutor, piloto.fechaInicio, piloto.criteriosExito],
+  )
+
+  function alternarEntregable(id) {
+    setPiloto((prev) => ({
+      ...prev,
+      hechos: { ...prev.hechos, [id]: !prev.hechos[id] },
+    }))
+  }
+
+  function reiniciarAvance() {
+    setPiloto((prev) => ({ ...prev, hechos: {} }))
+  }
+
+  async function copiarMinutaDia1() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(actaTexto)
+        setEstadoCopia('copiado')
+        setTimeout(() => setEstadoCopia((s) => (s === 'copiado' ? 'idle' : s)), 3000)
+        return
+      }
+    } catch {
+      // Fallar de forma segura abriendo vista previa para copia manual
+    }
+    setEstadoCopia('manual')
+  }
+
+  return (
+    <section
+      className="tarjeta p-4 sm:p-5 space-y-4 border-oro/50"
+      aria-label="Piloto de 60 días · Primer nodo"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1 flex-1 min-w-[220px]">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-oro">
+            <Compass size={14} />
+            <span>Propuesta YoDesarrollo para Amalaya</span>
+          </div>
+          <h3 className="font-titulo text-xl text-marfil">
+            Piloto de 60 días · Primer nodo
+          </h3>
+          <p className="text-xs text-arena">
+            Elige el primer nodo, define interlocutor y arranque, da seguimiento a las 3 fases y copia la minuta de decisión del Día 1.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs border border-linea rounded-full px-3 py-1 text-arena cifra">
+            {completados}/{totalEntregables} hitos marcados
+          </span>
+          <button
+            type="button"
+            className="boton-primario !py-2 !px-3 text-xs inline-flex items-center gap-1.5"
+            onClick={copiarMinutaDia1}
+          >
+            {estadoCopia === 'copiado' ? <Check size={13} /> : <Copy size={13} />}
+            {estadoCopia === 'copiado' ? 'Minuta copiada' : 'Copiar minuta del Día 1'}
+          </button>
+        </div>
+      </div>
+
+      {estadoCopia === 'manual' && (
+        <p role="status" className="text-xs text-oro">
+          El portapapeles no está disponible en este contexto; copia el texto desde la vista previa de minuta abajo.
+        </p>
+      )}
+
+      {/* Selector de candidato del piloto */}
+      <div className="space-y-2">
+        <div className="text-xs text-arena">Nodo candidato seleccionado</div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          {NODOS_CANDIDATOS_PILOTO.map((nodo) => {
+            const activo = nodo.id === piloto.nodoId
+            return (
+              <button
+                key={nodo.id}
+                type="button"
+                aria-pressed={activo}
+                onClick={() => setPiloto((prev) => ({ ...prev, nodoId: nodo.id }))}
+                className={`text-left rounded-xl border p-3 transition-colors space-y-1 ${
+                  activo
+                    ? 'bg-elevada border-oro text-marfil'
+                    : 'bg-noche/50 border-linea text-arena hover:border-oro/60'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="cifra text-xs font-semibold text-oro">{nodo.id}</span>
+                  <span className="text-[10px] border border-linea rounded-full px-2 py-0.5 text-terciario">
+                    {nodo.zonaPac === 'zona_nucleo' ? 'Zona Núcleo' : 'PAC'}
+                  </span>
+                </div>
+                <div className="text-xs font-medium text-marfil">{nodo.nombre}</div>
+                <p className="text-[11px] text-terciario">{nodo.resumen}</p>
+              </button>
+            )
+          })}
+        </div>
+        {nodoActivo && (
+          <p className="text-[11px] text-terciario">
+            Criterio de selección ({nodoActivo.id}): {nodoActivo.ventajaPiloto}
+          </p>
+        )}
+      </div>
+
+      {/* Datos de arranque del Día 1 */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label className="block space-y-1">
+          <span className="text-xs text-arena">Interlocutor de Amalaya</span>
+          <input
+            type="text"
+            className="campo !py-1.5 !px-2.5 text-xs"
+            placeholder="Nombre o rol designado"
+            value={piloto.interlocutor}
+            onChange={(e) => setPiloto((prev) => ({ ...prev, interlocutor: e.target.value }))}
+            aria-label="Interlocutor de Amalaya"
+          />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-xs text-arena inline-flex items-center gap-1">
+            <Calendar size={12} /> Fecha de arranque
+          </span>
+          <input
+            type="date"
+            className="campo !py-1.5 !px-2.5 text-xs"
+            value={piloto.fechaInicio}
+            onChange={(e) => setPiloto((prev) => ({ ...prev, fechaInicio: e.target.value }))}
+            aria-label="Fecha de arranque del piloto"
+          />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-xs text-arena">Criterios de éxito (opcional)</span>
+          <input
+            type="text"
+            className="campo !py-1.5 !px-2.5 text-xs"
+            placeholder="Ej. Carta de intención + modelo CAM cerrado"
+            value={piloto.criteriosExito}
+            onChange={(e) => setPiloto((prev) => ({ ...prev, criteriosExito: e.target.value }))}
+            aria-label="Criterios de éxito del piloto"
+          />
+        </label>
+      </div>
+
+      {/* Checklist de 3 fases */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {FASES_PILOTO_60_DIAS.map((fase) => {
+          const hechosFase = fase.entregables.filter((e) => piloto.hechos[e.id] === true).length
+          const completa = hechosFase === fase.entregables.length
+          return (
+            <div
+              key={fase.id}
+              className={`bg-noche/60 border rounded-xl p-3 space-y-2 ${
+                completa ? 'border-salvia/70' : 'border-linea'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="cifra text-xs font-semibold text-oro">{fase.ventana}</span>
+                <span className={`cifra text-[11px] ${completa ? 'text-salvia' : 'text-terciario'}`}>
+                  {hechosFase}/{fase.entregables.length}
+                </span>
+              </div>
+              <div className="text-xs font-semibold text-marfil">{fase.titulo}</div>
+              <p className="text-[11px] text-terciario">{fase.resumen}</p>
+              <ul className="space-y-1.5 pt-1 border-t border-linea/60">
+                {fase.entregables.map((item) => {
+                  const marcado = piloto.hechos[item.id] === true
+                  return (
+                    <li key={item.id}>
+                      <label className="flex items-start gap-2 cursor-pointer text-xs">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5 accent-[#8FA382]"
+                          checked={marcado}
+                          onChange={() => alternarEntregable(item.id)}
+                        />
+                        <span className={marcado ? 'text-terciario line-through' : 'text-arena'}>
+                          {item.etiqueta}
+                        </span>
+                      </label>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-linea/60">
+        <details className="flex-1 min-w-[220px]" open={estadoCopia === 'manual' ? true : undefined}>
+          <summary className="cursor-pointer text-xs text-arena hover:text-marfil select-none">
+            Vista previa de minuta del Día 1
+          </summary>
+          <pre className="mt-2 p-3 rounded-lg bg-noche/80 border border-linea text-[11px] text-arena whitespace-pre-wrap font-sans">
+            {actaTexto}
+          </pre>
+        </details>
+        {completados > 0 && (
+          <button
+            type="button"
+            className="text-xs text-arena hover:text-marfil inline-flex items-center gap-1"
+            onClick={reiniciarAvance}
+          >
+            <RotateCcw size={12} /> Reiniciar avances
+          </button>
+        )}
+      </div>
+    </section>
   )
 }

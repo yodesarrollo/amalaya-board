@@ -1,12 +1,13 @@
-import {THEMES,LAYERS,sequence,decode,encode,estimateCorridorCapex,estimateCorridorOperations} from './model.js?v=marca-5'
+import {THEMES,LAYERS,sequence,decode,encode,estimateCorridorCapex,estimateCorridorOperations,estimateSolarAutonomy,estimateComplementaryRevenues,OPERACION_DISTRITO_CHECKLIST,KPIS_DISTRITO_BASE} from './model.js?v=marca-6'
 import {scene} from './scene.js?v=marca-3'
 const $=s=>document.querySelector(s)
 const fmtMxn=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0})
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const formatMxn=n=>Number.isFinite(n)?`${fmtMxn.format(Math.round(n))} MXN`:'—'
+const formatDec=n=>Number.isFinite(n)?n.toLocaleString('es-MX',{maximumFractionDigits:2}):'0'
 const labelForId=id=>LAYERS.find(l=>l.id===id)?.label||id
 if(new URLSearchParams(location.search).get('integrado')==='1')document.body.classList.add('capas-integrado')
-let state=decode(location.hash),selected=new Set(state.layers),comparing=false,step=0,lengthMeters=200,totemSpacing=50,localesAdheridos=12,cuotaMensualCam=4500,lastBudgetEst=null,lastOpsEst=null
+let state=decode(location.hash),selected=new Set(state.layers),comparing=false,step=0,lengthMeters=200,totemSpacing=50,localesAdheridos=12,cuotaMensualCam=4500,solarCoveragePct=60,solarAutonomyHours=6,comisionGaleriaPct=12.5,obrasRotativas=24,precioPromedioObra=18000,tasaVentaAnualPct=35,pautaMensualPantalla=3000,habilitarAgua10=false,lastBudgetEst=null,lastOpsEst=null,lastSolarEst=null,lastCompEst=null
 $('#scene').innerHTML=scene()
 $('#themes').innerHTML=THEMES.map(t=>`<button data-theme="${t.id}" aria-pressed="false">${t.label}</button>`).join('')+'<button data-theme="todo" aria-pressed="false">Todo el proyecto</button>'
 $('#controls').innerHTML=THEMES.map(t=>`<details class="layer-group" data-group="${t.id}" open><summary>${t.label}</summary>${LAYERS.filter(l=>l.theme===t.id).map(l=>`<label class="layer-row"><input type="checkbox" value="${l.id}" aria-label="${l.label}"><span>${l.label}</span><small>${String(LAYERS.indexOf(l)+1).padStart(2,'0')}</small></label>`).join('')}</details>`).join('')
@@ -16,7 +17,7 @@ function render(note=null){
  const shown=comparing||state.background==='foto'?new Set():selected
  document.querySelectorAll('[data-layer]').forEach(g=>g.toggleAttribute('hidden',!shown.has(g.dataset.layer)))
  document.querySelectorAll('#scene [data-background]').forEach(g=>g.toggleAttribute('hidden',g.dataset.background!==state.background))
- document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=selected.has(c.value))
+ document.querySelectorAll('#controls input[type=checkbox]').forEach(c=>c.checked=selected.has(c.value))
  document.querySelectorAll('button[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===state.theme))
  document.querySelectorAll('button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===state.mode))
  document.querySelectorAll('button[data-background]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.background===state.background))
@@ -61,9 +62,16 @@ function renderBudget(){
   return `<div class="budget-item"><div class="budget-item-main"><strong>${esc(it.label)}</strong><small>${esc(modoTxt)} · ${esc(it.supuesto)}</small></div><div class="budget-item-cost">${esc(formatMxn(it.subtotal))}</div></div>`
  }).join(''):'<p class="budget-empty">Enciende una o más capas para estimar partidas del tramo.</p>'
  const ops=estimateCorridorOperations([...selected],{lengthMeters,totemSpacing,localesAdheridos,cuotaMensualCam})
+ const solar=estimateSolarAutonomy([...selected],{lengthMeters,totemSpacing,coverageRatio:solarCoveragePct/100,autonomyHours:solarAutonomyHours})
+ const comp=estimateComplementaryRevenues([...selected],{lengthMeters,totemSpacing,comisionGaleriaPct,obrasRotativas,precioPromedioObra,tasaVentaAnualPct,pautaMensualPantalla,habilitarAgua10})
  lastBudgetEst=est
  lastOpsEst=ops
+ lastSolarEst=solar
+ lastCompEst=comp
  renderOperations(ops)
+ renderSolar(solar)
+ renderComplementarios(comp,ops)
+ renderOperacionKpis()
 }
 function renderOperations(ops){
  if(!$('#cam-module'))return
@@ -83,7 +91,63 @@ function renderOperations(ops){
  }
  const tbl=$('#atributos-table')
  if(tbl){
-  tbl.innerHTML=ops.matrizAtributos.length?`<table class="atributos-table"><thead><tr><th>Capa</th><th>CAPEX est.</th><th>OPEX/año</th><th>Ingreso propio/año</th><th>Responsable</th><th>Dependencia</th><th>Estado</th></tr></thead><tbody>${ops.matrizAtributos.map(r=>`<tr><td><strong>${esc(r.label)}</strong></td><td class="atributos-num">${esc(formatMxn(r.capexSubtotal))}</td><td class="atributos-num">${esc(formatMxn(r.opexAnual))}</td><td class="atributos-num">${esc(formatMxn(r.ingresoAnual))}</td><td>${esc(r.responsable)}</td><td>${esc(r.dependencia)}</td><td>${esc(r.estado)}</td></tr>`).join('')}</tbody></table>`:'<p class="budget-empty">Enciende una o más capas para consultar su matriz operativa.</p>'
+  tbl.innerHTML=ops.matrizAtributos.length?`<table class="atributos-table"><thead><tr><th>Capa</th><th>CAPEX est.</th><th>OPEX/año</th><th>Ingreso propio/año</th><th>Responsable</th><th>Dependencia</th><th>Estado</th><th>Métrica / Evidencia (Lámina 14)</th></tr></thead><tbody>${ops.matrizAtributos.map(r=>`<tr><td><strong>${esc(r.label)}</strong></td><td class="atributos-num">${esc(formatMxn(r.capexSubtotal))}</td><td class="atributos-num">${esc(formatMxn(r.opexAnual))}</td><td class="atributos-num">${esc(formatMxn(r.ingresoAnual))}</td><td>${esc(r.responsable)}</td><td>${esc(r.dependencia)}</td><td>${esc(r.estado)}</td><td><strong>${esc(r.metricaKpi)}</strong><small class="atributos-evidencia">${esc(r.evidenciaRequerida)}</small></td></tr>`).join('')}</tbody></table>`:'<p class="budget-empty">Enciende una o más capas para consultar su matriz operativa.</p>'
+ }
+}
+function renderSolar(solar){
+ if(!$('#solar-module'))return
+ $('#solar-demanda').textContent=`${formatDec(solar.kwhDiaDemanda)} kWh/día`
+ $('#solar-demanda-note').textContent=solar.cargasActivas.length?`${Math.round(solar.wattsConectados)} W conectados (${solar.cargasActivas.map(c=>c.label).join(', ')})`:'Sin cargas eléctricas activas'
+ $('#solar-generacion').textContent=`${formatDec(solar.kwhDiaGeneracion)} kWh/día`
+ $('#solar-generacion-note').textContent=solar.solarActivo?`${formatDec(solar.kwpInstalados)} kWp · ${Math.round(solar.areaSolarM2)} m² vidrio FV`:'Enciende «Cubierta solar» para estimar generación'
+ $('#solar-baterias').textContent=`${formatDec(solar.bancoBateriasKwh)} kWh`
+ $('#solar-baterias-note').textContent=solar.bancoBateriasKwh>0?`Respaldo ${solar.autonomyHours} h nocturnas (DoD ${Math.round(solar.dod*100)}%)`:(solar.solarActivo?'Sin demanda eléctrica activa':'Requiere «Cubierta solar» y cargas activas')
+ $('#solar-cobertura').textContent=`${solar.coberturaSolarPct}%`
+ $('#solar-veredicto').textContent=solar.veredicto
+ const wrap=$('#solar-verdict-wrap')
+ if(wrap){
+  wrap.dataset.status=(!solar.solarActivo||solar.kwhDiaGeneracion<=0)?'none':(solar.coberturaSolarPct>=100?'covered':'partial')
+ }
+ const loadsEl=$('#solar-loads-list')
+ if(loadsEl){
+  loadsEl.innerHTML=solar.cargasActivas.length?solar.cargasActivas.map(c=>`<span class="solar-load-chip"><strong>${esc(c.label)}</strong> · ${c.cantidad} u · ${Math.round(c.wattsTotales)} W · ${formatDec(c.kwhDia)} kWh/d</span>`).join(''):'<p class="budget-empty">Enciende capas eléctricas (Luz ambiental, Bocinas, Pantallas, Wi-Fi o Cámaras) para ver su demanda.</p>'
+ }
+ const discEl=$('#solar-disclaimer')
+ if(discEl)discEl.textContent=solar.disclaimer
+}
+function renderComplementarios(comp,ops){
+ if(!$('#complementarios-module'))return
+ comisionGaleriaPct=comp.comisionGaleriaPct
+ $('#comp-galeria-qr').textContent=formatMxn(comp.galeriaQrAnual)
+ $('#comp-galeria-note').textContent=comp.galeriaActiva?`${comp.comisionGaleriaPct}% comisión (${comp.obrasRotativas} obras) · requiere custodia y seguro de obra`:'Enciende «Exposiciones cambiantes» o «Esculturas»'
+ $('#comp-pantallas').textContent=formatMxn(comp.publicidadPantallasAnual)
+ $('#comp-pantallas-note').textContent=comp.pantallasActivas?`${comp.pantallasCantidad} pantalla(s) · reserva pauta gratuita a adherentes PAC`:'Enciende «Pantallas» para estimar pauta programada'
+ $('#comp-agua10-total').textContent=formatMxn(comp.agua10Anual)
+ $('#comp-agua10-note').textContent=comp.habilitarAgua10?`${comp.aguaServiciosDia} serv./día × ${comp.aguaDiasAnio} d · Hipótesis abierta por definir operación, consumo y costo`:'Apagada por defecto · Hipótesis abierta por definir operación, consumo y costo'
+ $('#comp-total').textContent=formatMxn(comp.totalComplementarioAnual)
+ const activas=comp.partidas.filter(p=>p.activo).length
+ $('#comp-total-note').textContent=`${activas} de ${comp.partidas.length} partidas activas`
+ const combinedIngresos=Math.round((ops.ingresosTotalesAnuales+comp.totalComplementarioAnual)*100)/100
+ const combinedBalance=Math.round((combinedIngresos-ops.opexAnual)*100)/100
+ const combinedCobertura=ops.opexAnual>0?Math.round((combinedIngresos/ops.opexAnual)*1000)/10:(combinedIngresos>0?100:0)
+ $('#comp-con-cam-ingresos').textContent=formatMxn(combinedIngresos)
+ $('#comp-con-cam-balance').textContent=formatMxn(combinedBalance)
+ $('#comp-con-cam-cobertura').textContent=`${combinedCobertura}%`
+ const discEl=$('#comp-disclaimer')
+ if(discEl)discEl.textContent=comp.disclaimer
+}
+function renderOperacionKpis(){
+ const mod=$('#operacion-kpis-module')
+ if(!mod)return
+ const checkEl=$('#operacion-checklist')
+ if(checkEl&&!checkEl.dataset.ready){
+  checkEl.innerHTML=OPERACION_DISTRITO_CHECKLIST.map(item=>`<li class="operacion-item"><strong>${esc(item.titulo)}</strong><span>${esc(item.detalle)}</span><small>${esc(item.requisito)}</small></li>`).join('')
+  checkEl.dataset.ready='1'
+ }
+ const kpiEl=$('#kpis-distrito-list')
+ if(kpiEl&&!kpiEl.dataset.ready){
+  kpiEl.innerHTML=KPIS_DISTRITO_BASE.map(k=>`<li class="kpi-base-item"><strong>${esc(k.nombre)}</strong><span>${esc(k.unidad)}</span><small>${esc(k.supuesto)}</small></li>`).join('')
+  kpiEl.dataset.ready='1'
  }
 }
 function csvCell(val){
@@ -148,15 +212,15 @@ document.querySelectorAll('[data-spacing]').forEach(b=>b.onclick=()=>{
  totemSpacing=Number(b.dataset.spacing)||50
  renderBudget()
 })
-function bindNumberInput(el,maxVal,fallbackVal,setter){
+function bindNumberInput(el,maxVal,fallbackVal,setter,minVal=0){
  if(!el)return
  el.addEventListener('input',e=>{
   const v=Number(e.target.value)
-  if(Number.isFinite(v)&&v>=0){setter(Math.min(maxVal,v));renderBudget()}
+  if(Number.isFinite(v)&&v>=minVal&&(minVal===0||v<=maxVal)){setter(Math.min(maxVal,v));renderBudget()}
  })
  el.addEventListener('change',e=>{
   const v=Number(e.target.value)
-  const clean=Number.isFinite(v)?Math.min(maxVal,Math.max(0,v)):fallbackVal
+  const clean=Number.isFinite(v)?Math.min(maxVal,Math.max(minVal,v)):fallbackVal
   setter(clean)
   e.target.value=String(clean)
   renderBudget()
@@ -164,6 +228,21 @@ function bindNumberInput(el,maxVal,fallbackVal,setter){
 }
 bindNumberInput($('#cam-locales'),500,12,v=>{localesAdheridos=Math.round(v)})
 bindNumberInput($('#cam-cuota'),200000,4500,v=>{cuotaMensualCam=v})
+bindNumberInput($('#solar-coverage'),100,60,v=>{solarCoveragePct=v})
+bindNumberInput($('#solar-autonomy-hours'),48,6,v=>{solarAutonomyHours=v})
+bindNumberInput($('#comp-comision-qr'),15,12.5,v=>{comisionGaleriaPct=v},10)
+bindNumberInput($('#comp-obras'),500,24,v=>{obrasRotativas=Math.round(v)})
+bindNumberInput($('#comp-precio-obra'),5000000,18000,v=>{precioPromedioObra=v})
+bindNumberInput($('#comp-tasa-venta'),100,35,v=>{tasaVentaAnualPct=v})
+bindNumberInput($('#comp-pauta-pantalla'),500000,3000,v=>{pautaMensualPantalla=v})
+const agua10Input=$('#comp-agua10')
+if(agua10Input){
+ agua10Input.checked=false
+ agua10Input.addEventListener('change',e=>{
+  habilitarAgua10=Boolean(e.target.checked)
+  renderBudget()
+ })
+}
 const copyFinBtn=$('#copy-finanzas'),exportCsvBtn=$('#export-atributos-csv'),feedbackEl=$('#atributos-feedback')
 if(copyFinBtn){
  copyFinBtn.onclick=async()=>{
@@ -174,8 +253,10 @@ if(copyFinBtn){
    `CAPEX estudio: ${formatMxn(lastBudgetEst.totalCapex)} (${formatMxn(lastBudgetEst.capexPerMeter)}/m) | NADBank: ${lastBudgetEst.nadbank.met}/${lastBudgetEst.nadbank.total}`,
    `OPEX CAM anual: ${formatMxn(lastOpsEst.opexAnual)} | Ingresos propios: ${formatMxn(lastOpsEst.ingresosPropiosAnuales)} | Balance operativo: ${formatMxn(lastOpsEst.balanceOperativoAnual)} (${lastOpsEst.coberturaOpexPct}% cobertura)`,
    `Cuota de equilibrio tras ingresos propios: ${formatMxn(lastOpsEst.cuotaEquilibrioMensualPorLocal)}/mes por local`,
+   lastSolarEst?`Autonomía solar: demanda ${formatDec(lastSolarEst.kwhDiaDemanda)} kWh/d vs generación ${formatDec(lastSolarEst.kwhDiaGeneracion)} kWh/d (${lastSolarEst.coberturaSolarPct}% · ${lastSolarEst.veredicto} · baterías ${formatDec(lastSolarEst.bancoBateriasKwh)} kWh)`:'',
+   lastCompEst?`Ingresos complementarios: ${formatMxn(lastCompEst.totalComplementarioAnual)}/año (acumulado CAM: ${formatMxn(lastOpsEst.ingresosTotalesAnuales+lastCompEst.totalComplementarioAnual)}/año)`:'',
    `Regla Fideicomiso PAC: ${lastOpsEst.reglaFideicomiso}`,
-  ].join('\n')
+  ].filter(Boolean).join('\n')
   try{
    if(navigator.clipboard?.writeText){
     await navigator.clipboard.writeText(summary)
@@ -189,8 +270,8 @@ if(copyFinBtn){
 if(exportCsvBtn){
  exportCsvBtn.onclick=()=>{
   if(!lastOpsEst)return
-  const headers=['Capa','CAPEX_MXN','OPEX_Anual_MXN','Ingreso_Propio_Anual_MXN','Responsable','Dependencia','Estado']
-  const rows=lastOpsEst.matrizAtributos.map(r=>[r.label,r.capexSubtotal,r.opexAnual,r.ingresoAnual,r.responsable,r.dependencia,r.estado])
+  const headers=['Capa','CAPEX_MXN','OPEX_Anual_MXN','Ingreso_Propio_Anual_MXN','Responsable','Dependencia','Estado','Métrica / Evidencia (Lámina 14)']
+  const rows=lastOpsEst.matrizAtributos.map(r=>[r.label,r.capexSubtotal,r.opexAnual,r.ingresoAnual,r.responsable,r.dependencia,r.estado,`${r.metricaKpi} · Evidencia: ${r.evidenciaRequerida}`])
   const csv='\uFEFF'+[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n')
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'})
   const url=URL.createObjectURL(blob)

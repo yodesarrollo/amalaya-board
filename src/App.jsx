@@ -117,9 +117,9 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
         {seccion === 'reporte' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Reporte /></Suspense>}
         {seccion === 'plan' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><PlanAccion /></Suspense>}
         {seccion === 'ayuda' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Ayuda /></Suspense>}
-        {['observatorio','seguimiento','capas'].includes(seccion) && <PortalFrame type={seccion} />}
+        {['observatorio','seguimiento','capas','presentacion'].includes(seccion) && <PortalFrame type={seccion} />}
         {seccion === 'sistema' && <SistemaAmalaya sections={secciones} onNavigate={navigate} />}
-        {modo === 'demo' && seccion !== 'reporte' && !['observatorio','seguimiento','sistema','capas'].includes(seccion) && <p className="portal-demo-note">{contenido.aviso_demo}</p>}
+        {modo === 'demo' && seccion !== 'reporte' && !['observatorio','seguimiento','sistema','capas','presentacion'].includes(seccion) && <p className="portal-demo-note">{contenido.aviso_demo}</p>}
       </main>
     </PortalShell>
   </>
