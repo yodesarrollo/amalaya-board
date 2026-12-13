@@ -35,6 +35,8 @@ jobs:
       - run: python3 scripts/pruebas-puente.py
       - run: npm run verificar:publicacion
       - run: npm run build
+        env:
+          AMALAYA_MAPS_EMBED: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.AMALAYA_MAPS_EMBED || '' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
