@@ -3,7 +3,7 @@ import { Plus, Target, Flag, CircleAlert, Check, Pencil, Trash2, Compass, Copy, 
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { leerElementos } from './Rutas.jsx'
-import { semaforo, accionesSinObjetivo, peticionesDe, avanceObjetivo } from '../moac.js'
+import { semaforo, accionesSinObjetivo, peticionesDe, avanceObjetivo, filtrarTareasMoac, contarAlertasMoac } from '../moac.js'
 import {
   CLAVE_BORRADOR_PILOTO_60,
   FASES_PILOTO_60_DIAS,
@@ -27,7 +27,7 @@ const TITULO_SEMAFORO = {
   rojo: 'Vencida', ambar: 'Vence esta semana', verde: 'A tiempo', hecho: 'Hecha', 'sin-fecha': 'Sin fecha',
 }
 
-export default function PlanAccion() {
+export default function PlanAccion({ contextoInicial = null }) {
   const { sesion, datos, modo, crearFila } = usarDatos()
   const editable = modo !== 'demo' && puedeEditarRol(sesion?.rol)
   const metas = datos?.Metas || []
@@ -35,6 +35,10 @@ export default function PlanAccion() {
   const tareas = datos?.Tareas || []
   const espacios = datos?.Espacios || []
   const sinObjetivo = accionesSinObjetivo(tareas, objetivos)
+  const alertas = useMemo(
+    () => contarAlertasMoac(tareas, objetivos, new Date(), sesion?.nombre || ''),
+    [tareas, objetivos, sesion?.nombre],
+  )
   const [nuevaMeta, setNuevaMeta] = useState('')
   const [creandoMeta, setCreandoMeta] = useState(false)
   const [errorMeta, setErrorMeta] = useState(null)
@@ -42,6 +46,13 @@ export default function PlanAccion() {
   const [filtroEspacio, setFiltroEspacio] = useState('')
   const [filtroResponsable, setFiltroResponsable] = useState('')
   const [filtroSemaforo, setFiltroSemaforo] = useState('todos')
+  const [soloMiasPendientes, setSoloMiasPendientes] = useState(false)
+  const [espacioCompositor, setEspacioCompositor] = useState(null)
+
+  useEffect(() => {
+    if (!contextoInicial?.espacioId) return
+    setEspacioCompositor(String(contextoInicial.espacioId))
+  }, [contextoInicial?.ts, contextoInicial?.espacioId])
 
   const peticiones = useMemo(
     () => peticionesDe(datos?.Paradas || [], datos?.Rutas || [], leerElementos),
@@ -58,20 +69,18 @@ export default function PlanAccion() {
   }, [tareas])
   const haySinResponsable = tareas.some((t) => !String(t.responsable || '').trim())
 
-  const filtroActivo = filtroEspacio !== '' || filtroResponsable !== '' || filtroSemaforo !== 'todos'
+  const filtroActivo = filtroEspacio !== '' || filtroResponsable !== '' || filtroSemaforo !== 'todos' || soloMiasPendientes
   const tareasFiltradas = useMemo(() => {
     if (!filtroActivo) return tareas
-    return tareas.filter((t) => {
-      if (filtroEspacio && String(t.espacio_id || '') !== String(filtroEspacio)) return false
-      if (filtroResponsable === '__sin') {
-        if (String(t.responsable || '').trim() !== '') return false
-      } else if (filtroResponsable && String(t.responsable || '').trim() !== filtroResponsable) {
-        return false
-      }
-      if (filtroSemaforo !== 'todos' && semaforo(t) !== filtroSemaforo) return false
-      return true
+    return filtrarTareasMoac(tareas, {
+      espacioId: filtroEspacio,
+      responsable: filtroResponsable,
+      semaforo: filtroSemaforo,
+      soloMias: soloMiasPendientes,
+      soloPendientes: soloMiasPendientes,
+      usuario: sesion?.nombre || '',
     })
-  }, [tareas, filtroActivo, filtroEspacio, filtroResponsable, filtroSemaforo])
+  }, [tareas, filtroActivo, filtroEspacio, filtroResponsable, filtroSemaforo, soloMiasPendientes, sesion?.nombre])
 
   const filtradasSet = useMemo(() => new Set(tareasFiltradas), [tareasFiltradas])
   const sinObjetivoVisibles = filtroActivo ? sinObjetivo.filter((t) => filtradasSet.has(t)) : sinObjetivo
@@ -98,64 +107,137 @@ export default function PlanAccion() {
           <h2 className="font-cartel font-normal uppercase tracking-wide text-2xl">Plan de acción</h2>
           <p className="text-terciario text-sm">Metas → objetivos → acciones. Toda acción cierra un objetivo.</p>
         </div>
-        <div
-          className={`tarjeta px-3 py-2 text-sm flex items-center gap-2 ${sinObjetivo.length ? 'border-oro' : 'border-salvia'}`}
-          aria-label="Acciones sin objetivo"
-          data-sin-objetivo={sinObjetivo.length}
-        >
-          {sinObjetivo.length ? <CircleAlert size={15} className="text-oro" /> : <Check size={15} className="text-salvia" />}
-          <span className="cifra text-marfil">{sinObjetivo.length}</span>
-          <span className="text-arena">acciones sin objetivo</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className={`tarjeta px-3 py-2 text-sm flex items-center gap-2 ${alertas.sinObjetivo ? 'border-oro' : 'border-salvia'}`}
+            aria-label="Acciones sin objetivo"
+            data-sin-objetivo={alertas.sinObjetivo}
+          >
+            {alertas.sinObjetivo ? <CircleAlert size={15} className="text-oro" /> : <Check size={15} className="text-salvia" />}
+            <span className="cifra text-marfil">{alertas.sinObjetivo}</span>
+            <span className="text-arena">acciones sin objetivo</span>
+          </div>
+          <div
+            className={`tarjeta px-3 py-2 text-sm flex items-center gap-2 ${alertas.sinResponsable ? 'border-oro' : 'border-salvia'}`}
+            aria-label="Acciones sin responsable"
+            data-sin-responsable={alertas.sinResponsable}
+          >
+            {alertas.sinResponsable ? <CircleAlert size={15} className="text-oro" /> : <Check size={15} className="text-salvia" />}
+            <span className="cifra text-marfil">{alertas.sinResponsable}</span>
+            <span className="text-arena">sin responsable</span>
+          </div>
         </div>
       </div>
 
       {/* Barra de filtros para las acciones */}
-      <div className="tarjeta p-3 flex flex-wrap items-center gap-2" role="region" aria-label="Filtros de acciones">
-        <select
-          className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
-          value={filtroEspacio}
-          onChange={(e) => setFiltroEspacio(e.target.value)}
-          aria-label="Filtrar por espacio"
-        >
-          <option value="">Todos los espacios</option>
-          {espacios.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-        </select>
-        <select
-          className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
-          value={filtroResponsable}
-          onChange={(e) => setFiltroResponsable(e.target.value)}
-          aria-label="Filtrar por responsable"
-        >
-          <option value="">Todos los responsables</option>
-          {responsables.map((r) => <option key={r} value={r}>{r}</option>)}
-          {haySinResponsable && <option value="__sin">Sin responsable</option>}
-        </select>
-        <select
-          className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
-          value={filtroSemaforo}
-          onChange={(e) => setFiltroSemaforo(e.target.value)}
-          aria-label="Filtrar por semáforo"
-        >
-          <option value="todos">Semáforo: todos</option>
-          <option value="rojo">Vencidas (rojo)</option>
-          <option value="ambar">Esta semana (ámbar)</option>
-          <option value="verde">A tiempo (verde)</option>
-          <option value="sin-fecha">Sin fecha</option>
-          <option value="hecho">Hechas</option>
-        </select>
-        {filtroActivo && (
-          <>
-            <span className="text-xs text-terciario cifra">{tareasFiltradas.length} de {tareas.length}</span>
+      <div className="tarjeta p-3 space-y-2" role="region" aria-label="Filtros de acciones">
+        <div className="flex flex-wrap items-center gap-2">
+          {sesion?.nombre && (
             <button
               type="button"
-              className="text-xs text-oro hover:underline ml-auto"
-              onClick={() => { setFiltroEspacio(''); setFiltroResponsable(''); setFiltroSemaforo('todos') }}
+              aria-pressed={soloMiasPendientes}
+              className={`px-2.5 py-1.5 rounded-lg text-xs border transition-colors inline-flex items-center gap-1.5 ${
+                soloMiasPendientes ? 'bg-oro text-noche border-oro font-semibold' : 'border-linea text-arena hover:text-marfil'
+              }`}
+              onClick={() => {
+                const next = !soloMiasPendientes
+                setSoloMiasPendientes(next)
+                if (next) {
+                  setFiltroResponsable('')
+                  setFiltroSemaforo('todos')
+                }
+              }}
             >
-              Limpiar filtros
+              <span>Mis pendientes</span>
+              <span className="cifra">{alertas.mias}</span>
             </button>
-          </>
-        )}
+          )}
+          <button
+            type="button"
+            aria-pressed={filtroSemaforo === 'rojo'}
+            className={`px-2.5 py-1.5 rounded-lg text-xs border transition-colors inline-flex items-center gap-1.5 ${
+              filtroSemaforo === 'rojo' ? 'bg-oro text-noche border-oro font-semibold' : 'border-linea text-arena hover:text-marfil'
+            }`}
+            onClick={() => {
+              setFiltroSemaforo(filtroSemaforo === 'rojo' ? 'todos' : 'rojo')
+              setSoloMiasPendientes(false)
+            }}
+          >
+            <span>Vencidas</span>
+            <span className="cifra">{alertas.vencidas}</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={filtroResponsable === '__sin'}
+            className={`px-2.5 py-1.5 rounded-lg text-xs border transition-colors inline-flex items-center gap-1.5 ${
+              filtroResponsable === '__sin' ? 'bg-oro text-noche border-oro font-semibold' : 'border-linea text-arena hover:text-marfil'
+            }`}
+            onClick={() => {
+              setFiltroResponsable(filtroResponsable === '__sin' ? '' : '__sin')
+              setSoloMiasPendientes(false)
+            }}
+          >
+            <span>Sin responsable</span>
+            <span className="cifra">{alertas.sinResponsable}</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
+            value={filtroEspacio}
+            onChange={(e) => setFiltroEspacio(e.target.value)}
+            aria-label="Filtrar por espacio"
+          >
+            <option value="">Todos los espacios</option>
+            {espacios.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
+          </select>
+          <select
+            className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
+            value={filtroResponsable}
+            onChange={(e) => { setFiltroResponsable(e.target.value); setSoloMiasPendientes(false) }}
+            aria-label="Filtrar por responsable"
+          >
+            <option value="">Todos los responsables</option>
+            {responsables.map((r) => <option key={r} value={r}>{r}</option>)}
+            {haySinResponsable && <option value="__sin">Sin responsable</option>}
+          </select>
+          <select
+            className="campo !py-1.5 !px-2 text-xs !w-auto min-w-[9rem]"
+            value={filtroSemaforo}
+            onChange={(e) => { setFiltroSemaforo(e.target.value); setSoloMiasPendientes(false) }}
+            aria-label="Filtrar por semáforo"
+          >
+            <option value="todos">Semáforo: todos</option>
+            <option value="rojo">Vencidas (rojo)</option>
+            <option value="ambar">Esta semana (ámbar)</option>
+            <option value="verde">A tiempo (verde)</option>
+            <option value="sin-fecha">Sin fecha</option>
+            <option value="hecho">Hechas</option>
+          </select>
+          {filtroActivo && (
+            <>
+              <span className="text-xs text-terciario cifra">{tareasFiltradas.length} de {tareas.length}</span>
+              <button
+                type="button"
+                className="text-xs text-oro hover:underline ml-auto"
+                onClick={() => { setFiltroEspacio(''); setFiltroResponsable(''); setFiltroSemaforo('todos'); setSoloMiasPendientes(false) }}
+              >
+                Limpiar filtros
+              </button>
+            </>
+          )}
+        </div>
       </div>
+
+      {editable && espacioCompositor && (
+        <FormaAccionRapidaEspacio
+          espacioId={espacioCompositor}
+          espacios={espacios}
+          objetivos={objetivos}
+          onCerrar={() => setEspacioCompositor(null)}
+        />
+      )}
 
       <Piloto60Panel />
 
@@ -503,6 +585,107 @@ function FormaAccion({ objetivo, peticiones: peticionesProp, onListo }) {
         <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={onListo} disabled={ocupado}>Cancelar</button>
         <button type="submit" className="boton-primario !px-3 !py-1.5 text-xs" disabled={ocupado || !texto.trim()}>{ocupado ? 'Guardando…' : 'Guardar acción'}</button>
       </div>
+    </form>
+  )
+}
+
+function FormaAccionRapidaEspacio({ espacioId, espacios, objetivos, onCerrar }) {
+  const { crearFila, sesion } = usarDatos()
+  const espacio = espacios.find((e) => String(e.id) === String(espacioId))
+  const [objetivoId, setObjetivoId] = useState('')
+  const [texto, setTexto] = useState('')
+  const [responsable, setResponsable] = useState(sesion?.nombre || '')
+  const [fecha, setFecha] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState(null)
+
+  async function enviar(ev) {
+    ev.preventDefault()
+    if (!texto.trim() || !objetivoId || ocupado) return
+    setOcupado(true)
+    setError(null)
+    try {
+      await crearFila('Tareas', {
+        texto: texto.trim(),
+        responsable: responsable.trim(),
+        fecha,
+        hecho: 'no',
+        objetivo_id: objetivoId,
+        espacio_id: String(espacioId),
+        peticion_id: '',
+      })
+      onCerrar?.()
+    } catch (e) {
+      setError(e?.message || 'No se pudo guardar la acción.')
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  return (
+    <form className="tarjeta p-4 border-oro/60 space-y-3" onSubmit={enviar} aria-label="Nueva acción ligada a este espacio">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h3 className="font-titulo text-base text-marfil">Nueva acción ligada a este espacio</h3>
+          <p className="text-xs text-arena">
+            Espacio: <strong className="text-oro font-medium">{espacio?.nombre || espacioId}</strong> · Regla D.2: elige el objetivo que cierra antes de guardar.
+          </p>
+        </div>
+        <button type="button" className="text-xs text-arena hover:text-marfil" onClick={onCerrar} disabled={ocupado}>
+          Cerrar
+        </button>
+      </div>
+      {objetivos.length === 0 ? (
+        <p className="text-xs text-oro">Primero crea una meta y un objetivo abajo para poder asignar esta acción.</p>
+      ) : (
+        <>
+          <select
+            required
+            className="campo !py-1.5 text-xs"
+            value={objetivoId}
+            onChange={(e) => setObjetivoId(e.target.value)}
+            aria-label="Objetivo de la acción"
+            disabled={ocupado}
+          >
+            <option value="">Elige un objetivo (obligatorio)…</option>
+            {objetivos.map((o) => <option key={o.id} value={o.id}>{o.texto}</option>)}
+          </select>
+          <input
+            className="campo !py-1.5 text-sm"
+            placeholder="Qué se va a hacer"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            aria-label="Texto de la acción"
+            autoFocus
+            disabled={ocupado}
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              className="campo !py-1.5 text-xs"
+              placeholder="Responsable"
+              value={responsable}
+              onChange={(e) => setResponsable(e.target.value)}
+              aria-label="Responsable"
+              disabled={ocupado}
+            />
+            <input
+              className="campo !py-1.5 text-xs"
+              type="date"
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+              aria-label="Fecha"
+              disabled={ocupado}
+            />
+          </div>
+          {error && <p className="text-ladrillo text-xs" role="alert">{error}</p>}
+          <div className="flex gap-2 justify-end">
+            <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={onCerrar} disabled={ocupado}>Cancelar</button>
+            <button type="submit" className="boton-primario !px-3 !py-1.5 text-xs" disabled={ocupado || !texto.trim() || !objetivoId}>
+              {ocupado ? 'Guardando…' : 'Guardar acción'}
+            </button>
+          </div>
+        </>
+      )}
     </form>
   )
 }

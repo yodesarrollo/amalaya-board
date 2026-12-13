@@ -45,6 +45,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Abrimos recordando la idea central: Amalaya no es un edificio aislado ni un concierto suelto; es un distrito cultural y comercial en el Centro Histórico de Hermosillo donde la calle vivible conecta anclas privadas bajo reglas comunes.',
     diagrama: 'marco_distrito',
+    ilustracionV1: { conjunto: 'conjunto', corte: 'conjunto:cut', activacion: 'conjunto' },
   },
   {
     id: 'E02',
@@ -81,6 +82,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Aquí mostramos cómo las cuatro ramas trabajan en sistema. Cuando falta una —por ejemplo urbanismo sin operación, o tecnología sin mantenimiento— la calle pierde vida al cabo de meses.',
     diagrama: 'cuatro_ramas',
+    ilustracionV1: { conjunto: 'anclas', corte: 'anclas:cut', activacion: 'anclas' },
   },
   {
     id: 'E03',
@@ -117,6 +119,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Antes de proponer renders bonitos partimos de la calle real: banquetas angostas, escalones peligrosos en horario nocturno y calor extremo. Con eso justificamos cada peso de infraestructura.',
     diagrama: 'calle_actual',
+    ilustracionV1: { conjunto: 'rutas', corte: 'diagrama', activacion: 'rutas:cut' },
   },
   {
     id: 'E04',
@@ -153,6 +156,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'En el Corte 01 resolvemos el desierto: piso parejo para que nadie tropiece, agua pluvial captada y árboles nativos en zigzag para que haya floración escalonada más allá de las tres semanas del palo verde.',
     diagrama: 'corte_urbanismo',
+    ilustracionV1: { conjunto: 'rutas', corte: 'rutas:cut', activacion: 'diagrama' },
   },
   {
     id: 'E05',
@@ -189,6 +193,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'La cubierta solar cumple doble función: da sombra inmediata mientras crecen los árboles y alimenta luces, bocinas y tótems. Desde diciembre 2026 el tablero ya calcula si esa generación cubre o no el consumo real.',
     diagrama: 'cubierta_solar',
+    ilustracionV1: { conjunto: 'cierre', corte: 'diagrama', activacion: 'cierre:cut' },
   },
   {
     id: 'E06',
@@ -225,6 +230,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'En lugar de poner esculturas decorativas estáticas, proponemos una galería rotativa con QR donde el visitante pueda comprar la obra y Amalaya reciba entre 10% y 15% para financiar curaduría y seguro.',
     diagrama: 'corte_arte',
+    ilustracionV1: { conjunto: 'itinerante', corte: 'itinerante:cut', activacion: 'diagrama' },
   },
   {
     id: 'E07',
@@ -261,6 +267,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Todo tótem o pantalla tiene que pagar su operación: proponemos pauta comercial pagada para marcas externas y difusión incluida para comercios dentro del fideicomiso, junto con botones de auxilio y centro real de atención de fallas.',
     diagrama: 'corte_servicios',
+    ilustracionV1: { conjunto: 'tablero', corte: 'diagrama', activacion: 'tablero:cut' },
   },
   {
     id: 'E08',
@@ -297,6 +304,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Si todo el distrito se vuelve bares caros, el proyecto muere por falta de flujo diario y expulsión de locales. Por eso diseñamos una mezcla diurna-nocturna con logística ordenada y candado contra rentas especulativas.',
     diagrama: 'mezcla_comercial',
+    ilustracionV1: { conjunto: 'mixto', corte: 'mixto:cut', activacion: 'mesas' },
   },
   {
     id: 'E09',
@@ -333,6 +341,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Este punto es clave en negociación: quien no esté en ruta activa ni aporte al mantenimiento común no puede aprovechar mesas ni vendedores en la calle de Amalaya. Así alineamos incentivos entre propietarios y locatarios.',
     diagrama: 'fideicomiso_pac',
+    ilustracionV1: { conjunto: 'legal', corte: 'legal:cut', activacion: 'comercio' },
   },
   {
     id: 'E10',
@@ -369,6 +378,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'No vendemos solo renta de metros cuadrados: igual que los parques o distritos culturales consolidados, las ediciones limitadas con comercios y artistas de temporada multiplican recordación e ingresos propios.',
     diagrama: 'marcas_coleccionables',
+    ilustracionV1: { conjunto: 'temporadas', corte: 'temporadas:cut', activacion: 'temporadas:cut' },
   },
   {
     id: 'E11',
@@ -405,6 +415,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Uno de los aprendizajes más importantes es que la calle también tiene nómina y recibos. Si no modelamos quién paga limpieza, seguridad, luz y Wi-Fi, el proyecto pierde mantenimiento al segundo año.',
     diagrama: 'economia_cam',
+    ilustracionV1: { conjunto: 'comercio', corte: 'comercio:cut', activacion: 'diagrama' },
   },
   {
     id: 'E12',
@@ -441,6 +452,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Así cerramos la promesa de la Lámina 14 del 21 de octubre: ninguna idea queda suelta en una diapositiva; cada una ya tiene módulo, fórmula editable, responsable y prueba.',
     diagrama: 'matriz_control',
+    ilustracionV1: { conjunto: 'inventario', corte: 'inventario:cut', activacion: 'inventario:cut' },
   },
   {
     id: 'E13',
@@ -477,6 +489,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     },
     guion: 'Esta es la diapositiva final que añadimos el 21 de octubre: la calle y el Foro no pueden esperar solo al sábado por la noche. Al sumar abasto, desayunos, arte y domingos familiares con uso diurno del Foro, el punto de equilibrio baja de verdad.',
     diagrama: 'agenda_manana',
+    ilustracionV1: { conjunto: 'agenda-publica', corte: 'agenda-publica:cut', activacion: 'diagrama' },
   },
   {
     id: 'E14',
@@ -489,7 +502,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
       'Territorio 3D al 100% del PAC: 80 manzanas (33 base — 29 en PAC con 116/139 edificios y 4 contexto — + 47 Olas A·B·C hasta Mercado/Parián, Catedral y Palacio).',
       'Observatorio 37 fuentes (128 nodos / 282 relaciones) + Por Capas con CAM, solar, galería QR 10–15% y C5.',
       'Conciliación clara: amalayasonora.com (cara pública/marca) vs. amalaya-board (control técnico, financiero y 3D).',
-      'Acuerdos para hoy: pedir CAD/KML y planos en Drive a Luis/Chito y elegir el 1er Nodo Piloto (60 días).',
+      'Foro integrado (2,442 m² · 1,428 de pie / 952 butacas · EDGE Advanced estimación -40% OPEX energético); acuerdos hoy: recabar CAD/KML del PAC en Drive y elegir el 1er Nodo Piloto (60 días).',
     ],
     estados: {
       conjunto: {
@@ -499,10 +512,10 @@ export const ESCENAS_PRESENTACION = Object.freeze([
         kpi: '100% PAC visible en vivo en el Mapa 3D',
       },
       corte: {
-        subtitulo: 'ARQUITECTURA DE PORTALES Y CARPETA DRIVE',
-        caption: 'DOS PORTALES ALINEADOS + INSUMOS PENDIENTES',
-        resumen: 'Proponemos ordenar una carpeta compartida en Drive para que el equipo suba CAD/KML oficiales del PAC, planos/aforo del Foro y acuerdos base sin duplicar cifras.',
-        kpi: 'Checklist de insumos + Observatorio 37 fuentes',
+        subtitulo: 'ARQUITECTURA DE PORTALES, FORO Y CARPETA DRIVE',
+        caption: 'DOS PORTALES ALINEADOS + FORO INTEGRADO',
+        resumen: 'La ficha técnica e inversión oficial del Foro (2,442 m², 1,428 de pie / 952 butacas, EDGE Advanced estimación -40% OPEX energético, aislamiento Masa-Resorte-Masa e INAH-02-002 Mod. A) ya quedó integrada; en Drive quedan por recabar CAD/KML oficiales del PAC y acuerdos base sin duplicar cifras.',
+        kpi: 'Foro 2,442 m² integrado + Observatorio 37 fuentes',
       },
       activacion: {
         subtitulo: 'ARRANQUE DEL PILOTO DE 60 DÍAS',
@@ -511,12 +524,13 @@ export const ESCENAS_PRESENTACION = Object.freeze([
         kpi: 'Selector e historial de piloto listos en Plan de Acción',
       },
     },
-    guion: 'Cerramos trayendo la conversación del 21 de octubre a hoy 12 de diciembre: el 100% del polígono ya está en 3D, las 17 capas ya calculan CAPEX, CAM, energía solar y galería QR, y el Observatorio suma 37 fuentes. Lo que pedimos hoy en la junta son tres acuerdos simples: subir sus archivos base a la carpeta Drive, alinear amalayasonora.com con el tablero, y elegir un solo nodo piloto de 60 días para demostrar tracción real.',
+    guion: 'Cerramos trayendo la conversación del 21 de octubre a hoy 12 de diciembre: el 100% del polígono ya está en 3D, las 17 capas ya calculan CAPEX, CAM, energía solar y galería QR, el Foro ya tiene ficha oficial de 2,442 m² (1,428 de pie / 952 butacas) y el Observatorio suma 37 fuentes. Lo que pedimos hoy en la junta son tres acuerdos simples: recabar CAD/KML base en Drive, alinear amalayasonora.com con el tablero, y elegir un solo nodo piloto de 60 días para demostrar tracción real.',
     diagrama: 'cierre_dic2026',
     enlaces: [
       { label: 'Abrir Mapa 3D (100% PAC)', href: '../?seccion=mapa' },
       { label: 'Abrir Por Capas y Solar/CAM', href: '../capas/index.html' },
       { label: 'Abrir Observatorio (37 fuentes)', href: '../observatorio.html' },
+      { label: 'Abrir Ficha del Foro en Recintos (con sesión)', href: '../?seccion=recintos' },
     ],
   },
 ])

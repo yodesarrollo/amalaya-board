@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useMemo } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Layers, Box, Map as MapIcon, Image as ImageIcon, Crosshair, Check, X, RotateCw, PersonStanding, ExternalLink, Footprints, Search, List } from 'lucide-react'
+import { Layers, Box, Map as MapIcon, Image as ImageIcon, Crosshair, Check, X, RotateCw, PersonStanding, ExternalLink, Footprints, Search, List, MoreHorizontal } from 'lucide-react'
+import { PRESETS_MAPA_3D, CAPAS_MAPA_DEF, aplicarPresetMapa, leerCamaraGuardada, guardarCamara } from '../ux-p1.js'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { BASE } from '../config.js'
@@ -289,7 +290,7 @@ function escalaDe(m) {
 }
 const NOMBRE_ETAPA = { idea: 'idea', negociacion: 'negociación', proyecto: 'proyecto', obra: 'obra', operando: 'operando' }
 
-const CAPAS_DEF = { pac: true, nucleo: true, expansionPac: true, catalogoPac: false, auditoriaPac: false, satelite: true, ciudad: false, modelos: true, espacios: true, rutas: true, recorrido: true, calco: false, lamina: false }
+const CAPAS_DEF = CAPAS_MAPA_DEF
 
 export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, onNuevo, onFalla, edicion = {}, enfocado = null }) {
   // edicion: { modoEdicion, editandoPuntos, rutaSel, onMoverEspacio(id, pctCentroX, pctCentroY), onAgregarPunto(pctX, pctY) }
@@ -336,8 +337,12 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [respaldoMapa, setRespaldoMapa] = useState(false)
   // Entrada por capas: 0 satélite · 1 lámina · 2 rutas · 3 puntos · 4 fin
   const reducido = useMemo(() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }, [])
-  // Recuperar el vuelo de entrada al abrir el mapa; respetar movimiento reducido.
-  const [etapa, setEtapa] = useState(reducido ? 4 : 0)
+  const entradaPrevia = useMemo(() => { try { return sessionStorage.getItem('amalaya_entrada') === '1' } catch { return false } }, [])
+  const camGuardadaRef = useRef(entradaPrevia ? leerCamaraGuardada() : null)
+  const enfocadoRef = useRef(enfocado)
+  useEffect(() => { enfocadoRef.current = enfocado }, [enfocado])
+  // Recuperar el vuelo de entrada al abrir el mapa; respetar movimiento reducido y regreso de sección.
+  const [etapa, setEtapa] = useState((reducido || entradaPrevia) ? 4 : 0)
   useEffect(() => { if (etapa >= 4) { try { sessionStorage.setItem('amalaya_entrada', '1') } catch { /* sin almacenamiento */ } } }, [etapa])
   const etapaRef = useRef(etapa)
   useEffect(() => { etapaRef.current = etapa }, [etapa])
@@ -348,6 +353,24 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [lista, setLista] = useState(false)
   const [busca, setBusca] = useState('')
   const [capas, setCapas] = useState(CAPAS_DEF)
+  const [presetActivo, setPresetActivo] = useState('proyecto')
+  const [masAbierto, setMasAbierto] = useState(false)
+  const [pantallaMediana, setPantallaMediana] = useState(() => {
+    try { return window.matchMedia('(max-width: 1440px)').matches } catch { return false }
+  })
+  useEffect(() => {
+    try {
+      const mq = window.matchMedia('(max-width: 1440px)')
+      const sync = () => setPantallaMediana(mq.matches)
+      sync()
+      mq.addEventListener?.('change', sync)
+      return () => mq.removeEventListener?.('change', sync)
+    } catch {
+      return undefined
+    }
+  }, [])
+  const colapsarSecundarias = Boolean(enfocado) || pantallaMediana
+  useEffect(() => { setMasAbierto(false) }, [enfocado, colapsarSecundarias])
   const [cartelaAbierta, setCartelaAbierta] = useState(() => { try { return localStorage.getItem('amalaya_cartela') === '1' } catch { return false } })
   const [modelosListos, setModelosListos] = useState(false)
   // Leyenda clicable (chinche #17): tipos apagados y cuántos hay de cada uno.
@@ -588,6 +611,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
       m.on('click', (ev) => {
         setPanel(false) // chinche #15: tocar el mapa cierra el panel de Capas
+        setMasAbierto(false)
         const ed = edRef.current
         if (ed.editandoPuntos && ed.rutaSel && ed.onAgregarPunto) { const [px, py] = geoAPct(geoRef.current, ev.lngLat.lng, ev.lngLat.lat); ed.onAgregarPunto(px, py); return }
         if (!monitoActivo.current) return
@@ -626,6 +650,16 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       const medir = () => { cancelAnimationFrame(rafEsc); rafEsc = requestAnimationFrame(() => { setEscala(escalaDe(m)); setRumbo(m.getBearing()) }) }
       m.on('move', medir); medir()
       m.on('idle', acomodarPines)
+      m.on('moveend', () => {
+        if (etapaRef.current < 4) return
+        const c = m.getCenter()
+        guardarCamara({
+          center: [c.lng, c.lat],
+          zoom: m.getZoom(),
+          pitch: m.getPitch(),
+          bearing: m.getBearing(),
+        })
+      })
       m.setPaintProperty('espacios-3d', 'fill-extrusion-opacity-transition', { duration: 900, delay: 0 })
       m.setPaintProperty('recorrido-puntos', 'circle-opacity-transition', { duration: 600, delay: 0 })
       m.setPaintProperty('recorrido-puntos', 'circle-stroke-opacity-transition', { duration: 600, delay: 0 })
@@ -653,14 +687,25 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         onError: err => console.warn('Levantamiento 3D: se conserva la maqueta de respaldo.', err),
       })
       setListo(true)
-      // Nace en 2D: vista cenital del polígono sobre satélite.
+      // Nace en 2D: vista cenital del polígono sobre satélite (o restaura cámara en regreso).
+      if (etapaRef.current >= 4) {
+        const cam = camGuardadaRef.current
+        if (cam) {
+          m.jumpTo({ center: cam.center, zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing })
+          setInclinado(cam.pitch > 25)
+          setCara(((Math.round(cam.bearing / 90) % 4) + 4) % 4)
+          return
+        }
+        m.fitBounds(bboxDe(geoSheet), { padding: ENCUADRE, pitch: 0, bearing: 0, duration: 0 })
+        volar(m, 0)
+        return
+      }
       m.fitBounds(bboxDe(geoSheet), { padding: ENCUADRE, pitch: 0, bearing: 0, duration: 0 })
-      if (etapaRef.current >= 4) { volar(m, 0); return }
       const r = relojesEntrada.current
       r.push(setTimeout(() => setEtapa(1), ENTRADA_MS.lamina))
       r.push(setTimeout(() => { setEtapa(2); trazarRutas(m) }, ENTRADA_MS.rutas))
       r.push(setTimeout(() => setEtapa(3), ENTRADA_MS.puntos))
-      r.push(setTimeout(() => { setEtapa(4); volar(m, ENTRADA_MS.vueloDur) }, ENTRADA_MS.vuelo))
+      r.push(setTimeout(() => { setEtapa(4); if (!enfocadoRef.current) volar(m, ENTRADA_MS.vueloDur) }, ENTRADA_MS.vuelo))
     }
     const arrancar = () => {
       try { ejecutarArranque() } catch (error) {
@@ -1161,6 +1206,54 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         </button>
         {panel && (
           <div className="panel-mapa pointer-events-auto">
+            <div className="px-2.5 pt-2 pb-1.5 border-b border-linea/60" role="region" aria-label="Vistas rápidas del mapa">
+              <div className="flex items-center justify-between gap-2">
+                <p className="panel-titulo !m-0">Vistas rápidas</p>
+                <button
+                  type="button"
+                  className="text-[11px] underline opacity-85 hover:opacity-100"
+                  onClick={() => {
+                    const p = aplicarPresetMapa('proyecto')
+                    setPresetActivo(p.id)
+                    setCapas(p.capas)
+                    setTema(p.tema)
+                    setEscenario(p.escenario)
+                  }}
+                >
+                  Restablecer Proyecto
+                </button>
+              </div>
+              <div className="seg !grid !grid-cols-2 !mx-0 !my-1.5">
+                {PRESETS_MAPA_3D.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={presetActivo === p.id}
+                    className={presetActivo === p.id ? 'on' : ''}
+                    onClick={() => {
+                      const aplicado = aplicarPresetMapa(p.id)
+                      setPresetActivo(aplicado.id)
+                      setCapas(aplicado.capas)
+                      setTema(aplicado.tema)
+                      setEscenario(aplicado.escenario)
+                    }}
+                  >
+                    {p.nombre}
+                  </button>
+                ))}
+              </div>
+              {(() => {
+                const activo = PRESETS_MAPA_3D.find((p) => p.id === presetActivo) || PRESETS_MAPA_3D[0]
+                return (
+                  <>
+                    <p className="panel-nota">{activo.descripcion}</p>
+                    {activo.id === 'comparar' && activo.nota && (
+                      <p className="panel-nota" role="note">{activo.nota}</p>
+                    )}
+                  </>
+                )
+              })()}
+            </div>
             <p className="panel-titulo">Fondo del mapa</p>
             <div className="seg">
               {[['lamina', 'Lámina'], ['noche', 'Noche']].map(([k, n]) => (
@@ -1225,21 +1318,61 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         )}
       </div>
 
-      {/* ── Carril superior derecho: espacios y monito ─────────────── */}
-      <div className="mapa-space-tools absolute right-4 top-4 z-20 flex gap-2">
-        <button type="button" className="ctrl-mapa" aria-pressed={identificarCuadras} onClick={() => setIdentificarCuadras(true)}>
-          Cuadras
-        </button>
+      {/* ── Carril superior derecho: espacios y herramientas secundarias ── */}
+      <div className={`mapa-space-tools absolute right-4 top-4 z-20 flex gap-2 items-start ${enfocado ? 'md:!right-[29rem]' : ''}`}>
         <button className={`ctrl-mapa ${lista ? 'ctrl-on' : ''}`} onClick={() => setLista(!lista)} title="Lista y buscador de espacios">
           <List size={15} /> Espacios
         </button>
-        <button
-          className={`ctrl-mapa ${monito ? 'ctrl-on' : ''}`}
-          onClick={() => { setMonito(!monito); if (monito) setPunto(null) }}
-          title="Suelta al monito en una calle para ver el Street View"
-        >
-          <PersonStanding size={15} /> {monito ? 'Toca una calle…' : 'Monito'}
-        </button>
+        {!colapsarSecundarias ? (
+          <>
+            <button type="button" className="ctrl-mapa" aria-pressed={identificarCuadras} onClick={() => setIdentificarCuadras((v) => !v)}>
+              Cuadras
+            </button>
+            <button
+              className={`ctrl-mapa ${monito ? 'ctrl-on' : ''}`}
+              onClick={() => { setMonito(!monito); if (monito) setPunto(null) }}
+              title="Suelta al monito en una calle para ver el Street View"
+            >
+              <PersonStanding size={15} /> {monito ? 'Toca una calle…' : 'Monito'}
+            </button>
+          </>
+        ) : (
+          <div className="relative">
+            <button
+              type="button"
+              className={`ctrl-mapa ${(masAbierto || monito || identificarCuadras) ? 'ctrl-on' : ''}`}
+              aria-expanded={masAbierto}
+              aria-haspopup="menu"
+              onClick={() => setMasAbierto((v) => !v)}
+              title="Más herramientas del mapa"
+            >
+              <MoreHorizontal size={15} /> Más
+            </button>
+            {masAbierto && (
+              <div className="absolute right-0 top-full mt-1.5 panel-mapa p-1.5 !w-48 z-30 flex flex-col gap-1" role="menu" aria-label="Herramientas secundarias del mapa">
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  className="fila-capa !py-2"
+                  aria-checked={identificarCuadras}
+                  onClick={() => { setIdentificarCuadras((v) => !v); setMasAbierto(false) }}
+                >
+                  <span className="txt">Cuadras</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  className="fila-capa !py-2"
+                  aria-checked={monito}
+                  onClick={() => { setMonito(!monito); if (monito) setPunto(null); setMasAbierto(false) }}
+                >
+                  <PersonStanding size={14} className="shrink-0 opacity-80" />
+                  <span className="txt">{monito ? 'Toca una calle… (cancelar)' : 'Monito (Street View)'}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {lista && (
@@ -1271,7 +1404,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       )}
 
       {/* ── Carril inferior derecho: cámara ──────────────────────── */}
-      <div className="mapa-camera-tools absolute right-4 bottom-12 z-20 flex flex-col items-end gap-2">
+      <div className={`mapa-camera-tools absolute right-4 bottom-12 z-20 flex flex-col items-end gap-2 ${enfocado ? 'md:!right-[29rem]' : ''}`}>
         <div className="grupo-ctrl">
           <button onClick={() => mapa.current?.zoomIn({ duration: 300 })} title="Acercar" aria-label="Acercar">+</button>
           <button onClick={() => mapa.current?.zoomOut({ duration: 300 })} title="Alejar" aria-label="Alejar">−</button>

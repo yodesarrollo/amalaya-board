@@ -10,6 +10,7 @@ import {
   LIMITES_USO_DIURNO,
   simularUsoDiurnoForo,
 } from '../agenda-diurna.js'
+import { FORO_FICHA_OFICIAL, PRESETS_AFORO_FORO } from '../foro-ficha.js'
 import { BASE } from '../config.js'
 import './recintos.css'
 const dinero=v=>Number.isFinite(v)?moneda(v):'Por definir'
@@ -67,6 +68,105 @@ export function RecintosVista({datos,sesion,modo,editarFila,guardados={},reinten
     {plan.unidades.map((u,i)=>{const r=resultado?.unidades?.[i];const artista=ARTISTAS_SONORA.find(a=>a.nombre===u.artista);return <details className="tarjeta recintos-unidad" key={u.id} open={i===0}><summary><span className="recintos-cara">{artista&&<img src={`${BASE}caras/${artista.foto}`} alt={artista.nombre}/>}<span><strong>{u.nombre}</strong><small>{u.modelo} · {u.unidad}</small></span></span><span className="text-oro">{dinero(r?.valor)}<small>valor asignado de la unidad</small></span></summary><div className="recintos-contenido"><p>{u.propuesta}</p><p className="recintos-nota">Identidad musical propuesta: {u.artista} · {artista?.origen}. Referencia creativa; no representa sociedad, respaldo ni contratación confirmada. <a href={artista?.fuente} target="_blank" rel="noreferrer">Origen</a> · <a href={`${BASE}caras/CREDITOS.md`} target="_blank" rel="noreferrer">Créditos de fotografía</a></p><div className="recintos-kpis"><Kpi nombre="Ingreso retenido anual" valor={dinero(r?.ingreso)}/><Kpi nombre="Flujo operativo + regalías netas" valor={dinero(r?.flujo)}/><Kpi nombre="Ocupación de equilibrio tras renta imputada" valor={r?.equilibrio==null?'No calculable':r.equilibrio.toFixed(1)+'%'+(r.equilibrio>100?' · no alcanzable':'')}/></div><p className="recintos-nota">{u.formula}. Los periodos y precios corresponden a la unidad indicada; no suman aforo de pie y butacas.</p><details><summary>Editar supuestos de esta unidad</summary><div className="recintos-campos mt-3">{campos.map(([k,n])=><Campo key={k} nombre={`${u.nombre}: ${n}`} valor={u[k]} editable={editable||modo==='demo'} onChange={v=>unidad(i,k,v)}/>)}</div><p className="recintos-nota">Regalías: bruto × participación del distrito × (1 − gestión). Cero significa no monetizarlas en este escenario. El complemento es ingreso neto retenido, no ventas brutas del concesionario.</p></details><h3 className="font-titulo text-xl mt-5">Decisiones para llevarlo a operación</h3><ol className="recintos-etapas">{u.etapas.map((e,j)=><li key={j}><b>{j+1}. {e.nombre}</b><p>{e.propuesta}</p><p className="recintos-nota">Para cerrar: {e.criterio} · Responsable propuesto: {e.responsable} · {e.plazo}</p><label>Decisión de socios<textarea className="campo mt-1" placeholder="Pendiente de decisión" value={e.decision||''} disabled={!editable&&modo!=='demo'} onChange={ev=>etapa(i,j,'decision',ev.target.value)}/></label><span className="text-xs text-oro">{e.decision?'Decisión registrada para revisión':'Pendiente · no aprobada'}</span></li>)}</ol><p className="recintos-nota">Indicadores: {u.kpis}. Riesgo principal: {u.riesgo}.</p></div></details>})}
     <details className="tarjeta p-4 mt-4"><summary>Conciliación del valor del recinto</summary><p className="recintos-nota">Inmueble {dinero(resultado?.activo)} + operación residual {dinero(resultado?.operativo)} + regalías {dinero(resultado?.regalias)} − deuda {dinero(resultado?.deuda)} = {dinero(resultado?.valor)}. Área de unidades {resultado?.areaAsignada?.toLocaleString('es-MX')} / {plan.area?.toLocaleString('es-MX')} m²; el área común no asignada permanece en el recinto. El valor asignado de cada unidad no es un título de propiedad ni una acción independiente.</p></details>
     </article>}</>}
+    <section className="tarjeta recintos-foro-oficial" aria-labelledby="titulo-ficha-foro">
+      <div className="recintos-barra">
+        <div>
+          <p className="recintos-agenda-eyebrow">Ficha técnica e inversión oficial · Puebla Arquitectos, ago 2026</p>
+          <h2 id="titulo-ficha-foro" className="font-titulo text-2xl mt-1">
+            {FORO_FICHA_OFICIAL.titulo}
+          </h2>
+          <p className="recintos-agenda-sub">
+            {FORO_FICHA_OFICIAL.fuente} · Referencia de programa arquitectónico, blindaje técnico y parámetros de estudio.
+          </p>
+        </div>
+        <span className="recintos-agenda-estado lectura">Referencia oficial · solo lectura</span>
+      </div>
+
+      <div className="recintos-kpis">
+        <Kpi
+          nombre="Área construida total"
+          valor={`${FORO_FICHA_OFICIAL.superficieConstruidaM2.toLocaleString('es-MX')} m²`}
+          detalle="Programa arquitectónico en 5 zonas"
+        />
+        <Kpi
+          nombre="Aforo máximo de pie"
+          valor={`${FORO_FICHA_OFICIAL.aforoMaximoPie.toLocaleString('es-MX')} pax`}
+          detalle={FORO_FICHA_OFICIAL.notaAforoPie}
+        />
+        <Kpi
+          nombre="Aforo en butacas"
+          valor={`${FORO_FICHA_OFICIAL.aforoButacas.toLocaleString('es-MX')} pax`}
+          detalle="Configuración con butacas numeradas"
+        />
+        <Kpi
+          nombre="Estacionamiento vinculado"
+          valor={`${FORO_FICHA_OFICIAL.estacionamiento.healyCajones} HEALY · ${FORO_FICHA_OFICIAL.estacionamiento.perifericoCajones} perif.`}
+          detalle={FORO_FICHA_OFICIAL.estacionamiento.resumen}
+        />
+      </div>
+
+      <details className="recintos-foro-details">
+        <summary>
+          Programa arquitectónico (5 zonas · {FORO_FICHA_OFICIAL.superficieConstruidaM2.toLocaleString('es-MX')} m²)
+        </summary>
+        <div className="recintos-foro-grid">
+          {FORO_FICHA_OFICIAL.programaAreas.map((zona)=>(
+            <article key={zona.id} className="recintos-foro-card">
+              <h4>{zona.zona}</h4>
+              <ul>
+                {zona.espacios.map((espacioItem)=>(
+                  <li key={espacioItem}>{espacioItem}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </details>
+
+      <details className="recintos-foro-details">
+        <summary>
+          Ingeniería y blindaje (MSM · EDGE -40% OPEX · INAH-02-002 Modalidad A + 12% · Triple Net NNN)
+        </summary>
+        <div className="recintos-foro-grid">
+          {Object.entries(FORO_FICHA_OFICIAL.blindajeTecnico).map(([clave,item])=>(
+            <article key={clave} className="recintos-foro-card">
+              <h4>{item.titulo}</h4>
+              <p className="recintos-foro-destaque">{item.resumen}</p>
+              <p className="recintos-foro-desc">{item.detalle}</p>
+            </article>
+          ))}
+        </div>
+      </details>
+
+      <details className="recintos-foro-details">
+        <summary>Parámetros del Informe de Inversión (tesis de estudio, no garantía)</summary>
+        <p className="recintos-foro-aviso" role="note">
+          <strong>Tesis de estudio, no garantía:</strong> {FORO_FICHA_OFICIAL.tesisInversion.avisoEstudio}.
+        </p>
+        <div className="recintos-kpis">
+          <Kpi nombre="TIR apalancada (tesis de estudio)" valor={FORO_FICHA_OFICIAL.tesisInversion.tirApalancada}/>
+          <Kpi nombre="MOIC (tesis de estudio)" valor={FORO_FICHA_OFICIAL.tesisInversion.moic}/>
+          <Kpi nombre="Yield on Cost (tesis de estudio)" valor={FORO_FICHA_OFICIAL.tesisInversion.yieldOnCost}/>
+          <Kpi nombre="Cap Rate (tesis de estudio)" valor={FORO_FICHA_OFICIAL.tesisInversion.capRate}/>
+        </div>
+        <div className="recintos-foro-grid">
+          <article className="recintos-foro-card">
+            <h4>Estructura de capital y referencia de suelo</h4>
+            <p className="recintos-foro-desc">{FORO_FICHA_OFICIAL.tesisInversion.estructuraCapital}</p>
+            <p className="recintos-foro-meta">{FORO_FICHA_OFICIAL.tesisInversion.referenciaSuelo}</p>
+          </article>
+          <article className="recintos-foro-card">
+            <h4>Cascada de distribución (4 tramos)</h4>
+            <ol className="recintos-foro-cascada">
+              {FORO_FICHA_OFICIAL.tesisInversion.cascada.map((tramo)=>(
+                <li key={tramo}>{tramo}</li>
+              ))}
+            </ol>
+          </article>
+        </div>
+      </details>
+    </section>
+
     <section className="tarjeta recintos-agenda" aria-labelledby="titulo-agenda-diurna">
       <div className="recintos-barra">
         <div>
@@ -141,6 +241,27 @@ export function RecintosVista({datos,sesion,modo,editarFila,guardados={},reinten
             valor={`${simDiurna.reduccionPuntosPct>=0?'−':'+'}${Math.abs(simDiurna.reduccionPuntosPct).toFixed(1)} pts`}
             detalle={simDiurna.totalEventosDiurnos===0?'Sin programación diurna activa':'Menor presión sobre la taquilla nocturna'}
           />
+        </div>
+
+        <div className="recintos-presets" role="group" aria-label="Aforo base de referencia del Foro">
+          <span className="recintos-presets-label">Aforo de referencia (personas):</span>
+          <div className="recintos-presets-btns">
+            {PRESETS_AFORO_FORO.map((preset)=>{
+              const activo=Number(usoDiurno.capacidadBaseForo)===preset.capacidad
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`recintos-preset-btn${activo?' activo':''}`}
+                  aria-pressed={Number(usoDiurno.capacidadBaseForo) === preset.capacidad}
+                  disabled={!puedeSimularDiurno}
+                  onClick={()=>cambiarUsoDiurno('capacidadBaseForo', preset.capacidad)}
+                >
+                  {preset.etiqueta}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         <div className="recintos-campos mt-3" aria-label="Supuestos editables de uso diurno del Foro">

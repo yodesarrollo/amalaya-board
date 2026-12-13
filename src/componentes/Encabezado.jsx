@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { RefreshCw, LogOut, Settings, X, FileEdit } from 'lucide-react'
+import { RefreshCw, LogOut, Settings, X, FileEdit, Search } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { fechaHora } from '../formato.js'
 import { NOMBRE_ROL } from '../roles.js'
@@ -13,7 +13,7 @@ import { usarDialogo } from '../usarDialogo.js'
 // Encabezado sobrio: sello, nombre, estado de sincronización,
 // Actualizar y salir. La pastilla DEMOSTRACIÓN o "copia local"
 // aparece junto al logo — discreta, nunca un banner.
-export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva, children }) {
+export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva, onAbrirBuscador, children }) {
   const { sesion, modo, sincronizando, ultimaSync, errorSync, copiaTs, actualizar, salir, guardados, reintentarTodo } = usarDatos()
   // El engrane ⚙️ (solo admin) abre los accesos como ventana lateral.
   const [accesos, setAccesos] = useState(false)
@@ -45,6 +45,18 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
 
         <div className="flex-1" />
         {children}
+        {onAbrirBuscador && (
+          <button
+            type="button"
+            onClick={onAbrirBuscador}
+            className="flex items-center gap-1.5 text-sm text-arena hover:text-marfil transition-colors duration-micro ease-casa px-2.5 py-2 rounded-lg border border-[var(--portal-line)]"
+            title="Buscar en el tablero (Ctrl+K / Cmd+K)"
+            aria-label="Buscar"
+          >
+            <Search size={15} />
+            <span className="hidden sm:inline">Buscar</span>
+          </button>
+        )}
         {sesion?.rol === 'inversionista' && (
           <nav className="flex items-center gap-1 sm:gap-2 flex-wrap" aria-label="Vistas públicas de solo lectura">
             <a href="/amalaya-board/observatorio.html" className="text-xs text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Publicaciones y red de comunicación">Observatorio</a>

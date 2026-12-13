@@ -4,7 +4,8 @@ import {
   resolveSceneIndex,
   decodePresentationHash,
   encodePresentationHash,
-} from './datos-presentacion.js?v=m13-1'
+} from './datos-presentacion.js?v=m14-1'
+import { ILUSTRACIONES_V1 } from './ilustraciones-v1.js?v=m14-1'
 
 const $ = (s) => document.querySelector(s)
 const esc = (s) =>
@@ -16,6 +17,7 @@ if (new URLSearchParams(location.search).get('integrado') === '1') {
 
 let { sceneIdx, stateId } = decodePresentationHash(location.hash)
 let ensayarMode = false
+let arteMode = 'v1'
 
 const INK = '#241D17'
 const MUTED = '#574C41'
@@ -30,6 +32,19 @@ function svgWrap(inner, viewBox = '0 0 640 320') {
 }
 
 function renderDiagram(scene, st) {
+  const refV1 = scene.ilustracionV1?.[st]
+  if (arteMode === 'v1' && refV1 && refV1 !== 'diagrama') {
+    const isCut = refV1.endsWith(':cut')
+    const keyV1 = isCut ? refV1.slice(0, -4) : refV1
+    const v1 = ILUSTRACIONES_V1[keyV1]
+    if (v1) {
+      if (isCut) {
+        return `<div class="pres-cut-badge">${esc(v1.tituloCorte)}</div>${v1.svgCorte}`
+      }
+      return v1.svgPrincipal
+    }
+  }
+
   const act = st === 'activacion'
   const cor = st === 'corte'
   const d = scene.diagrama
@@ -127,16 +142,16 @@ function renderDiagram(scene, st) {
 
   if (d === 'cierre_dic2026') {
     const bloques = [
-      ['36.6 HA · 80 MANZANAS 3D', '116/139 dentro PAC + 47 Olas A·B·C', OLIVA, 46, 44],
-      ['17 CAPAS + CAM + SOLAR', 'Balance kWh + Galería QR 10–15%', TERRACOTA_TEXT, 332, 44],
-      ['OBSERVATORIO · 37 FUENTES', '128 nodos · Conciliación portales', '#2E546E', 46, 174],
-      ['JUNTA HOY · 3 ACUERDOS', 'Archivos Drive + Alineación + 1er Nodo 60d', INK, 332, 174],
+      ['36.6 HA · 80 MANZANAS 3D', '116/139 dentro PAC + 47 Olas A·B·C', '', OLIVA, 46, 44],
+      ['17 CAPAS + FORO INTEGRADO', 'FORO 2,442 m² · 1,428/952', 'Balance kWh + Galería QR 10–15%', TERRACOTA_TEXT, 332, 44],
+      ['OBSERVATORIO · 37 FUENTES', '128 nodos · Conciliación portales', 'amalayasonora.com ↔ amalaya-board', '#2E546E', 46, 174],
+      ['JUNTA HOY · 3 ACUERDOS', 'CAD/KML Drive + Alineación portales', 'Elegir 1er Nodo Piloto (60 días)', INK, 332, 174],
     ]
     return svgWrap(
       bloques
         .map(
-          ([t, s, c, x, y], i) =>
-            `<rect x="${x}" y="${y}" width="262" height="106" rx="10" fill="${i === 3 && act ? c : '#FFF'}" stroke="${c}" stroke-width="2.2"/><text x="${x + 18}" y="${y + 42}" font-size="13" font-weight="800" fill="${i === 3 && act ? '#FFF' : c}">${t}</text><text x="${x + 18}" y="${y + 70}" font-size="12" fill="${i === 3 && act ? '#EFE7D8' : INK}">${s}</text>`,
+          ([t, s, s2, c, x, y], i) =>
+            `<rect x="${x}" y="${y}" width="262" height="106" rx="10" fill="${i === 3 && act ? c : '#FFF'}" stroke="${c}" stroke-width="2.2"/><text x="${x + 18}" y="${y + 36}" font-size="13" font-weight="800" fill="${i === 3 && act ? '#FFF' : c}">${esc(t)}</text><text x="${x + 18}" y="${y + 62}" font-size="12" fill="${i === 3 && act ? '#EFE7D8' : INK}">${esc(s)}</text>${s2 ? `<text x="${x + 18}" y="${y + 84}" font-size="11" fill="${i === 3 && act ? '#D8CBBB' : MUTED}">${esc(s2)}</text>` : ''}`,
         )
         .join(''),
     )
@@ -179,6 +194,20 @@ function render() {
   document.querySelectorAll('.pres-state-btn').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.estado === stateId))
   })
+  const btnArte = $('#btn-modo-arte')
+  if (btnArte) {
+    const refV1 = sc.ilustracionV1?.[stateId]
+    const usaV1 = arteMode === 'v1' && Boolean(refV1 && refV1 !== 'diagrama')
+    btnArte.setAttribute('aria-pressed', String(arteMode === 'v1'))
+    btnArte.textContent = arteMode === 'v1' ? 'Ilustración V1' : 'Esquema técnico'
+    btnArte.dataset.activoV1 = String(usaV1)
+    btnArte.title =
+      arteMode === 'v1'
+        ? usaV1
+          ? 'Mostrando ilustración V1 · Clic para ver esquema técnico'
+          : 'Modo V1 activo (esta vista usa esquema técnico) · Clic para fijar esquema'
+        : 'Mostrando esquema técnico · Clic para volver a ilustración V1'
+  }
   $('#pres-state-kpi').textContent = st.kpi
   $('#pres-canvas').innerHTML = renderDiagram(sc, stateId)
   $('#pres-caption').textContent = st.caption
@@ -222,6 +251,11 @@ document.querySelectorAll('.pres-state-btn').forEach((b) => {
     stateId = b.dataset.estado
     render()
   })
+})
+
+$('#btn-modo-arte')?.addEventListener('click', () => {
+  arteMode = arteMode === 'v1' ? 'esquema' : 'v1'
+  render()
 })
 
 $('#btn-prev').addEventListener('click', () => {
