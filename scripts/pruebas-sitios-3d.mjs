@@ -142,6 +142,12 @@ async function exercise(browser,width,height,url) {
     }
     await checkPoint('P096',norte,'3d')
     await layout()
+    for(const activo of [false,true]){
+      await tap('#ambiente')
+      assert.equal(await el('#ambiente').getAttribute('aria-pressed'),String(activo))
+      assert.equal(new URL(page.url()).searchParams.get('paisaje'),activo?null:'0')
+      await checkPoint('P096',norte,'3d')
+    }
     await tap('#plano')
     await checkPoint('P096',norte,'mapa')
     await layout()

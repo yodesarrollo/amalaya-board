@@ -6,6 +6,25 @@ export function escenaPac(ui,{seleccion,actualizar,interrumpir}) {
   let operacion, iniciarLigera, limite, movil, completa=false, girando=false
   const activa=()=>!ui.escena.hidden && operacion && !operacion.signal.aborted
   const post=data=>ui.visor.contentWindow?.postMessage(data,location.origin)
+  let propuesto=new URLSearchParams(location.search).get('paisaje')!=='0'
+  const verPropuesta=()=>propuesto&&ui.luz.value!=='base'
+  function ambiente(){
+    const visible=verPropuesta()
+    ui.ambiente.disabled=ui.luz.value==='base'
+    ui.ambiente.setAttribute('aria-pressed',String(visible))
+    if(movil)movil.ambiente(visible)
+    // La versión invalida el fotograma en reposo. El proyecto y la
+    // ambientación se controlan por separado en la calle del PAC.
+    if(completa)post({type:'amalaya:version',version:'actual',entorno:visible})
+  }
+  ui.ambiente.onclick=()=>{
+    propuesto=!propuesto
+    ambiente()
+    const url=new URL(location.href)
+    if(propuesto)url.searchParams.delete('paisaje')
+    else url.searchParams.set('paisaje','0')
+    history.replaceState(null,'',url)
+  }
   const mover=(p,h)=>{
     if(!activa() || !p)return
     if(movil)movil(p,h)
@@ -42,6 +61,7 @@ export function escenaPac(ui,{seleccion,actualizar,interrumpir}) {
     if(!movil){
       post({type:'amalaya:walk-view',firstPerson:true})
     }
+    ambiente()
     mover(p,h)
     actualizar()
   }
@@ -98,6 +118,7 @@ export function escenaPac(ui,{seleccion,actualizar,interrumpir}) {
     estado.textContent='Preparando la calle…'
     consejo.textContent='Arrastra para mirar a tu alrededor.'
     ui.luz.disabled=false
+    ambiente()
     actualizar()
     const red=navigator.connection
     if(red?.saveData || /(^|-)2g$/.test(red?.effectiveType)||navigator.deviceMemory<=2){
@@ -108,7 +129,7 @@ export function escenaPac(ui,{seleccion,actualizar,interrumpir}) {
     gl.getExtension('WEBGL_lose_context')?.loseContext()
     const src=new URL('../levantamiento/visor/index.html',document.baseURI)
     src.search=new URLSearchParams({embed:1,character:'sonora',route:'R-001',waypoint:3,
-      view:'street',movement:'walk',clean:1,heading:seleccion().h,luz:ui.luz.value})
+      view:'street',movement:'walk',clean:1,paisaje:verPropuesta()?1:0,heading:seleccion().h,luz:ui.luz.value})
     ui.visor.hidden=false
     ui.visor.src=src.href
     ui.rapido.hidden=false
@@ -133,7 +154,7 @@ export function escenaPac(ui,{seleccion,actualizar,interrumpir}) {
     doc.addEventListener('pointerdown',interrumpir,true)
     doc.addEventListener('keydown',interrumpir,true)
     // Un giro libre no se puede transferir fielmente entre ambos motores.
-    if(movil&&girando){ui.detalle3d.hidden=false;return}
+    if(movil&&girando){ui.detalle3d.hidden=false;ambiente();return}
     usarCompleta()
   }
   addEventListener('message',recibir)

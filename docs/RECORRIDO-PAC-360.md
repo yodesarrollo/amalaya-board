@@ -48,4 +48,14 @@ node scripts/pruebas-sitios-3d.mjs dist
 node scripts/pruebas-carga-visor.mjs dist
 ```
 
-El empaquetado agrupa 163 módulos del visor. En Chromium 440 × 956 sin caché, render por software y 160 ms de demora por solicitud, la preparación pasó de 10.91 s a 6.56 s y de 176 a 13 solicitudes con contenedor y ortofoto. El modelo binario se conserva. Esta prueba local no mide el desempeño de un iPhone físico.
+La primera versión del empaquetado agrupó 163 módulos del visor. En Chromium 440 × 956 sin caché, render por software y 160 ms de demora por solicitud, la preparación pasó de 10.91 s a 6.56 s y de 176 a 13 solicitudes con contenedor y ortofoto. El modelo binario se conserva. Esta prueba local no mide el desempeño de un iPhone físico.
+
+## Entorno propuesto · 13 de diciembre de 2026
+
+En el Mapa PAC, abre Caminar 3D y pulsa **Entorno propuesto** para comparar el mismo encuadre. La selección se conserva en el enlace con `paisaje=0` al apagar la capa. La opción Modelo anterior la desactiva. En el recorrido principal se muestra con la versión Amalaya y se oculta en Actual. El acabado de las calzadas forma parte de la luz de calle.
+
+- [Andador de Juan Álvarez](../public/recorrido/sitios.html?vista=3d&p=S0246) con árboles, jardineras y bancas. [Cruce de Guerrero](../public/recorrido/sitios.html?vista=3d&r=R-001&p=oPeLVib1XctGRnpbg4mQDA) con paso peatonal y luminarias.
+- Las ubicaciones y dimensiones son propuestas de visualización sobre el modelo. No acreditan existencia en campo, proyecto ejecutivo ni cumplimiento de accesibilidad. Se conservan las banquetas, fachadas, cotas, fotos, 22,071 colisionadores de base y las entradas de Street View. Las rampas son geometría visual. Los 308 obstáculos temporales sólo intervienen con el entorno activo.
+- Se distribuyen 21 árboles, 13 jardineras, 8 bancas, 111 farolas, 39 postes eléctricos, 116 bolardos y 99 rejillas. Hay 21 tramos de tendido, 20 cruces con 36 rampas donde hay apoyo, 11 líneas de alto, 15 tramos con líneas de carril y 25 tapas. La colocación depende del espacio libre. No se asignó mobiliario en C17 por falta de margen.
+- La versión completa agrupa 65,861 triángulos por celdas de 64 m con un material compartido. El visor de baja memoria genera sólo las piezas próximas, dentro de 100 m, y actualiza el conjunto al recorrer 28 m. Ambas versiones utilizan los mismos anclajes y semillas. El empaquetado conserva una sola entrada por motor.
+- Para comprobar las ubicaciones, ejecutar `node scripts/generar-vista-ligera.mjs`, `node scripts/ubicaciones-piso.mjs`, `node scripts/ubicaciones-urbanas.mjs` y `node scripts/pruebas-entorno.mjs` en ese orden, incluido en `npm run pruebas`. Los dos generadores de ubicaciones sólo escriben con `--escribir`. Se revisan apoyos, vértices, 621 vistas habilitadas, 452 enlaces y los 66 pasos originales.

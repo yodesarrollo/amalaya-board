@@ -90,3 +90,35 @@ console.log('Caminata · %d módulos en una entrada de %d bytes · %s', Object.k
 const embed = process.env.AMALAYA_MAPS_EMBED || ''
 assert(!embed || /^AIza[\w-]{35}$/.test(embed), 'Variable de Maps Embed inválida')
 await writeFile(join(out, '../recorrido/embed-web.json'), JSON.stringify({embed}) + '\n')
+
+// En móvil el usuario descarga una sola entrada con los dos niveles de
+// detalle del paisaje. La geometría se genera únicamente cerca de la cámara.
+const movil = join(out, '../recorrido/calle-ligera.js')
+const ligera = await build({
+  entryPoints:[join(source,'../recorrido/calle-ligera.js')],platform:'browser',format:'esm',
+  bundle:true,minify:true,legalComments:'inline',write:false
+})
+assert.equal(ligera.outputFiles.length,1)
+const codigo = ligera.outputFiles[0].contents
+await writeFile(movil,codigo)
+const controlador = join(out,'../recorrido/escena-pac.js')
+const jsPac=await readFile(join(source,'../recorrido/escena-pac.js'),'utf8')
+assert(jsPac.includes("import('./calle-ligera.js')"))
+await writeFile(controlador,jsPac.replace("import('./calle-ligera.js')","import('./calle-ligera.js?v="+digest(codigo)+"')"))
+console.log('Calle móvil · %d bytes en una entrada',codigo.length)
+
+// Un visitante que ya tenía el visor abierto debe recibir los controles y
+// el motor de la misma entrega después de recargar la página.
+const recorrido=join(out,'../recorrido')
+const original=nombre=>readFile(join(source,'../recorrido',nombre),'utf8')
+async function versionar(nombre,recursos){
+  let contenido=await original(nombre)
+  for(const recurso of recursos){
+    const hash=digest(await readFile(join(recorrido,recurso)))
+    assert(contenido.includes('./'+recurso))
+    contenido=contenido.replace('./'+recurso,'./'+recurso+'?v='+hash)
+  }
+  await writeFile(join(recorrido,nombre),contenido)
+}
+await versionar('sitios.js',['escena-pac.js'])
+await versionar('sitios.html',['sitios.css','sitios.js'])

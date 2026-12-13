@@ -1,5 +1,6 @@
 // Cámara en primera persona sin WebGL. Reutiliza las caras del LOD móvil.
 // Coordenadas en metros. Misma dirección de luz que en luz-calle.js.
+import {dibujarEntorno} from '../levantamiento/urbano.js'
 import {expandFacePages} from '../levantamiento/delta-caras-v1.js'
 import {createDepthFrame,drawDepthFrame} from '../levantamiento/depth-raster.js'
 
@@ -58,16 +59,37 @@ function cielo(pixels,b,rx,vy,rz,base){
   pixels[b+2]=214-12*azul+70*halo+20*nube
 }
 
+// Asfalto del paño vial a y=.025 m, cuantizado a .05 m en el modelo móvil.
+// Los parches son una textura estimada en coordenadas de la calle. La misma
+// distribución se evalúa en repaved() para el visor WebGL.
+function calzada(x,z,q,moving,irregular){
+  const a=x-.106*z,b=z+.106*x
+  const i=Math.floor(a/5),j=Math.floor(b/5),seed=(147*i+53*j+89*i*j)&255
+  const desgaste=noise(a*.31,b*.48)*.0004
+  const arido=moving||q>9?0:noise(a*36,b*36)*.0005*unit(1.5-q/6)
+  let parche=0
+  if(seed>=159){
+    const u=((seed*23)&255)/256,v=((seed*41)&255)/256
+    const dx=Math.abs(a-(i+.27+.46*u)*5)-.34-.61*v
+    const dz=Math.abs(b-(j+.27+.46*v)*5)-.29-.68*u
+    const filo=Math.max(dx,dz)+irregular*.00044
+    const ancho=.018+q*q*(moving?.0014:.0006)
+    const borde=unit(1-Math.abs(filo)/ancho)*Math.min(1,.035/ancho)
+    parche=(.061+.062*u)*unit(.5-.5*filo/ancho)+.065*borde
+  }
+  return 1+(desgaste+arido-parche)*unit(1.5-q/20)
+}
+
 function material(t,rgb,wx,y,wz,q,moving){
   const plano=!t||t.plano
   const u=plano?wx:Math.abs(t.nx)>Math.abs(t.nz)?wz:wx,v=plano?wz:y
-  const asfalto=plano&&rgb===0x636665
+  const asfalto=plano&&rgb===0x636665&&Math.abs(y-.05)<.001
   const irregular=noise(u*1.1,v*1.1)+(moving?0:noise(u*4.9,v*4.9)*.7)
   const fino=grano[(Math.floor(u*87)&255)+((Math.floor(v*87)&255)<<8)]
-  const detalle=irregular*(asfalto ? .00059 : .00034)+fino*(asfalto ? .001 : .00042)*unit(1-q/14)
+  const detalle=irregular*(asfalto ? .00059 : .00034)+fino*(asfalto ? (moving ? .0004 : .001) : .00042)*unit(1-q/14)
   let grade=1+detalle*unit(2-q/22)
   if(!plano)grade*=.71+.29*unit((y-.09)/.8)
-  if(asfalto)grade*=.92+.18*unit((q-3)/27)
+  if(asfalto)grade*=(.92+.18*unit((q-3)/27))*calzada(u,v,q,moving,irregular)
   // Sólo el material de banqueta del LOD recibe juntas de dilatación.
   if(plano&&rgb===0xc7bfaa){
     const a=(wx-.106*wz)/1.25,d=(wz+.106*wx)/1.25
@@ -77,23 +99,27 @@ function material(t,rgb,wx,y,wz,q,moving){
   return grade
 }
 
+function cara(a,b,d,rgb,urbano){
+  const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=d[0]-a[0],wy=d[1]-a[1],wz=d[2]-a[2]
+  const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx
+  const nn=Math.sqrt(nx*nx+ny*ny+nz*nz)||1
+  // Deshacer la luz cenital de generar-vista-ligera antes de iluminar la calle.
+  const shade=urbano?1:.68+.32*Math.abs((nx*-.3+ny+nz*.25)/(nn*1.074))
+  const x=(a[0]+b[0]+d[0])/3,z=(a[2]+b[2]+d[2])/3
+  const radio=Math.max(Math.abs(a[0]-x),Math.abs(a[2]-z),Math.abs(b[0]-x),Math.abs(b[2]-z),Math.abs(d[0]-x),Math.abs(d[2]-z))
+  const alto=Math.max(Math.abs(a[1]-eye),Math.abs(b[1]-eye),Math.abs(d[1]-eye))
+  return {a,b,d,urbano,x,z,radio,alto,nx,ny,nz,rgb,shade,plano:Math.abs(ny)>.85*nn,
+    luz:(sx*nx+ny+sz*nz)*sl/nn,directa:0}
+}
+
 function caras(m,data){
   const bytes=expandFacePages(new Uint8Array(data),m.triangles,m.mobile.pages)
   const v=new DataView(bytes.buffer),faces=[]
   const punto=i=>[v.getInt16(i,true)*m.scale,v.getInt16(i+2,true)*m.scale,v.getInt16(i+4,true)*m.scale]
   for(let i=0;i<m.actualTriangles*20;i+=20){
     const a=punto(i),b=punto(i+6),d=punto(i+12)
-    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=d[0]-a[0],wy=d[1]-a[1],wz=d[2]-a[2]
-    const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx
-    const nn=Math.sqrt(nx*nx+ny*ny+nz*nz)||1
     const rgb=parseInt(m.palette[v.getUint16(i+18,true)].slice(1),16)
-    // Deshacer la luz cenital de generar-vista-ligera antes de iluminar la calle.
-    const shade=.68+.32*Math.abs((nx*-.3+ny+nz*.25)/(nn*1.074))
-    const x=(a[0]+b[0]+d[0])/3,z=(a[2]+b[2]+d[2])/3
-    const radio=Math.max(Math.abs(a[0]-x),Math.abs(a[2]-z),Math.abs(b[0]-x),Math.abs(b[2]-z),Math.abs(d[0]-x),Math.abs(d[2]-z))
-    const alto=Math.max(Math.abs(a[1]-eye),Math.abs(b[1]-eye),Math.abs(d[1]-eye))
-    faces.push({a,b,d,x,z,radio,alto,nx,ny,nz,rgb,shade,plano:Math.abs(ny)>.85*nn,
-      luz:(sx*nx+ny+sz*nz)*sl/nn,directa:0})
+    faces.push(cara(a,b,d,rgb,false))
   }
   return faces
 }
@@ -116,12 +142,23 @@ export async function iniciarLigera(c,control,parar,signal){
   const [m,data]=await Promise.all([req('modelo-ligero.json','json'),req('modelo-ligero-movil.bin','arrayBuffer')])
   if(signal?.aborted)throw signal.reason??new DOMException('Carga cancelada','AbortError')
   const faces=caras(m,data),ctx=c.getContext('2d',{alpha:false})
+  const cantidadBase=faces.length
+  let entorno=false,centro=null
+  function actualizarEntorno(x,z,visible){
+    if(!visible&&!centro)return
+    if(visible&&centro&&Math.hypot(x-centro[0],z-centro[1])<28)return
+    tile=null
+    faces.length=cantidadBase
+    centro=visible?[x,z]:null
+    if(centro)dibujarEntorno((a,b,d,rgb)=>faces.push(cara(a,b,d,rgb,true)),true,centro)
+  }
   let origin,cam={yaw:0,pitch:-.04,apertura:82},pending=0,idle=0,frame,shadow,tile
   function shadowPos(p){return [512+(p[0]-sx*p[1]-tile[0])*12,512+(p[2]-sz*p[1]-tile[1])*12,p[1]]}
   function draw(moving){
     if(!origin||!c.clientWidth||!c.clientHeight)return
     const x=(origin.lng+110.9547151)*97200,z=(29.076115-origin.lat)*110950
     const base=control.value==='base',sun=control.value==='calle'
+    actualizarEntorno(x,z,entorno&&!base)
     if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>13)){
       tile=[Math.round(x),Math.round(z)]
       shadow??=createDepthFrame(1024,1024)
@@ -185,7 +222,7 @@ export async function iniciarLigera(c,control,parar,signal){
           g=.686+.630*sol
           blue=.748+.514*sol
           if(dist<44){
-            lum*=material(t,rgb,wx,y,wz,dist,moving)
+            if(!t?.urbano)lum*=material(t,rgb,wx,y,wz,dist,moving)
             if(hit&&!moving&&dist<34){
               // Tres radios intercalados para suavizar la penumbra al detenerse.
               const radio=Math.min(32,.16*F/q)/3
@@ -234,6 +271,11 @@ export async function iniciarLigera(c,control,parar,signal){
     origin=p
     if(Number.isFinite(h))cam.yaw=h*rad
     queue()
+  }
+  goTo.ambiente=activo=>{
+    if(life.signal.aborted||activo===entorno)return
+    entorno=activo
+    if(origin)queue()
   }
   goTo.dispose=()=>{
     if(life.signal.aborted)return

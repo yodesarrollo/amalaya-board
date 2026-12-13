@@ -1,3 +1,4 @@
+import {entorno,obstaculosUrbanos} from './urbano-estado.js'
 // Navigation works in model metres; the same routines are tested without a GPU.
 export function createCollisionIndex(boxes, cellSize = 8) {
   const cells = new Map();
@@ -62,7 +63,16 @@ export function moveSafely(index, start, dx, dz, bounds) {
 }
 export function installWalkingNavigation(Character,{colliders,bounds,notify=()=>{}}) {
   if(Character.prototype.navigationSafe)return;
-  const index=createCollisionIndex(colliders),proto=Character.prototype;
+  const base=createCollisionIndex(colliders),proto=Character.prototype
+  let extras
+  const index={query(...args){
+    const nearby=base.query(...args)
+    if(entorno.visible){
+      extras??=createCollisionIndex(obstaculosUrbanos())
+      for(const box of extras.query(...args))nearby.add(box)
+    }
+    return nearby
+  }}
   const originalEnter=proto.enter,originalMove=proto.move;
   proto.navigationSafe=true;
   proto.blocked=function(p){return blocked(index,p)};
