@@ -17,15 +17,24 @@
   <section id="escena" aria-label="Escena de Amalaya">
     <canvas id="compatible" aria-label="Modelo a pie de calle sin WebGL" hidden></canvas>
     <iframe title="Caminata por el modelo de Amalaya" allow="fullscreen; pointer-lock" id="visor"></iframe>
-    <div id="espera" role="status"><strong>Preparando la calle…</strong><span>Arrastra para mirar a tu alrededor.</span></div>
+    <div id="espera" role="status"><strong>Preparando la calle…</strong><span>Arrastra para mirar a tu alrededor.</span><button type="button" id="rapido" hidden>Usar modelo ligero</button><button type="button" id="reintentar" hidden>Reintentar</button></div>
+    <button id="adelante" hidden aria-label="Avanzar al siguiente punto" title="Avanzar">
+      <svg width="48" height="25" viewBox="0 0 48 25" aria-hidden="true"><path d="M4 21 24 7 44 21" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    </button>
+    <button id="detalle3d" hidden>Ver en detalle</button>
     <div class="luces"><select id="luz" aria-label="Comparar iluminación"><option value="calle">Luz natural</option><option value="base">Modelo anterior</option><option value="ligera">Luz ligera</option></select></div>
     <div id="ubicacion"><div id="itinerario"></div><span id="indicacion"></span></div>
   </section>
   <section id="real" hidden aria-label="Vista real de la calle">
+    <div id="sinToma" hidden>
+      <strong>Sin toma confirmada en este sitio</strong>
+      <span>Puedes elegir otro punto o abrir Google para buscar imágenes más recientes.</span>
+      <button id="proxima" hidden></button>
+    </div>
     <iframe id="insercion" title="Street View de Google Maps" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </section>
   <section id="mapa" aria-label="Mapa de los sitios del PAC" hidden>
-    <div id="capas"><select id="capa" aria-label="Mostrar puntos del mapa"><option value="anclas">Rutas 360</option><option value="sitios">Buscar cobertura</option><option value="miradas">Miradas del proyecto</option></select><div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="todo">Todo</button></div></div>
+    <div id="capas"><select id="capa" aria-label="Mostrar puntos del mapa"><option value="anclas">Rutas 360</option><option value="sitios">Sitios por calle</option><option value="miradas">Miradas del proyecto</option></select><div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="todo">Todo</button></div></div>
     <svg id="dibujo" role="img" aria-label="Calles dentro del polígono PAC, con selección por toque"></svg>
     <div id="aviso"></div>
     <small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap · ODbL</a> · INEGI 2025 · PAC de referencia</small>
@@ -33,7 +42,7 @@
 </main>
 <footer id="pieReal" hidden>
   <div class="ficha">
-    <div><label for="entradas">Estación 360°</label><select id="entradas"></select></div>
+    <div><label id="etiqueta360" for="entradas">Estación 360°</label><select id="entradas"></select></div>
     <div class="controles360">
       <button id="prev360" aria-label="Estación anterior">←</button>
       <button id="comparar">Ver en 3D</button>

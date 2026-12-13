@@ -1,4 +1,4 @@
-import {iluminarCalle} from "./luz-calle.js?v=b5ceca4d73b5";
+import {iluminarCalle} from "./luz-calle.js?v=c824004dae35";
 import {ajustarTerrenoC18} from './c18-terreno.js?v=35e205a0901c';
 import {c18Camaras} from './c18-caminata.js?v=feb540d2d95c';
 import {notaC18} from './c18-evidencia.js?v=82cea0a0f09e';
