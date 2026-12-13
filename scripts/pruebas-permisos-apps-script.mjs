@@ -178,6 +178,8 @@ function crearEntornoAppsScript() {
     getSheets: () => [...sheetsMap.values()],
   }
 
+  let urlFetchImpl = () => ({ getResponseCode: () => 403, getContentText: () => '{}' })
+
   const context = vm.createContext({
     SpreadsheetApp: {
       openById: (id) => {
@@ -276,7 +278,7 @@ function crearEntornoAppsScript() {
       getEffectiveUser: () => ({ getEmail: () => 'admin@amalaya.test' }),
     },
     UrlFetchApp: {
-      fetch: () => ({ getResponseCode: () => 403, getContentText: () => '{}' }),
+      fetch: (url, reqOpts) => urlFetchImpl(url, reqOpts),
     },
     Logger: { log: () => {} },
     console: { log: () => {}, error: () => {} },
@@ -334,6 +336,7 @@ function crearEntornoAppsScript() {
     ss,
     sentEmails,
     clearCache: () => cacheMap.clear(),
+    setUrlFetch: (fn) => { urlFetchImpl = fn },
     codes: {
       admin: 'ADM1001XYZ',
       adminLiga: 'LIGAADM1001ABCDEFGHJK',
@@ -414,6 +417,7 @@ test('Freno de intentos en autenticar bloquea tras MAX_INTENTOS y recupera con o
   // Otro prefijo (EDI4004XYZ) sigue pudiendo entrar mientras no supere el tope global (20)
   const otroPfx = env.post({ action: 'login', codigo: env.codes.editor })
   assert.equal(otroPfx.ok, true)
+  assert.equal(otroPfx.id, 'U-004')
   assert.equal(otroPfx.rol, 'editor')
 
   // Límite global (20)
@@ -428,6 +432,7 @@ test('Acceso con liga_token es equivalente al código y se rechaza tras revocarL
   const env = crearEntornoAppsScript()
   const viaLiga = env.post({ action: 'login', codigo: env.codes.adminLiga })
   assert.equal(viaLiga.ok, true)
+  assert.equal(viaLiga.id, 'U-001')
   assert.equal(viaLiga.rol, 'admin')
 
   const rev = env.post({ action: 'revocarLiga', codigo: env.codes.admin, usuario_id: 'U-001' })
@@ -435,6 +440,99 @@ test('Acceso con liga_token es equivalente al código y se rechaza tras revocarL
 
   const trasRevocar = env.post({ action: 'login', codigo: env.codes.adminLiga })
   assert.equal(trasRevocar.ok, false)
+})
+
+test('login, google y getAll devuelven id estable del usuario y google falla cerrado', () => {
+  const env = crearEntornoAppsScript()
+  const esperadoIds = {
+    admin: 'U-001',
+    adminLiga: 'U-001',
+    admin2: 'U-002',
+    master: 'U-003',
+    editor: 'U-004',
+    visor: 'U-005',
+    inversionista: 'U-006',
+  }
+  for (const [clave, idEsperado] of Object.entries(esperadoIds)) {
+    const res = env.post({ action: 'login', codigo: env.codes[clave] })
+    assert.equal(res.ok, true, `login ok para ${clave}`)
+    assert.equal(res.id, idEsperado, `login devuelve id para ${clave}`)
+  }
+
+  // Google fail-closed ante token inválido, aud distinto, correo no verificado o usuario inexistente
+  assert.equal(env.post({ action: 'google', id_token: 'corto' }).ok, false)
+  env.setUrlFetch(() => ({
+    getResponseCode: () => 200,
+    getContentText: () => JSON.stringify({
+      aud: 'otro-client-id.apps.googleusercontent.com',
+      email_verified: 'true',
+      email: 'maestra@amalaya.test',
+    }),
+  }))
+  assert.equal(env.post({ action: 'google', id_token: 'tok-google-sintetico-1234567890' }).ok, false)
+
+  env.setUrlFetch(() => ({
+    getResponseCode: () => 200,
+    getContentText: () => JSON.stringify({
+      aud: 'test-client-id.apps.googleusercontent.com',
+      email_verified: 'false',
+      email: 'maestra@amalaya.test',
+    }),
+  }))
+  assert.equal(env.post({ action: 'google', id_token: 'tok-google-sintetico-1234567890' }).ok, false)
+
+  env.setUrlFetch(() => ({
+    getResponseCode: () => 200,
+    getContentText: () => JSON.stringify({
+      aud: 'test-client-id.apps.googleusercontent.com',
+      email_verified: 'true',
+      email: 'desconocido@amalaya.test',
+    }),
+  }))
+  assert.equal(env.post({ action: 'google', id_token: 'tok-google-sintetico-1234567890' }).ok, false)
+
+  // Google válido para cuenta maestra (ya tiene liga_token) y editor (genera liga_token nuevo)
+  env.setUrlFetch(() => ({
+    getResponseCode: () => 200,
+    getContentText: () => JSON.stringify({
+      aud: 'test-client-id.apps.googleusercontent.com',
+      email_verified: 'true',
+      email: 'maestra@amalaya.test',
+    }),
+  }))
+  const gAdmin = env.post({ action: 'google', id_token: 'tok-google-maestra-1234567890' })
+  assert.equal(gAdmin.ok, true)
+  assert.equal(gAdmin.id, 'U-001')
+  assert.equal(gAdmin.rol, 'admin')
+  assert.equal(gAdmin.nombre, 'Admin Maestra')
+  assert.equal(gAdmin.codigo, env.codes.adminLiga)
+
+  env.setUrlFetch(() => ({
+    getResponseCode: () => 200,
+    getContentText: () => JSON.stringify({
+      aud: 'test-client-id.apps.googleusercontent.com',
+      email_verified: 'true',
+      email: 'editor@amalaya.test',
+    }),
+  }))
+  const gEditor = env.post({ action: 'google', id_token: 'tok-google-editor-1234567890' })
+  assert.equal(gEditor.ok, true)
+  assert.equal(gEditor.id, 'U-004')
+  assert.equal(gEditor.rol, 'editor')
+  assert.equal(gEditor.nombre, 'Editor Prueba')
+  assert.ok(typeof gEditor.codigo === 'string' && gEditor.codigo.length >= 4)
+
+  const loginTrasGoogle = env.post({ action: 'login', codigo: gEditor.codigo })
+  assert.equal(loginTrasGoogle.ok, true)
+  assert.equal(loginTrasGoogle.id, 'U-004')
+
+  const getAllEditor = env.post({ action: 'getAll', codigo: gEditor.codigo })
+  assert.equal(getAllEditor.ok, true)
+  assert.equal(getAllEditor.id, 'U-004')
+  const getAllSinCambios = env.post({ action: 'getAll', codigo: gEditor.codigo, v: getAllEditor.v })
+  assert.equal(getAllSinCambios.ok, true)
+  assert.equal(getAllSinCambios.sinCambios, true)
+  assert.equal(getAllSinCambios.id, 'U-004')
 })
 
 // 2. accGetAll: separación estricta por rol y enmascaramiento de Usuarios
@@ -447,11 +545,19 @@ test('accGetAll entrega exactamente las pestañas de PESTANAS_POR_ROL y nunca ex
     visor: ['Config', 'Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas', 'Tareas', 'Metas', 'Objetivos', 'Conocimientos', 'Archivos', 'Historial'],
     inversionista: ['Config', 'Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas'],
   }
+  const idPorRol = {
+    admin: 'U-001',
+    master: 'U-003',
+    editor: 'U-004',
+    visor: 'U-005',
+    inversionista: 'U-006',
+  }
 
   for (const [rol, tabsEsperadas] of Object.entries(esperadoPorRol)) {
     const r = env.post({ action: 'getAll', codigo: env.codes[rol] })
     assert.equal(r.ok, true)
     assert.equal(r.rol, rol)
+    assert.equal(r.id, idPorRol[rol])
     assert.deepEqual(Object.keys(r.datos).sort(), [...tabsEsperadas].sort(), `Pestañas exactas para ${rol}`)
     assert.equal('Chinches' in r.datos, false, `${rol} nunca recibe Chinches`)
 
@@ -482,11 +588,38 @@ test('accGetAll entrega exactamente las pestañas de PESTANAS_POR_ROL y nunca ex
   assert.equal(u1.maestra, 'si')
   assert.equal(u1.yo, 'si')
 
-  // Contrato sinCambios con v vigente
-  const sinCambios = env.post({ action: 'getAll', codigo: env.codes.editor, v: adminAll.v })
+  // Contrato sinCambios con v vigente (incluye política y rol)
+  const editorAll = env.post({ action: 'getAll', codigo: env.codes.editor })
+  assert.equal(editorAll.ok, true)
+  assert.ok(String(editorAll.v).endsWith('|m15.1|editor'))
+  const sinCambios = env.post({ action: 'getAll', codigo: env.codes.editor, v: editorAll.v })
   assert.equal(sinCambios.ok, true)
   assert.equal(sinCambios.sinCambios, true)
+  assert.equal(sinCambios.v, editorAll.v)
   assert.equal('datos' in sinCambios, false)
+
+  // Invalidación de caché: v previo al despliegue de política o de otro rol NO da sinCambios
+  const editorConVAdmin = env.post({ action: 'getAll', codigo: env.codes.editor, v: adminAll.v })
+  assert.equal(editorConVAdmin.ok, true)
+  assert.equal(Boolean(editorConVAdmin.sinCambios), false)
+  assert.ok(editorConVAdmin.datos)
+
+  const visorConVViejo = env.post({ action: 'getAll', codigo: env.codes.visor, v: '1' })
+  assert.equal(visorConVViejo.ok, true)
+  assert.equal(Boolean(visorConVViejo.sinCambios), false)
+  assert.ok(visorConVViejo.datos)
+  assert.ok(String(visorConVViejo.v).endsWith('|m15.1|visor'))
+
+  const visorConVAdmin = env.post({ action: 'getAll', codigo: env.codes.visor, v: adminAll.v })
+  assert.equal(visorConVAdmin.ok, true)
+  assert.equal(Boolean(visorConVAdmin.sinCambios), false)
+  assert.ok(visorConVAdmin.datos)
+  assert.equal(visorConVAdmin.v, visorConVViejo.v)
+
+  const visorSinCambios = env.post({ action: 'getAll', codigo: env.codes.visor, v: visorConVViejo.v })
+  assert.equal(visorSinCambios.ok, true)
+  assert.equal(visorSinCambios.sinCambios, true)
+  assert.equal('datos' in visorSinCambios, false)
 })
 
 // 3. Escritura por rol (guardar, crear, borrar) y blindaje de Historial / Versiones / Chinches / Usuarios
@@ -666,6 +799,50 @@ test('subirArchivo, verArchivo y chinche respetan la jerarquía de roles', () =>
   // Chinche: admin/master/editor/visor sí, inversionista no
   assert.equal(env.post({ action: 'chinche', codigo: env.codes.visor, chinche: { id: 'CHN-002', texto: 'Revisar borde' } }).ok, true)
   assert.equal(env.post({ action: 'chinche', codigo: env.codes.inversionista, chinche: { id: 'CHN-003', texto: 'Intruso' } }).ok, false)
+
+  // accChinche persiste version_modelo, version_caminata y espacio_id saneados en detalle (<=64 chars sin espacios de más)
+  const chCtx = env.post({
+    action: 'chinche',
+    codigo: env.codes.editor,
+    chinche: {
+      id: 'CHN-CTX-001',
+      texto: 'Revisar ancla en modelo 3D',
+      tipo: '3d',
+      vista: 'mapa · 3D',
+      version_modelo: '  8b55914225fb  ',
+      version_caminata: '  6c10d0890b81  ',
+      espacio_id: '  E-001   zona  ',
+    },
+  })
+  assert.equal(chCtx.ok, true)
+  const filasCh = env.context.leerHoja('Chinches')
+  const filaCtx = filasCh.find((r) => r.id === 'CHN-CTX-001')
+  assert.ok(filaCtx, 'Debe existir la fila CHN-CTX-001 en Chinches')
+  const detCtx = JSON.parse(filaCtx.detalle)
+  assert.equal(detCtx.version_modelo, '8b55914225fb')
+  assert.equal(detCtx.version_caminata, '6c10d0890b81')
+  assert.equal(detCtx.espacio_id, 'E-001 zona')
+
+  // Acotación a <=64 chars, colapso de espacios y rechazo de URLs/tokens u objetos en metadatos de chinche
+  const hostDriveCh = ['drive', 'google', 'com'].join('.')
+  const chLarga = env.post({
+    action: 'chinche',
+    codigo: env.codes.visor,
+    chinche: {
+      id: 'CHN-CTX-002',
+      texto: 'Prueba acotación metadatos',
+      version_modelo: '  v3   ' + 'm'.repeat(75) + '  ',
+      version_caminata: `https://${hostDriveCh}/file/d/SECRETO`,
+      espacio_id: { objeto: 'invalido' },
+    },
+  })
+  assert.equal(chLarga.ok, true)
+  const filaLarga = env.context.leerHoja('Chinches').find((r) => r.id === 'CHN-CTX-002')
+  const detLarga = JSON.parse(filaLarga.detalle)
+  assert.equal(detLarga.version_modelo.length, 64)
+  assert.equal(detLarga.version_modelo.startsWith('v3 m'), true)
+  assert.equal('version_caminata' in detLarga, false)
+  assert.equal('espacio_id' in detLarga, false)
 })
 
 // 5. Paridad estricta entre src/roles.js, src/portal-model.js y apps-script/Code.gs
@@ -733,6 +910,475 @@ test('Paridad exacta entre src/roles.js, src/portal-model.js y apps-script/Code.
   assert.equal(pubSecs.includes('predios'), false)
   assert.equal(resolveSection('finanzas', availableSections({ publicMode: true })), 'mapa')
   assert.equal(resolveSection('resumen', availableSections({ publicMode: true })), 'mapa')
+})
+
+// 6. M15-01: privacidad servidor de Archivos/Historial para visor y versionado estricto de activos_visuales
+test('esArchivoPrivadoParaVisor, esHistorialVisibleParaVisor y accGetAll filtran Archivos e Historial para visor sin afectar admin, master ni editor', () => {
+  const env = crearEntornoAppsScript()
+  const fnPrivado = env.context.esArchivoPrivadoParaVisor
+  const fnHistVisor = env.context.esHistorialVisibleParaVisor
+
+  // Contrato unitario del helper puro esArchivoPrivadoParaVisor (fail-closed)
+  assert.equal(fnPrivado(null), true)
+  assert.equal(fnPrivado({}), true)
+  assert.equal(fnPrivado({ tipo: 'render360', privado: 'si' }), false)
+  assert.equal(fnPrivado({ tipo: ' RENDER360 ', privado: '1' }), false)
+  assert.equal(fnPrivado({ tipo: 'foto', privado: 'no' }), false)
+  assert.equal(fnPrivado({ tipo: 'foto', privado: false }), false)
+  assert.equal(fnPrivado({ tipo: 'foto', privado: 0 }), false)
+  assert.equal(fnPrivado({ tipo: 'foto', privado: '' }), false)
+  assert.equal(fnPrivado({ tipo: 'foto', privado: 'sí' }), true)
+  assert.equal(fnPrivado({ tipo: 'foto', privado: 'interno' }), true)
+  assert.equal(fnPrivado({ tipo: 'foto', privado: 'yes' }), true)
+  assert.equal(fnPrivado({ tipo: 'foto', privado: 'restringido' }), true)
+  assert.equal(fnPrivado({ tipo: 'documento', privado: 'si' }), true)
+  assert.equal(fnPrivado({ tipo: 'contrato', privado: '' }), true)
+  assert.equal(fnPrivado({ tipo: '', privado: '' }), true)
+
+  // Contrato unitario de esHistorialVisibleParaVisor (lista positiva estricta + trim/null seguro)
+  for (const tabPos of ['espacios', 'factores', 'finanzas_lineas', 'escenarios', 'rutas', 'paradas', 'tareas', 'metas', 'objetivos', 'conocimientos']) {
+    assert.equal(fnHistVisor({ tab: tabPos }), true, `Lista positiva debe incluir ${tabPos}`)
+  }
+  assert.equal(fnHistVisor({ tab: '  Espacios  ' }), true)
+  assert.equal(fnHistVisor({ tab: null, tabla: ' Tareas ' }), true)
+  assert.equal(fnHistVisor({ tab: '   ', tabla: 'Rutas' }), true)
+  for (const tabNeg of ['Archivos', 'archivos', 'Portal_Revisiones', 'portal_revisiones', 'Usuarios', 'Predios', 'Versiones', 'Chinches', '', '   ', 'constructor', '__proto__', 'desconocida']) {
+    assert.equal(fnHistVisor({ tab: tabNeg }), false, `Lista positiva debe excluir ${tabNeg}`)
+  }
+  assert.equal(fnHistVisor({ tab: null, tabla: 'Archivos' }), false)
+  assert.equal(fnHistVisor(null), false)
+
+  // Sembrar archivos reales por accSubirArchivo (foto pública, render360 y documento privado)
+  const b64 = Buffer.from('contenido-sintetico').toString('base64')
+  const subFoto = env.post({
+    action: 'subirArchivo',
+    codigo: env.codes.editor,
+    espacio_id: 'E-001',
+    nombre: 'fachada-publica.jpg',
+    mime: 'image/jpeg',
+    base64: b64,
+    privado: 'no',
+  })
+  assert.equal(subFoto.ok, true)
+
+  const subRender = env.post({
+    action: 'subirArchivo',
+    codigo: env.codes.editor,
+    espacio_id: 'E-001',
+    nombre: 'recorrido-360.jpg',
+    mime: 'image/jpeg',
+    base64: b64,
+    tipo: 'render360',
+  })
+  assert.equal(subRender.ok, true)
+
+  const subDoc = env.post({
+    action: 'subirArchivo',
+    codigo: env.codes.editor,
+    espacio_id: 'E-001',
+    nombre: 'escritura-privada.pdf',
+    mime: 'application/pdf',
+    base64: b64,
+    privado: true,
+  })
+  assert.equal(subDoc.ok, true)
+
+  // Filas ambiguas, foto con privado='interno', foto con acento y foto con privado=''
+  const hojaArch = env.ss.getSheetByName('Archivos')
+  hojaArch.appendRow(['A-004', 'E-001', 'contrato', 'contrato-ambiguo.pdf', 'file-amb-1', '', '2026-12-13'])
+  hojaArch.appendRow(['A-005', 'E-001', '', 'sin-tipo-ambiguo.bin', 'file-amb-2', '', '2026-12-13'])
+  hojaArch.appendRow(['A-006', 'E-001', 'foto', 'foto-acento-privada.jpg', 'file-priv-foto', 'sí', '2026-12-13'])
+  hojaArch.appendRow(['A-007', 'E-001', 'foto', 'foto-interna-ambigua.jpg', 'file-priv-interno', 'interno', '2026-12-13'])
+  hojaArch.appendRow(['A-008', 'E-001', 'foto', 'foto-vacia-visible.jpg', 'file-pub-foto', '', '2026-12-13'])
+
+  // Actividad en Espacios, Usuarios, Versiones y rastros en Archivos/Portal_Revisiones/Predios en Historial
+  assert.equal(env.post({ action: 'guardar', codigo: env.codes.editor, tab: 'Espacios', key: 'E-001', patch: { notas: 'Nota pública M15' } }).ok, true)
+  assert.equal(env.post({ action: 'guardar', codigo: env.codes.admin, tab: 'Usuarios', key: 'U-004', patch: { nombre: 'Editor Renombrado' } }).ok, true)
+  assert.equal(env.post({ action: 'congelarReporte', codigo: env.codes.master, nombre: 'Corte Historial' }).ok, true)
+
+  const hojaHist = env.ss.getSheetByName('Historial')
+  hojaHist.appendRow(['2026-12-13T10:00:00Z', 'Editor Prueba', 'Archivos', 'A-004', 'nombre', '', 'contrato-ambiguo.pdf'])
+  hojaHist.appendRow(['2026-12-13T10:01:00Z', 'Editor Prueba', 'Archivos', 'A-005', 'nombre', '', 'sin-tipo-ambiguo.bin'])
+  hojaHist.appendRow(['2026-12-13T10:02:00Z', 'Editor Prueba', 'Archivos', 'A-006', 'nombre', '', 'foto-acento-privada.jpg'])
+  hojaHist.appendRow(['2026-12-13T10:02:30Z', 'Editor Prueba', 'Archivos', 'A-007', 'nombre', '', 'foto-interna-ambigua.jpg'])
+  hojaHist.appendRow(['2026-12-13T10:03:00Z', 'Editor Prueba', 'Archivos', 'A-999', '(fila borrada)', 'rastro-huerfano-privado.pdf', ''])
+  hojaHist.appendRow(['2026-12-13T10:04:00Z', 'Máster Prueba', 'Predios', 'PD-001', 'notas', '', 'negociacion-interna'])
+  hojaHist.appendRow(['2026-12-13T10:05:00Z', 'Admin Maestra', 'Portal_Revisiones', 'PR-001', 'estado', 'borrador', 'revision-portal-privada'])
+  hojaHist.appendRow(['2026-12-13T10:06:00Z', 'Sistema', '', 'X-001', 'campo', '', 'tabla-vacia-oculta'])
+
+  // Visor: Archivos filtrados (solo foto pública, foto con privado='' y render360)
+  const visorAll = env.post({ action: 'getAll', codigo: env.codes.visor })
+  assert.equal(visorAll.ok, true)
+  const idsVisorArch = visorAll.datos.Archivos.map((a) => a.id).sort()
+  assert.deepEqual(idsVisorArch, [subFoto.fila.id, subRender.fila.id, 'A-008'].sort())
+  const serialVisorArch = JSON.stringify(visorAll.datos.Archivos)
+  for (const oculto of ['escritura-privada.pdf', 'contrato-ambiguo.pdf', 'sin-tipo-ambiguo.bin', 'foto-acento-privada.jpg', 'foto-interna-ambigua.jpg']) {
+    assert.equal(serialVisorArch.includes(oculto), false, `visor no debe recibir ${oculto} en Archivos`)
+  }
+
+  // Visor: Historial sin Archivos, Portal_Revisiones, Usuarios, Predios, Versiones ni tablas vacías
+  const histVisor = visorAll.datos.Historial
+  const tabsEnHistVisor = new Set(histVisor.map((h) => String(h.tab || '').toLowerCase()))
+  for (const tabOculta of ['archivos', 'portal_revisiones', 'usuarios', 'predios', 'versiones', '']) {
+    assert.equal(tabsEnHistVisor.has(tabOculta), false, `Historial visor no debe incluir tab "${tabOculta}"`)
+  }
+  assert.ok(histVisor.some((h) => h.tab === 'Espacios' && h.llave === 'E-001' && h.despues === 'Nota pública M15'))
+
+  const serialHistVisor = JSON.stringify(histVisor)
+  for (const rastro of [
+    'fachada-publica.jpg',
+    'recorrido-360.jpg',
+    'escritura-privada.pdf',
+    'contrato-ambiguo.pdf',
+    'sin-tipo-ambiguo.bin',
+    'foto-acento-privada.jpg',
+    'foto-interna-ambigua.jpg',
+    'rastro-huerfano-privado.pdf',
+    'negociacion-interna',
+    'revision-portal-privada',
+    'tabla-vacia-oculta',
+    'Editor Renombrado',
+    'Corte Historial',
+  ]) {
+    assert.equal(serialHistVisor.includes(rastro), false, `Historial de visor no debe filtrar ${rastro}`)
+  }
+
+  // Admin, master y editor conservan Archivos completos (los 8 registros) e Historial íntegro
+  for (const rol of ['admin', 'master', 'editor']) {
+    const r = env.post({ action: 'getAll', codigo: env.codes[rol] })
+    assert.equal(r.ok, true)
+    assert.equal(r.datos.Archivos.length, 8, `${rol} conserva los 8 registros de Archivos`)
+    assert.ok(r.datos.Historial.some((h) => h.tab === 'Archivos' && h.llave === subDoc.fila.id), `${rol} conserva Historial de doc privado`)
+    assert.ok(r.datos.Historial.some((h) => h.tab === 'Portal_Revisiones' && h.llave === 'PR-001'), `${rol} conserva Historial de Portal_Revisiones`)
+  }
+})
+
+test('rutaPublicaSegura, sanitizarActivosVisuales, accCongelarReporte y leerVersion cumplen esquema cerrado y bloquean desde_historico', () => {
+  const env = crearEntornoAppsScript()
+  const fnRuta = env.context.rutaPublicaSegura
+  const fnSan = env.context.sanitizarActivosVisuales
+  const hostDocs = ['docs', 'google', 'com'].join('.')
+  const hostDrive = ['drive', 'google', 'com'].join('.')
+  const hostScript = ['script', 'google', 'com'].join('.')
+
+  // Validación directa de rutaPublicaSegura
+  for (const rutaOk of [
+    '/amalaya-board/lamina-zona-nucleo.jpg?v=m15&corte=V-001',
+    './presentacion/index.html',
+    'presentacion/index.html?vista=resumen',
+    'capas/pac.geojson',
+    'activos3d/manifest.json?v=m15',
+    'levantamiento/visor/index.html',
+    'recorrido/parada-1.jpg',
+    'observatorio',
+    'explorar?vista=3d',
+    'lamina-portada.jpg',
+    'mapa-centro.jpg',
+    'modelo-modulo.glb',
+    '?vista=mapa#seccion-1',
+    'presentacion/index.html?tab=mapa&tipo=3d',
+    'observatorio?vista=resumen#seccion-1',
+  ]) {
+    assert.equal(fnRuta(rutaOk), rutaOk, `Debe aceptar ruta segura: ${rutaOk}`)
+  }
+
+  const rutasBloqueadas = [
+    null,
+    123,
+    '',
+    '   ',
+    '/amalaya-board/' + 'a'.repeat(230),
+    'https://ejemplo.local/lamina.jpg',
+    'http://ejemplo.local/lamina.jpg',
+    '//ejemplo.local/lamina.jpg',
+    'javascript:alert(1)',
+    'data:text/html,<svg>',
+    'blob:https://ejemplo.local/id',
+    `./${hostDocs}/spreadsheets/d/123`,
+    `./${hostDrive}/file/d/123`,
+    `./${hostScript}/macros/s/123`,
+    `presentacion/index.html?next=https://${hostDrive}/x`,
+    'presentacion/../privado/algo.json',
+    'presentacion/%2e%2e/privado/algo.json',
+    'presentacion/%252e%252e/privado/algo.json',
+    '/amalaya-board/%2E%2E/secreto.json',
+    '/amalaya-board/%252E%252E/secreto.json',
+    'presentacion/..%2fprivado/algo.json',
+    './%2e%2e%2fsecreto',
+    '/amalaya-board/%ZZ/malo',
+    '/amalaya-board/%25ZZ/malo',
+    'otro-directorio/lamina.jpg',
+    '/amalaya-board/presentacion/index.html?%74oken=abc',
+    '/amalaya-board/presentacion/index.html?%74=abc',
+    '/amalaya-board/presentacion/index.html?%2574=abc',
+    '/amalaya-board/presentacion/index.html?t%3Dabc',
+    '/amalaya-board/presentacion/index.html?t%253Dabc',
+    'observatorio%253F%2574=abc',
+    'presentacion/index.html?a=%2500',
+    `presentacion/index.html?next=https%253A%252F%252F${hostDrive}/x`,
+    '?t=abc',
+    '?%2574=abc',
+    'observatorio#t',
+  ]
+  for (const param of ['t', 'token', 'codigo', 'liga', 'secret', 'auth', 'key', 'refresh_token', 'access_token', 'api_key', 'clave', 'pass', 'password', 'credencial']) {
+    rutasBloqueadas.push(`/amalaya-board/presentacion/index.html?${param}=VAL123`)
+    rutasBloqueadas.push(`/amalaya-board/presentacion/index.html?vista=mapa&${param}=VAL123`)
+    rutasBloqueadas.push(`observatorio#${param}=VAL123`)
+  }
+  for (const rutaMal of rutasBloqueadas) {
+    assert.equal(fnRuta(rutaMal), null, `Debe rechazar ruta insegura: ${String(rutaMal)}`)
+  }
+
+  // Validación directa de sanitizarActivosVisuales (esquema cerrado estricto)
+  assert.equal(fnSan(null), null)
+  assert.equal(fnSan(undefined), null)
+  assert.equal(fnSan('texto'), null)
+  assert.equal(fnSan(123), null)
+  assert.equal(fnSan(new Date()), null)
+  assert.equal(fnSan([]), null)
+  assert.equal(fnSan({}), null)
+  assert.equal(fnSan({ mapa_file_id: 'MAP-001', rutas: [{ id: 'R-001' }], codigo: 'SEC', token: 'TOK' }), null)
+
+  const listaConInvalidosYExceso = [
+    { id: 'BAD-1', titulo: 'Sin ruta' },
+    { id: 'BAD-2', ruta: '/amalaya-board/lamina-sin-titulo.jpg' },
+    { id: 'BAD-3', titulo: 'Drive bloqueada', ruta: `https://${hostDrive}/file/d/1XYZ/view` },
+    { id: 'BAD-4', titulo: 'Token en query', ruta: '/amalaya-board/presentacion/index.html?token=ABC' },
+    ...Array.from({ length: 30 }, (_, i) => ({
+      id: `A-${i}`,
+      titulo: `Lámina ${i}`,
+      ruta: `/amalaya-board/lamina-${i}.jpg?v=m15`,
+      origen: 'repo',
+      inmutable: i % 2 === 0,
+      tipo_referencia: 'imagen',
+      extra_prohibido: 'OCULTO',
+      codigo_acceso: 'NO',
+    })),
+  ]
+
+  const sanitizado = fnSan({
+    version_ui: 'm15.1',
+    portada: {
+      titulo: 'Amalaya',
+      subtitulo: 'Plan PAC',
+      modo: 'vivo',
+      codigo: 'SECRETO-1',
+      drive_url: `https://${hostDrive}/priv`,
+    },
+    fecha_corte: '2026-12-13T20:00:00Z',
+    version_levantamiento: 'lev-v1',
+    version_caminata: 'cam-v1',
+    activos: listaConInvalidosYExceso,
+    mapa_file_id: 'NO-DEBE-ESTAR',
+    liga: 'SECRETO-LIGA',
+    token: 'SECRETO-TOK',
+    base64: 'AAAA',
+  })
+
+  assert.deepEqual(
+    Object.keys(sanitizado).sort(),
+    ['activos', 'fecha_corte', 'portada', 'version_app', 'version_caminata', 'version_levantamiento', 'version_ui'],
+  )
+  assert.equal(sanitizado.version_ui, 'm15.1')
+  assert.equal(sanitizado.version_app, 'm15.1')
+  assert.deepEqual(Object.keys(sanitizado.portada).sort(), ['modo', 'subtitulo', 'titulo'])
+  assert.equal(sanitizado.activos.length, 25, 'Debe acotar activos a máximo 25 elementos')
+  assert.equal(sanitizado.activos[0].id, 'A-0')
+  assert.deepEqual(
+    Object.keys(sanitizado.activos[0]).sort(),
+    ['id', 'inmutable', 'origen', 'ruta', 'tipo_referencia', 'titulo'],
+  )
+  assert.equal(typeof sanitizado.activos[0].inmutable, 'boolean')
+  const serialSan = JSON.stringify(sanitizado)
+  for (const secreto of ['SECRETO-1', 'SECRETO-LIGA', 'SECRETO-TOK', 'AAAA', 'NO-DEBE-ESTAR', 'OCULTO', hostDrive, 'Drive bloqueada', 'Token en query']) {
+    assert.equal(serialSan.includes(secreto), false, `sanitizarActivosVisuales debe eliminar ${secreto}`)
+  }
+
+  // Compatibilidad con manifiesto construido por ux-reporte-calidad.js (paridad version_ui/version_app y a.version)
+  const manifiestoUx = fnSan({
+    version_app: 'm15',
+    portada: { titulo: 'Amalaya', subtitulo: 'Polígono PAC', modo: 'vivo' },
+    fecha_corte: '2026-12-13T20:00:00Z',
+    version_levantamiento: 'lev-ux',
+    version_caminata: 'cam-ux',
+    es_fallback_historico: false,
+    activos: [
+      { id: 'lamina-zona-nucleo', titulo: 'Lámina Zona Núcleo', tipo: 'imagen', ruta: '/amalaya-board/lamina-zona-nucleo.jpg?v=m15&corte=V-001', version: '  m15  ', inmutable: true },
+      { id: 'modelos-3d', titulo: 'Modelos 3D', tipo: 'manifest3d', ruta: 'activos3d/manifest.json?v=8b55914225fb', version: '  v1   ' + 'x'.repeat(70), inmutable: false },
+      { id: 'caminata-3d', titulo: 'Caminata 3D', tipo: 'caminata3d', ruta: 'levantamiento/visor/index.html', version: `https://${hostDrive}/file/d/SEC`, inmutable: false },
+    ],
+  })
+  assert.equal(manifiestoUx.version_ui, 'm15')
+  assert.equal(manifiestoUx.version_app, 'm15')
+  assert.equal('es_fallback_historico' in manifiestoUx, false)
+  assert.equal(manifiestoUx.activos.length, 3)
+  assert.equal(manifiestoUx.activos[0].tipo_referencia, 'imagen')
+  assert.equal('tipo' in manifiestoUx.activos[0], false)
+  assert.equal(manifiestoUx.activos[0].version, 'm15')
+  assert.equal(manifiestoUx.activos[1].version.length, 64)
+  assert.equal(manifiestoUx.activos[1].version.startsWith('v1 x'), true)
+  assert.equal('version' in manifiestoUx.activos[2], false)
+
+  // Si todos los activos son inválidos y no hay metadatos válidos, devuelve null
+  assert.equal(
+    fnSan({ activos: [{ id: 'X', titulo: 'Mal', ruta: `https://${hostDrive}/file/d/999` }] }),
+    null,
+  )
+
+  // accCongelarReporte rechaza desde_historico: true antes de crear versión
+  const versionesAntes = env.ss.getSheetByName('Versiones').getLastRow()
+  const rejHist = env.post({
+    action: 'congelarReporte',
+    codigo: env.codes.master,
+    desde_historico: true,
+    cifras: { porAccion: 2500 },
+  })
+  assert.equal(rejHist.ok, false)
+  assert.equal(rejHist.error, 'Vuelve a la versión en vivo antes de congelar una nueva versión.')
+  assert.equal(env.ss.getSheetByName('Versiones').getLastRow(), versionesAntes)
+
+  // Flujo congelarReporte -> verVersion -> inversionista getAll con esquema cerrado, rechazo ?t=/#t=/%2e%2e y round-trip version_ui/version_app/a.version
+  const congConActivos = env.post({
+    action: 'congelarReporte',
+    codigo: env.codes.master,
+    nombre: 'Corte M15 con activos',
+    cifras: { porAccion: 2500 },
+    activos_visuales: {
+      version_app: 'm15.1',
+      portada: 'Amalaya Corte Oficial',
+      fecha_corte: '2026-12-13T20:00:00Z',
+      version_levantamiento: 'lev-1',
+      version_caminata: 'cam-1',
+      activos: [
+        { id: 'lamina-1', titulo: 'Lámina Zona Núcleo', ruta: '/amalaya-board/lamina-zona-nucleo.jpg?v=m15', origen: 'repo', inmutable: true, tipo_referencia: 'imagen', version: '  m15.1  ', secreto: 'NO-ITEM' },
+        { id: 'modelos-3d', titulo: 'Catálogo 3D', ruta: 'activos3d/manifest.json?v=8b55914225fb', origen: 'repo', inmutable: false, tipo_referencia: 'manifest3d', version: '  8b55914225fb   sub  ' },
+        { id: 'bad-drive', titulo: 'Privada Drive', ruta: `https://${hostDrive}/file/d/1ABC/view`, inmutable: false },
+        { id: 'bad-t-query', titulo: 'Fuga Query t', ruta: '/amalaya-board/presentacion/index.html?t=LIGA_CONG_Q', inmutable: false },
+        { id: 'bad-t-hash', titulo: 'Fuga Hash t', ruta: 'observatorio#t=LIGA_CONG_H', inmutable: false },
+        { id: 'bad-pct-dot', titulo: 'Traversal Codificado', ruta: 'presentacion/%2e%2e/privado-cong.json', inmutable: false },
+      ],
+      token: 'NO-TOKEN',
+      base64: 'NO-B64',
+      drive_url: `https://${hostDrive}/no-url`,
+    },
+  })
+  assert.equal(congConActivos.ok, true)
+  const v1Id = congConActivos.fila.id
+
+  const ver1 = env.post({ action: 'verVersion', codigo: env.codes.admin, id: v1Id })
+  assert.equal(ver1.ok, true)
+  assert.equal(ver1.version.cifras.porAccion, 2500)
+  assert.equal(ver1.version.activos_visuales.version_ui, 'm15.1')
+  assert.equal(ver1.version.activos_visuales.version_app, 'm15.1')
+  assert.equal(ver1.version.activos_visuales.activos.length, 2)
+  assert.equal(ver1.version.activos_visuales.activos[0].id, 'lamina-1')
+  assert.equal(ver1.version.activos_visuales.activos[0].version, 'm15.1')
+  assert.equal(ver1.version.activos_visuales.activos[1].id, 'modelos-3d')
+  assert.equal(ver1.version.activos_visuales.activos[1].version, '8b55914225fb sub')
+  for (const fuga of ['NO-ITEM', 'NO-TOKEN', 'NO-B64', 'Privada Drive', 'LIGA_CONG_Q', 'LIGA_CONG_H', 'privado-cong.json', '%2e%2e', hostDrive]) {
+    assert.equal(JSON.stringify(ver1.version).includes(fuga), false)
+  }
+
+  const inv1 = env.post({ action: 'getAll', codigo: env.codes.inversionista })
+  assert.equal(inv1.ok, true)
+  assert.equal(inv1.id, 'U-006')
+  assert.equal(inv1.congelada.id, v1Id)
+  assert.equal(inv1.congelada.cifras.porAccion, 2500)
+  assert.deepEqual(inv1.congelada.activos_visuales, ver1.version.activos_visuales)
+
+  // Compatibilidad con versión formato 2 sin activos_visuales
+  const congSinActivos = env.post({
+    action: 'congelarReporte',
+    codigo: env.codes.admin,
+    nombre: 'Corte Legacy F2',
+    cifras: { porAccion: 1900 },
+  })
+  assert.equal(congSinActivos.ok, true)
+  const ver2 = env.post({ action: 'verVersion', codigo: env.codes.master, id: congSinActivos.fila.id })
+  assert.equal(ver2.ok, true)
+  assert.equal(ver2.version.cifras.porAccion, 1900)
+  assert.equal(ver2.version.activos_visuales, null)
+
+  const inv2 = env.post({ action: 'getAll', codigo: env.codes.inversionista })
+  assert.equal(inv2.ok, true)
+  assert.equal(inv2.congelada.id, congSinActivos.fila.id)
+  assert.equal(inv2.congelada.activos_visuales, null)
+
+  // Compatibilidad con versión formato 1 (sin envoltorio formato: 2)
+  const fileF1 = env.context.carpetaReportes().createFile('legacy-f1.json', JSON.stringify({ Config: [], Espacios: [{ id: 'E-001' }] }), 'application/json')
+  env.ss.getSheetByName('Versiones').appendRow(['V-999', '2026-01-01T00:00:00Z', 'Admin Maestra', 'Corte Legacy F1', fileF1.getId(), ''])
+  const verF1 = env.post({ action: 'verVersion', codigo: env.codes.admin, id: 'V-999' })
+  assert.equal(verF1.ok, true)
+  assert.equal(verF1.datos.Espacios[0].id, 'E-001')
+  assert.equal(verF1.version.cifras, null)
+  assert.equal(verF1.version.activos_visuales, null)
+
+  const invF1 = env.post({ action: 'getAll', codigo: env.codes.inversionista })
+  assert.equal(invF1.ok, true)
+  assert.equal(invF1.congelada.id, 'V-999')
+  assert.equal(invF1.congelada.activos_visuales, null)
+
+  // Defensa en profundidad en leerVersion: datos antiguos con rutas Drive/tokens/?t=/#t=/%2e%2e se sanean al leer
+  const fileSucio = env.context.carpetaReportes().createFile(
+    'legacy-f2-sucio.json',
+    JSON.stringify({
+      formato: 2,
+      datos: { Config: [], Espacios: [{ id: 'E-001' }] },
+      cifras: { porAccion: 2100 },
+      activos_visuales: {
+        version_ui: 'm15',
+        mapa_file_id: 'MAP-LEGACY-OCULTO',
+        activos: [
+          { id: 'bad-1', titulo: 'Link Drive Viejo', ruta: `https://${hostDrive}/file/d/999` },
+          { id: 'bad-2', titulo: 'Link Token Viejo', ruta: '/amalaya-board/presentacion/index.html?token=OLDTOK' },
+          { id: 'bad-3', titulo: 'Link Liga Query', ruta: '/amalaya-board/presentacion/index.html?t=OLD_T_QUERY' },
+          { id: 'bad-4', titulo: 'Link Liga Hash', ruta: 'observatorio#t=OLD_T_HASH' },
+          { id: 'bad-5', titulo: 'Traversal Legacy', ruta: 'presentacion/%2e%2e/privado-leer.json' },
+          { id: 'ok-1', titulo: 'Mapa Seguro', ruta: '/amalaya-board/mapa-poligono.jpg?v=m15', version: '  m15   ok  ', inmutable: true },
+        ],
+      },
+    }),
+    'application/json',
+  )
+  env.ss.getSheetByName('Versiones').appendRow(['V-998', '2026-12-01T00:00:00Z', 'Admin Maestra', 'Corte Sucio F2', fileSucio.getId(), ''])
+  const verSucio = env.post({ action: 'verVersion', codigo: env.codes.admin, id: 'V-998' })
+  assert.equal(verSucio.ok, true)
+  assert.equal(verSucio.version.activos_visuales.version_ui, 'm15')
+  assert.equal(verSucio.version.activos_visuales.version_app, 'm15')
+  assert.equal(verSucio.version.activos_visuales.activos.length, 1)
+  assert.equal(verSucio.version.activos_visuales.activos[0].id, 'ok-1')
+  assert.equal(verSucio.version.activos_visuales.activos[0].version, 'm15 ok')
+  for (const rastro of ['MAP-LEGACY-OCULTO', hostDrive, 'OLDTOK', 'OLD_T_QUERY', 'OLD_T_HASH', 'privado-leer.json', '%2e%2e']) {
+    assert.equal(JSON.stringify(verSucio.version).includes(rastro), false, `leerVersion debe purgar ${rastro}`)
+  }
+
+  const invSucio = env.post({ action: 'getAll', codigo: env.codes.inversionista })
+  assert.equal(invSucio.ok, true)
+  assert.equal(invSucio.congelada.id, 'V-998')
+  assert.deepEqual(invSucio.congelada.activos_visuales, verSucio.version.activos_visuales)
+
+  // Versión formato 2 antigua cuyo activos_visuales solo tenía llaves/rutas prohibidas -> null al leer
+  const fileSoloMalo = env.context.carpetaReportes().createFile(
+    'legacy-f2-solo-malo.json',
+    JSON.stringify({
+      formato: 2,
+      datos: { Config: [], Espacios: [{ id: 'E-001' }] },
+      cifras: { porAccion: 2200 },
+      activos_visuales: {
+        mapa_file_id: 'MAP-SOLO-MALO',
+        activos: [{ id: 'bad-only', titulo: 'Solo Drive', ruta: `https://${hostDrive}/file/d/888` }],
+      },
+    }),
+    'application/json',
+  )
+  env.ss.getSheetByName('Versiones').appendRow(['V-1000', '2026-12-02T00:00:00Z', 'Admin Maestra', 'Corte Solo Malo F2', fileSoloMalo.getId(), ''])
+  const verSoloMalo = env.post({ action: 'verVersion', codigo: env.codes.admin, id: 'V-1000' })
+  assert.equal(verSoloMalo.ok, true)
+  assert.equal(verSoloMalo.version.activos_visuales, null)
+  const invSoloMalo = env.post({ action: 'getAll', codigo: env.codes.inversionista })
+  assert.equal(invSoloMalo.ok, true)
+  assert.equal(invSoloMalo.congelada.id, 'V-1000')
+  assert.equal(invSoloMalo.congelada.activos_visuales, null)
 })
 
 let fallos = 0

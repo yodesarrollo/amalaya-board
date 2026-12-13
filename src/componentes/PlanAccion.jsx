@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Target, Flag, CircleAlert, Check, Pencil, Trash2, Compass, Copy, Calendar, RotateCcw } from 'lucide-react'
+import { Plus, Target, Flag, CircleAlert, Check, Pencil, Trash2, Compass, Copy, Calendar, RotateCcw, CheckSquare } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { leerElementos } from './Rutas.jsx'
 import { semaforo, accionesSinObjetivo, peticionesDe, avanceObjetivo, filtrarTareasMoac, contarAlertasMoac } from '../moac.js'
+import { MAX_LOTE_TAREAS, resumirLoteTareas } from '../ux-vistas.js'
 import {
   CLAVE_BORRADOR_PILOTO_60,
   FASES_PILOTO_60_DIAS,
@@ -28,7 +29,7 @@ const TITULO_SEMAFORO = {
 }
 
 export default function PlanAccion({ contextoInicial = null }) {
-  const { sesion, datos, modo, crearFila } = usarDatos()
+  const { sesion, datos, modo, crearFila, editarFila } = usarDatos()
   const editable = modo !== 'demo' && puedeEditarRol(sesion?.rol)
   const metas = datos?.Metas || []
   const objetivos = datos?.Objetivos || []
@@ -48,6 +49,21 @@ export default function PlanAccion({ contextoInicial = null }) {
   const [filtroSemaforo, setFiltroSemaforo] = useState('todos')
   const [soloMiasPendientes, setSoloMiasPendientes] = useState(false)
   const [espacioCompositor, setEspacioCompositor] = useState(null)
+
+  // UX-28: selección múltiple acotada (máx. 25) con confirmación previa
+  const [modoLote, setModoLote] = useState(false)
+  const [seleccionIds, setSeleccionIds] = useState([])
+  const [confirmacionLote, setConfirmacionLote] = useState(null) // null | 'hecho' | 'reabrir'
+  const [ejecutandoLote, setEjecutandoLote] = useState(false)
+  const [resultadoLote, setResultadoLote] = useState(null)
+
+  useEffect(() => {
+    if (editable) return
+    setModoLote(false)
+    setSeleccionIds([])
+    setConfirmacionLote(null)
+    setResultadoLote(null)
+  }, [editable])
 
   useEffect(() => {
     if (!contextoInicial?.espacioId) return
@@ -84,6 +100,89 @@ export default function PlanAccion({ contextoInicial = null }) {
 
   const filtradasSet = useMemo(() => new Set(tareasFiltradas), [tareasFiltradas])
   const sinObjetivoVisibles = filtroActivo ? sinObjetivo.filter((t) => filtradasSet.has(t)) : sinObjetivo
+
+  const tareasVisiblesIds = useMemo(() => {
+    const ids = []
+    const vistos = new Set()
+    const agregar = (t) => {
+      const id = String(t?.id ?? '').trim()
+      if (id && !vistos.has(id)) {
+        vistos.add(id)
+        ids.push(id)
+      }
+    }
+    for (const m of metas) {
+      const objs = objetivos.filter((o) => String(o.meta) === String(m.id))
+      for (const o of objs) {
+        for (const t of tareasFiltradas) {
+          if (String(t.objetivo_id) === String(o.id)) agregar(t)
+        }
+      }
+    }
+    for (const t of sinObjetivoVisibles) agregar(t)
+    return ids
+  }, [metas, objetivos, tareasFiltradas, sinObjetivoVisibles])
+
+  const seleccionSet = useMemo(() => new Set(seleccionIds), [seleccionIds])
+  const resumenLote = useMemo(() => {
+    if (!confirmacionLote || typeof resumirLoteTareas !== 'function') return null
+    return resumirLoteTareas({ seleccionIds, tareas, accion: confirmacionLote })
+  }, [confirmacionLote, seleccionIds, tareas])
+
+  function alternarModoLote() {
+    setResultadoLote(null)
+    setConfirmacionLote(null)
+    setModoLote((activo) => {
+      if (activo) setSeleccionIds([])
+      return !activo
+    })
+  }
+
+  function alternarSeleccionTarea(rawId) {
+    const id = String(rawId ?? '').trim()
+    if (!id || ejecutandoLote) return
+    setConfirmacionLote(null)
+    setResultadoLote(null)
+    setSeleccionIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+
+  function seleccionarVisiblesAcotadas() {
+    if (ejecutandoLote) return
+    setConfirmacionLote(null)
+    setResultadoLote(null)
+    setSeleccionIds(tareasVisiblesIds.slice(0, MAX_LOTE_TAREAS || 25))
+  }
+
+  function limpiarSeleccionLote() {
+    if (ejecutandoLote) return
+    setConfirmacionLote(null)
+    setSeleccionIds([])
+  }
+
+  async function ejecutarLoteConfirmado() {
+    if (!editable || !resumenLote || !resumenLote.puedeEjecutar || ejecutandoLote) return
+    const nuevoHecho = resumenLote.accion === 'hecho' ? 'si' : 'no'
+    setEjecutandoLote(true)
+    let encoladas = 0
+    let fallidas = 0
+    for (const id of resumenLote.aplicables) {
+      try {
+        await Promise.resolve(editarFila('Tareas', id, { hecho: nuevoHecho }))
+        encoladas++
+      } catch {
+        fallidas++
+      }
+    }
+    setEjecutandoLote(false)
+    setConfirmacionLote(null)
+    setSeleccionIds([])
+    setResultadoLote({
+      accion: resumenLote.accion,
+      encoladas,
+      fallidas,
+      omitidas: resumenLote.omitidas.length,
+    })
+  }
 
   async function agregarMeta(ev) {
     ev.preventDefault()
@@ -180,6 +279,20 @@ export default function PlanAccion({ contextoInicial = null }) {
             <span>Sin responsable</span>
             <span className="cifra">{alertas.sinResponsable}</span>
           </button>
+          {editable && (
+            <button
+              type="button"
+              aria-pressed={modoLote}
+              className={`ml-auto px-2.5 py-1.5 rounded-lg text-xs border transition-colors inline-flex items-center gap-1.5 ${
+                modoLote ? 'bg-oro text-noche border-oro font-semibold' : 'border-linea text-arena hover:text-marfil'
+              }`}
+              onClick={alternarModoLote}
+              disabled={ejecutandoLote}
+            >
+              <CheckSquare size={13} aria-hidden="true" />
+              <span>Selección múltiple</span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -230,6 +343,48 @@ export default function PlanAccion({ contextoInicial = null }) {
         </div>
       </div>
 
+      {editable && modoLote && (
+        <BarraLoteTareas
+          seleccionCount={seleccionIds.length}
+          visiblesCount={tareasVisiblesIds.length}
+          confirmacionLote={confirmacionLote}
+          resumenLote={resumenLote}
+          ejecutando={ejecutandoLote}
+          onSeleccionarVisibles={seleccionarVisiblesAcotadas}
+          onLimpiarSeleccion={limpiarSeleccionLote}
+          onSolicitarAccion={(accion) => { setResultadoLote(null); setConfirmacionLote(accion) }}
+          onCancelarConfirmacion={() => setConfirmacionLote(null)}
+          onConfirmar={ejecutarLoteConfirmado}
+        />
+      )}
+
+      {editable && resultadoLote && (
+        <div
+          className={`tarjeta p-3 flex flex-wrap items-center justify-between gap-2 text-xs ${
+            resultadoLote.fallidas > 0 ? 'border-oro' : 'border-salvia'
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="text-marfil">
+            Lote ({resultadoLote.accion === 'hecho' ? 'marcar hechas' : 'reabrir pendientes'}):{' '}
+            <strong className="cifra">{resultadoLote.encoladas}</strong> tarea(s) enviadas a cola de guardado
+            {resultadoLote.fallidas > 0 ? (
+              <> · <strong className="cifra">{resultadoLote.fallidas}</strong> no pudieron encolarse</>
+            ) : null}
+            {resultadoLote.omitidas > 0 ? ` · ${resultadoLote.omitidas} omitida(s)` : ''}
+            {' · '}revisa el indicador de sincronización superior para confirmar recepción del servidor.
+          </span>
+          <button
+            type="button"
+            className="text-arena hover:text-marfil"
+            onClick={() => setResultadoLote(null)}
+          >
+            Cerrar
+          </button>
+        </div>
+      )}
+
       {editable && espacioCompositor && (
         <FormaAccionRapidaEspacio
           espacioId={espacioCompositor}
@@ -275,6 +430,10 @@ export default function PlanAccion({ contextoInicial = null }) {
           filtroActivo={filtroActivo}
           peticiones={peticiones}
           editable={editable}
+          modoLote={modoLote}
+          seleccionSet={seleccionSet}
+          onAlternarSeleccion={alternarSeleccionTarea}
+          ejecutandoLote={ejecutandoLote}
         />
       ))}
 
@@ -293,7 +452,18 @@ export default function PlanAccion({ contextoInicial = null }) {
           <div className="text-xs uppercase tracking-wide text-oro mb-2">Acciones sin objetivo · asígnales uno</div>
           <ul className="space-y-2">
             {sinObjetivoVisibles.map((t) => (
-              <Accion key={t.id} tarea={t} objetivos={objetivos} peticiones={peticiones} editable={editable} mostrarObjetivo />
+              <Accion
+                key={t.id}
+                tarea={t}
+                objetivos={objetivos}
+                peticiones={peticiones}
+                editable={editable}
+                mostrarObjetivo
+                modoLote={modoLote}
+                seleccionada={seleccionSet.has(String(t.id))}
+                onAlternarSeleccion={alternarSeleccionTarea}
+                ejecutandoLote={ejecutandoLote}
+              />
             ))}
           </ul>
         </section>
@@ -302,7 +472,135 @@ export default function PlanAccion({ contextoInicial = null }) {
   )
 }
 
-function Meta({ meta, objetivos, tareas, todasTareas, filtroActivo, peticiones, editable }) {
+function BarraLoteTareas({
+  seleccionCount,
+  visiblesCount,
+  confirmacionLote,
+  resumenLote,
+  ejecutando,
+  onSeleccionarVisibles,
+  onLimpiarSeleccion,
+  onSolicitarAccion,
+  onCancelarConfirmacion,
+  onConfirmar,
+}) {
+  const maxLote = MAX_LOTE_TAREAS || 25
+  return (
+    <div
+      className="tarjeta p-3 space-y-2 border-oro/50"
+      role="region"
+      aria-label="Barra de operación por lotes"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-marfil font-medium cifra">
+          {seleccionCount} seleccionada(s)
+        </span>
+        {seleccionCount > maxLote && (
+          <span className="text-xs text-ladrillo">
+            Supera el máximo de {maxLote} tareas por lote
+          </span>
+        )}
+        <button
+          type="button"
+          className="boton-secundario !px-2.5 !py-1 text-xs"
+          onClick={onSeleccionarVisibles}
+          disabled={ejecutando || visiblesCount === 0}
+        >
+          Seleccionar visibles (máx. {maxLote})
+        </button>
+        <button
+          type="button"
+          className="boton-secundario !px-2.5 !py-1 text-xs"
+          onClick={onLimpiarSeleccion}
+          disabled={ejecutando || seleccionCount === 0}
+        >
+          Limpiar selección
+        </button>
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <button
+            type="button"
+            className="boton-primario !px-3 !py-1 text-xs"
+            onClick={() => onSolicitarAccion('hecho')}
+            disabled={ejecutando || seleccionCount === 0}
+          >
+            Marcar hechas
+          </button>
+          <button
+            type="button"
+            className="boton-secundario !px-3 !py-1 text-xs"
+            onClick={() => onSolicitarAccion('reabrir')}
+            disabled={ejecutando || seleccionCount === 0}
+          >
+            Reabrir pendientes
+          </button>
+        </div>
+      </div>
+
+      {confirmacionLote && resumenLote && (
+        <div
+          className="rounded-xl border border-oro/60 bg-noche/60 p-3 space-y-2"
+          role="region"
+          aria-label="Confirmar operación por lotes"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-marfil">
+              {resumenLote.accion === 'hecho' ? 'Confirmar: marcar hechas' : 'Confirmar: reabrir pendientes'}
+            </p>
+            <span className="text-xs text-oro cifra">
+              {resumenLote.aplicables.length} tarea(s) a actualizar
+            </span>
+          </div>
+
+          {resumenLote.motivoBloqueo ? (
+            <p className="text-xs text-ladrillo" role="alert">
+              {resumenLote.motivoBloqueo}
+            </p>
+          ) : (
+            <>
+              <p className="text-xs text-arena">
+                Se aplicarán en pantalla y enviarán a cola de guardado{' '}
+                <span className="cifra text-marfil font-semibold">{resumenLote.aplicables.length}</span> de{' '}
+                <span className="cifra">{resumenLote.totalSeleccionadas}</span> seleccionadas
+                {resumenLote.omitidas.length > 0
+                  ? ` (${resumenLote.omitidas.length} omitida(s) por ya estar en ese estado).`
+                  : '.'}
+              </p>
+              <ul className="list-disc pl-5 space-y-0.5 text-xs text-arena max-h-36 overflow-y-auto">
+                {resumenLote.titulos.slice(0, 8).map((titulo, idx) => (
+                  <li key={resumenLote.aplicables[idx] || idx} className="truncate">{titulo}</li>
+                ))}
+                {resumenLote.titulos.length > 8 && (
+                  <li className="text-terciario">… y {resumenLote.titulos.length - 8} más</li>
+                )}
+              </ul>
+            </>
+          )}
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              className="boton-secundario !px-3 !py-1 text-xs"
+              onClick={onCancelarConfirmacion}
+              disabled={ejecutando}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="boton-primario !px-3 !py-1 text-xs"
+              onClick={onConfirmar}
+              disabled={ejecutando || !resumenLote.puedeEjecutar}
+            >
+              {ejecutando ? 'Enviando a cola…' : 'Confirmar'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Meta({ meta, objetivos, tareas, todasTareas, filtroActivo, peticiones, editable, modoLote, seleccionSet, onAlternarSeleccion, ejecutandoLote }) {
   const { crearFila, sesion } = usarDatos()
   const [nuevo, setNuevo] = useState('')
   const [creando, setCreando] = useState(false)
@@ -339,6 +637,10 @@ function Meta({ meta, objetivos, tareas, todasTareas, filtroActivo, peticiones, 
             filtroActivo={filtroActivo}
             peticiones={peticiones}
             editable={editable}
+            modoLote={modoLote}
+            seleccionSet={seleccionSet}
+            onAlternarSeleccion={onAlternarSeleccion}
+            ejecutandoLote={ejecutandoLote}
           />
         ))}
         {objetivos.length === 0 && <p className="text-terciario text-xs">Sin objetivos todavía.</p>}
@@ -356,7 +658,7 @@ function Meta({ meta, objetivos, tareas, todasTareas, filtroActivo, peticiones, 
   )
 }
 
-function Objetivo({ objetivo, tareas, todasTareas, filtroActivo, peticiones, editable }) {
+function Objetivo({ objetivo, tareas, todasTareas, filtroActivo, peticiones, editable, modoLote, seleccionSet, onAlternarSeleccion, ejecutandoLote }) {
   const { datos } = usarDatos()
   const suyas = tareas.filter((t) => String(t.objetivo_id) === String(objetivo.id))
   const { total, hechas } = avanceObjetivo(objetivo, todasTareas || tareas)
@@ -369,7 +671,19 @@ function Objetivo({ objetivo, tareas, todasTareas, filtroActivo, peticiones, edi
         <span className="text-xs text-terciario cifra">{hechas}/{total}</span>
       </div>
       <ul className="mt-1.5 space-y-1.5 pl-5">
-        {suyas.map((t) => <Accion key={t.id} tarea={t} objetivos={datos?.Objetivos || []} peticiones={peticiones} editable={editable} />)}
+        {suyas.map((t) => (
+          <Accion
+            key={t.id}
+            tarea={t}
+            objetivos={datos?.Objetivos || []}
+            peticiones={peticiones}
+            editable={editable}
+            modoLote={modoLote}
+            seleccionada={seleccionSet ? seleccionSet.has(String(t.id)) : false}
+            onAlternarSeleccion={onAlternarSeleccion}
+            ejecutandoLote={ejecutandoLote}
+          />
+        ))}
         {filtroActivo && suyas.length === 0 && total > 0 && (
           <li className="text-[11px] text-terciario">Sin acciones con el filtro actual.</li>
         )}
@@ -382,7 +696,7 @@ function Objetivo({ objetivo, tareas, todasTareas, filtroActivo, peticiones, edi
   )
 }
 
-function Accion({ tarea, objetivos, peticiones: peticionesProp, editable, mostrarObjetivo = false }) {
+function Accion({ tarea, objetivos, peticiones: peticionesProp, editable, mostrarObjetivo = false, modoLote = false, seleccionada = false, onAlternarSeleccion, ejecutandoLote = false }) {
   const { datos, editarFila, borrarFila } = usarDatos()
   const s = semaforo(tarea)
   const espacio = (datos?.Espacios || []).find((e) => String(e.id) === String(tarea.espacio_id))
@@ -457,6 +771,16 @@ function Accion({ tarea, objetivos, peticiones: peticionesProp, editable, mostra
 
   return (
     <li className="flex items-start gap-2 text-sm">
+      {editable && modoLote && (
+        <input
+          type="checkbox"
+          className="mt-1 accent-[#C85025] cursor-pointer shrink-0"
+          checked={Boolean(seleccionada)}
+          onChange={() => onAlternarSeleccion?.(tarea.id)}
+          disabled={ejecutandoLote}
+          aria-label={`Seleccionar acción ${tarea.texto || tarea.id}`}
+        />
+      )}
       <span className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${COLOR_SEMAFORO[s]}`} title={TITULO_SEMAFORO[s]} aria-label={TITULO_SEMAFORO[s]} />
       <div className="flex-1 min-w-0">
         {editando ? (

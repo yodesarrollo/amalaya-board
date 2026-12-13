@@ -2,14 +2,15 @@ import { cargarRed } from '../red-recorrido.js'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Layers, Box, Map as MapIcon, Image as ImageIcon, Crosshair, Check, X, RotateCw, PersonStanding, ExternalLink, Footprints, Search, List, MoreHorizontal } from 'lucide-react'
+import { Layers, Box, Map as MapIcon, Image as ImageIcon, Crosshair, Check, X, RotateCw, PersonStanding, ExternalLink, Footprints, Search, List, MoreHorizontal, Info } from 'lucide-react'
 import { PRESETS_MAPA_3D, CAPAS_MAPA_DEF, aplicarPresetMapa, leerCamaraGuardada, guardarCamara } from '../ux-p1.js'
+import { LEYENDA_SEMANTICA, esEstadoPropuesta, estadoMetaDe, preferenciaEntradaAnimada, guardarEntradaAnimada, debeAnimarEntrada, fueGuiaVistaMemoria, marcarGuiaVistaMemoria } from '../ux-visual.js'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { BASE } from '../config.js'
 import { leerRuta } from './Rutas.jsx'
-import { NOMBRE_TIPO } from './Glifos.jsx'
-import { rayitasHtml, nivelAvance, ETAPAS_DESARROLLO, nombreEstado } from '../avance.js'
+import { NOMBRE_TIPO, GlifoEstado } from './Glifos.jsx'
+import { rayitasHtml, nivelAvance, ETAPAS_DESARROLLO } from '../avance.js'
 import { COLOR_TIPO, TIPOS, claveTipo } from '../tipos.js'
 import { m2Construidos } from '../calc.js'
 import { recuperarCartografia } from '../mapa-recuperacion.js'
@@ -70,14 +71,27 @@ const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n :
 // (El simulador la puede alentar con window.__amalayaEntradaX para capturar cada etapa.)
 const ENTRADA_BASE = { lamina: 600, rutas: 1500, trazo: 1300, puntos: 2900, vuelo: 3400, vueloDur: 2400 }
 const ENTRADA_MS = new Proxy(ENTRADA_BASE, { get: (o, k) => o[k] * ((typeof window !== 'undefined' && window.__amalayaEntradaX) || 1) })
+const CLAVE_ENTRADA_VISTA = 'amalaya_entrada_vista_v1'
 const GUIA_LLAVE = 'amalaya_guia_mapa_v1'
 const GUIA = [
   'Gira la maqueta: arrastra con clic derecho (o con dos dedos) o usa ↺ ↻.',
   'Acerca y aleja con la rueda, pellizcando o con + y −.',
   'Toca un espacio para abrir su ficha.',
 ]
-const leerGuiaVista = () => { try { return localStorage.getItem(GUIA_LLAVE) === 'si' } catch { return false } }
-const marcarGuiaVista = () => { try { localStorage.setItem(GUIA_LLAVE, 'si') } catch { /* modo privado */ } }
+const leerGuiaVista = () => {
+  if (fueGuiaVistaMemoria()) return true
+  try {
+    const vista = localStorage.getItem(GUIA_LLAVE) === 'si'
+    if (vista) marcarGuiaVistaMemoria()
+    return vista
+  } catch {
+    return false
+  }
+}
+const marcarGuiaVista = () => {
+  marcarGuiaVistaMemoria()
+  try { localStorage.setItem(GUIA_LLAVE, 'si') } catch { /* modo privado */ }
+}
 
 export function leerGeo(config) {
   const fila = (config || []).find((c) => String(c.clave) === 'mapa_geo')
@@ -129,12 +143,17 @@ function alturaEspacio(e, factores) {
   return ALTURA_TIPO[String(e.tipo).toLowerCase()] || 9
 }
 
+const FILTRO_ESTADO_DEFINIDO = ['in', ['get', 'estado_norm'], ['literal', ['proyecto', 'obra', 'operando']]]
+const FILTRO_ESTADO_PROPUESTA = ['!', FILTRO_ESTADO_DEFINIDO]
+
 function geojsonEspacios(espacios, factores, geo) {
   return {
     type: 'FeatureCollection',
     features: espacios.flatMap((e) => {
       const zonas = zonasDeEspacio(e)
       const tipoZ = claveTipo(e.tipo)
+      const metaEstado = estadoMetaDe(e.estado_desarrollo)
+      const propsEstado = { estado_norm: metaEstado.clave, propuesta: Boolean(metaEstado.propuesta) }
       if (zonas.length) {
         // La lámina puesta en su sitio: cada zona es su contorno real. Donde hay
         // modelo 3D, el volumen es solo una plataforma baja y el GLB va encima.
@@ -145,6 +164,7 @@ function geojsonEspacios(espacios, factores, geo) {
             color: COLOR_TIPO[tipoZ] || COLOR_TIPO.otro,
             altura: MODULOS.some((mo) => mo.zona === z) ? 0.6 : alturaEspacio(e, factores),
             techo: COLOR_TIPO[tipoZ] || COLOR_TIPO.otro,
+            ...propsEstado,
           },
           geometry: { type: 'Polygon', coordinates: [ZONAS[z].anillo] },
         }))
@@ -163,6 +183,7 @@ function geojsonEspacios(espacios, factores, geo) {
           color: COLOR_TIPO[tipo] || COLOR_TIPO.otro,
           altura: alturaEspacio(e, factores),
           techo: tipo === 'estacionamiento' ? '#3D6FB5' : COLOR_TIPO[tipo] || COLOR_TIPO.otro,
+          ...propsEstado,
         },
         geometry: { type: 'Polygon', coordinates: [anillo] },
       }
@@ -248,6 +269,9 @@ function vestir(m, t) {
   }
   if (m.getLayer('ciudad-borde')) m.setPaintProperty('ciudad-borde', 'line-color', t.borde)
   if (m.getLayer('espacios-borde')) m.setPaintProperty('espacios-borde', 'line-color', t.borde)
+  if (m.getLayer('espacios-borde-propuesta')) m.setPaintProperty('espacios-borde-propuesta', 'line-color', t.borde)
+  if (m.getLayer('espacios-seleccion-halo')) m.setPaintProperty('espacios-seleccion-halo', 'line-color', t.halo)
+  if (m.getLayer('espacios-seleccion-doble')) m.setPaintProperty('espacios-seleccion-doble', 'line-color', t.borde)
   if (m.getLayer('espacios-3d')) m.setPaintProperty('espacios-3d', 'fill-extrusion-opacity', t.espacioOp)
   if (m.getLayer('paradas')) { m.setPaintProperty('paradas', 'circle-color', t.halo); m.setPaintProperty('paradas', 'circle-stroke-color', t.borde) }
   if (m.getLayer('nucleo-halo')) m.setPaintProperty('nucleo-halo', 'line-color', t.fondo === '#151110' ? '#1F1812' : '#FFFDF8')
@@ -340,12 +364,27 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   // Entrada por capas: 0 satélite · 1 lámina · 2 rutas · 3 puntos · 4 fin
   const reducido = useMemo(() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }, [])
   const entradaPrevia = useMemo(() => { try { return sessionStorage.getItem('amalaya_entrada') === '1' } catch { return false } }, [])
+  const guardadoEntradaInicial = useMemo(() => preferenciaEntradaAnimada(), [])
+  const entradaVistaPreviaLocal = useMemo(() => { try { return localStorage.getItem(CLAVE_ENTRADA_VISTA) === 'si' } catch { return false } }, [])
+  const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>
+    debeAnimarEntrada({ reducido: false, guardado: guardadoEntradaInicial, primeraVez: !entradaVistaPreviaLocal }),
+  )
   const camGuardadaRef = useRef(entradaPrevia ? leerCamaraGuardada() : null)
   const enfocadoRef = useRef(enfocado)
   useEffect(() => { enfocadoRef.current = enfocado }, [enfocado])
-  // Recuperar el vuelo de entrada al abrir el mapa; respetar movimiento reducido y regreso de sección.
-  const [etapa, setEtapa] = useState((reducido || entradaPrevia) ? 4 : 0)
-  useEffect(() => { if (etapa >= 4) { try { sessionStorage.setItem('amalaya_entrada', '1') } catch { /* sin almacenamiento */ } } }, [etapa])
+  // Recuperar el vuelo de entrada al abrir el mapa; respetar movimiento reducido, preferencia y regreso de sección.
+  const animarEntradaInicial = !entradaPrevia && debeAnimarEntrada({
+    reducido,
+    guardado: guardadoEntradaInicial,
+    primeraVez: !entradaVistaPreviaLocal,
+  })
+  const [etapa, setEtapa] = useState(animarEntradaInicial ? 0 : 4)
+  useEffect(() => {
+    if (etapa >= 4) {
+      try { sessionStorage.setItem('amalaya_entrada', '1') } catch { /* sin almacenamiento */ }
+      try { localStorage.setItem(CLAVE_ENTRADA_VISTA, 'si') } catch { /* sin almacenamiento */ }
+    }
+  }, [etapa])
   const etapaRef = useRef(etapa)
   useEffect(() => { etapaRef.current = etapa }, [etapa])
   const relojesEntrada = useRef([])
@@ -389,6 +428,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [opacidadCalco, setOpacidadCalco] = useState(0.55)
   const [inclinado, setInclinado] = useState(true)
   const [panel, setPanel] = useState(false)
+  const [leyendaAbierta, setLeyendaAbierta] = useState(false)
   const [escala, setEscala] = useState(null)
   const [rumbo, setRumbo] = useState(0)
   const [calibrando, setCalibrando] = useState(false)
@@ -413,6 +453,39 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const sync = event => { if (event.detail?.version === 'actual' || event.detail?.version === 'amalaya') setEscenario(event.detail.version) }
     window.addEventListener('amalaya:scenario', sync)
     return () => window.removeEventListener('amalaya:scenario', sync)
+  }, [])
+  const omitirGuardadoCamaraRef = useRef(false)
+  const omitirCamaraTimerRef = useRef(null)
+  const marcarOmitirGuardadoCamara = (msTimeout = 1500) => {
+    omitirGuardadoCamaraRef.current = true
+    clearTimeout(omitirCamaraTimerRef.current)
+    omitirCamaraTimerRef.current = setTimeout(() => {
+      omitirGuardadoCamaraRef.current = false
+    }, msTimeout)
+    omitirCamaraTimerRef.current?.unref?.()
+  }
+  const aplicarPresetEnVista = (presetId) => {
+    const aplicado = aplicarPresetMapa(presetId)
+    setPresetActivo(aplicado.id)
+    setCapas(aplicado.capas)
+    setTema(aplicado.tema)
+    setEscenario(aplicado.escenario)
+  }
+  useEffect(() => {
+    const alAplicarVistaPersonal = (event) => {
+      const detail = event?.detail || {}
+      // Solo omitir guardado si hay espacioId definido que disparará vuelo/enfoque; cambiar preset/capas no mueve cámara.
+      const espacioId = detail.espacioId
+      const tieneEspacio = espacioId != null && espacioId !== false && String(espacioId).trim() !== ''
+      if (tieneEspacio) marcarOmitirGuardadoCamara()
+      if (!detail.preset) return
+      aplicarPresetEnVista(detail.preset)
+    }
+    window.addEventListener('amalaya:aplicar-vista-personal', alAplicarVistaPersonal)
+    return () => {
+      window.removeEventListener('amalaya:aplicar-vista-personal', alAplicarVistaPersonal)
+      clearTimeout(omitirCamaraTimerRef.current)
+    }
   }, [])
   // El monito: soltarlo en una calle abre el Street View de ese punto.
   const [monito, setMonito] = useState(false)          // esperando el clic
@@ -567,7 +640,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addSource('contexto', { type: 'geojson', data: { type: 'FeatureCollection', features: Object.entries(ZONAS).filter(([, z]) => !z.espacio).map(([k, z]) => ({ type: 'Feature', properties: { zona: k, nombre: z.nombre, color: z.color }, geometry: { type: 'Polygon', coordinates: [z.anillo] } })) } })
       m.addLayer({ id: 'contexto-piso', type: 'fill', source: 'contexto', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.35 } })
       m.addLayer({ id: 'contexto-borde', type: 'line', source: 'contexto', paint: { 'line-color': ['get', 'color'], 'line-width': 1.2, 'line-dasharray': [2, 2] } })
-      m.addLayer({ id: 'espacios-borde', type: 'line', source: 'espacios', layout: { 'line-join': 'round' }, paint: { 'line-color': '#1F1F1F', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 14, 0.8, 16, 1.6, 18.5, 2.6], 'line-opacity': 0.9 } })
+      m.addLayer({ id: 'espacios-borde', type: 'line', source: 'espacios', filter: FILTRO_ESTADO_DEFINIDO, layout: { 'line-join': 'round' }, paint: { 'line-color': '#1F1F1F', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 14, 0.8, 16, 1.6, 18.5, 2.6], 'line-opacity': 0.9 } })
+      m.addLayer({ id: 'espacios-borde-propuesta', type: 'line', source: 'espacios', filter: FILTRO_ESTADO_PROPUESTA, layout: { 'line-join': 'round' }, paint: { 'line-color': '#1F1F1F', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 14, 1.4, 16, 2.2, 18.5, 3.2], 'line-dasharray': [2.2, 1.8], 'line-opacity': 0.95 } })
+      m.addLayer({ id: 'espacios-seleccion-halo', type: 'line', source: 'espacios', filter: ['==', ['get', 'id'], ''], layout: { 'line-join': 'round' }, paint: { 'line-color': '#F9F6F0', 'line-width': 7, 'line-opacity': 0.9 } })
+      m.addLayer({ id: 'espacios-seleccion-doble', type: 'line', source: 'espacios', filter: ['==', ['get', 'id'], ''], layout: { 'line-join': 'round' }, paint: { 'line-color': '#1F1F1F', 'line-width': 3, 'line-opacity': 1 } })
 
       // Rutas peatonales
       m.addSource('rutas', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
@@ -618,6 +694,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
       m.on('click', (ev) => {
         setPanel(false) // chinche #15: tocar el mapa cierra el panel de Capas
+        setLeyendaAbierta(false)
         setMasAbierto(false)
         const ed = edRef.current
         if (ed.editandoPuntos && ed.rutaSel && ed.onAgregarPunto) { const [px, py] = geoAPct(geoRef.current, ev.lngLat.lng, ev.lngLat.lat); ed.onAgregarPunto(px, py); return }
@@ -658,6 +735,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.on('move', medir); medir()
       m.on('idle', acomodarPines)
       m.on('moveend', () => {
+        if (omitirGuardadoCamaraRef.current) {
+          omitirGuardadoCamaraRef.current = false
+          clearTimeout(omitirCamaraTimerRef.current)
+          return
+        }
         if (etapaRef.current < 4) return
         const c = m.getCenter()
         guardarCamara({
@@ -804,8 +886,15 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     setEtapa(4)
     volar(m, 0)
   }
-  // Guía de primera vez: al terminar la entrada, 3 globos que no vuelven.
-  useEffect(() => { if (etapa >= 4 && listo && !leerGuiaVista()) setGuia(0) }, [etapa, listo])
+  // Guía de primera vez: al terminar la entrada, 3 globos que no vuelven solos (solo reapertura manual).
+  const guiaAutoMostradaRef = useRef(fueGuiaVistaMemoria())
+  useEffect(() => {
+    if (etapa >= 4 && listo && !guiaAutoMostradaRef.current && !leerGuiaVista()) {
+      guiaAutoMostradaRef.current = true
+      marcarGuiaVista()
+      setGuia(0)
+    }
+  }, [etapa, listo])
   function siguienteGlobo() {
     if (guia >= GUIA.length - 1) { setGuia(-1); marcarGuiaVista() } else setGuia(guia + 1)
   }
@@ -821,8 +910,13 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const ancho = m.getContainer().clientWidth
     const derecha = ancho >= 640 ? Math.min(460, ancho * 0.45) : 0
     const abajo = ancho < 640 ? m.getContainer().clientHeight * 0.45 : 0
-    m.easeTo({ center: centro, padding: { top: 40, left: 40, right: derecha, bottom: abajo }, duration: 700 })
-    return () => { m.easeTo({ padding: { top: 0, left: 0, right: 0, bottom: 0 }, duration: 500 }) }
+    const easeSinGuardar = (opts) => {
+      marcarOmitirGuardadoCamara()
+      m.easeTo(opts)
+      if (typeof m.isMoving === 'function' && m.isMoving()) marcarOmitirGuardadoCamara()
+    }
+    easeSinGuardar({ center: centro, padding: { top: 40, left: 40, right: derecha, bottom: abajo }, duration: 700 })
+    return () => { if (mapa.current === m) easeSinGuardar({ padding: { top: 0, left: 0, right: 0, bottom: 0 }, duration: 500 }) }
   }, [enfocado, listo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // --- datos → capas ----------------------------------------------
@@ -846,9 +940,12 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       const lugar = fijo ? centroDeZonas(zonasE) : pctAGeo(geo, x, y)
       const el = document.createElement('button')
       const tipo = NOMBRE_TIPO[String(e.tipo).toLowerCase()] || ''
-      el.className = 'pin3d'
+      const esPropuesta = esEstadoPropuesta(e.estado_desarrollo)
+      const metaEstado = estadoMetaDe(e.estado_desarrollo)
+      el.className = `pin3d${esPropuesta ? ' pin3d-propuesta' : ''}${String(e.id) === String(enfocado || '') ? ' pin3d-seleccionado' : ''}`
+      el.dataset.espacioId = String(e.id)
       el.style.setProperty('--c', COLOR_TIPO[claveTipo(e.tipo)] || COLOR_TIPO.otro)
-      el.innerHTML = `<span class="pin3d-nombre">${escapar(e.nombre || '')}</span>${tipo ? `<span class="pin3d-tipo">${escapar(tipo)}</span>` : ''}${rayitasHtml(e.estado_desarrollo)}`
+      el.innerHTML = `<span class="pin3d-estado-icono" aria-hidden="true">${escapar(metaEstado.simbolo)}</span><span class="pin3d-nombre">${escapar(e.nombre || '')}</span>${tipo ? `<span class="pin3d-tipo">${escapar(tipo)}</span>` : ''}${rayitasHtml(e.estado_desarrollo)}`
       el.addEventListener('click', (ev) => { ev.stopPropagation(); if (!edicion.modoEdicion) onAbrir?.(e.id) })
       if (edicion.modoEdicion && !fijo) el.classList.add('pin3d-editable')
       if (fijo) el.title = 'Ubicado según la lámina «Zona Núcleo» (hipótesis por validar)'
@@ -1029,6 +1126,9 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     vis('amalaya-levantamiento', capas.modelos && etapa >= 1)
     vis('ciudad-3d', capas.ciudad && etapa >= 1); vis('ciudad-borde', capas.ciudad && etapa >= 1)
     vis('espacios-3d', capas.espacios && !modelosListos); vis('espacios-toque', capas.espacios && modelosListos && etapa >= 1); vis('espacios-borde', capas.espacios && etapa >= 1)
+    vis('espacios-borde-propuesta', capas.espacios && etapa >= 1)
+    vis('espacios-seleccion-halo', capas.espacios && etapa >= 1 && Boolean(enfocado))
+    vis('espacios-seleccion-doble', capas.espacios && etapa >= 1 && Boolean(enfocado))
     if (m.getLayer('espacios-3d')) m.setPaintProperty('espacios-3d', 'fill-extrusion-opacity', etapa >= 1 ? TEMAS[tema].espacioOp : 0)
     vis('rutas', capas.rutas && etapa >= 2); vis('rutas-halo', capas.rutas && etapa >= 2); vis('paradas', capas.rutas && etapa >= 3)
     vis('recorrido-puntos', capas.recorrido); vis('recorrido-linea', capas.recorrido && etapa >= 3); vis('recorrido-toque', capas.recorrido && etapa >= 3); vis('recorrido-activo', capas.recorrido && etapa >= 3)
@@ -1038,15 +1138,23 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     }
     vis('calco', capas.calco || calibrando)
     const filtro = tiposOcultos.length ? ['!', ['in', ['get', 'tipo'], ['literal', tiposOcultos]]] : null
+    const filtroDef = filtro ? ['all', FILTRO_ESTADO_DEFINIDO, filtro] : FILTRO_ESTADO_DEFINIDO
+    const filtroProp = filtro ? ['all', FILTRO_ESTADO_PROPUESTA, filtro] : FILTRO_ESTADO_PROPUESTA
+    const filtroSel = ['==', ['get', 'id'], enfocado || '']
     if (m.getLayer('espacios-3d')) m.setFilter('espacios-3d', filtro)
-    if (m.getLayer('espacios-borde')) m.setFilter('espacios-borde', filtro)
+    if (m.getLayer('espacios-borde')) m.setFilter('espacios-borde', filtroDef)
+    if (m.getLayer('espacios-borde-propuesta')) m.setFilter('espacios-borde-propuesta', filtroProp)
+    if (m.getLayer('espacios-seleccion-halo')) m.setFilter('espacios-seleccion-halo', filtroSel)
+    if (m.getLayer('espacios-seleccion-doble')) m.setFilter('espacios-seleccion-doble', filtroSel)
     if (m.getLayer('espacios-toque')) m.setFilter('espacios-toque', filtro)
     marcadores.current.forEach((mk, i) => {
       const oculto = tiposOcultos.includes(claveTipo(espacios[i]?.tipo))
-      mk.getElement().style.display = capas.espacios && etapa >= 4 && !oculto ? '' : 'none'
+      const el = mk.getElement()
+      el.style.display = capas.espacios && etapa >= 4 && !oculto ? '' : 'none'
+      el.classList.toggle('pin3d-seleccionado', Boolean(enfocado) && el.dataset.espacioId === String(enfocado))
     })
     if (m.getLayer('calco')) m.setPaintProperty('calco', 'raster-opacity', calibrando ? 0.7 : opacidadCalco)
-  }, [listo, capas, opacidadCalco, calibrando, etapa, tema, espacios, tiposOcultos, modelosListos, respaldoMapa])
+  }, [listo, capas, opacidadCalco, calibrando, etapa, tema, espacios, tiposOcultos, modelosListos, respaldoMapa, enfocado])
 
   // --- inclinación -------------------------------------------------
   // Una sola maqueta, cuatro caras: el mapa gira 90° por clic y se mira en
@@ -1207,11 +1315,76 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       )}
 
       {respaldoMapa && <div role="status" className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 rounded bg-white/95 px-3 py-1 text-xs text-stone-800 pointer-events-none">Referencia local de respaldo · fecha de foto sin confirmar</div>}
-      {/* ── Carril superior izquierdo: capas ─────────────────────── */}
-      <div className="mapa-layer-tools absolute left-4 top-4 bottom-4 z-20 flex flex-col gap-2 items-start pointer-events-none" style={{ zIndex: panel ? 45 : 20 }}>
-        <button className={`ctrl-mapa pointer-events-auto ${panel ? 'ctrl-on' : ''}`} onClick={() => setPanel(!panel)}>
-          <Layers size={15} /> Capas
-        </button>
+      {/* ── Carril superior izquierdo: capas y leyenda ─────────── */}
+      <div className="mapa-layer-tools absolute left-4 top-4 bottom-4 z-20 flex flex-col gap-2 items-start pointer-events-none" style={{ zIndex: (panel || leyendaAbierta) ? 45 : 20 }}>
+        <div className="flex items-center gap-2 pointer-events-auto">
+          <button className={`ctrl-mapa ${panel ? 'ctrl-on' : ''}`} aria-expanded={panel} onClick={() => { setPanel(!panel); setLeyendaAbierta(false) }}>
+            <Layers size={15} /> Capas
+          </button>
+          <button
+            type="button"
+            className={`ctrl-mapa ctrl-leyenda ${leyendaAbierta ? 'ctrl-on' : ''}`}
+            aria-expanded={leyendaAbierta}
+            onClick={() => { setLeyendaAbierta(!leyendaAbierta); setPanel(false) }}
+          >
+            <Info size={15} /> Leyenda
+          </button>
+        </div>
+        {leyendaAbierta && (
+          <section className="leyenda-semantica pointer-events-auto space-y-2.5" aria-label="Leyenda semántica del mapa">
+            <div className="flex items-center justify-between gap-2 border-b border-linea/60 pb-1.5">
+              <strong className="etiqueta-legible font-semibold">Leyenda del mapa</strong>
+              <button type="button" className="p-1 opacity-80 hover:opacity-100" onClick={() => setLeyendaAbierta(false)} aria-label="Cerrar leyenda">
+                <X size={14} />
+              </button>
+            </div>
+            {LEYENDA_SEMANTICA.map((bloque) => (
+              <div key={bloque.clave} className="space-y-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="etiqueta-legible font-semibold">{bloque.titulo}</span>
+                  <span className="text-[11px] opacity-75">{bloque.canal}</span>
+                </div>
+                {bloque.clave === 'uso' && (
+                  <div className="flex flex-wrap gap-x-3 gap-y-1">
+                    {bloque.items.map((it) => (
+                      <span key={it.clave} className="inline-flex items-center gap-1.5 text-xs">
+                        <i className="w-2.5 h-2.5 rounded-sm inline-block shrink-0" style={{ background: it.color }} />
+                        <span>{it.etiqueta}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {bloque.clave === 'estado' && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {bloque.items.map((it) => (
+                      <GlifoEstado key={it.clave} estado={it.clave} />
+                    ))}
+                  </div>
+                )}
+                {bloque.clave === 'trama' && (
+                  <div className="space-y-1">
+                    {bloque.items.map((it) => (
+                      <div key={it.clave} className="flex items-center gap-2 text-xs">
+                        <span aria-hidden="true" className={`w-6 h-3 rounded-sm shrink-0 ${it.claseCss}`} />
+                        <span>{it.etiqueta}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {bloque.clave === 'seleccion' && (
+                  <div className="space-y-1">
+                    {bloque.items.map((it) => (
+                      <div key={it.clave} className="flex items-center gap-2 text-xs">
+                        <span aria-hidden="true" className={`w-6 h-3 rounded-sm shrink-0 bg-superficie ${it.claseCss}`} />
+                        <span>{it.etiqueta} (visible en escala de grises)</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
         {panel && (
           <div className="panel-mapa pointer-events-auto">
             <div className="px-2.5 pt-2 pb-1.5 border-b border-linea/60" role="region" aria-label="Vistas rápidas del mapa">
@@ -1220,13 +1393,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 <button
                   type="button"
                   className="text-[11px] underline opacity-85 hover:opacity-100"
-                  onClick={() => {
-                    const p = aplicarPresetMapa('proyecto')
-                    setPresetActivo(p.id)
-                    setCapas(p.capas)
-                    setTema(p.tema)
-                    setEscenario(p.escenario)
-                  }}
+                  onClick={() => aplicarPresetEnVista('proyecto')}
                 >
                   Restablecer Proyecto
                 </button>
@@ -1238,13 +1405,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                     type="button"
                     aria-pressed={presetActivo === p.id}
                     className={presetActivo === p.id ? 'on' : ''}
-                    onClick={() => {
-                      const aplicado = aplicarPresetMapa(p.id)
-                      setPresetActivo(aplicado.id)
-                      setCapas(aplicado.capas)
-                      setTema(aplicado.tema)
-                      setEscenario(aplicado.escenario)
-                    }}
+                    onClick={() => aplicarPresetEnVista(p.id)}
                   >
                     {p.nombre}
                   </button>
@@ -1314,6 +1475,30 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
               )}
             </div>
             <div className="panel-pie">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={entradaAnimadaPref && !reducido}
+                disabled={reducido}
+                className="fila-capa"
+                title={reducido ? 'Desactivada por movimiento reducido del sistema' : 'Activa o apaga la entrada animada al abrir el mapa 3D'}
+                onClick={() => {
+                  const siguiente = !entradaAnimadaPref
+                  setEntradaAnimadaPref(siguiente)
+                  guardarEntradaAnimada(siguiente)
+                  if (!siguiente && etapa < 4) saltarEntrada()
+                }}
+              >
+                <span className="sw" data-on={entradaAnimadaPref && !reducido}><i /></span>
+                <span className="txt">Entrada 3D animada</span>
+              </button>
+              <button
+                type="button"
+                className="ctrl-mapa w-full justify-center"
+                onClick={() => { marcarGuiaVista(); setPanel(false); setLeyendaAbierta(false); setGuia(0) }}
+              >
+                Reabrir guía
+              </button>
               <a className="ctrl-mapa w-full justify-center" href={`${BASE}modelo/serdan-garmendia.html`} target="_blank" rel="noreferrer">
                 <Footprints size={13} /> Modelo 3D de la esquina <em className="badge" title="Volumen conceptual: alturas y norte sin validar">conceptual · por validar</em>
               </a>
@@ -1429,7 +1614,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       </div>
 
       {/* ── Carril inferior izquierdo: cartela técnica (cede el sitio al panel) ── */}
-      {!panel && (
+      {!panel && !leyendaAbierta && (
         <div className={`absolute left-4 bottom-12 z-10 cartela-mapa ${cartelaAbierta ? '' : 'plegada'}`} aria-label="Cartela del plano">
           <button type="button" className="cartela-cab" aria-expanded={cartelaAbierta} onClick={() => { setCartelaAbierta(!cartelaAbierta); try { localStorage.setItem('amalaya_cartela', cartelaAbierta ? '0' : '1') } catch { /* sin almacenamiento */ } }}>
             <span className="cartela-tit">Amalaya <span className="cartela-flecha">{cartelaAbierta ? '▾' : '▸'}</span></span>
@@ -1442,6 +1627,9 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
             <span><b>{cartela.n}</b>espacios</span>
             {cartela.m2c > 0 && <span><b>{Math.round(cartela.m2c).toLocaleString('es-MX')} m²</b>construidos</span>}
           </div>
+          <p className="mt-1.5 text-[10px] leading-snug" data-ux="aviso-calibracion-cartela">
+            Escala de referencia cartográfica · medición CAD/KML pendiente de calibración
+          </p>
           <div className="cartela-avance" title="Las rayitas sobre cada volumen: cuántas etapas lleva ese espacio">
             <span className="avance5 cartela-muestra" data-nivel="3"><i className="lleno" /><i className="lleno" /><i className="lleno" /><i /><i /></span>
             <span className="cartela-etapas">
@@ -1487,7 +1675,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           </div>
           <div className="cartela-pie">
             {escala && (
-              <span className="cartela-escala" aria-label={`Escala ${escala.etiqueta}`}>
+              <span className="cartela-escala" aria-label={`Escala ${escala.etiqueta}`} title="Escala de referencia cartográfica · medición CAD/KML pendiente de calibración">
                 <span className="barra" style={{ width: escala.px }}><i /><i /></span>
                 <span>{escala.etiqueta}</span>
               </span>
@@ -1640,12 +1828,13 @@ function ListaEspacios({ espacios, busca, setBusca, onElegir, onCerrar, onNuevo 
             <ul className="space-y-1">
               {grupos[g].map((e) => (
                 <li key={e.id}>
-                  <button className="fila-espacio" onClick={() => onElegir(e)}>
+                  <button className={`fila-espacio ${esEstadoPropuesta(e.estado_desarrollo) ? 'leyenda-trama-propuesta' : ''}`} onClick={() => onElegir(e)}>
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: COLOR_TIPO[String(e.tipo || 'otro').toLowerCase()] || COLOR_TIPO.otro }} />
                     <span className="flex-1 min-w-0 text-left">
                       <span className="block truncate text-sm">{e.nombre}</span>
-                      <span className="block text-[11px] opacity-70">
-                        {num(e.m2, 0) > 0 ? `${Math.round(num(e.m2, 0)).toLocaleString('es-MX')} m² · ` : ''}{nombreEstado(e.estado_desarrollo)}
+                      <span className="flex items-center gap-1.5 text-[11px] opacity-80">
+                        {num(e.m2, 0) > 0 ? <span className="cifra">{Math.round(num(e.m2, 0)).toLocaleString('es-MX')} m² ·</span> : null}
+                        <GlifoEstado estado={e.estado_desarrollo} />
                       </span>
                     </span>
                     <span dangerouslySetInnerHTML={{ __html: rayitasHtml(e.estado_desarrollo) }} />

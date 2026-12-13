@@ -454,7 +454,7 @@ function doPost(e) {
     switch (action) {
       case 'login':
         marcarAcceso(usuario.id);
-        return jsonOut({ ok: true, rol: usuario.rol, nombre: usuario.nombre });
+        return jsonOut({ ok: true, id: usuario.id, rol: usuario.rol, nombre: usuario.nombre });
       case 'getAll':
         return accGetAll(usuario, body);
       case 'guardar':
@@ -569,14 +569,61 @@ function registrarIntento(espacio) {
   cache.put(k, String(c), 300); // ventana de 5 minutos
 }
 
+function normalizarTextoArchivo(v) {
+  return String(v === undefined || v === null ? '' : v)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+}
+
+// Regla fail-closed para visor: los renders 360 son parte del recorrido;
+// privado en ('si'|'true'|'1') => privado; ('no'|'false'|'0') => visible;
+// cualquier otro valor (incluidos ambiguos como 'yes'/'interno' en fotos)
+// queda privado salvo foto explícitamente con privado vacío.
+function esArchivoPrivadoParaVisor(fila) {
+  const tipo = normalizarTextoArchivo(fila && fila.tipo);
+  if (tipo === 'render360') return false;
+  const priv = normalizarTextoArchivo(fila && fila.privado);
+  if (['si', 'true', '1'].indexOf(priv) !== -1) return true;
+  if (['no', 'false', '0'].indexOf(priv) !== -1) return false;
+  return !(tipo === 'foto' && priv === '');
+}
+
+// Lista positiva estricta de pestañas cuyo historial es visible para visor.
+// Excluye Archivos, Usuarios, Predios, Versiones, Chinches y Portal_Revisiones
+// porque Historial no almacena la privacidad de cada evento ni protege reuso/reclasificación.
+const TABS_HISTORIAL_VISIBLES_VISOR = {
+  espacios: true,
+  factores: true,
+  finanzas_lineas: true,
+  escenarios: true,
+  rutas: true,
+  paradas: true,
+  tareas: true,
+  metas: true,
+  objetivos: true,
+  conocimientos: true,
+};
+
+function esHistorialVisibleParaVisor(h) {
+  if (!h || typeof h !== 'object') return false;
+  const tablaPrim = String(h && h.tab !== undefined && h.tab !== null ? h.tab : '').trim();
+  const tabla = (tablaPrim || String(h && h.tabla !== undefined && h.tabla !== null ? h.tabla : '').trim()).toLowerCase();
+  return Object.prototype.hasOwnProperty.call(TABS_HISTORIAL_VISIBLES_VISOR, tabla) && Boolean(TABS_HISTORIAL_VISIBLES_VISOR[tabla]);
+}
+
+const POLITICA_GETALL_VERSION = 'm15.1';
+
 // ---------------------------------------------------------------------------
 //  getAll — con contrato de versión: si el cliente ya tiene la versión
-//  vigente, responde {sinCambios:true} y no relee nada.
+//  vigente (datos + política + rol), responde {sinCambios:true} y no relee nada.
 // ---------------------------------------------------------------------------
 function accGetAll(usuario, body) {
-  const v = versionActual();
-  if (body.v !== undefined && body.v !== null && String(body.v) === String(v)) {
-    return jsonOut({ ok: true, sinCambios: true, v: v });
+  const vBase = versionActual();
+  const v = vBase + '|' + POLITICA_GETALL_VERSION + '|' + usuario.rol;
+  if (body && body.v !== undefined && body.v !== null && String(body.v) === v) {
+    return jsonOut({ ok: true, sinCambios: true, v: v, id: usuario.id });
   }
 
   const pestanas = PESTANAS_POR_ROL[usuario.rol] || [];
@@ -589,15 +636,40 @@ function accGetAll(usuario, body) {
     const ultima = ultimaVersion();
     if (ultima) {
       const foto = leerVersion(ultima);
-      if (foto) return jsonOut({ ok: true, v: v, datos: foto.datos, rol: usuario.rol, congelada: { id: ultima.id, fecha: ultima.fecha, nombre: ultima.nombre, cifras: foto.cifras } });
+      if (foto) {
+        return jsonOut({
+          ok: true,
+          v: v,
+          id: usuario.id,
+          datos: foto.datos,
+          rol: usuario.rol,
+          congelada: {
+            id: ultima.id,
+            fecha: ultima.fecha,
+            nombre: ultima.nombre,
+            cifras: foto.cifras,
+            activos_visuales: foto.activos_visuales || null,
+          },
+        });
+      }
     }
   }
+
+  const puedeVerPrivados = ['admin', 'master', 'editor'].indexOf(usuario.rol) !== -1;
 
   const datos = {};
   pestanas.forEach(function (tab) {
     let filas = leerHoja(tab);
-    // Del historial solo viajan los últimos 300 cambios (la ficha pinta 20).
-    if (tab === 'Historial' && filas.length > 300) filas = filas.slice(filas.length - 300);
+    if (tab === 'Archivos' && !puedeVerPrivados) {
+      filas = filas.filter(function (f) { return !esArchivoPrivadoParaVisor(f); });
+    }
+    if (tab === 'Historial') {
+      if (!puedeVerPrivados) {
+        filas = filas.filter(function (h) { return esHistorialVisibleParaVisor(h); });
+      }
+      // Del historial solo viajan los últimos 300 cambios (la ficha pinta 20).
+      if (filas.length > 300) filas = filas.slice(filas.length - 300);
+    }
     if (tab === 'Usuarios') {
       // Al admin le sirven los usuarios, nunca las credenciales en claro.
       filas = filas.map(function (u) {
@@ -613,7 +685,7 @@ function accGetAll(usuario, body) {
     }
     datos[tab] = filas;
   });
-  return jsonOut({ ok: true, v: v, datos: datos, rol: usuario.rol });
+  return jsonOut({ ok: true, v: v, id: usuario.id, datos: datos, rol: usuario.rol });
 }
 
 function enmascarar(codigo) {
@@ -1066,7 +1138,7 @@ function accGoogle(body) {
     if (!r2) return jsonOut({ ok: false, error: 'El servidor está ocupado; vuelve a intentar.' });
   }
   marcarAcceso(u.id);
-  return jsonOut({ ok: true, codigo: token, rol: String(u.rol || '').toLowerCase(), nombre: u.nombre });
+  return jsonOut({ ok: true, id: u.id, codigo: token, rol: String(u.rol || '').toLowerCase(), nombre: u.nombre });
 }
 
 // ---------------------------------------------------------------------------
@@ -1237,9 +1309,142 @@ function carpetaReportes() {
   return existentes.hasNext() ? existentes.next() : raiz.createFolder('Reportes');
 }
 
+const ACTIVOS_VISUALES_MAX_ITEMS = 25;
+const ACTIVOS_VISUALES_MAX_RUTA = 240;
+const ACTIVOS_VISUALES_PREFIJOS_SEGUROS = [
+  '/amalaya-board/',
+  './',
+  'presentacion/',
+  'capas/',
+  'activos3d/',
+  'levantamiento/',
+  'recorrido/',
+  'observatorio',
+  'explorar',
+  'lamina-',
+  'mapa-',
+  'modelo-',
+  '?',
+];
+const RE_RUTA_PROHIBIDA = /(?:https?:|javascript:|data:|blob:|vbscript:|file:|\/\/|docs\.google|drive\.google|script\.google|googleusercontent)/i;
+const RE_RUTA_PARAM_SECRETO = /(?:[?&#/;]|^)(?:[a-z0-9_-]*?(?:token|secret|auth|password|credencial|apikey|accesstoken|refreshtoken)[a-z0-9_-]*|(?:[a-z0-9_-]*[_-])?(?:codigo|liga|key|clave|pass)(?:[_-][a-z0-9_-]*)?|t)\s*(?:=|:|&|#|$)/i;
+
+function textoActivoSeguro(v, maxLen) {
+  if (typeof v !== 'string' && typeof v !== 'number') return '';
+  if (typeof v === 'number' && !isFinite(v)) return '';
+  const s = String(v).replace(/[\u0000-\u001F\u007F]+/g, ' ').trim();
+  if (!s) return '';
+  if (/(?:https?:\/\/|(?:docs|drive|sheets|script)\.google\.com|googleusercontent\.com|javascript:|AKfycb[A-Za-z0-9_-]{8,})/i.test(s)) {
+    return '';
+  }
+  return s.length > maxLen ? s.slice(0, maxLen) : s;
+}
+
+// Normaliza textos cortos (versiones/identificadores) sin espacios de más y <= maxLen.
+function strAcotada(v, maxLen) {
+  if (typeof v !== 'string' && typeof v !== 'number') return '';
+  if (typeof v === 'number' && !isFinite(v)) return '';
+  const limpio = String(v).replace(/[\u0000-\u001F\u007F\s]+/g, ' ').trim();
+  const lim = typeof maxLen === 'number' && maxLen > 0 ? maxLen : 64;
+  return textoActivoSeguro(limpio, lim);
+}
+
+function rutaPublicaSegura(r) {
+  if (typeof r !== 'string') return null;
+  const s = r.trim();
+  if (!s || s.length > ACTIVOS_VISUALES_MAX_RUTA) return null;
+  if (/[\u0000-\u001F\u007F\s"'<>\\]/.test(s)) return null;
+  if (/(?:^|[\\/?#])\.\.(?:[\\/?#]|$)/.test(s) || s.indexOf('..') !== -1) return null;
+  var dec = s;
+  for (var pass = 0; pass < 2; pass++) {
+    var next;
+    try {
+      next = decodeURIComponent(dec);
+    } catch (e) {
+      return null;
+    }
+    if (next === dec) break;
+    dec = next;
+  }
+  if (dec.indexOf('..') !== -1 || /[\u0000-\u001F\u007F"'<>\\]/.test(dec)) return null;
+  if (RE_RUTA_PROHIBIDA.test(s) || RE_RUTA_PROHIBIDA.test(dec)) return null;
+  const tienePrefijo = ACTIVOS_VISUALES_PREFIJOS_SEGUROS.some(function (p) {
+    return s.indexOf(p) === 0;
+  });
+  if (!tienePrefijo) return null;
+  if (RE_RUTA_PARAM_SECRETO.test(s) || RE_RUTA_PARAM_SECRETO.test(dec)) return null;
+  return s;
+}
+
+function sanitizarPortadaActivo(rawPortada) {
+  if (typeof rawPortada === 'string') {
+    const s = textoActivoSeguro(rawPortada, 200);
+    return s || null;
+  }
+  if (!rawPortada || typeof rawPortada !== 'object' || Array.isArray(rawPortada)) return null;
+  if (Object.prototype.toString.call(rawPortada) !== '[object Object]') return null;
+  const titulo = textoActivoSeguro(rawPortada.titulo, 160);
+  const subtitulo = textoActivoSeguro(rawPortada.subtitulo, 200);
+  const modo = textoActivoSeguro(rawPortada.modo, 40);
+  if (!titulo && !subtitulo && !modo) return null;
+  return { titulo: titulo, subtitulo: subtitulo, modo: modo };
+}
+
+function sanitizarActivosVisuales(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (Object.prototype.toString.call(raw) !== '[object Object]') return null;
+
+  const verUi = textoActivoSeguro(raw.version_ui, 60) || textoActivoSeguro(raw.version_app, 60);
+  const portada = sanitizarPortadaActivo(raw.portada);
+  const fechaCorte = textoActivoSeguro(raw.fecha_corte, 60);
+  const versionLevantamiento = textoActivoSeguro(raw.version_levantamiento, 80);
+  const versionCaminata = textoActivoSeguro(raw.version_caminata, 80);
+
+  const activos = [];
+  if (Array.isArray(raw.activos)) {
+    const limiteEntrada = Math.min(raw.activos.length, 100);
+    for (let i = 0; i < limiteEntrada && activos.length < ACTIVOS_VISUALES_MAX_ITEMS; i++) {
+      const a = raw.activos[i];
+      if (!a || typeof a !== 'object' || Array.isArray(a)) continue;
+      if (Object.prototype.toString.call(a) !== '[object Object]') continue;
+      const titulo = textoActivoSeguro(a.titulo, 160);
+      const ruta = rutaPublicaSegura(a.ruta);
+      if (!titulo || !ruta) continue;
+      const item = {
+        id: textoActivoSeguro(a.id, 80),
+        titulo: titulo,
+        ruta: ruta,
+        origen: textoActivoSeguro(a.origen, 80),
+        inmutable: Boolean(a.inmutable),
+        tipo_referencia: textoActivoSeguro(a.tipo_referencia !== undefined ? a.tipo_referencia : a.tipo, 60),
+      };
+      const versionItem = strAcotada(a.version, 64);
+      if (versionItem) item.version = versionItem;
+      activos.push(item);
+    }
+  }
+
+  if (!verUi && !portada && !fechaCorte && !versionLevantamiento && !versionCaminata && activos.length === 0) {
+    return null;
+  }
+
+  return {
+    version_ui: verUi,
+    version_app: verUi,
+    portada: portada,
+    fecha_corte: fechaCorte,
+    version_levantamiento: versionLevantamiento,
+    version_caminata: versionCaminata,
+    activos: activos,
+  };
+}
+
 function accCongelarReporte(usuario, body) {
   if (['admin', 'master'].indexOf(usuario.rol) === -1) {
     return jsonOut({ ok: false, error: 'Solo admin o máster pueden congelar el reporte.' });
+  }
+  if (body && body.desde_historico === true) {
+    return jsonOut({ ok: false, error: 'Vuelve a la versión en vivo antes de congelar una nueva versión.' });
   }
   if (!dentroDeLimite('congelar_' + usuario.id, 10, 3600)) {
     return jsonOut({ ok: false, error: 'Ya congelaste varias versiones seguidas; espera un poco.' });
@@ -1252,7 +1457,12 @@ function accCongelarReporte(usuario, body) {
   // congelar (las calcula el board). Si un día cambia el motor, la versión
   // vieja sigue enseñando sus números y el board avisa la diferencia.
   const cifras = body.cifras && typeof body.cifras === 'object' ? body.cifras : null;
-  const archivo = carpetaReportes().createFile(nombre, JSON.stringify({ formato: 2, datos: foto, cifras: cifras }), 'application/json');
+  const activosVisuales = sanitizarActivosVisuales(body.activos_visuales);
+  const payloadVersion = { formato: 2, datos: foto, cifras: cifras };
+  if (activosVisuales !== null) {
+    payloadVersion.activos_visuales = activosVisuales;
+  }
+  const archivo = carpetaReportes().createFile(nombre, JSON.stringify(payloadVersion), 'application/json');
   return conCandado(function () {
     const conf = TABS.Versiones;
     const hoja = obtenerHoja('Versiones');
@@ -1273,11 +1483,19 @@ function ultimaVersion() {
   return filas.length ? filas[filas.length - 1] : null;
 }
 
-// Devuelve {datos, cifras}. Acepta el formato 1 (solo datos).
+// Devuelve {datos, cifras, activos_visuales}. Acepta el formato 1 (solo datos)
+// y el formato 2 antiguo sin activos_visuales.
 function leerVersion(fila) {
   try {
     const j = JSON.parse(DriveApp.getFileById(String(fila.file_id)).getBlob().getDataAsString());
-    return j && j.formato === 2 ? { datos: j.datos, cifras: j.cifras || null } : { datos: j, cifras: null };
+    if (j && j.formato === 2) {
+      return {
+        datos: j.datos,
+        cifras: j.cifras || null,
+        activos_visuales: j.activos_visuales ? sanitizarActivosVisuales(j.activos_visuales) : null,
+      };
+    }
+    return { datos: j, cifras: null, activos_visuales: null };
   } catch (e) {
     console.error('leerVersion: ' + String(e));
     return null;
@@ -1294,7 +1512,17 @@ function accVerVersion(usuario, body) {
   if (!fila) return jsonOut({ ok: false, error: 'No se encontró esa versión.' });
   const foto = leerVersion(fila);
   if (!foto) return jsonOut({ ok: false, error: 'No se pudo leer esa versión en Drive.' });
-  return jsonOut({ ok: true, datos: foto.datos, version: { id: fila.id, fecha: fila.fecha, nombre: fila.nombre, cifras: foto.cifras } });
+  return jsonOut({
+    ok: true,
+    datos: foto.datos,
+    version: {
+      id: fila.id,
+      fecha: fila.fecha,
+      nombre: fila.nombre,
+      cifras: foto.cifras,
+      activos_visuales: foto.activos_visuales || null,
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1320,7 +1548,14 @@ function accChinche(usuario, body) {
     if (buscarFila(hoja, conf, id) > 0) {if(c.secuencia){var prior=leerHoja('Chinches').find(function(r){return r.id===id;}),meta=JSON.parse(prior.detalle||'{}').secuencia;if(!meta||meta.owner!==usuario.id||meta.hash!==c.secuenciaHash)throw Error('Conflicto de secuencia.');nativeSequenceRead_(PropertiesService.getScriptProperties().getProperty('CARPETA_ID'),id,meta.hash);return {ok:true,id:id,hash:meta.hash,repetida:true};}return { ok: true, id: id, repetida: true };} // ya estaba: no duplicar
     if(String(c.texto).length>3000)throw Error('La nota supera 3000 caracteres.');
     const media=c.secuencia?nativeSequenceSave_(PropertiesService.getScriptProperties().getProperty('CARPETA_ID'),id,usuario.id,c.secuencia,c.secuenciaHash):null;
-    const detalle = JSON.stringify({ tipo: c.tipo, aparato: c.aparato, elemento: c.elemento, ancla: c.ancla, codigo: c.codigo, secuencia:media });
+    const detalleObj = { tipo: c.tipo, aparato: c.aparato, elemento: c.elemento, ancla: c.ancla, codigo: c.codigo, secuencia: media };
+    const versionModelo = strAcotada(c.version_modelo, 64);
+    const versionCaminata = strAcotada(c.version_caminata, 64);
+    const espacioId = strAcotada(c.espacio_id, 64);
+    if (versionModelo) detalleObj.version_modelo = versionModelo;
+    if (versionCaminata) detalleObj.version_caminata = versionCaminata;
+    if (espacioId) detalleObj.espacio_id = espacioId;
+    const detalle = JSON.stringify(detalleObj);
     if(detalle.length>45000)throw Error('Contexto demasiado grande.');
     const fila = {
       id: id, fecha: String(c.creado || new Date().toISOString()), quien: usuario.nombre || c.quien || '',

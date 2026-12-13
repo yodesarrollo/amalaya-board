@@ -1,8 +1,18 @@
 import '../mapa-workspace.css'
 import { useState, useCallback, useMemo, useEffect } from 'react'
-import { Plus, Pencil, Check, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ClipboardList, X, ChevronUp, ChevronDown } from 'lucide-react'
+import { Plus, Pencil, Check, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ClipboardList, X, ChevronUp, ChevronDown, Bookmark, Star, Trash2, Eye } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
+import {
+  MAX_VISTAS_PERSONALES,
+  MAX_FAVORITOS,
+  clavePreferenciasMapa,
+  cargarPreferenciasMapa,
+  guardarPreferenciasMapa,
+  alternarFavoritoEspacio,
+  guardarVistaPersonal,
+  eliminarVistaPersonal,
+} from '../ux-vistas.js'
 import FichaEspacio from './FichaEspacio.jsx'
 import ManijaSheet from './ManijaSheet.jsx'
 import Peticiones from './Peticiones.jsx'
@@ -33,6 +43,19 @@ function zonaDeFila(e) {
 }
 
 const acot = (v, min, max) => Math.min(Math.max(v, min), max)
+
+const PRESET_ETIQUETAS = [
+  ['proyecto', 'Proyecto'],
+  ['ciudad', 'Ciudad'],
+  ['comparar', 'Comparar'],
+  ['presentacion', 'Presentación'],
+]
+
+function leerPrefsSeguras(sesion) {
+  return typeof cargarPreferenciasMapa === 'function'
+    ? cargarPreferenciasMapa(sesion)
+    : { favoritos: [], vistas: [] }
+}
 
 export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, onCrearTareaEspacio, rutaInicial }) {
   const { sesion, datos, modo, editarFila, crearFila } = usarDatos()
@@ -69,6 +92,33 @@ export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, 
   const [editandoPuntos, setEditandoPuntos] = useState(false)
   const [recorrido, setRecorrido] = useState(null) // {rutaId, idx}
   const [verPeticiones, setVerPeticiones] = useState(false)
+
+  // UX-28: vistas personales y favoritos locales (solo lectura sobre el Sheet)
+  const puedeVistasPersonales = Boolean(
+    sesion &&
+    modo !== 'demo' &&
+    sesion?.rol !== 'inversionista' &&
+    sesion?.rol !== 'demo' &&
+    typeof clavePreferenciasMapa === 'function' &&
+    clavePreferenciasMapa(sesion),
+  )
+  const [panelVistas, setPanelVistas] = useState(false)
+  const [prefsMapa, setPrefsMapa] = useState(() => (
+    puedeVistasPersonales ? leerPrefsSeguras(sesion) : { favoritos: [], vistas: [] }
+  ))
+  const [nombreVista, setNombreVista] = useState('')
+  const [presetVista, setPresetVista] = useState('proyecto')
+  const [errorPrefs, setErrorPrefs] = useState(null)
+
+  useEffect(() => {
+    setErrorPrefs(null)
+    if (!puedeVistasPersonales) {
+      setPrefsMapa({ favoritos: [], vistas: [] })
+      setPanelVistas(false)
+      return
+    }
+    setPrefsMapa(leerPrefsSeguras(sesion))
+  }, [puedeVistasPersonales, sesion?.id, sesion?.rol, sesion?.nombre]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!rutaInicial?.rutaId) return
@@ -128,6 +178,85 @@ export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, 
 
   const enRutas = vista === 'rutas'
 
+  function actualizarPrefsMapa(siguiente) {
+    if (typeof guardarPreferenciasMapa !== 'function') return false
+    const ok = guardarPreferenciasMapa(sesion, siguiente) === true
+    if (!ok) {
+      setErrorPrefs('No se pudo guardar localmente en este navegador.')
+      return false
+    }
+    setErrorPrefs(null)
+    setPrefsMapa(siguiente)
+    return true
+  }
+
+  function alAlternarFavorito(espacioId) {
+    if (!puedeVistasPersonales || typeof alternarFavoritoEspacio !== 'function') return
+    actualizarPrefsMapa(alternarFavoritoEspacio(prefsMapa, espacioId))
+  }
+
+  function alGuardarVista(ev) {
+    ev.preventDefault()
+    if (!puedeVistasPersonales || !nombreVista.trim() || typeof guardarVistaPersonal !== 'function') return
+    const siguiente = guardarVistaPersonal(prefsMapa, {
+      nombre: nombreVista.trim(),
+      vista,
+      preset: presetVista,
+      espacioId: espacioAbierto?.id || null,
+    })
+    if (actualizarPrefsMapa(siguiente)) setNombreVista('')
+  }
+
+  function alEliminarVista(vistaId) {
+    if (!puedeVistasPersonales || typeof eliminarVistaPersonal !== 'function') return
+    actualizarPrefsMapa(eliminarVistaPersonal(prefsMapa, vistaId))
+  }
+
+  function emitirVistaPersonal({ preset = 'proyecto', espacioId = null, origen = 'vista-personal' }) {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('amalaya:aplicar-vista-personal', {
+        detail: { preset, espacioId, origen },
+      }))
+    }
+  }
+
+  function abrirEspacioFavorito(favId) {
+    const esp = espacios.find((e) => String(e.id) === String(favId))
+    if (!esp) return
+    setVista('3d')
+    setModoEdicion(false)
+    setSeleccion(null)
+    setEditandoPuntos(false)
+    setAbierto(esp.id)
+    emitirVistaPersonal({
+      preset: 'proyecto',
+      espacioId: esp.id,
+      origen: 'favorito',
+    })
+    setPanelVistas(false)
+  }
+
+  function activarVistaPersonal(vistaGuardada) {
+    if (!vistaGuardada) return
+    setVista(vistaGuardada.vista === 'rutas' ? 'rutas' : '3d')
+    setModoEdicion(false)
+    setSeleccion(null)
+    setEditandoPuntos(false)
+    const espacioEncontrado = vistaGuardada.espacioId
+      ? espacios.find((e) => String(e.id) === String(vistaGuardada.espacioId))
+      : null
+    const espacioIdDestino = espacioEncontrado ? espacioEncontrado.id : null
+    const presetDestino = vistaGuardada.preset || 'proyecto'
+    setAbierto(espacioIdDestino)
+    setPresetVista(presetDestino)
+    emitirVistaPersonal({
+      preset: presetDestino,
+      espacioId: espacioIdDestino,
+      origen: 'vista-personal',
+    })
+    setPanelVistas(false)
+  }
+
   return (
     <div className="relative mapa-workspace">
       {/* Barra del mapa */}
@@ -135,6 +264,45 @@ export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, 
         <h2 className="font-normal uppercase tracking-wide text-2xl">Mapa Amalaya</h2>
 
         <div className="flex-1" />
+
+        {puedeVistasPersonales && (
+          <div className="relative flex-none z-40">
+            <button
+              type="button"
+              className="boton-secundario !px-2.5 !py-1.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
+              aria-expanded={panelVistas}
+              aria-controls="panel-vistas-favoritos"
+              onClick={() => { setErrorPrefs(null); setPanelVistas((v) => !v) }}
+            >
+              <Bookmark size={13} aria-hidden="true" />
+              <span>Vistas y favoritos</span>
+              {(prefsMapa.vistas.length > 0 || prefsMapa.favoritos.length > 0) && (
+                <span className="cifra text-[11px] text-oro">
+                  ({prefsMapa.vistas.length + prefsMapa.favoritos.length})
+                </span>
+              )}
+            </button>
+            {panelVistas && (
+              <PanelVistasFavoritos
+                prefs={prefsMapa}
+                errorPrefs={errorPrefs}
+                espacios={espacios}
+                espacioAbierto={espacioAbierto}
+                vistaActual={vista}
+                nombreVista={nombreVista}
+                setNombreVista={setNombreVista}
+                presetVista={presetVista}
+                setPresetVista={setPresetVista}
+                onAlternarFavorito={alAlternarFavorito}
+                onAbrirFavorito={abrirEspacioFavorito}
+                onGuardarVista={alGuardarVista}
+                onActivarVista={activarVistaPersonal}
+                onEliminarVista={alEliminarVista}
+                onCerrar={() => { setErrorPrefs(null); setPanelVistas(false) }}
+              />
+            )}
+          </div>
+        )}
 
         {puedeEditar && <details className="mapa-edit-menu" open={modoEdicion || enRutas || undefined}><summary>Editar mapa</summary><div className="mapa-edit-actions">
         {/* Rutas: la barra de rutas se abre sobre el mismo mapa */}
@@ -406,6 +574,188 @@ function MoverSinArrastre({ espacios, seleccion, setSeleccion, empujar, proponer
       </div>
       {campo('X %', 'pos_x', z ? 100 - z.w : 100)}{campo('Y %', 'pos_y', z ? 100 - z.h : 100)}
       <span className="text-[11px] text-terciario">Flechas del teclado: 1 % · con Mayús: 0.2 % · Esc cancela</span>
+    </div>
+  )
+}
+
+function PanelVistasFavoritos({
+  prefs,
+  errorPrefs = null,
+  espacios,
+  espacioAbierto,
+  vistaActual,
+  nombreVista,
+  setNombreVista,
+  presetVista,
+  setPresetVista,
+  onAlternarFavorito,
+  onAbrirFavorito,
+  onGuardarVista,
+  onActivarVista,
+  onEliminarVista,
+  onCerrar,
+}) {
+  const limiteVistas = MAX_VISTAS_PERSONALES || 12
+  const limiteFavs = MAX_FAVORITOS || 24
+  const esFavActual = Boolean(espacioAbierto && prefs.favoritos.includes(espacioAbierto.id))
+  const etiquetaPreset = (id) => PRESET_ETIQUETAS.find(([k]) => k === id)?.[1] || id
+
+  return (
+    <div
+      id="panel-vistas-favoritos"
+      role="region"
+      aria-label="Vistas personales y favoritos"
+      className="tarjeta bg-elevada absolute right-0 top-[calc(100%+6px)] w-80 max-w-[calc(100vw-1.5rem)] p-3 space-y-3 shadow-2xl z-50"
+    >
+      <div className="flex items-start justify-between gap-2 border-b border-linea/60 pb-2">
+        <div>
+          <h3 className="font-titulo text-sm text-marfil">Vistas y favoritos</h3>
+          <p className="text-[11px] text-terciario">Solo lectura local · no modifica el Sheet.</p>
+        </div>
+        <button
+          type="button"
+          className="text-terciario hover:text-marfil p-1"
+          onClick={onCerrar}
+          aria-label="Cerrar vistas y favoritos"
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
+
+      {errorPrefs && (
+        <p className="text-[11px] text-ladrillo" role="alert">
+          {errorPrefs}
+        </p>
+      )}
+
+      {/* Favoritos de espacios */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-xs text-arena">
+          <span>Espacios favoritos</span>
+          <span className="cifra text-[11px] text-terciario">{prefs.favoritos.length}/{limiteFavs}</span>
+        </div>
+        {espacioAbierto ? (
+          <button
+            type="button"
+            className="boton-secundario w-full !px-2.5 !py-1.5 text-xs flex items-center gap-1.5"
+            aria-pressed={esFavActual}
+            onClick={() => onAlternarFavorito(espacioAbierto.id)}
+            disabled={!esFavActual && prefs.favoritos.length >= limiteFavs}
+          >
+            <Star size={12} aria-hidden="true" className={esFavActual ? 'text-oro shrink-0' : 'shrink-0'} />
+            <span className="truncate">
+              {esFavActual
+                ? `Quitar de favoritos: ${espacioAbierto.nombre}`
+                : `Marcar espacio actual como favorito: ${espacioAbierto.nombre}`}
+            </span>
+          </button>
+        ) : (
+          <p className="text-[11px] text-terciario">Abre un espacio en el mapa para marcarlo como favorito.</p>
+        )}
+        {prefs.favoritos.length > 0 && (
+          <ul className="space-y-1 max-h-28 overflow-y-auto">
+            {prefs.favoritos.map((favId) => {
+              const esp = espacios.find((e) => String(e.id) === String(favId))
+              return (
+                <li key={favId} className="flex items-center justify-between gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    className="flex-1 text-left truncate text-marfil hover:text-oro py-1 px-1.5 rounded border border-linea/60"
+                    onClick={() => esp && onAbrirFavorito(esp.id)}
+                    disabled={!esp}
+                  >
+                    {esp ? esp.nombre : `${favId} (no disponible)`}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-terciario hover:text-ladrillo p-1"
+                    onClick={() => onAlternarFavorito(favId)}
+                    aria-label={`Quitar favorito ${esp?.nombre || favId}`}
+                  >
+                    <Trash2 size={12} aria-hidden="true" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+
+      {/* Vistas personales */}
+      <div className="space-y-2 border-t border-linea/60 pt-2">
+        <div className="flex items-center justify-between text-xs text-arena">
+          <span>Vistas personales</span>
+          <span className="cifra text-[11px] text-terciario">{prefs.vistas.length}/{limiteVistas}</span>
+        </div>
+
+        <form className="space-y-1.5" onSubmit={onGuardarVista} aria-label="Guardar vista personal">
+          <input
+            className="campo !py-1.5 !px-2 text-xs"
+            value={nombreVista}
+            onChange={(e) => setNombreVista(e.target.value)}
+            placeholder="Nombre de la vista personal"
+            aria-label="Nombre de la vista personal"
+            maxLength={60}
+          />
+          <div className="flex items-center gap-1.5">
+            <select
+              className="campo !py-1 !px-2 text-xs flex-1"
+              value={presetVista}
+              onChange={(e) => setPresetVista(e.target.value)}
+              aria-label="Preset de presentación"
+            >
+              {PRESET_ETIQUETAS.map(([k, etq]) => (
+                <option key={k} value={k}>Preset: {etq}</option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="boton-primario !px-2.5 !py-1.5 text-xs whitespace-nowrap"
+              disabled={!nombreVista.trim() || prefs.vistas.length >= limiteVistas}
+            >
+              Guardar vista
+            </button>
+          </div>
+          <p className="text-[11px] text-terciario truncate">
+            Capas: {vistaActual === 'rutas' ? 'Rutas' : '3D'}{espacioAbierto ? ` · ${espacioAbierto.nombre}` : ''}
+          </p>
+        </form>
+
+        {prefs.vistas.length === 0 ? (
+          <p className="text-[11px] text-terciario">Aún no tienes vistas guardadas.</p>
+        ) : (
+          <ul className="space-y-1 max-h-36 overflow-y-auto">
+            {prefs.vistas.map((v) => {
+              const esp = v.espacioId ? espacios.find((e) => String(e.id) === String(v.espacioId)) : null
+              return (
+                <li key={v.id} className="flex items-center justify-between gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    className="flex-1 text-left py-1 px-1.5 rounded border border-linea/60 hover:border-oro min-w-0"
+                    onClick={() => onActivarVista(v)}
+                  >
+                    <div className="flex items-center gap-1 text-marfil truncate">
+                      <Eye size={11} aria-hidden="true" className="text-oro shrink-0" />
+                      <span className="truncate font-medium">{v.nombre}</span>
+                    </div>
+                    <div className="text-[10px] text-terciario truncate">
+                      {v.vista === 'rutas' ? 'Rutas' : '3D'} · {etiquetaPreset(v.preset)}{esp ? ` · ${esp.nombre}` : ''}
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    className="text-terciario hover:text-ladrillo p-1"
+                    onClick={() => onEliminarVista(v.id)}
+                    aria-label={`Eliminar vista ${v.nombre}`}
+                  >
+                    <Trash2 size={12} aria-hidden="true" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   )
 }

@@ -2,6 +2,29 @@
 // No se monta automáticamente: requiere correspondencias y escala validadas.
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { evaluarEscalaMedicion } from './ux-visual.js'
+
+export { evaluarEscalaMedicion }
+
+// UX-17: solo habilita medición en metros cuando estado, activo, georreferencia y escala están validados.
+export function prepararMedicionValidada(fila) {
+  const escala = evaluarEscalaMedicion(fila)
+  if (!escala.calibrado) {
+    return {
+      habilitada: false,
+      motivo: escala.aviso,
+      origen: escala.origen,
+      precision: escala.precision,
+    }
+  }
+  return {
+    habilitada: true,
+    motivo: null,
+    origen: escala.origen,
+    precision: escala.precision,
+    escala_m_por_unidad: Number(fila.escala_m_por_unidad),
+  }
+}
 
 export function validarColocacion(f) {
   if (f.estado !== 'validado' || String(f.activo).toLowerCase() !== 'si') throw new Error('Colocación no validada.')
