@@ -5,6 +5,8 @@
 // Viven aparte para que el mapa y la ficha usen los mismos.
 // ============================================================
 
+import { SEMAFORO_ESTADO_META, estadoMetaDe } from '../ux-visual.js'
+
 const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
 function GlifoBase({ size = 22, children }) {
@@ -95,3 +97,19 @@ export const GLIFO_TIPO = {
 
 // Letrero corto de cada tipo (la 2ª línea del pin).
 export { NOMBRE_TIPO } from '../tipos.js'
+export { SEMAFORO_ESTADO_META }
+
+// Símbolo geométrico + texto corto para cada etapa sin depender del color.
+export function GlifoEstado({ estado, compacto = false, className = '' }) {
+  const meta = estadoMetaDe(estado)
+  return (
+    <span
+      className={`inline-flex items-center gap-1 etiqueta-legible ${meta.propuesta ? 'leyenda-trama-propuesta px-1.5 py-0.5 rounded' : ''} ${className}`.trim()}
+      title={`${meta.etiqueta}: ${meta.descripcion}`}
+      data-estado={meta.clave}
+    >
+      <span aria-hidden="true" className="font-mono text-xs leading-none">{meta.simbolo}</span>
+      <span>{compacto ? meta.abreviatura : meta.etiqueta}</span>
+    </span>
+  )
+}

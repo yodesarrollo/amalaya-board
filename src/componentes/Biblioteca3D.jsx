@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BASE } from '../config.js'
 import { urlActivo } from '../modelos3d.js'
+import { evaluarEscalaMedicion } from '../ux-visual.js'
 
 // UX-15: vistas unificadas con el Addendum preservando el módulo seleccionado.
 export const VISTAS_MODULO_3D = Object.freeze([
@@ -61,6 +62,12 @@ export default function Biblioteca3D({ moduloId = null, soloModulos = null }) {
   const link = (path) => urlActivo(BASE, path)
   const folder = `modulos/${m.id}/`
   const vistaActiva = VISTAS_MODULO_3D.find((v) => v.id === vista) || VISTAS_MODULO_3D[0]
+  const estadoEscala = typeof evaluarEscalaMedicion === 'function'
+    ? evaluarEscalaMedicion(m)
+    : { calibrado: false, origen: 'relativa / conceptual', precision: 'pendiente', aviso: 'Medición pendiente de calibración' }
+  const avisoDescarga = estadoEscala.calibrado
+    ? `Escala validada · Origen: ${estadoEscala.origen} · Precisión: ${estadoEscala.precision}`
+    : `${estadoEscala.aviso} · Origen: ${estadoEscala.origen} · Precisión esperada: ${estadoEscala.precision} (sin medidas en metros)`
   return (
     <section className="max-w-6xl mx-auto p-4 space-y-4" aria-label="Biblioteca de modelos 3D">
       <div>
@@ -73,6 +80,17 @@ export default function Biblioteca3D({ moduloId = null, soloModulos = null }) {
         </select>
       </label>}
       <p className="text-sm text-terciario">{m.nota}</p>
+      <div
+        className="aviso-incompleto !mt-1 !max-w-none flex flex-wrap items-center gap-x-4 gap-y-1"
+        role="status"
+        data-ux="escala-medicion"
+      >
+        <span className="etq">
+          {estadoEscala.calibrado ? 'Escala validada' : estadoEscala.aviso}
+        </span>
+        <span>Origen: {estadoEscala.origen}</span>
+        <span>Precisión esperada: {estadoEscala.precision}</span>
+      </div>
       <div className="flex flex-wrap gap-2">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Vistas del módulo">
           {VISTAS_MODULO_3D.map((v) => (
@@ -87,9 +105,33 @@ export default function Biblioteca3D({ moduloId = null, soloModulos = null }) {
             </button>
           ))}
         </div>
-        <a className="boton-secundario" href={link(m.glb)} download>Descargar GLB</a>
-        <a className="boton-secundario" href={link(m.obj)} download>OBJ</a>
-        <a className="boton-secundario" href={link(m.mtl)} download>Materiales MTL</a>
+        <a
+          className="boton-secundario"
+          href={link(m.glb)}
+          download
+          title={avisoDescarga}
+          aria-description={avisoDescarga}
+          data-escala-estado={estadoEscala.calibrado ? 'calibrado' : 'pendiente'}
+          data-escala-origen={estadoEscala.origen}
+          data-escala-precision={estadoEscala.precision}
+        >Descargar GLB</a>
+        <a
+          className="boton-secundario"
+          href={link(m.obj)}
+          download
+          title={avisoDescarga}
+          aria-description={avisoDescarga}
+          data-escala-estado={estadoEscala.calibrado ? 'calibrado' : 'pendiente'}
+          data-escala-origen={estadoEscala.origen}
+          data-escala-precision={estadoEscala.precision}
+        >OBJ</a>
+        <a
+          className="boton-secundario"
+          href={link(m.mtl)}
+          download
+          title={avisoDescarga}
+          data-escala-estado={estadoEscala.calibrado ? 'calibrado' : 'pendiente'}
+        >Materiales MTL</a>
       </div>
       {vistaActiva.incluye3d && (
         <div>

@@ -1,6 +1,15 @@
 import { useState } from 'react'
-import { Printer, Snowflake, Eye, X, FileText } from 'lucide-react'
+import { Printer, Snowflake, Eye, X, FileText, Download } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
+import { BASE } from '../config.js'
+import {
+  VERSION_PORTAL_UI,
+  construirManifiestoVisualReporte,
+  generarLaminaHtmlReporte,
+  sanearErrorTecnico,
+  clasificarCodigoError,
+  registrarEventoTecnico,
+} from '../ux-reporte-calidad.js'
 import { moneda, metros2, fechaHora } from '../formato.js'
 import { resumenGlobal, mapaConfig, normalizarId, m2Construidos, lineasVigentes, configNum } from '../calc.js'
 import { leerRecintos, consolidarRecintos } from '../recintos.js'
@@ -48,9 +57,34 @@ const ESCENARIOS_LISTA = [
   ['impulso', 'Impulso'],
 ]
 
+const NOTA_RECALCULADO_CORTE = 'Recalculado desde datos del corte (no incluido en snapshot antiguo)'
+
 function porcentajeSeguro(parte, totalSeguro) {
   if (!Number.isFinite(parte) || !Number.isFinite(totalSeguro) || totalSeguro <= 0) return 0
   return Math.max(0, Math.min(100, (parte / totalSeguro) * 100))
+}
+
+function resolverCifrasReporte(versionMostrada, g) {
+  const v = g.valorPorAccion
+  const c = versionMostrada?.cifras
+  const esCorte = Boolean(versionMostrada)
+  const tomar = (campo, fallback) => {
+    const congelado = c && c[campo] != null
+    return {
+      valor: congelado ? c[campo] : fallback,
+      recalculado: esCorte && !congelado,
+    }
+  }
+  return {
+    porAccion: tomar('porAccion', v.porAccion),
+    total: tomar('total', v.total),
+    inmobiliario: tomar('inmobiliario', v.inmobiliario),
+    operativo: tomar('operativo', v.operativo),
+    regalias: tomar('regalias', v.regalias),
+    costoConstruccion: tomar('costoConstruccion', g.costoConstruccion),
+    utilidadTotal: tomar('utilidadTotal', g.utilidadTotal),
+    aniosRecuperacion: tomar('aniosRecuperacion', g.aniosRecuperacion),
+  }
 }
 
 export default function Reporte() {
@@ -80,7 +114,9 @@ export default function Reporte() {
     config,
   })
   const v = g.valorPorAccion
-  const totalValor = Number.isFinite(v.total) ? v.total : 0
+  const cifrasResueltas = resolverCifrasReporte(versionMostrada, g)
+  const porAccionMostrado = cifrasResueltas.porAccion.valor
+  const totalValor = Number.isFinite(cifrasResueltas.total.valor) ? cifrasResueltas.total.valor : 0
   const totalSeguro = totalValor > 0 ? totalValor : 1
   const accionesEmitidas = configNum(config, 'acciones_emitidas', 0)
   const rawAcciones = v.porAccion !== null && v.porAccion !== 0 ? v.total / v.porAccion : 0
@@ -115,6 +151,87 @@ export default function Reporte() {
   const nombre = config[normalizarId('nombre_proyecto')] || 'Amalaya'
   const resumen = config[normalizarId('resumen_proyecto')] || ''
   const hoy = new Date()
+  const expedienteVisual = versionMostrada
+    ? construirManifiestoVisualReporte({
+        nombre,
+        fechaCorte: versionMostrada.fecha,
+        modo,
+        versionMostrada,
+        basePath: BASE,
+      })
+    : null
+
+  function exportarLamina() {
+    const inicio = Date.now()
+    try {
+      const ind = (etiqueta, campo, formatear) => {
+        const dato = cifrasResueltas[campo]
+        return {
+          etiqueta,
+          valor: formatear(dato.valor),
+          detalle: dato.recalculado ? NOTA_RECALCULADO_CORTE : '',
+        }
+      }
+      const leyendaSupuestos = modo === 'demo'
+        ? 'Demostración — cifras ilustrativas sujetas a supuestos de trabajo.'
+        : versionMostrada
+          ? 'Versión histórica congelada — proyección sujeta a supuestos de trabajo al corte.'
+          : modo === 'copia'
+            ? 'Copia local en navegador (sin conexión con el servidor al exportar); cifras sujetas a supuestos de trabajo.'
+            : 'Documento en vivo generado con los datos vigentes del momento; cifras sujetas a supuestos de trabajo.'
+      const html = generarLaminaHtmlReporte({
+        titulo: nombre,
+        subtitulo: versionMostrada
+          ? `Versión congelada · ${versionMostrada.nombre || versionMostrada.id || ''}`
+          : 'Polígono de actuación concertada · Centro de Hermosillo, Sonora',
+        fechaCorte: versionMostrada?.fecha || hoy.toISOString().slice(0, 10),
+        seccionId: 'r-valor',
+        textoResumen: resumen,
+        versionApp: versionMostrada ? (expedienteVisual?.version_ui ?? expedienteVisual?.version_app ?? null) : VERSION_PORTAL_UI,
+        versionLevantamiento: versionMostrada ? (expedienteVisual?.version_levantamiento || null) : undefined,
+        indicadores: [
+          ind('Valor por acción', 'porAccion', (x) => (x == null ? '—' : moneda(x))),
+          ind('Valor del proyecto', 'total', moneda),
+          ind('Componente inmobiliario', 'inmobiliario', moneda),
+          ind('Componente operativo', 'operativo', moneda),
+          ind('Regalías', 'regalias', moneda),
+          ind('Costo de construcción', 'costoConstruccion', moneda),
+          ind('Utilidad anual', 'utilidadTotal', moneda),
+          ind('Recuperación', 'aniosRecuperacion', (x) => (x === null ? '—' : `${x.toFixed(1)} años`)),
+        ],
+        leyendaSupuestos,
+      })
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      const slug = normalizarId(nombre || 'amalaya') || 'amalaya'
+      const fechaSlug = String(versionMostrada?.fecha || hoy.toISOString()).slice(0, 10)
+      a.href = url
+      a.download = `lamina-${slug}-${fechaSlug}.html`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
+      registrarEventoTecnico({
+        appVersion: VERSION_PORTAL_UI,
+        pantalla: 'reporte',
+        tarea: 'exportar_lamina',
+        duracionMs: Date.now() - inicio,
+        exito: true,
+        codigoError: 'OK',
+      })
+    } catch (e) {
+      registrarEventoTecnico({
+        appVersion: VERSION_PORTAL_UI,
+        pantalla: 'reporte',
+        tarea: 'exportar_lamina',
+        duracionMs: Date.now() - inicio,
+        exito: false,
+        error: e,
+        codigoError: clasificarCodigoError(e, 'exportar_lamina'),
+      })
+    }
+  }
 
   function abrirEditorResumen() {
     if (!puedeEditarResumen || viendo) return
@@ -137,7 +254,17 @@ export default function Reporte() {
       }
       setEditandoResumen(false)
     } catch (e) {
-      setErrorResumen(e.message || 'No se pudo guardar el resumen.')
+      const mensaje = sanearErrorTecnico(e) || 'No se pudo guardar el resumen.'
+      setErrorResumen(mensaje)
+      registrarEventoTecnico({
+        appVersion: VERSION_PORTAL_UI,
+        pantalla: 'reporte',
+        tarea: 'guardar_resumen',
+        duracionMs: 0,
+        exito: false,
+        error: e,
+        codigoError: clasificarCodigoError(e, 'guardar_resumen'),
+      })
     } finally {
       setGuardandoResumen(false)
     }
@@ -146,10 +273,13 @@ export default function Reporte() {
   return (
     <div className={`reporte max-w-3xl mx-auto px-5 py-8 ${papel ? 'modo-papel' : ''}`}>
       {/* Botones (no salen en el PDF) */}
-      <div className="no-imprimir flex items-center justify-end gap-2 mb-4">
-        {puedeCongelar && <Versiones viendo={viendo} setViendo={setViendo} apiAccion={apiAccion} actualizar={actualizar} versiones={datosVivos?.Versiones || []} cifras={cifrasDe(g)} />}
+      <div className="no-imprimir flex flex-wrap items-center justify-end gap-2 mb-4">
+        {puedeCongelar && <Versiones viendo={viendo} setViendo={setViendo} versionMostrada={versionMostrada} apiAccion={apiAccion} actualizar={actualizar} versiones={datosVivos?.Versiones || []} cifras={cifrasDe(g)} nombre={nombre} modo={modo} />}
         <button className="text-xs text-arena hover:text-marfil flex items-center gap-1.5 px-2 py-1.5" onClick={() => setPapel(!papel)} aria-pressed={papel}>
           <Eye size={13} /> {papel ? 'Salir de la vista previa' : 'Vista previa'}
+        </button>
+        <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs flex items-center gap-1.5" onClick={exportarLamina}>
+          <Download size={13} /> Exportar lámina
         </button>
         <button className="boton-primario !px-4 !py-2 text-sm" onClick={() => window.print()}>
           <span className="flex items-center gap-2"><Printer size={15} /> Exportar a PDF</span>
@@ -170,6 +300,67 @@ export default function Reporte() {
           {viendo && <button className="ml-2 underline print:hidden" onClick={() => setViendo(null)}>volver a la versión en vivo</button>}
         </p>
       )}
+      {expedienteVisual && (
+        <details className="tarjeta p-4 mb-6 text-xs imp-seccion" data-ux="expediente-visual">
+          <summary className="cursor-pointer font-medium text-marfil flex flex-wrap items-center justify-between gap-2">
+            <span>Expediente visual e inmutabilidad de corte</span>
+            <span className="text-[11px] text-terciario cifra">
+              Corte {String(expedienteVisual.fecha_corte || '').slice(0, 10)}
+              {expedienteVisual.nombre_corte ? ` · ${expedienteVisual.nombre_corte}` : ''}
+              {' · '}
+              {(expedienteVisual.version_ui ?? expedienteVisual.version_app) ? `UI ${expedienteVisual.version_ui ?? expedienteVisual.version_app}` : 'Sin versión UI registrada'}
+            </span>
+          </summary>
+          <div className="mt-3 pt-3 border-t border-linea space-y-2 text-arena">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <span className="text-terciario block">Portada</span>
+                <span className="text-marfil">
+                  {typeof expedienteVisual.portada === 'string'
+                    ? expedienteVisual.portada
+                    : [expedienteVisual.portada?.titulo, expedienteVisual.portada?.subtitulo].filter(Boolean).join(' · ')}
+                </span>
+              </div>
+              <div>
+                <span className="text-terciario block">Fecha de corte</span>
+                <span className="cifra text-marfil">{expedienteVisual.fecha_corte}</span>
+              </div>
+              <div>
+                <span className="text-terciario block">Versión modelo 3D (levantamiento)</span>
+                <span className="cifra text-marfil">{expedienteVisual.version_levantamiento || 'No registrada en este corte'}</span>
+              </div>
+              <div>
+                <span className="text-terciario block">Versión caminata 3D</span>
+                <span className="cifra text-marfil">{expedienteVisual.version_caminata || 'No registrada en este corte'}</span>
+              </div>
+            </div>
+            {expedienteVisual.es_fallback_historico && (
+              <p className="text-[11px] text-terciario">
+                {expedienteVisual.aviso_legacy || 'Corte previo sin inventario visual de activos · datos recalculados donde falten'}
+              </p>
+            )}
+            {expedienteVisual.modelo_respaldo?.nota && !expedienteVisual.es_fallback_historico && (
+              <p className="text-[11px] text-terciario">
+                {expedienteVisual.modelo_respaldo.nota}
+              </p>
+            )}
+            {Array.isArray(expedienteVisual.activos) && expedienteVisual.activos.length > 0 && (
+              <ul className="space-y-1 pt-1">
+                {expedienteVisual.activos.map((activo) => (
+                  <li key={activo.id || activo.ruta} className="flex flex-wrap items-center justify-between gap-2 border-t border-linea/60 pt-1">
+                    <a href={activo.ruta} target="_blank" rel="noreferrer" className="text-oro imp-oro hover:underline">
+                      {activo.titulo}
+                    </a>
+                    <span className="text-[11px] text-terciario cifra">
+                      {activo.version} · {activo.inmutable ? 'inmutable' : 'referencia versionada'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </details>
+      )}
 
       {/* Portada (en papel, la firma cae a Fraunces: sobriedad de documento) */}
       <header className="text-center imp-seccion">
@@ -180,8 +371,12 @@ export default function Reporte() {
         </p>
         <LineaAmalaya className="my-6 max-w-xs mx-auto" />
         <p className="text-terciario text-xs">
-          {hoy.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}
-          {modo === 'demo' ? ' · DEMOSTRACIÓN — cifras inventadas' : versionMostrada ? ' · versión congelada' : ' · documento en vivo: se genera con los datos del momento'}
+          {(() => {
+            const fCorte = versionMostrada?.fecha ? new Date(versionMostrada.fecha) : null
+            const fechaTitulo = fCorte && !Number.isNaN(fCorte.getTime()) ? fCorte : hoy
+            return fechaTitulo.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
+          })()}
+          {modo === 'demo' ? ' · DEMOSTRACIÓN — cifras inventadas' : versionMostrada ? ` · versión congelada${versionMostrada.nombre ? ` (${versionMostrada.nombre})` : ''}` : ' · documento en vivo: se genera con los datos del momento'}
         </p>
       </header>
 
@@ -310,19 +505,25 @@ export default function Reporte() {
         <div className="tarjeta bg-elevada border-t-2 border-t-ambar p-6 text-center">
           <div className="text-xs uppercase tracking-[0.25em] text-arena">Valor por acción</div>
           <div className="cifra font-cartel font-normal print:font-titulo text-5xl mt-2 imp-oro text-marfil glow-ambar">
-            {versionMostrada?.cifras?.porAccion != null ? moneda(versionMostrada.cifras.porAccion) : v.porAccion === null ? '—' : moneda(v.porAccion)}
+            {porAccionMostrado === null ? '—' : moneda(porAccionMostrado)}
           </div>
+          {cifrasResueltas.porAccion.recalculado && (
+            <div className="text-[11px] text-terciario mt-1">{NOTA_RECALCULADO_CORTE}</div>
+          )}
           {versionMostrada?.cifras?.porAccion == null && <><div className="mt-2"><AvisoIncompleto g={g} centrado /></div><ListaErrores g={g} /></>}
           <div className="flex h-2.5 rounded-full overflow-hidden mt-5 bg-linea imp-barra max-w-md mx-auto">
-            <div className="bg-terracota" style={{ width: `${porcentajeSeguro(v.inmobiliario, totalSeguro)}%` }} />
-            <div className="bg-oro" style={{ width: `${porcentajeSeguro(v.operativo, totalSeguro)}%` }} />
-            <div className="bg-salvia" style={{ width: `${porcentajeSeguro(v.regalias, totalSeguro)}%` }} />
+            <div className="bg-terracota" style={{ width: `${porcentajeSeguro(cifrasResueltas.inmobiliario.valor, totalSeguro)}%` }} />
+            <div className="bg-oro" style={{ width: `${porcentajeSeguro(cifrasResueltas.operativo.valor, totalSeguro)}%` }} />
+            <div className="bg-salvia" style={{ width: `${porcentajeSeguro(cifrasResueltas.regalias.valor, totalSeguro)}%` }} />
           </div>
           <div className="grid grid-cols-3 gap-2 mt-4 max-w-md mx-auto text-sm">
-            <div><div className="text-terciario text-xs">Inmobiliario</div><div className="cifra">{moneda(v.inmobiliario)}</div></div>
-            <div><div className="text-terciario text-xs">Operativo</div><div className="cifra">{moneda(v.operativo)}</div></div>
-            <div><div className="text-terciario text-xs">Regalías</div><div className="cifra">{moneda(v.regalias)}</div></div>
+            <div><div className="text-terciario text-xs">Inmobiliario</div><div className="cifra">{moneda(cifrasResueltas.inmobiliario.valor)}</div></div>
+            <div><div className="text-terciario text-xs">Operativo</div><div className="cifra">{moneda(cifrasResueltas.operativo.valor)}</div></div>
+            <div><div className="text-terciario text-xs">Regalías</div><div className="cifra">{moneda(cifrasResueltas.regalias.valor)}</div></div>
           </div>
+          {(cifrasResueltas.inmobiliario.recalculado || cifrasResueltas.operativo.recalculado || cifrasResueltas.regalias.recalculado) && (
+            <p className="text-[11px] text-terciario mt-2">{NOTA_RECALCULADO_CORTE}</p>
+          )}
           <p className="text-terciario text-xs mt-4 leading-relaxed max-w-md mx-auto">
             Cada acción combina el metro cuadrado inmobiliario, la utilidad de
             operar los espacios y las regalías de los artistas grabados en la
@@ -335,14 +536,15 @@ export default function Reporte() {
       <section className="mt-8 imp-seccion">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
-            ['Valor del proyecto', moneda(v.total)],
-            ['Costo de construcción', moneda(g.costoConstruccion)],
-            ['Utilidad anual', moneda(g.utilidadTotal)],
-            ['Recuperación', g.aniosRecuperacion === null ? '—' : `${g.aniosRecuperacion.toFixed(1)} años`],
-          ].map(([titulo, valor]) => (
+            ['Valor del proyecto', moneda(cifrasResueltas.total.valor), cifrasResueltas.total.recalculado],
+            ['Costo de construcción', moneda(cifrasResueltas.costoConstruccion.valor), cifrasResueltas.costoConstruccion.recalculado],
+            ['Utilidad anual', moneda(cifrasResueltas.utilidadTotal.valor), cifrasResueltas.utilidadTotal.recalculado],
+            ['Recuperación', cifrasResueltas.aniosRecuperacion.valor === null ? '—' : `${cifrasResueltas.aniosRecuperacion.valor.toFixed(1)} años`, cifrasResueltas.aniosRecuperacion.recalculado],
+          ].map(([titulo, valor, recalculado]) => (
             <div key={titulo} className="tarjeta p-4">
               <div className="text-xs text-terciario">{titulo}</div>
               <div className="cifra text-marfil text-lg mt-1">{valor}</div>
+              {recalculado && <div className="text-[10px] text-terciario mt-1 leading-snug">{NOTA_RECALCULADO_CORTE}</div>}
             </div>
           ))}
         </div>
@@ -351,8 +553,12 @@ export default function Reporte() {
       {/* Valor por acción desglosado por espacio */}
       <section id="r-por-espacio" className="mt-10 imp-seccion">
         <h2 className="font-titulo text-2xl mb-1">Qué parte de cada acción es cada espacio</h2>
-        <p className="text-terciario text-xs mb-3">Cada acción vale {v.porAccion === null ? '—' : moneda(v.porAccion)}; así se reparte entre los espacios.</p>
-        {v.porAccion === null ? (
+        <p className="text-terciario text-xs mb-3">
+          Cada acción vale {porAccionMostrado === null ? '—' : moneda(porAccionMostrado)}; así se reparte entre los espacios.
+          {versionMostrada && ' '}
+          {versionMostrada ? NOTA_RECALCULADO_CORTE : ''}
+        </p>
+        {porAccionMostrado === null ? (
           <p className="text-terciario text-sm">Falta capturar acciones_emitidas para repartir la acción.</p>
         ) : (
           <>
@@ -361,7 +567,8 @@ export default function Reporte() {
                 <div key={x.espacio.id} title={`${x.espacio.nombre}: ${moneda(x.porAccion)}`} style={{ width: `${porcentajeSeguro(x.valor, totalSeguro)}%`, background: COLORES_ESPACIO[i % COLORES_ESPACIO.length] }} />
               ))}
             </div>
-            <table className="w-full text-sm mt-3">
+            <div className="overflow-x-auto mt-3">
+              <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-terciario text-left">
                   <th className="font-normal py-1">Espacio</th>
@@ -385,11 +592,12 @@ export default function Reporte() {
                 ))}
                 <tr className="border-t border-linea font-medium">
                   <td className="py-1.5">Total</td><td /><td /><td />
-                  <td className="cifra text-right text-oro imp-oro">{moneda(v.porAccion)}</td>
+                  <td className="cifra text-right text-oro imp-oro">{moneda(porAccionMostrado)}</td>
                   <td className="cifra text-right text-terciario">100%</td>
                 </tr>
               </tbody>
-            </table>
+              </table>
+            </div>
           </>
         )}
       </section>
@@ -773,28 +981,81 @@ function cifrasDe(g) {
   }
 }
 
-function Versiones({ viendo, setViendo, apiAccion, actualizar, versiones, cifras }) {
+function Versiones({ viendo, setViendo, versionMostrada, apiAccion, actualizar, versiones, cifras, nombre, modo }) {
   const [abierto, setAbierto] = useState(false)
   const [ocupado, setOcupado] = useState(null)
   const [error, setError] = useState(null)
   const [aviso, setAviso] = useState(null)
+  const enHistorico = Boolean(viendo || versionMostrada)
 
   async function congelar() {
+    if (enHistorico) {
+      setError('Vuelve a la versión en vivo para congelar un corte nuevo')
+      return
+    }
     if (!window.confirm('¿Congelar el reporte tal como está ahora? El inversionista verá esta versión.')) return
     setOcupado('congelar'); setError(null)
+    const inicio = Date.now()
     try {
-      const r = await apiAccion('congelarReporte', { cifras })
+      const activos_visuales = construirManifiestoVisualReporte({
+        nombre,
+        fechaCorte: new Date().toISOString(),
+        modo,
+        basePath: BASE,
+      })
+      const r = await apiAccion('congelarReporte', { cifras, activos_visuales })
       setAviso(`Versión ${r.fila.id} congelada.`)
+      registrarEventoTecnico({
+        appVersion: VERSION_PORTAL_UI,
+        pantalla: 'reporte',
+        tarea: 'congelar_reporte',
+        duracionMs: Date.now() - inicio,
+        exito: true,
+        codigoError: 'OK',
+      })
       await actualizar()
-    } catch (e) { setError(e.message) } finally { setOcupado(null) }
+    } catch (e) {
+      const mensaje = sanearErrorTecnico(e)
+      setError(mensaje)
+      registrarEventoTecnico({
+        appVersion: VERSION_PORTAL_UI,
+        pantalla: 'reporte',
+        tarea: 'congelar_reporte',
+        duracionMs: Date.now() - inicio,
+        exito: false,
+        error: e,
+        codigoError: clasificarCodigoError(e, 'congelar_reporte'),
+      })
+    } finally { setOcupado(null) }
   }
   async function ver(v) {
     setOcupado(v.id); setError(null)
+    const inicio = Date.now()
     try {
       const r = await apiAccion('verVersion', { id: v.id })
       setViendo({ version: r.version, datos: r.datos })
       setAbierto(false)
-    } catch (e) { setError(e.message) } finally { setOcupado(null) }
+      registrarEventoTecnico({
+        appVersion: VERSION_PORTAL_UI,
+        pantalla: 'reporte',
+        tarea: 'ver_version',
+        duracionMs: Date.now() - inicio,
+        exito: true,
+        codigoError: 'OK',
+      })
+    } catch (e) {
+      const mensaje = sanearErrorTecnico(e)
+      setError(mensaje)
+      registrarEventoTecnico({
+        appVersion: VERSION_PORTAL_UI,
+        pantalla: 'reporte',
+        tarea: 'ver_version',
+        duracionMs: Date.now() - inicio,
+        exito: false,
+        error: e,
+        codigoError: clasificarCodigoError(e, 'ver_version'),
+      })
+    } finally { setOcupado(null) }
   }
   return (
     <div className="relative">
@@ -802,14 +1063,25 @@ function Versiones({ viendo, setViendo, apiAccion, actualizar, versiones, cifras
         <Snowflake size={13} /> Versiones{versiones.length ? ` (${versiones.length})` : ''}
       </button>
       {abierto && (
-        <div className="absolute right-0 top-full mt-1 z-30 w-72 rounded-xl border border-linea shadow-2xl p-3 text-sm" style={{ background: '#1C1613' }}>
+        <div className="absolute right-0 top-full mt-1 z-30 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-linea shadow-2xl p-3 text-sm" style={{ background: '#1C1613' }}>
           <div className="flex items-center mb-2">
             <span className="text-marfil flex-1">Versiones congeladas</span>
             <button onClick={() => setAbierto(false)} aria-label="Cerrar"><X size={14} /></button>
           </div>
-          <button className="boton-secundario w-full !py-1.5 text-xs" onClick={congelar} disabled={ocupado === 'congelar'}>
+          <button
+            type="button"
+            className="boton-secundario w-full !py-1.5 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={congelar}
+            disabled={ocupado === 'congelar' || enHistorico}
+            title={enHistorico ? 'Vuelve a la versión en vivo para congelar un corte nuevo' : undefined}
+          >
             <span className="flex items-center justify-center gap-1.5"><Snowflake size={12} /> {ocupado === 'congelar' ? 'Congelando…' : 'Congelar esta versión'}</span>
           </button>
+          {enHistorico && (
+            <p className="text-terciario text-[11px] mt-1.5" role="status">
+              Vuelve a la versión en vivo para congelar un corte nuevo
+            </p>
+          )}
           {aviso && <p className="text-salvia text-xs mt-2">{aviso}</p>}
           {error && <p className="text-ladrillo text-xs mt-2" role="alert">{error}</p>}
           <ul className="mt-2 space-y-1 max-h-60 overflow-y-auto">

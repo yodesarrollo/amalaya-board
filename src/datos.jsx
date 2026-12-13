@@ -68,20 +68,37 @@ export function DatosProvider({ children }) {
   const datosRef = useRef(null)
   useEffect(() => { datosRef.current = datos }, [datos])
   const sesionRef = useRef(null)
-  // Sincrónico durante el render: los useEffect hijos (ej. Predios) corren antes que el useEffect padre tras login.
-  sesionRef.current = sesion
-  useEffect(() => { sesionRef.current = sesion }, [sesion])
+  const ultimaSesionRenderRef = useRef(sesion)
+  // Sincrónico cuando cambia el estado confirmado sin pisar asignaciones imperativas del mismo tick.
+  if (sesion !== ultimaSesionRenderRef.current) {
+    ultimaSesionRenderRef.current = sesion
+    sesionRef.current = sesion
+  }
+  const sesionEpocaRef = useRef(0)
   const versionRef = useRef(null)
   useEffect(() => { versionRef.current = version }, [version])
 
   // --- cargar del servidor ----------------------------------
   const cargar = useCallback(async (codigo, { silencioso = false } = {}) => {
+    const epoca = sesionEpocaRef.current
+    if (!codigo || !sesionRef.current || sesionRef.current.codigo !== codigo) return false
     if (!silencioso) setSincronizando(true)
     setErrorSync(null)
+    const hidratarIdSesion = (idServidor) => {
+      if (!idServidor || epoca !== sesionEpocaRef.current) return
+      const actual = sesionRef.current
+      if (!actual || actual.codigo !== codigo || actual.id === idServidor) return
+      const next = { ...actual, id: idServidor }
+      sesionRef.current = next
+      guardarLocal(LLAVE_SESION, next)
+      setSesion((prev) => (prev && prev.codigo === codigo && prev.id !== idServidor ? { ...prev, id: idServidor } : prev))
+    }
     try {
       const r = await apiCall('getAll', { codigo, v: versionRef.current })
+      if (epoca !== sesionEpocaRef.current || !sesionRef.current || sesionRef.current.codigo !== codigo) return false
       if (r.sinCambios) {
         // Chinche #19: el servidor contestó "sin cambios" → lo que se ve YA es lo del servidor.
+        hidratarIdSesion(r.id)
         setModo((m) => (m === 'copia' ? 'vivo' : m))
         setUltimaSync(new Date())
         return true
@@ -113,12 +130,14 @@ export function DatosProvider({ children }) {
       setModo('vivo')
       setUltimaSync(new Date())
       guardarLocal(LLAVE_DATOS, { datos: r.datos, v: r.v ?? null, congelada: r.congelada || null, ts: Date.now() })
+      hidratarIdSesion(r.id)
       return true
     } catch (e) {
+      if (epoca !== sesionEpocaRef.current) return false
       setErrorSync(e.message)
       return false
     } finally {
-      if (!silencioso) setSincronizando(false)
+      if (!silencioso && epoca === sesionEpocaRef.current) setSincronizando(false)
     }
   }, [])
 
@@ -131,19 +150,22 @@ export function DatosProvider({ children }) {
       // sesión queda igual que si hubieras tecleado tu código.
       const params = new URLSearchParams(window.location.search)
       const token = (params.get('t') || '').trim()
+      const epocaInicialUrl = sesionEpocaRef.current
       if (token) {
         window.history.replaceState({}, '', window.location.pathname)
         try {
           const r = await apiCall('login', { codigo: token })
-          if (cancelado) return
-          const s = { codigo: token, rol: r.rol, nombre: r.nombre, ts: Date.now() }
+          if (cancelado || epocaInicialUrl !== sesionEpocaRef.current) return
+          const s = { id: r.id ?? null, codigo: token, rol: r.rol, nombre: r.nombre, ts: Date.now() }
+          sesionEpocaRef.current += 1
+          sesionRef.current = s
           setSesion(s)
           guardarLocal(LLAVE_SESION, s)
           await cargar(token, { silencioso: true })
           setArrancando(false)
           return
         } catch (e) {
-          if (!cancelado) setErrorSync('La liga no es válida o ya fue revocada. Pide una nueva.')
+          if (!cancelado && sesionEpocaRef.current === epocaInicialUrl) setErrorSync('La liga no es válida o ya fue revocada. Pide una nueva.')
           // sigue el arranque normal (sesión guardada o pantalla de acceso)
         }
       }
@@ -163,29 +185,38 @@ export function DatosProvider({ children }) {
         borrarLocal(LLAVE_DATOS)
       }
       if (cacheUsable && !cancelado) {
+        sesionRef.current = s
         setDatos(cache.datos)
         setVersion(cache.v ?? null)
         setCongelada(cache.congelada ?? null)
         setModo('copia')
         setCopiaTs(cache.ts || null)
         setSesion(s)
+      } else if (!cancelado) {
+        sesionRef.current = s
       }
+      const epocaArranque = sesionEpocaRef.current
       try {
         const r = await apiCall('login', { codigo: s.codigo })
-        if (cancelado) return
-        const nueva = { codigo: s.codigo, rol: r.rol, nombre: r.nombre, ts: s.ts }
+        if (cancelado || epocaArranque !== sesionEpocaRef.current) return
+        const nueva = { id: r.id ?? s.id ?? null, codigo: s.codigo, rol: r.rol, nombre: r.nombre, ts: s.ts }
+        sesionRef.current = nueva
         setSesion(nueva)
         guardarLocal(LLAVE_SESION, nueva)
         await cargar(s.codigo, { silencioso: true })
       } catch (e) {
-        if (cancelado) return
+        if (cancelado || epocaArranque !== sesionEpocaRef.current) return
         if (/código|codigo|autoriza|válido|valido/i.test(e.message)) {
           // El servidor rechazó el código: fail-closed también aquí.
+          sesionEpocaRef.current += 1
+          sesionRef.current = null
           borrarLocal(LLAVE_SESION)
           borrarLocal(LLAVE_DATOS)
           setSesion(null)
           setDatos(null)
+          setVersion(null)
           setCongelada(null)
+          setSincronizando(false)
         } else {
           // Sin red: la copia local queda marcada como tal.
           setErrorSync(e.message)
@@ -201,19 +232,25 @@ export function DatosProvider({ children }) {
   // --- auto-refresh cada 10 minutos -------------------------
   useEffect(() => {
     if (!sesion || modo === 'demo') return
+    const epocaEfecto = sesionEpocaRef.current
+    const codigoEfecto = sesion.codigo
     const id = setInterval(() => {
+      if (epocaEfecto !== sesionEpocaRef.current || sesionRef.current?.codigo !== codigoEfecto) return
       const hayPendientes = Object.values(parchesPendientes.current).some(
         (p) => Object.keys(p).length > 0
       )
-      if (!hayPendientes) cargar(sesion.codigo, { silencioso: true })
+      if (!hayPendientes) cargar(codigoEfecto, { silencioso: true })
     }, REFRESH_MS)
     return () => clearInterval(id)
   }, [sesion, modo, cargar])
 
   // --- acciones ---------------------------------------------
   const entrar = useCallback(async (codigo) => {
+    const epocaPropia = ++sesionEpocaRef.current
     const r = await apiCall('login', { codigo })
-    const s = { codigo, rol: r.rol, nombre: r.nombre, ts: Date.now() }
+    if (epocaPropia !== sesionEpocaRef.current) return null
+    const s = { id: r.id ?? null, codigo, rol: r.rol, nombre: r.nombre, ts: Date.now() }
+    sesionRef.current = s
     setSesion(s)
     guardarLocal(LLAVE_SESION, s)
     setModo('vivo')
@@ -224,8 +261,11 @@ export function DatosProvider({ children }) {
   // Entrar con Google: el servidor valida el id_token y entrega una sesión
   // con la MISMA forma que la liga (su token hace de código).
   const entrarConGoogle = useCallback(async (idToken) => {
+    const epocaPropia = ++sesionEpocaRef.current
     const r = await apiCall('google', { id_token: idToken })
-    const s = { codigo: r.codigo, rol: r.rol, nombre: r.nombre, ts: Date.now() }
+    if (epocaPropia !== sesionEpocaRef.current) return null
+    const s = { id: r.id ?? null, codigo: r.codigo, rol: r.rol, nombre: r.nombre, ts: Date.now() }
+    sesionRef.current = s
     setSesion(s)
     guardarLocal(LLAVE_SESION, s)
     setModo('vivo')
@@ -234,6 +274,8 @@ export function DatosProvider({ children }) {
   }, [cargar])
 
   const salir = useCallback(() => {
+    sesionEpocaRef.current += 1
+    sesionRef.current = null
     borrarLocal(LLAVE_SESION)
     borrarLocal(LLAVE_DATOS)
     setSesion(null)
@@ -241,6 +283,7 @@ export function DatosProvider({ children }) {
     setVersion(null)
     setCongelada(null)
     setModo('vivo')
+    setSincronizando(false)
     parchesPendientes.current = {}
     tocadoReciente.current = {}
   }, [])
@@ -251,10 +294,16 @@ export function DatosProvider({ children }) {
   }, [cargar, modo])
 
   const verDemo = useCallback(async () => {
+    const epoca = ++sesionEpocaRef.current
+    setSincronizando(false)
     const j = await cargarDemo()
+    if (epoca !== sesionEpocaRef.current) return
+    const demoSes = { codigo: null, rol: 'demo', nombre: 'Demostración', ts: Date.now() }
+    sesionRef.current = demoSes
     setDatos(j.datos)
-    setSesion({ codigo: null, rol: 'demo', nombre: 'Demostración', ts: Date.now() })
+    setSesion(demoSes)
     setModo('demo')
+    setSincronizando(false)
   }, [])
 
   // --- escritura optimista por parche -----------------------

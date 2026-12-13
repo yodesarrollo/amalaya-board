@@ -217,10 +217,26 @@ function abrirBD(){
 function tx(almacenes, modo){ return db.transaction(almacenes, modo); }
 function pedir(req){ return new Promise(function(ok,mal){ req.onsuccess=function(){ok(req.result);}; req.onerror=function(){mal(req.error);}; }); }
 
+async function duenoActual(){
+  if (typeof CTX.identidad !== "function") return "";
+  try { return String((await CTX.identidad()) || ""); } catch (e) { return ""; }
+}
+function esChincheDeDueno(ch, dueno){
+  if (!ch || typeof ch !== "object") return false;
+  var propietario = ch.sequenceOwner != null ? String(ch.sequenceOwner) : "";
+  if (!propietario) return true;
+  return !!dueno && propietario === dueno;
+}
+async function filtrarPorDueno(lista){
+  if (!lista || !lista.length) return [];
+  var dueno = await duenoActual();
+  return lista.filter(function (c) { return esChincheDeDueno(c, dueno); });
+}
 async function todas(){
   await abrirBD();
   var r = await pedir(tx(["chinches"], "readonly").objectStore("chinches").getAll());
-  return r.sort(function (a, b) { return (a.creado < b.creado) ? 1 : -1; });
+  var ordenadas = r.sort(function (a, b) { return (a.creado < b.creado) ? 1 : -1; });
+  return filtrarPorDueno(ordenadas);
 }
 async function foto(id){
   await abrirBD();
@@ -228,9 +244,10 @@ async function foto(id){
 }
 async function guardar(ch, blobFull, blobMini){
   await abrirBD();
+  var seguro = sanearChincheObjeto(ch);
   var t = tx(["chinches", "fotos"], "readwrite");
-  t.objectStore("chinches").put(ch);
-  if (blobFull || blobMini) t.objectStore("fotos").put({ id: ch.id, full: blobFull, mini: blobMini });
+  t.objectStore("chinches").put(seguro);
+  if (blobFull || blobMini) t.objectStore("fotos").put({ id: seguro.id, full: blobFull, mini: blobMini });
   return new Promise(function (ok, mal) {
     t.oncomplete = async function () { guardarN((await pendientes()).length); pintarPastilla(); ok(); };
     t.onerror = function(){ mal(t.error); };
@@ -273,6 +290,124 @@ function repoDe(url){
 }
 function repoActual(){ return CTX.repo || "amalaya-board"; }
 function repoDeChinche(c){ return c.repo || "amalaya-board"; }
+var RE_QUERY_PRIV = new RegExp("^(?:t|token|codigo|liga|" + ["liga", "token"].join("_") + "|" + ["codigo", "acceso"].join("_") + "|key|secret|auth|access_token|refresh_token|api_key|clave|pass|password|credencial)$", "i");
+var RE_HASH_PRIV = new RegExp("(?:^|[#&?/])(?:t|token|codigo|liga|" + ["liga", "token"].join("_") + "|" + ["codigo", "acceso"].join("_") + "|key|secret|auth|access_token|refresh_token|api_key|clave|pass|password|credencial)=", "i");
+var RE_URL_PRIV_EN_TEXTO = new RegExp("[?#&](?:t|token|codigo|liga|" + ["liga", "token"].join("_") + "|" + ["codigo", "acceso"].join("_") + "|key|secret|auth|access_token|refresh_token|api_key|clave|pass|password|credencial)=", "i");
+var RE_VALOR_TEXTO_PRIV = "(?:\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|[^\\s\"'&,;)}\\]]+)";
+var RE_CLAVES_TEXTO_PRIV = new RegExp(
+  "[\"']?\\b(?:" + ["codigo", "acceso"].join("_") + "|" + ["liga", "token"].join("_") + "|access_token|refresh_token|api_key|token|codigo|c[oó]digo|liga|secret|auth|clave|pass|password|credencial)[\"']?\\s*[:=]\\s*" + RE_VALOR_TEXTO_PRIV +
+  "|\\b(?:" + ["codigo", "acceso"].join("_") + "|" + ["liga", "token"].join("_") + ")\\b" +
+  "|\\bt\\s*=\\s*" + RE_VALOR_TEXTO_PRIV,
+  "gi"
+);
+var RE_CREDENCIAL_TXT = new RegExp(
+  "c[oó]digo_" + "acceso|" + ["liga", "token"].join("_") + "|tu c[oó]digo personal|liga personal nueva|se muestra solo esta vez",
+  "i"
+);
+var TEXTO_SUPERFICIE_EXCLUIDA = "Superficie con credenciales excluida por seguridad";
+function sanearUrlPublica(raw){
+  if (typeof raw !== "string") return "";
+  var texto = raw.trim();
+  if (!texto) return "";
+  var esAbs = /^https?:\/\//i.test(texto);
+  var soloQ = texto.charAt(0) === "?";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(texto) && !esAbs) return "";
+  try {
+    var base = (typeof location !== "undefined" && location.origin && /^https?:/i.test(location.origin))
+      ? (location.origin + (location.pathname || "/"))
+      : "https://amalaya.local/";
+    var u = new URL(texto, base);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+    if (/(?:^|\.)(?:docs|drive|sheets|script)\.google\.com$|googleusercontent\.com$/i.test(u.hostname || "")) return "";
+    var quitar = [];
+    u.searchParams.forEach(function (_v, k) { if (RE_QUERY_PRIV.test(String(k || "").trim())) quitar.push(k); });
+    quitar.forEach(function (k) { u.searchParams.delete(k); });
+    if (u.hash && RE_HASH_PRIV.test(u.hash)) u.hash = "";
+    if (esAbs) return u.toString();
+    if (soloQ) return u.search + u.hash;
+    return u.pathname + u.search + u.hash;
+  } catch (e) { return ""; }
+}
+function sanearTextoChinche(raw){
+  if (raw == null) return "";
+  return String(raw)
+    .replace(/https?:\/\/(?:docs|drive|sheets|script)\.google\.com[^\s"'<>)]*/gi, "[redactado]")
+    .replace(/https?:\/\/[^\s"'<>)]*googleusercontent\.com[^\s"'<>)]*/gi, "[redactado]")
+    .replace(/(?:docs|drive|sheets|script)\.google\.com\/[^\s"'<>)]*/gi, "[redactado]")
+    .replace(/https?:\/\/[^\s"'<>)]+/gi, function (m) {
+      return RE_URL_PRIV_EN_TEXTO.test(m) ? "[redactado]" : m;
+    })
+    .replace(/\bBearer\s+[^\s"'&,;)}\]]+/gi, "[redactado]")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redactado]")
+    .replace(RE_CLAVES_TEXTO_PRIV, "[redactado]")
+    .replace(/\b(?:AKfycb[A-Za-z0-9_-]{8,}|(?:LIGA|TOK|CRED)[A-Za-z0-9_-]{4,})\b/g, "[redactado]")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function esSuperficieCredencial(el){
+  if (!el || typeof el !== "object") return false;
+  var sel = '[data-credencial], [data-sensible], [aria-label="Accesos y usuarios"], [aria-label="Accesos"], input[type="password"]';
+  try { if (el.closest && el.closest(sel)) return true; } catch (e) {}
+  var cur = el, pasos = 0;
+  while (cur && pasos < 12) {
+    var tag = String(cur.tagName || "").toUpperCase();
+    if (tag === "BODY" || tag === "HTML") break;
+    try {
+      if (cur.getAttribute) {
+        if (cur.getAttribute("data-credencial") != null || cur.getAttribute("data-sensible") != null) return true;
+        if (tag === "INPUT" && String(cur.getAttribute("type") || cur.type || "").toLowerCase() === "password") return true;
+        var aria = String(cur.getAttribute("aria-label") || "");
+        if (/^Accesos(?:\s+y\s+usuarios)?$/i.test(aria.trim())) return true;
+      }
+    } catch (e) {}
+    if (tag !== "MAIN") {
+      var txt = "";
+      try { txt = String((cur.innerText != null ? cur.innerText : cur.textContent) || ""); } catch (e) {}
+      if (txt && RE_CREDENCIAL_TXT.test(txt)) return true;
+      if (cur.value && RE_CREDENCIAL_TXT.test(String(cur.value))) return true;
+    }
+    cur = cur.parentElement || null;
+    pasos++;
+  }
+  return false;
+}
+function sanearErrorChinche(err){
+  var msg = err && err.message ? String(err.message) : String(err || "error de envío");
+  return sanearTextoChinche(msg).slice(0, 120) || "error de envío";
+}
+function estadoLegibleChinche(c){
+  var st = c && c.estado;
+  if (st === "mandada" || st === "enviada") return "enviada";
+  if (st === "error") return "error";
+  return "pendiente";
+}
+function sanearValoresChinche(vs){
+  var out = {};
+  if (!vs || typeof vs !== "object") return out;
+  Object.keys(vs).forEach(function (k) {
+    var claveNorm = String(k || "").trim();
+    var limpioK = sanearTextoChinche(k);
+    if (!limpioK) return;
+    if (RE_QUERY_PRIV.test(claveNorm)) {
+      out[limpioK] = "[redactado]";
+      return;
+    }
+    var v = vs[k];
+    if (typeof v === "string") {
+      if (RE_CREDENCIAL_TXT.test(v)) {
+        out[limpioK] = "[redactado]";
+      } else if (k === "pagina" || k === "url") {
+        var u = sanearUrlPublica(v);
+        out[limpioK] = u ? sanearTextoChinche(u) : sanearTextoChinche(v);
+      } else {
+        out[limpioK] = sanearTextoChinche(v);
+      }
+    } else if (v != null) {
+      out[limpioK] = v;
+    }
+  });
+  return out;
+}
 function aparato(){
   var u = navigator.userAgent;
   return /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : "Mac";
@@ -307,6 +442,12 @@ function flecha(g, x, y){
 }
 /* ═══ LA TARJETA · fuera del lienzo no se finge una foto: se dibuja el dato ═══ */
 function tarjetaContexto(info){
+  var exc = !!(info && info.excluida);
+  var pantalla = sanearTextoChinche((info && info.pantalla) || "pantalla") || "pantalla";
+  var seccion = sanearTextoChinche((info && info.seccion) || "");
+  var css = sanearTextoChinche((info && info.css) || "—") || "—";
+  var texto = exc ? TEXTO_SUPERFICIE_EXCLUIDA : sanearTextoChinche((info && info.texto) || "");
+  var vals = exc ? {} : sanearValoresChinche((info && info.valores) || {});
   var c = document.createElement("canvas"); c.width = 640; c.height = 420;
   var g = c.getContext("2d");
   g.fillStyle = "#FCF8EE"; g.fillRect(0, 0, 640, 420);
@@ -314,21 +455,20 @@ function tarjetaContexto(info){
   g.fillStyle = "#8B7A57"; g.fillRect(0, 0, 640, 6);
   g.fillStyle = "#2E2A22"; g.textAlign = "left";
   g.font = "800 26px 'Helvetica Neue',Arial,sans-serif";
-  g.fillText(info.pantalla || "pantalla", 26, 56);
+  g.fillText(pantalla, 26, 56);
   g.font = "600 15px 'Helvetica Neue',Arial,sans-serif"; g.fillStyle = "#6B6151";
-  g.fillText(info.seccion || "", 26, 82);
+  g.fillText(seccion, 26, 82);
   var y = 124;
   g.font = "700 13px ui-monospace,Menlo,monospace"; g.fillStyle = "#8B7A57";
   g.fillText("ELEMENTO", 26, y); y += 20;
   g.font = "500 14px ui-monospace,Menlo,monospace"; g.fillStyle = "#2E2A22";
-  cortar(g, info.css || "—", 26, y, 588, 18, 2); y += 46;
-  if (info.texto) {
+  cortar(g, css, 26, y, 588, 18, 2); y += 46;
+  if (texto) {
     g.font = "700 13px ui-monospace,Menlo,monospace"; g.fillStyle = "#8B7A57";
     g.fillText("DICE", 26, y); y += 20;
     g.font = "600 16px 'Helvetica Neue',Arial,sans-serif"; g.fillStyle = "#2E2A22";
-    cortar(g, info.texto, 26, y, 588, 20, 2); y += 48;
+    cortar(g, texto, 26, y, 588, 20, 2); y += 48;
   }
-  var vals = info.valores || {};
   var ks = Object.keys(vals).filter(function (k) { return String(vals[k] || "").trim(); });
   if (ks.length) {
     g.font = "700 13px ui-monospace,Menlo,monospace"; g.fillStyle = "#8B7A57";
@@ -410,16 +550,29 @@ function recorteDe(fuente, cx, cy){
 function corto(t, n){ return String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, n); }
 function limpiar(extra){
   if (!extra || typeof extra !== "object") return null;
+  var _s = typeof sanearTextoChinche === "function" ? sanearTextoChinche : function (v) { return String(v == null ? "" : v); };
+  var _sv = typeof sanearValoresChinche === "function" ? sanearValoresChinche : function (v) { return v || {}; };
+  var _reCred = typeof RE_CREDENCIAL_TXT !== "undefined" ? RE_CREDENCIAL_TXT : null;
+  var excluida = !!(extra.excluida || (_reCred && extra.texto && _reCred.test(String(extra.texto))));
   var o = { valores: {} }, n = 0;
-  ["texto", "vista", "seccion", "css", "codigo"].forEach(function (k) {
-    if (extra[k]) o[k] = corto(extra[k], k === "texto" ? 300 : 160);
+  ["texto", "vista", "seccion", "css", "codigo", "version_modelo", "version_caminata", "espacio_id"].forEach(function (k) {
+    if (extra[k]) {
+      var lim = k === "texto" ? 300 : (/^(?:version_modelo|version_caminata|espacio_id)$/.test(k) ? 64 : 160);
+      var val = (k === "texto" && excluida) ? "Superficie con credenciales excluida por seguridad" : (k === "codigo" ? extra[k] : _s(extra[k]));
+      var c = corto(val, lim);
+      if (c) o[k] = c;
+    }
   });
-  var vs = extra.valores && typeof extra.valores === "object" ? extra.valores : {};
+  var vs = (!excluida && extra.valores && typeof extra.valores === "object") ? _sv(extra.valores) : {};
   Object.keys(vs).forEach(function (k) {
-    var t = corto(vs[k], 120);
-    if (t && n < 12) { o.valores[corto(k, 24)] = t; n++; }
+    var t = corto(_s(vs[k]), 120);
+    if (t && n < 12) { o.valores[corto(_s(k), 24)] = t; n++; }
   });
   ["ax", "ay"].forEach(function (k) { if (typeof extra[k] === "number" && isFinite(extra[k])) o[k] = extra[k]; });
+  if (excluida) {
+    o.excluida = true;
+    return o;
+  }
   var f = extra.foto;
   if (f && f.lista) o.foto = { lista: f.lista };
   else if (f && f.canvas) { var c = recorteDe(f.canvas, +f.x, +f.y); if (c) o.foto = { lista: c }; }   /* YA: un lienzo WebGL se borra al terminar el cuadro */
@@ -429,11 +582,25 @@ function limpiar(extra){
 }
 function unir(a, b){
   if (!a || !b) return a || b || null;
+  var _s = typeof sanearTextoChinche === "function" ? sanearTextoChinche : function (v) { return String(v == null ? "" : v); };
+  var excluida = !!(a.excluida || b.excluida);
   var o = { valores: {} };
   ["vista", "seccion", "codigo", "ax", "ay"].forEach(function (k) { if (b[k] != null || a[k] != null) o[k] = b[k] != null ? b[k] : a[k]; });
+  ["version_modelo", "version_caminata", "espacio_id"].forEach(function (k) {
+    var v = b[k] != null && b[k] !== "" ? b[k] : a[k];
+    if (v != null && v !== "") {
+      var c = corto(_s(v), 64);
+      if (c) o[k] = c;
+    }
+  });
   o.css = [a.css, b.css].filter(Boolean).join(" → ");
-  o.texto = corto([a.texto, b.texto].filter(Boolean).join(" · "), 300);
-  [a.valores, b.valores].forEach(function (vs) { Object.keys(vs || {}).forEach(function (k) { o.valores[k] = vs[k]; }); });
+  if (excluida) {
+    o.texto = "Superficie con credenciales excluida por seguridad";
+    o.excluida = true;
+    return o;
+  }
+  o.texto = corto(_s([a.texto, b.texto].filter(Boolean).join(" · ")), 300);
+  [a.valores, b.valores].forEach(function (vs) { Object.keys(vs || {}).forEach(function (k) { o.valores[k] = typeof vs[k] === "string" ? corto(_s(vs[k]), 120) : vs[k]; }); });
   o.foto = b.foto || a.foto;
   return o;
 }
@@ -496,8 +663,16 @@ function leerLienzo(w, el, px, py, marco){
   });
 }
 function rutaCorta(u){
-  try { var x = new URL(u, location.href); return (x.origin === location.origin ? "" : x.host) + x.pathname + x.search; }
-  catch (e) { return String(u || ""); }
+  var limpia = sanearUrlPublica(u);
+  if (!limpia) return "";
+  try {
+    var base = (typeof location !== "undefined" && location.origin && /^https?:/i.test(location.origin))
+      ? (location.origin + (location.pathname || "/"))
+      : "https://amalaya.local/";
+    var x = new URL(limpia, base);
+    return (typeof location !== "undefined" && x.origin === location.origin ? "" : x.host) + x.pathname + x.search;
+  }
+  catch (e) { return ""; }
 }
 function preguntarMarco(marco, rx, ry){
   return new Promise(function (ok) {
@@ -527,6 +702,7 @@ function mirarMarco(marco, rx, ry){
     try { w = marco.contentWindow; d = w.document; el = d.elementFromPoint(rx, ry); }
     catch (e) { return fin(null); }                /* otro origen */
     if (!el) return fin(null);
+    if (esSuperficieCredencial(el)) return fin(limpiar({ css: ruta(el), texto: TEXTO_SUPERFICIE_EXCLUIDA, valores: {}, excluida: true }));
     var esLz = el.tagName === "CANVAS";
     var info = { css: ruta(el), valores: {}, texto: esLz ? "" : legible(el).slice(0, 160) };
     if (d.title) info.valores.visor = d.title;
@@ -544,7 +720,7 @@ function contextoDeMarco(marco, x, y){
   var donde = marco.src;
   try { donde = marco.contentWindow.location.href; } catch (e) {}
   var base = limpiar({ ax: fx, ay: fy, valores: {
-    marco: marco.title || marco.name || "visor embebido", pagina: rutaCorta(donde),
+    marco: marco.title || marco.name || "visor embebido", pagina: rutaCorta(sanearUrlPublica(donde)),
     toque: Math.round(fx * 100) + "% a lo ancho · " + Math.round(fy * 100) + "% a lo alto" } });
   return preguntarMarco(marco, rx, ry)
     .then(function (resp) { return resp || mirarMarco(marco, rx, ry); })
@@ -686,22 +862,73 @@ function dictado(ta, boton, estado){
   return parar;
 }
 
+function sanearChincheObjeto(ch){
+  if (!ch || typeof ch !== "object") return ch;
+  var urlSeg = sanearUrlPublica(ch.url || ch.pagina || "");
+  var pagSeg = rutaCorta(urlSeg);
+  var out = Object.assign({}, ch, {
+    texto: sanearTextoChinche(ch.texto || ""),
+    vista: sanearTextoChinche(ch.vista || ""),
+    url: urlSeg,
+    pagina: pagSeg,
+  });
+  ["version_modelo", "version_caminata", "espacio_id"].forEach(function (k) {
+    if (ch[k] != null && ch[k] !== "") {
+      var val = corto(sanearTextoChinche(ch[k]), 64);
+      if (val) out[k] = val;
+      else delete out[k];
+    }
+  });
+  if (ch.ultimoError) out.ultimoError = sanearErrorChinche(ch.ultimoError);
+  if (ch.ancla && typeof ch.ancla === "object") {
+    out.ancla = Object.assign({}, ch.ancla, {
+      css: sanearTextoChinche(ch.ancla.css || ""),
+    });
+  }
+  if (ch.elemento && typeof ch.elemento === "object") {
+    var exc = !!(ch.excluida || RE_CREDENCIAL_TXT.test(String(ch.elemento.texto || "")));
+    out.elemento = Object.assign({}, ch.elemento, {
+      css: sanearTextoChinche(ch.elemento.css || ""),
+      texto: exc ? TEXTO_SUPERFICIE_EXCLUIDA : sanearTextoChinche(ch.elemento.texto || ""),
+      seccion: sanearTextoChinche(ch.elemento.seccion || ""),
+      valores: exc ? {} : sanearValoresChinche(ch.elemento.valores),
+    });
+  }
+  return out;
+}
+
 /* anotar() lo llama el tablero cuando picas "Pedir cambio aquí", o la pastilla
    en cualquier otra pantalla. */
 async function anotar(op){
-  op = op || {};
+  op = Object.assign({}, op || {});
   var d = new Date();
-  var esLienzo = !!(CTX.canvas && op.x != null && op.y != null);
+  var superficieExcluida = !!(
+    op.excluida ||
+    (op.el && esSuperficieCredencial(op.el)) ||
+    RE_CREDENCIAL_TXT.test(String(op.texto || ""))
+  );
+  if (superficieExcluida) {
+    op.excluida = true;
+    op.texto = TEXTO_SUPERFICIE_EXCLUIDA;
+    op.valores = {};
+    op.foto = null;
+    op.espera = null;
+  }
+  var esLienzo = !superficieExcluida && !!(CTX.canvas && op.x != null && op.y != null);
   var cap = esLienzo ? capturarLienzo(op.x, op.y) : null;
   function tarjeta(){
     return tarjetaContexto({
       pantalla: PANT, seccion: op.seccion || (CTX.seccion ? CTX.seccion() : ""),
-      css: op.css || "", texto: op.texto || "", valores: op.valores || (CTX.valores ? CTX.valores() : {})
+      css: op.css || "", texto: superficieExcluida ? TEXTO_SUPERFICIE_EXCLUIDA : sanearTextoChinche(op.texto || ""),
+      valores: superficieExcluida ? {} : sanearValoresChinche(op.valores || (CTX.valores ? CTX.valores() : {})),
+      excluida: superficieExcluida
     });
   }
   var lienzo = cap ? cap.canvas : tarjeta();
   var captura = !!cap;   /* true: hay foto real de lo señalado (mapa o visor), no la tarjeta */
   var puedeDictar = !!Reconocedor();
+  var urlPrevia = sanearUrlPublica(location.href.split("#")[0]);
+  var paginaPrevia = rutaCorta(urlPrevia);
 
   /* la hoja se pinta y el foco se pide DENTRO del gesto: si hubiera un await
      antes, iOS ya no sube el teclado (ni el micrófono que promete el texto).
@@ -718,8 +945,32 @@ async function anotar(op){
       ? "Escríbelo, o toca «Dictar» y dilo como lo dirías en voz alta."
       : "Dilo como lo dirías en voz alta. Usa el micrófono del teclado si quieres.") + '"></textarea>' +
     (puedeDictar ? '<div class="chn-voz" data-voz role="status" aria-live="polite"></div>' : "") +
+    '<div class="chn-alcance" data-alcance>' +
+      'Se incluirá: pantalla, versión de contexto y captura recortada sin credenciales.' +
+      (paginaPrevia ? ' <span class="chn-gris">(' + esc(PANT) + ' · ' + esc(paginaPrevia) + ')</span>' : '') +
+    '</div>' +
+    '<details class="chn-bandeja" data-bandeja>' +
+      '<summary>Bandeja local (pendiente / enviada / error)</summary>' +
+      '<div class="chn-bandeja-lista" data-bandeja-lista>Leyendo bandeja…</div>' +
+    '</details>' +
     '<div class="chn-pie"><button type="button" class="chn-btn2" data-x>Cancelar</button>' +
     '<button type="button" class="chn-btn" data-ok>Clavar</button></div>', "86vh");
+
+  todas().then(function (items) {
+    var bl = v.querySelector("[data-bandeja-lista]");
+    if (!bl) return;
+    if (!items || !items.length) { bl.innerHTML = '<div class="chn-gris">Sin chinches guardadas en este equipo.</div>'; return; }
+    bl.innerHTML = items.slice(0, 8).map(function (it) {
+      var st = estadoLegibleChinche(it);
+      return '<div class="chn-bandeja-fila">' +
+        '<span class="chn-estado chn-estado-' + st + '" data-estado="' + st + '">' + st + '</span>' +
+        '<span class="chn-bandeja-txt">' + esc(sanearTextoChinche(it.texto || "")) + '</span>' +
+      '</div>';
+    }).join("");
+  }).catch(function () {
+    var bl = v.querySelector("[data-bandeja-lista]");
+    if (bl) bl.textContent = "Bandeja local no disponible.";
+  });
 
   var ta = v.querySelector(".chn-txt"), tipo = "";
   try { ta.focus(); } catch(e){}
@@ -736,7 +987,7 @@ async function anotar(op){
     });
   }
   var seqHost=document.createElement('div');v.querySelector('.chn-foto').replaceWith(seqHost);
-  var sequence=null;function mountSequence(){if(sequence)return;sequence=window.YodChincheSecuencia.mount(seqHost,lienzo,{baseKind:captura?'capture':'context-card',draftContext:function(){return {texto:ta.value,tipo:tipo};},restoreContext:function(c){if(c&&typeof c.texto==='string'){ta.value=c.texto;tipo=String(c.tipo||tipo);}}});}
+  var sequence=null;function mountSequence(){if(sequence)return;sequence=window.YodChincheSecuencia.mount(seqHost,lienzo,{baseKind:captura?'capture':'context-card',draftContext:function(){return {texto:sanearTextoChinche(ta.value),tipo:tipo};},restoreContext:function(c){if(c&&typeof c.texto==='string'){ta.value=sanearTextoChinche(c.texto);tipo=String(c.tipo||tipo);}}});}
   if(!op.espera)mountSequence();else seqHost.textContent='Preparando la captura del visor…';
   v._alCerrar=function(){callar();if(sequence)sequence.dispose();};
   if(v.querySelector('[data-mic]'))v.querySelector('[data-mic]').hidden=true;
@@ -744,13 +995,23 @@ async function anotar(op){
   var owner=typeof CTX.identidad==='function'?await CTX.identidad():'';
   /* lo que la página o el visor embebido saben del toque llega un instante
      después de abrir la hoja (abrirla no puede esperar: ver nota de iOS arriba) */
-  var listo = !esLienzo && op.espera ? Promise.resolve(op.espera).then(function (extra) {
+  var listo = !superficieExcluida && !esLienzo && op.espera ? Promise.resolve(op.espera).then(function (extra) {
     if (!extra) return;
+    if (extra.excluida || RE_CREDENCIAL_TXT.test(String(extra.texto || ""))) {
+      superficieExcluida = true;
+      op.excluida = true;
+      op.texto = TEXTO_SUPERFICIE_EXCLUIDA;
+      op.valores = {};
+      captura = false;
+      lienzo = tarjeta();
+      seqHost.textContent = ""; mountSequence();
+      return;
+    }
     if (extra.css && String(op.css || "").indexOf(extra.css) < 0) op.css = op.css ? op.css + " → " + extra.css : extra.css;
-    if (extra.texto) op.texto = extra.texto;
-    ["seccion", "vista", "codigo", "ax", "ay"].forEach(function (k) { if (extra[k] != null) op[k] = extra[k]; });
+    if (extra.texto) op.texto = sanearTextoChinche(extra.texto);
+    ["seccion", "vista", "codigo", "ax", "ay", "version_modelo", "version_caminata", "espacio_id"].forEach(function (k) { if (extra[k] != null && extra[k] !== "") op[k] = extra[k]; });
     var vs = {}; [op.valores, extra.valores].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { vs[k] = o[k]; }); });
-    op.valores = vs;
+    op.valores = sanearValoresChinche(vs);
     return fotoDeExtra(extra).then(function (c) {
       if (c) { lienzo = c; captura = true; } else lienzo = tarjeta();
       seqHost.textContent="";mountSequence();
@@ -766,32 +1027,44 @@ async function anotar(op){
   });
   v.querySelector("[data-x]").onclick = async function(){try{if(sequence&&sequence.hasContent())await sequence.preserve();cerrar(v);}catch(e){aviso("Descarga el respaldo antes de cerrar; no se confirmó su guardado local.");}};
   v.querySelector("[data-ok]").onclick = async function () {
-    var texto = ta.value.trim() || (sequence && sequence.hasContent() ? "Explicación de voz y dibujo adjunta" : "");
+    var texto = sanearTextoChinche(ta.value.trim()) || (sequence && sequence.hasContent() ? "Explicación de voz y dibujo adjunta" : "");
     if (!texto) { ta.focus(); ta.placeholder = "Escribe qué quieres que cambie…"; return; }
     var btn = this;
     callar();
     btn.disabled = true; btn.textContent = "Clavando…";
     if (listo) await conTope(listo, 2500, null);   /* el contexto del visor casi siempre ya llegó */
+    var urlLimpia = sanearUrlPublica(location.href.split("#")[0]);
+    var paginaLimpia = rutaCorta(urlLimpia);
+    var valoresLimpios = superficieExcluida ? {} : sanearValoresChinche(op.valores || (CTX.valores ? CTX.valores() : {}));
+    var vm = corto(sanearTextoChinche(op.version_modelo != null ? op.version_modelo : (typeof CTX.version_modelo === "function" ? CTX.version_modelo() : (CTX.version_modelo || ""))), 64);
+    var vc = corto(sanearTextoChinche(op.version_caminata != null ? op.version_caminata : (typeof CTX.version_caminata === "function" ? CTX.version_caminata() : (CTX.version_caminata || ""))), 64);
+    var ei = corto(sanearTextoChinche(op.espacio_id != null ? op.espacio_id : (typeof CTX.espacio_id === "function" ? CTX.espacio_id() : (CTX.espacio_id || ""))), 64);
     var ch = {
       id: nuevoId(d), creado: d.toISOString(), sello: sello(d), quien: quien(),
       texto: texto, tipo: tipo, estado: "nueva",
-      pantalla: PANT, repo: repoActual(), url: location.href.split("#")[0], aparato: aparato(),
-      vista: op.vista || (CTX.vista ? CTX.vista() : ""),
+      pantalla: PANT, repo: repoActual(), url: urlLimpia, pagina: paginaLimpia, aparato: aparato(),
+      vista: sanearTextoChinche(op.vista || (CTX.vista ? CTX.vista() : "")),
       modo: esLienzo ? "lienzo" : "contexto",
       captura: captura,
       ancla: esLienzo
         ? { x: +(op.x / CTX.canvas.width).toFixed(4), y: +(op.y / CTX.canvas.height).toFixed(4),
             clase: op.clase || "", css: "" }
         : { x: op.ax != null ? +(+op.ax).toFixed(4) : null, y: op.ay != null ? +(+op.ay).toFixed(4) : null,
-            clase: op.clase || "", css: op.css || "" },
+            clase: op.clase || "", css: sanearTextoChinche(op.css || "") },
       objeto: op.objeto || null,
       elemento: esLienzo ? null : {
-        css: op.css || "", texto: op.texto || "",
-        seccion: op.seccion || (CTX.seccion ? CTX.seccion() : ""),
-        valores: op.valores || (CTX.valores ? CTX.valores() : {})
+        css: sanearTextoChinche(op.css || ""),
+        texto: superficieExcluida ? TEXTO_SUPERFICIE_EXCLUIDA : sanearTextoChinche(op.texto || ""),
+        seccion: sanearTextoChinche(op.seccion || (CTX.seccion ? CTX.seccion() : "")),
+        valores: valoresLimpios
       },
       codigo: op.codigo || dondeVive(PANT, op.clase || "")
     };
+    if (superficieExcluida) ch.excluida = true;
+    if (vm) ch.version_modelo = vm;
+    if (vc) ch.version_caminata = vc;
+    if (ei) ch.espacio_id = ei;
+    ch = sanearChincheObjeto(ch);
     try {
       if(!sequence)throw Error('Espera la captura del visor');
       if(typeof CTX.identidad==='function'&&await CTX.identidad()!==owner)throw Error('Cambió la sesión');
@@ -969,6 +1242,19 @@ function modoSenalar(){
     var p = punto(ev);
     ev.preventDefault(); ev.stopPropagation();   /* que no dispare lo de la página */
     salir();
+    if (esSuperficieCredencial(el)) {
+      anotar({
+        css: ruta(el),
+        texto: TEXTO_SUPERFICIE_EXCLUIDA,
+        seccion: sanearTextoChinche(seccionDe(el)),
+        valores: {},
+        clase: el.tagName ? el.tagName.toLowerCase() : "",
+        excluida: true,
+        foto: null,
+        espera: null,
+      });
+      return;
+    }
     if (el.tagName === "IFRAME") {
       /* dentro del visor: él (o su documento) dice qué hay bajo el toque */
       var deMarco = contextoDeMarco(el, p.x, p.y), dePagina = pedirContexto(el, p.x, p.y);
@@ -1028,6 +1314,7 @@ async function pila(){
       (vivas.length === 1 ? "chinche" : "chinches") +
       (idas.length ? ' <span class="chn-gris">· ' + idas.length + " ya mandadas</span>" : "") +
       '<button type="button" class="chn-todos" data-todos>Todos</button></div>' +
+    '<div class="chn-alcance" data-alcance>Se incluirá: pantalla, versión de contexto y captura recortada sin credenciales.</div>' +
     (CTX.canvas ? "" :
       '<button type="button" class="chn-senalar" data-senalar>&#9998; Señalar algo de esta pantalla</button>') +
     '<div class="chn-lista" data-lista></div>' +
@@ -1040,16 +1327,18 @@ async function pila(){
   vivas.concat(idas).forEach(function (c) { (grupos[c.pantalla] = grupos[c.pantalla] || []).push(c); });
   var html = "";
   Object.keys(grupos).forEach(function (p) {
-    html += '<div class="chn-grupo">' + p + ' · ' + grupos[p].length + "</div>";
+    html += '<div class="chn-grupo">' + esc(p) + ' · ' + grupos[p].length + "</div>";
     grupos[p].forEach(function (c) {
-      var ida = c.estado === "mandada";
-      html += '<label class="chn-fila' + (ida ? " ida" : "") + '" data-id="' + c.id + '">' +
-        '<input type="checkbox" ' + (ida ? "" : "checked") + ' data-sel="' + c.id + '">' +
-        '<span class="chn-mini" data-mini="' + c.id + '"></span>' +
-        '<span class="chn-cuerpo"><span class="chn-frase">' + esc(c.texto) + "</span>" +
-        '<span class="chn-meta">' + [c.pantalla, c.vista, c.objeto && c.objeto.id, c.sello]
-          .filter(Boolean).map(esc).join(" · ") + (ida ? " · ya mandada" : "") + "</span></span>" +
-        '<button type="button" class="chn-borra" data-borra="' + c.id + '" title="Borrar">×</button></label>';
+      var st = estadoLegibleChinche(c);
+      var ida = st === "enviada";
+      html += '<label class="chn-fila' + (ida ? " ida" : "") + '" data-id="' + esc(c.id) + '">' +
+        '<input type="checkbox" ' + (ida ? "" : "checked") + ' data-sel="' + esc(c.id) + '">' +
+        '<span class="chn-mini" data-mini="' + esc(c.id) + '"></span>' +
+        '<span class="chn-cuerpo"><span class="chn-frase">' + esc(sanearTextoChinche(c.texto)) + "</span>" +
+        '<span class="chn-meta"><span class="chn-estado chn-estado-' + st + '" data-estado="' + st + '">' + st + '</span> ' +
+        [c.pantalla, sanearTextoChinche(c.vista), c.objeto && c.objeto.id, c.sello, st === "error" && c.ultimoError ? sanearErrorChinche(c.ultimoError) : ""]
+          .filter(Boolean).map(esc).join(" · ") + "</span></span>" +
+        '<button type="button" class="chn-borra" data-borra="' + esc(c.id) + '" title="Borrar">×</button></label>';
     });
   });
   cont.innerHTML = html;
@@ -1155,12 +1444,14 @@ async function armarTexto(ids, amarre){
          " · publicado en " + repos.map(function(r){ return r.indexOf(".") > -1 ? r : ORG + ".github.io/" + r + "/"; }).join(", "));
   L.push("Capturas junto a este archivo: " + conFoto);
   L.push("");
-  if (amarre) { L.push("**Lo que quiero con todo esto:** " + amarre); L.push(""); }
+  if (amarre) { L.push("**Lo que quiero con todo esto:** " + sanearTextoChinche(amarre)); L.push(""); }
   list.forEach(function (c, i) {
+    c = sanearChincheObjeto(c);
     L.push("────────────────────────────────────────────────────────────────");
     L.push("## " + (i+1) + " · " + (c.tipo ? c.tipo.toUpperCase() : "CAMBIO") + " · " +
            repoDeChinche(c) + " · " + c.pantalla + (c.vista ? ' · vista "' + c.vista + '"' : ""));
-    if (c.url) L.push("- **Página:** " + c.url);
+    var urlSegura = sanearUrlPublica(c.url || c.pagina || "");
+    if (urlSegura) L.push("- **Página:** " + urlSegura);
     L.push("");
     L.push("**Dice " + (c.quien || "Alejandro") + ':** "' + c.texto + '"');
     L.push("");
@@ -1513,6 +1804,17 @@ function estilo(){
 " z-index:444;background:#2E2A22;color:#F6F1E4;padding:11px 20px;border-radius:22px;",
 " font:700 14px 'Helvetica Neue',Arial;opacity:0;transition:.22s;pointer-events:none}",
 ".chn-aviso.on{opacity:1;transform:translate(-50%,0)}",
+".chn-aviso.on{opacity:1;transform:translate(-50%,0)}",
+".chn-alcance{margin:10px 0 8px;padding:9px 11px;border-radius:9px;background:#EFE7D5;border:1px solid rgba(90,76,48,.32);font:500 12px/1.4 'Helvetica Neue',Arial;color:#4B4233}",
+".chn-bandeja{margin:0 0 10px;border:1px solid rgba(90,76,48,.28);border-radius:9px;padding:7px 10px;background:#FAF5E8;font:500 12px/1.4 'Helvetica Neue',Arial;color:#3A342A}",
+".chn-bandeja summary{cursor:pointer;font-weight:700;color:#5A4C30}",
+".chn-bandeja-lista{margin-top:7px;display:grid;gap:5px;max-height:110px;overflow:auto}",
+".chn-bandeja-fila{display:flex;align-items:center;gap:7px;font-size:12px}",
+".chn-bandeja-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+".chn-estado{display:inline-block;padding:1px 6px;border-radius:999px;font:700 10.5px/1.45 'Helvetica Neue',Arial;text-transform:lowercase;vertical-align:middle}",
+".chn-estado-pendiente{background:#EFE1BE;color:#5A4C30;border:1px solid rgba(90,76,48,.35)}",
+".chn-estado-enviada{background:#DCE9D6;color:#2E5127;border:1px solid rgba(46,81,39,.3)}",
+".chn-estado-error{background:#F7DBD8;color:#8E221D;border:1px solid rgba(142,34,29,.35)}",
 "@media (prefers-reduced-motion:reduce){.chn-velo,.chn-hoja,.chn-aviso{transition:none}}"
   ].join("");
   document.head.appendChild(s);
@@ -1520,23 +1822,48 @@ function estilo(){
 
 /* ═══ AMALAYA · envío automático ═══
    CTX.enviar(ch) → Promise: la página la manda a su servidor. Al confirmar, se marca
-   «mandada» (baja el conteo de la pastilla). Si falla (sin red), se queda nueva y se
-   reintenta al abrir la siguiente vez: nada se pierde ni hay que volver a clavar. */
+   «mandada» (baja el conteo de la pastilla). Si falla (sin red), queda marcada como «error»
+   en la bandeja y se reintenta al abrir la siguiente vez: nada se pierde ni hay que volver a clavar. */
 async function enviarAuto(lista){
   if (typeof CTX.enviar !== "function" || !lista || !lista.length) return;
-  var ok = [];
+  var ok = [], fallos = {};
   for (var i = 0; i < lista.length; i++) {
-    try {var ch=lista[i];if(ch.sequenceOwner&&typeof CTX.identidad==='function'&&await CTX.identidad()!==ch.sequenceOwner)continue;var ack=await CTX.enviar(ch);if(ch.secuencia&&(!ack||ack.ok!==true||ack.id!==ch.id||ack.hash!==ch.secuenciaHash))continue;ok.push(ch.id); } catch (e) {}
+    var ch = lista[i];
+    try {
+      if (!esChincheDeDueno(ch, await duenoActual())) continue;
+      var envioCh = sanearChincheObjeto(ch);
+      var ack = await CTX.enviar(envioCh);
+      if (ch.secuencia && (!ack || ack.ok !== true || ack.id !== ch.id || ack.hash !== ch.secuenciaHash)) {
+        fallos[ch.id] = "confirmación pendiente";
+        continue;
+      }
+      ok.push(ch.id);
+    } catch (e) {
+      fallos[ch.id] = sanearErrorChinche(e);
+    }
   }
-  if (!ok.length) return;
+  var falloIds = Object.keys(fallos);
+  if (!ok.length && !falloIds.length) return;
   try {
     await abrirBD();
-    var t = tx(["chinches"], "readwrite"), st = t.objectStore("chinches"), ahora = new Date().toISOString();
+    var chsOk = [], chsErr = [], ahora = new Date().toISOString();
     for (var j = 0; j < ok.length; j++) {
-      var c = await pedir(st.get(ok[j]));
-      if (c) { c.estado = "mandada"; c.mandada = ahora; c.via = "automatica"; st.put(c); }
+      var c = await pedir(tx(["chinches"], "readonly").objectStore("chinches").get(ok[j]));
+      if (c) chsOk.push(c);
     }
-    t.oncomplete = async function () { guardarN((await pendientes()).length); pintarPastilla(); };
+    for (var k = 0; k < falloIds.length; k++) {
+      var cf = await pedir(tx(["chinches"], "readonly").objectStore("chinches").get(falloIds[k]));
+      if (cf && cf.estado !== "mandada") chsErr.push({ item: cf, error: fallos[falloIds[k]] });
+    }
+    if (!chsOk.length && !chsErr.length) return;
+    var t = tx(["chinches"], "readwrite"), st = t.objectStore("chinches");
+    chsOk.forEach(function (c) { c.estado = "mandada"; c.mandada = ahora; c.via = "automatica"; delete c.ultimoError; st.put(c); });
+    chsErr.forEach(function (par) { par.item.estado = "error"; par.item.ultimoError = par.error; st.put(par.item); });
+    await new Promise(function (res) {
+      t.oncomplete = async function () { guardarN((await pendientes()).length); pintarPastilla(); res(); };
+      t.onerror = function () { res(); };
+      t.onabort = function () { res(); };
+    });
   } catch (e) {}
 }
 async function barrerPendientes(){

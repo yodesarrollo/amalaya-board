@@ -19,7 +19,7 @@ const SECCIONES = [
   {
     titulo: 'El mapa (Espacios)',
     lineas: [
-      'El mapa nace en 2D sobre el satélite, se levanta por capas y vuela al 3D (toca para saltarlo). Las 5 rayitas de cada espacio son su avance.',
+      'El mapa nace en 2D sobre el satélite, se levanta por capas y vuela al 3D (toca para saltarlo). Puedes activar o apagar «Entrada 3D animada» en «Capas» (respeta movimiento reducido); la guía inicial no se reinicia sola en cada visita.',
       'Toca un espacio para abrir su ficha, o búscalo en «Espacios». Con "Mover espacios" (editor en adelante) arrastras los rótulos a su lugar.',
       'Con "+ Espacio" creas uno nuevo: nace al centro del mapa y lo arrastras a donde va.',
       'Los círculos de colores son los puntos del recorrido: toca uno y se abre su Street View. Ahí adentro, Anterior y Siguiente (o las flechas ← → del teclado) pasan de punto sin salir de la vista.',
@@ -126,6 +126,15 @@ const SECCIONES = [
   },
 ]
 
+const EJEMPLOS_RAPIDOS = [
+  'Girar maqueta 3D',
+  'Volver a vista planta',
+  'Abrir ficha del espacio',
+  'Consultar leyenda semántica',
+  'Trazar ruta punto a punto',
+  'Comparar escenarios rápidos',
+]
+
 export default function Ayuda() {
   const { sesion } = usarDatos()
   return (
@@ -137,10 +146,22 @@ export default function Ayuda() {
       </p>
       <LineaAmalaya className="my-6" />
 
-      <section className="mb-8">
+      <section className="mb-8" aria-label="Ejemplos rápidos orientados a tarea">
         <div className="flex items-center gap-3 mb-3">
           <Bato />
-          <h3 className="font-titulo text-xl">Así se hace</h3>
+          <div>
+            <h3 className="font-titulo text-xl">Así se hace</h3>
+            <p className="etiqueta-legible text-terciario">
+              Preferencias persistentes: «Entrada 3D animada» opcional en Capas y estado del Bato guardado en tu navegador.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 mb-4">
+          {EJEMPLOS_RAPIDOS.map((ej) => (
+            <span key={ej} className="etiqueta-legible px-3 py-1 rounded-full border border-linea bg-superficie text-marfil">
+              {ej}
+            </span>
+          ))}
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {[['mover-espacio.gif', 'Mover un espacio'], ['trazar-ruta.gif', 'Trazar una ruta'], ['escribir-formula.gif', 'Escribir una fórmula']].map(([a, t]) => (

@@ -35,7 +35,7 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
             <button
               onClick={actualizar}
               disabled={sincronizando}
-              className="text-xs text-oro border border-oro/60 rounded-full px-2 py-0.5 whitespace-nowrap"
+              className="cifra etiqueta-legible text-oro border border-oro/60 rounded-full px-2.5 py-0.5 whitespace-nowrap"
               title="El servidor no contestó. Toca para reintentar."
             >
               Sin conexión · copia de {haceCuanto(copiaTs)} · Reintentar
@@ -44,78 +44,86 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
         </div>
 
         <div className="flex-1" />
-        {children}
-        {onAbrirBuscador && (
-          <button
-            type="button"
-            onClick={onAbrirBuscador}
-            className="flex items-center gap-1.5 text-sm text-arena hover:text-marfil transition-colors duration-micro ease-casa px-2.5 py-2 rounded-lg border border-[var(--portal-line)]"
-            title="Buscar en el tablero (Ctrl+K / Cmd+K)"
-            aria-label="Buscar"
-          >
-            <Search size={15} />
-            <span className="hidden sm:inline">Buscar</span>
-          </button>
+
+        {(children || onAbrirBuscador) && (
+          <div className="accion-principal-grupo" role="group" aria-label="Acción principal y búsqueda">
+            {children}
+            {onAbrirBuscador && (
+              <button
+                type="button"
+                onClick={onAbrirBuscador}
+                className="flex items-center gap-1.5 text-sm text-arena hover:text-marfil transition-colors duration-micro ease-casa px-2.5 py-2 rounded-lg border border-[var(--portal-line)]"
+                title="Buscar en el tablero (Ctrl+K / Cmd+K)"
+                aria-label="Buscar"
+              >
+                <Search size={15} />
+                <span className="hidden sm:inline etiqueta-legible">Buscar</span>
+              </button>
+            )}
+          </div>
         )}
         {sesion?.rol === 'inversionista' && (
           <nav className="flex items-center gap-1 sm:gap-2 flex-wrap" aria-label="Vistas públicas de solo lectura">
-            <a href="/amalaya-board/observatorio.html" className="text-xs text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Publicaciones y red de comunicación">Observatorio</a>
-            <a href="/amalaya-board/explorar.html?ruta=R-001&punto=Apyr0uKeZr_XWmfLfLeBjQ&version=actual" className="text-xs text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Recorrido 3D público">Recorrido 3D</a>
-            <a href="/amalaya-board/capas/index.html" className="text-xs text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Amalaya por capas">Por capas</a>
+            <a href="/amalaya-board/observatorio.html" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Publicaciones y red de comunicación">Observatorio</a>
+            <a href="/amalaya-board/explorar.html?ruta=R-001&punto=Apyr0uKeZr_XWmfLfLeBjQ&version=actual" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Recorrido 3D público">Recorrido 3D</a>
+            <a href="/amalaya-board/capas/index.html" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Amalaya por capas">Por capas</a>
           </nav>
         )}
 
         {modo !== 'demo' && <EstadoGuardado guardados={guardados} ultimaSync={ultimaSync} modo={modo} onReintentar={reintentarTodo} />}
 
-        {modo !== 'demo' && (
-          <button
-            onClick={actualizar}
-            className="flex items-center gap-2 text-sm text-arena hover:text-marfil
-                       transition-colors duration-micro ease-casa px-3 py-2 rounded-lg"
-            disabled={sincronizando}
-            title={ultimaSync ? `Última sincronización: ${fechaHora(ultimaSync)}` : 'Actualizar'}
-          >
-            <RefreshCw size={16} className={sincronizando ? 'animate-spin' : ''} />
-            <span className="hidden sm:inline">{sincronizando ? 'Actualizando…' : 'Actualizar'}</span>
-          </button>
-        )}
-
         <div className="text-right hidden sm:block">
           <div className="text-sm text-marfil truncate max-w-[10rem]">{sesion?.nombre}</div>
-          <div className="text-xs text-terciario">{NOMBRE_ROL[sesion?.rol] || sesion?.rol}</div>
+          <div className="etiqueta-legible text-terciario">{NOMBRE_ROL[sesion?.rol] || sesion?.rol}</div>
         </div>
 
-        {puedeEditor && (
-          <button
-            type="button"
-            onClick={() => setEditorAbierto(true)}
-            className="flex items-center gap-1.5 text-sm text-arena hover:text-marfil transition-colors duration-micro ease-casa px-2.5 py-2 rounded-lg border border-[var(--portal-line)]"
-            title="Editar textos públicos del portal"
-            aria-label="Editor del portal"
-          >
-            <FileEdit size={15} />
-            <span className="hidden sm:inline">Editor del portal</span>
-          </button>
-        )}
+        <div className="flex items-center gap-1 sm:border-l sm:border-linea/60 sm:pl-2" role="group" aria-label="Herramientas secundarias">
+          {modo !== 'demo' && (
+            <button
+              onClick={actualizar}
+              className="flex items-center gap-2 text-sm text-arena hover:text-marfil
+                         transition-colors duration-micro ease-casa px-3 py-2 rounded-lg"
+              disabled={sincronizando}
+              title={ultimaSync ? `Última sincronización: ${fechaHora(ultimaSync)}` : 'Actualizar'}
+            >
+              <RefreshCw size={16} className={sincronizando ? 'animate-spin' : ''} />
+              <span className="hidden sm:inline etiqueta-legible">{sincronizando ? 'Actualizando…' : 'Actualizar'}</span>
+            </button>
+          )}
 
-        {esAdmin && (
+          {puedeEditor && (
+            <button
+              type="button"
+              onClick={() => setEditorAbierto(true)}
+              className="flex items-center gap-1.5 text-sm text-arena hover:text-marfil transition-colors duration-micro ease-casa px-2.5 py-2 rounded-lg border border-[var(--portal-line)]"
+              title="Editar textos públicos del portal"
+              aria-label="Editor del portal"
+            >
+              <FileEdit size={15} />
+              <span className="hidden sm:inline etiqueta-legible">Editor del portal</span>
+            </button>
+          )}
+
+          {esAdmin && (
+            <button
+              onClick={() => setAccesos(true)}
+              className="text-arena hover:text-marfil transition-colors duration-micro ease-casa p-2 rounded-lg"
+              title="Accesos: quién entra y con qué rol"
+              aria-label="Accesos"
+            >
+              <Settings size={16} />
+            </button>
+          )}
+
           <button
-            onClick={() => setAccesos(true)}
+            onClick={salir}
             className="text-arena hover:text-marfil transition-colors duration-micro ease-casa p-2 rounded-lg"
-            title="Accesos: quién entra y con qué rol"
-            aria-label="Accesos"
+            title="Salir"
+            aria-label="Salir"
           >
-            <Settings size={16} />
+            <LogOut size={16} />
           </button>
-        )}
-
-        <button
-          onClick={salir}
-          className="text-arena hover:text-marfil transition-colors duration-micro ease-casa p-2 rounded-lg"
-          title="Salir"
-        >
-          <LogOut size={16} />
-        </button>
+        </div>
       </div>
       {errorSync && modo !== 'demo' && (
         <div className="bg-superficie border-t border-linea">
@@ -192,15 +200,15 @@ function EstadoGuardado({ guardados = {}, ultimaSync, modo, onReintentar }) {
   const plural = (n) => (n === 1 ? '1 cambio' : `${n} cambios`)
   if (errores) {
     return (
-      <button type="button" onClick={onReintentar} className="estado-guardado est-error" role="status" aria-live="polite" title="No se guardó. Tus valores siguen aquí; toca para reintentar.">
+      <button type="button" onClick={onReintentar} className="estado-guardado est-error cifra etiqueta-legible" role="status" aria-live="polite" title="No se guardó. Tus valores siguen aquí; toca para reintentar.">
         {plural(errores)} sin guardar · Reintentar
       </button>
     )
   }
-  if (enCurso) return <span className="estado-guardado est-curso" role="status" aria-live="polite">Guardando {plural(enCurso)}…</span>
-  if (modo === 'copia') return <span className="estado-guardado est-copia" role="status">Copia local</span>
+  if (enCurso) return <span className="estado-guardado est-curso cifra etiqueta-legible" role="status" aria-live="polite">Guardando {plural(enCurso)}…</span>
+  if (modo === 'copia') return <span className="estado-guardado est-copia cifra etiqueta-legible" role="status">Copia local</span>
   return (
-    <span className="estado-guardado est-ok" role="status" aria-live="polite">
+    <span className="estado-guardado est-ok cifra etiqueta-legible" role="status" aria-live="polite">
       Al día{ultimaSync ? ` · ${new Date(ultimaSync).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}` : ''}
     </span>
   )

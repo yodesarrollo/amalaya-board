@@ -15,6 +15,7 @@ import { usarContenidoPortal } from '../portal-contenido-cliente.js'
 export const AYUDA_PANTALLA = {
   resumen: {
     titulo: 'Resumen',
+    ejemplos: ['Abrir mi pendiente', 'Buscar cualquier sección', 'Ir al mapa 3D'],
     lineas: [
       'Consulta en un vistazo «Tu pendiente principal» (ordenado por semáforo y fecha) y «Próximos hitos y metas» según los permisos de tu rol.',
       'Usa «Atender» o «Ver espacio» para ir directo al Plan de acción o a la ficha del espacio, y «Buscar» (Ctrl+K) para saltar a cualquier sección.',
@@ -23,6 +24,7 @@ export const AYUDA_PANTALLA = {
   },
   presentacion: {
     titulo: 'Presentación',
+    ejemplos: ['Alternar trazo y esquema', 'Cambiar de vista 1–3', 'Navegar escenas con flechas'],
     lineas: [
       'Alterna entre «Ilustración V1» y «Esquema técnico» con el botón superior del lienzo para comparar el trazo arquitectónico y el diagrama.',
       'Cambia la vista entre «Conjunto», «Corte» y «Activación» con sus pestañas o con las teclas 1, 2 y 3.',
@@ -31,6 +33,7 @@ export const AYUDA_PANTALLA = {
   },
   recintos: {
     titulo: 'Recintos y negocios',
+    ejemplos: ['Comparar escenario Prudente', 'Consultar ficha del Foro', 'Probar agenda diurna'],
     lineas: [
       'Selecciona un recinto y abre sus unidades; compara Prudente, Base e Impulso sin alterar el borrador guardado (supuestos de trabajo, no sustituyen el Reporte congelado).',
       'Editar supuestos y decisiones guarda en tu borrador privado según permisos; el valor por acción suma los recintos después de deuda.',
@@ -41,17 +44,20 @@ export const AYUDA_PANTALLA = {
   },
   mapa: {
     titulo: 'El mapa',
+    ejemplos: ['Girar maqueta 3D', 'Volver a planta', 'Abrir ficha', 'Consultar leyenda semántica'],
     lineas: [
       'Entra en 2D y se levanta en 3D; toca para saltar la entrada. En «Capas» usa los presets de capas (Proyecto, Ciudad, Comparar, Presentación) para cambiar la vista en un clic.',
       'Abre el buscador global con Ctrl+K (o Cmd+K) para ir directo a espacios, rutas o documentos autorizados, o usa «Espacios» para volar a su ficha.',
       'Las 5 rayitas de cada espacio muestran su avance: idea, negociación, proyecto, obra, operando.',
       '«Mover espacios» (editor en adelante): arrastra rótulos en vista previa y guarda con «Aplicar» (o descarta con «Cancelar»).',
       '«Rutas» → elige una → «Trazar (toca el mapa)» y ve tocando el mapa punto por punto.',
+      'Preferencias: activa o apaga «Entrada 3D animada» en «Capas»; la guía inicial no se reinicia sola al volver.',
     ],
     gifs: [['mover-espacio.gif', 'Mover un espacio'], ['trazar-ruta.gif', 'Trazar una ruta']],
   },
   finanzas: {
     titulo: 'Finanzas',
+    ejemplos: ['Abrir líneas del espacio', 'Escribir fórmula con =', 'Comparar dos escenarios'],
     lineas: [
       'Las tarjetas nacen cerradas: toca un espacio para ver sus líneas.',
       'El monto acepta un número o una fórmula con =; al escribir te sugiere los factores del espacio.',
@@ -63,6 +69,7 @@ export const AYUDA_PANTALLA = {
   },
   reporte: {
     titulo: 'El Reporte',
+    ejemplos: ['Abrir vista previa PDF', 'Ver desglose por acción', 'Consultar versión congelada'],
     lineas: [
       'Es el plan de negocios en vivo; el índice de arriba te lleva a cada parte.',
       '«Qué parte de cada acción es cada espacio» reparte el valor por acción entre los espacios.',
@@ -72,6 +79,7 @@ export const AYUDA_PANTALLA = {
   },
   plan: {
     titulo: 'Plan de acción',
+    ejemplos: ['Filtrar tareas vencidas', 'Asignar objetivo pendiente', 'Abrir espacio ligado'],
     lineas: [
       'Metas → objetivos → acciones. Cada acción lleva responsable, fecha y semáforo.',
       'Rojo: vencida · ámbar: vence esta semana · verde: a tiempo.',
@@ -81,6 +89,7 @@ export const AYUDA_PANTALLA = {
   },
   predios: {
     titulo: 'Predios y suelo',
+    ejemplos: ['Filtrar por cuadra PAC', 'Ajustar calculadora residual', 'Revisar termómetro de renta'],
     lineas: [
       'Uso exclusivo de Administración (admin) y Máster (master): el padrón privado nunca se expone al portal público ni a otros roles.',
       'En la Calculadora Residual ajusta primero los 5 campos clave (y Ajustes financieros avanzados si calibras obra, TIR o deuda) y aplica el tope calculado al predio seleccionado.',
@@ -90,6 +99,7 @@ export const AYUDA_PANTALLA = {
   },
   ayuda: {
     titulo: 'La ayuda',
+    ejemplos: ['Consultar guía del módulo', 'Revisar ejemplos rápidos'],
     lineas: ['Aquí está la guía completa. En cada sección, el «?» explica solo esa pantalla.'],
   },
 }
@@ -150,11 +160,20 @@ export default function AyudaPantalla({ seccion }) {
             <div className="flex items-start gap-3">
               {conBato && <Bato />}
               <div className="flex-1">
-                <div className="text-xs uppercase tracking-wide text-terciario">Ayuda de esta pantalla</div>
+                <div className="etiqueta-legible text-terciario">Ayuda de esta pantalla</div>
                 <h3 className="font-titulo text-xl">{a.titulo}</h3>
               </div>
               <button className="text-arena hover:text-marfil p-1" onClick={() => setAbierta(false)} aria-label="Cerrar ayuda"><X size={18} /></button>
             </div>
+            {Array.isArray(a.ejemplos) && a.ejemplos.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Ejemplos breves orientados a tarea">
+                {a.ejemplos.map((ej) => (
+                  <span key={ej} className="etiqueta-legible px-2.5 py-0.5 rounded-full border border-linea text-marfil bg-noche/60">
+                    {ej}
+                  </span>
+                ))}
+              </div>
+            )}
             <ul className="mt-3 space-y-1.5">
               {lineas.map((l, i) => (
                 <li key={i} className="text-arena text-sm leading-relaxed pl-4 relative">
@@ -168,8 +187,11 @@ export default function AyudaPantalla({ seccion }) {
                 <figcaption className="text-terciario text-xs mt-1">{titulo}</figcaption>
               </figure>
             ))}
+            <p className="text-terciario etiqueta-legible mt-4">
+              La entrada 3D animada es opcional desde «Capas»; quitar al Bato se conserva en este navegador.
+            </p>
             {conBato && (
-              <button className="text-terciario text-[11px] underline mt-4" onClick={() => { try { localStorage.setItem(LLAVE_BATO, 'si') } catch { /* nada */ } setConBato(false) }}>
+              <button className="text-terciario etiqueta-legible underline mt-2" onClick={() => { try { localStorage.setItem(LLAVE_BATO, 'si') } catch { /* nada */ } setConBato(false) }}>
                 Quitar al Bato
               </button>
             )}
