@@ -1,0 +1,63 @@
+.pac-enlace {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pac-enlace:focus-visible, .pac-dialogo button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.recorrido-quickbar .pac-enlace { min-height: 42px; }
+.tour .tour-toolbar { flex-wrap: wrap; }
+.tour .tour-toolbar .pac-enlace { min-height: 44px; gap: 6px; padding: 8px 12px; }
+body:has(.pac-dialogo[open]) { overflow: hidden; }
+.pac-dialogo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #fdfaf6;
+  color: #2c2925;
+  pointer-events: auto;
+}
+.pac-dialogo[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.pac-dialogo > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  border-bottom: 1px solid #d9d3c9;
+  font: 600 clamp(13px, 2vw, 17px)/1.2 'Amalaya Montserrat', system-ui, sans-serif;
+}
+.pac-dialogo > header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #923a1d;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: 600 13px/1.2 'Amalaya Montserrat', system-ui, sans-serif;
+}
+.pac-dialogo iframe { width: 100%; height: 100%; border: 0; display: block; }
+@media (max-width: 440px) {
+  .recorrido-quickbar .recorrido-toggle { padding-inline: 7px; }
+  .recorrido-quickbar .recorrido-toggle span { margin-left: 3px; }
+  .recorrido-quickbar .recorrido-unico__version button { padding-inline: 7px; }
+}
+@media (max-width: 375px) {
+  .recorrido-quickbar .pac-enlace svg { display: none; }
+  .recorrido-quickbar .recorrido-toggle { font-size: 10px; padding-inline: 5px; }
+  .recorrido-quickbar .recorrido-unico__version button { padding-inline: 5px; }
+}

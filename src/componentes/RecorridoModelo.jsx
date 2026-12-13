@@ -1,3 +1,4 @@
+import { cargarRed } from '../red-recorrido.js'
 import {VERSION_CAMINATA} from '../caminata-version.js'
 import {usarEstadoCaminata} from '../usarEstadoCaminata.js'
 import { CambioSeleccionRecorrido } from '../seleccion-recorrido.js'
@@ -8,6 +9,7 @@ import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { buscarPunto, mensajeRecorrido, rumboConsulta, urlPanorama, vecinoRecorrido } from '../recorrido-state.js'
 import { registrarContextoChinche, registrarRepintadoChinche, describirVisorRecorrido } from '../chinche-contexto.js'
+import SitiosPAC from './SitiosPAC.jsx'
 
 const REFERENCIAS = {
   'OB-01': { routeId: 'R-001', pointId: 'XLuGJnj_XmtAuKd4eXeTDw' },
@@ -36,6 +38,7 @@ export default function RecorridoModelo() {
   const { datos, sesion, modo: modoDatos, verArchivo, subirArchivo } = usarDatos()
   const puedeEditar = modoDatos !== 'demo' && puedeEditarRol(sesion?.rol)
   const [controles, setControles] = useState(false)
+  const [pacAbierto, setPacAbierto] = useState(false)
   const [modo, setModo] = useState('modelo')
   const [vistaMapa, setVistaMapa] = useState('modelo')
   const [version, setVersion] = useState('actual')
@@ -44,7 +47,7 @@ export default function RecorridoModelo() {
   const [indice, setIndice] = useState(2)
   const caminata = useRef(null)
   const [intentoCaminata,setIntentoCaminata] = useState(0)
-  const estadoCaminata = usarEstadoCaminata(caminata,modo === 'caminar',intentoCaminata)
+  const estadoCaminata = usarEstadoCaminata(caminata,modo === 'caminar' && !pacAbierto,intentoCaminata)
   const streetView = useRef(null)
   const streetViewReady = useRef(false)
   const destinoStreetView = useRef('')
@@ -56,6 +59,7 @@ export default function RecorridoModelo() {
   const [urlStreetView, setUrlStreetView] = useState(URL_STREET_VIEW)
   rutasRef.current = rutas
 
+  const ultimaVista360 = useRef(null)
   const ruta = rutas.find(item => item.id === rutaId) || rutas[0]
   const punto = ruta?.puntos?.[indice]
   const rumbo = rumboConsulta(ruta, indice)
@@ -123,23 +127,22 @@ export default function RecorridoModelo() {
     }
     if (s.modo === 'streetview') {
       if (!streetViewReady.current) return
-      destinoStreetView.current = s.punto.id
-      streetView.current?.contentWindow?.postMessage({
+      const anterior = ultimaVista360.current
+      const orientar = !anterior || anterior.ruta !== s.ruta.id || Math.abs(anterior.i-s.indice)>1
+      ultimaVista360.current = {ruta:s.ruta.id,i:s.indice}
+      if (!versionOnly) destinoStreetView.current = s.punto.id
+      if (!versionOnly) streetView.current?.contentWindow?.postMessage({
         tipo: 'ir360', ruta: s.ruta.id, punto: s.punto.id,
       }, location.origin)
       streetView.current?.contentWindow?.postMessage({
-        tipo: 'version360', version: s.version, heading: s.rumbo,
+        tipo: 'version360', version: s.version, ...(!versionOnly && orientar ? { heading: s.rumbo } : {}),
       }, location.origin)
     }
   }, [])
 
   useEffect(() => {
     const abort = new AbortController()
-    fetch(`${BASE}recorrido/rutas.json`, { signal: abort.signal })
-      .then(response => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json()
-      })
+    cargarRed(BASE, abort.signal)
       .then(data => {
         const disponibles = data.rutas || []
         setRutas(disponibles)
@@ -228,6 +231,7 @@ export default function RecorridoModelo() {
       }
       if (event.source !== streetView.current?.contentWindow) return
       if (event.data?.tipo === 'amalaya:360-ready') {
+        ultimaVista360.current = null
         streetViewReady.current = true
         sincronizarVisor()
         return
@@ -276,7 +280,24 @@ export default function RecorridoModelo() {
     const nuevaRuta = rutas.find(item => item.id === event.target.value)
     if (!nuevaRuta) return
     setRutaId(nuevaRuta.id)
-    setIndice(0)
+    setIndice(Math.max(0,nuevaRuta.puntos.findIndex(p=>p.id===punto?.id)))
+  }
+  function abrirPAC() {
+    streetViewReady.current = false
+    destinoStreetView.current = ''
+    setPacAbierto(true)
+  }
+
+  const volverDelPAC = seleccion => {
+    const destino = mensajeRecorrido({ tipo: 'recorrido360', ...seleccion }, rutas)
+    const nuevaRuta = destino ? rutas.find(r => r.id === destino.routeId) : ruta
+    const estacion = destino ? nuevaRuta.puntos[destino.index] : punto
+    if (destino) {
+      setRutaId(destino.routeId)
+      setIndice(destino.index)
+    }
+    if (modo === 'streetview') setUrlStreetView(urlPanorama(BASE, nuevaRuta, estacion))
+    setPacAbierto(false)
   }
   const avanzar = delta => setIndice(actual => Math.max(0, Math.min((ruta?.puntos?.length || 1) - 1, actual + delta)))
   const anterior = vecinoRecorrido(ruta, indice, -1)
@@ -285,7 +306,7 @@ export default function RecorridoModelo() {
   // En Street View las flechas del teclado pasan de punto (si no se está
   // escribiendo ni eligiendo en una lista).
   useEffect(() => {
-    if (modo !== 'streetview') return
+    if (modo !== 'streetview' || pacAbierto) return
     const tecla = event => {
       if (event.altKey || event.ctrlKey || event.metaKey) return
       if (event.target?.closest?.('dialog[open], input, textarea, select, [contenteditable], .chn-velo')) return
@@ -296,11 +317,11 @@ export default function RecorridoModelo() {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [modo, ruta?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [modo, ruta?.id, pacAbierto]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="recorrido-unico" aria-label="Controles del mapa y recorrido Amalaya">
-      {modo === 'caminar' && (
+      {modo === 'caminar' && !pacAbierto && (
         <iframe
           ref={caminata}
           key={`caminata-amalaya-${intentoCaminata}`}
@@ -314,7 +335,7 @@ export default function RecorridoModelo() {
         <p>{estadoCaminata==='timeout'?'El recorrido tardó demasiado en responder.':'Preparando tu recorrido…'}</p>
         {estadoCaminata==='timeout' && <button onClick={()=>setIntentoCaminata(n=>n+1)}>Reintentar</button>}
       </div>}
-      {modo === 'streetview' && (
+      {modo === 'streetview' && !pacAbierto && (
         <iframe
           ref={streetView}
           key="street-view-amalaya"
@@ -358,6 +379,8 @@ export default function RecorridoModelo() {
 
       <div className="recorrido-quickbar">
         <button type="button" className="recorrido-toggle" aria-expanded={controles} aria-controls="recorrido-detalles" onClick={() => setControles(v => !v)}>Recorrido <span aria-hidden="true">{controles ? '−' : '+'}</span></button>
+        {punto && <SitiosPAC ruta={ruta.id} punto={punto.id} className="recorrido-toggle"
+          alAbrir={abrirPAC} alVolver={volverDelPAC} />}
         <div className="recorrido-unico__version" role="group" aria-label="Escenario del modelo">
           {[["actual", 'Actual'], ['amalaya', 'Amalaya']].map(([id, label]) => (
             <button key={id} type="button" aria-pressed={version === id} className={version === id ? 'activo' : ''} onClick={() => setVersion(id)}>{label}</button>
@@ -378,12 +401,13 @@ export default function RecorridoModelo() {
             const posicion = ruta.puntos.findIndex(item => item.id === event.target.value)
             if (posicion >= 0) setIndice(posicion)
           }}>
-            {ruta?.puntos?.map((item, posicion) => <option key={item.id} value={item.id}>P{String(posicion + 1).padStart(2, '0')} · {item.nombre || `Punto ${posicion + 1}`}</option>)}
+            {ruta?.puntos?.map((item, posicion) => <option key={item.id} value={item.id}>{item.clave ? item.nombre : `P${String(posicion + 1).padStart(2, '0')} · ${item.nombre}`}</option>)}
           </select>
         </label>
         <button type="button" aria-label="Punto siguiente" disabled={!punto || indice >= ruta.puntos.length - 1} onClick={() => avanzar(1)}><ChevronRight size={17} /></button>
         {modo === 'streetview' && punto && (
           <div className="recorrido-unico__extras">
+            <SitiosPAC foto ruta={ruta.id} punto={punto.id} alAbrir={abrirPAC} alVolver={volverDelPAC} />
             {puedeEditar && (
               <label className={subiendoRender ? 'ocupado' : ''} title="Sube el render «después» de este punto (se guarda privado en Drive)">
                 <Upload size={13} aria-hidden="true" />

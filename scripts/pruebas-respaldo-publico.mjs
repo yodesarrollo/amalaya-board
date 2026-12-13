@@ -32,15 +32,16 @@ const failureEnd=mapa3dSource.indexOf('\n  return (',failureStart);
 assert(failureStart>=0&&failureEnd>failureStart,'The map keeps a recoverable failure branch');
 const element=(type,props,...children)=>({type,props:props||{},children});
 const jsxFunction=(code,context)=>vm.runInNewContext(transformSync(code,{loader:'jsx',jsxFactory:'element',jsxFragment:'Fragment'}).code,{element,...context});
-const ListaEspacios=()=>null,RecorridoModelo=()=>null;
+const ListaEspacios=()=>null,RecorridoModelo=()=>null,SitiosPAC=()=>null;
 let opened;
 const renderFailure=jsxFunction(`(function(falla3d,identificarCuadras=false){${mapa3dSource.slice(failureStart,failureEnd)}return null;})`,{
- setIdentificarCuadras(){},BASE:'/amalaya-board/',cont:{current:null},espacios:[],busca:'',setBusca(){},onAbrir:id=>{opened=id},onNuevo:undefined,ListaEspacios,
+ setIdentificarCuadras(){},BASE:'/amalaya-board/',cont:{current:null},espacios:[],busca:'',setBusca(){},onAbrir:id=>{opened=id},onNuevo:undefined,ListaEspacios,SitiosPAC,
 });
 assert.equal(renderFailure(null),null,'The lightweight view does not replace a working map');
 const tree=renderFailure('WebGL unavailable');
 const nodes=node=>node&&typeof node==='object'?[node,...(node.children||[]).flat(Infinity).flatMap(nodes)]:[];
 const recoveryNodes=nodes(tree),iframe=recoveryNodes.find(n=>n.type==='iframe');
+assert(recoveryNodes.some(n=>n.type===SitiosPAC && n.props.ruta==='R-001' && n.props.punto==='Apyr0uKeZr_XWmfLfLeBjQ'),'El PAC permanece accesible en la vista ligera');
 assert(iframe,'Map failure automatically embeds a viewer');
 assert.equal(iframe.props.src,'/amalaya-board/modelo-completo.html?embed=1&vista=volumen');
 assert.equal(nodes(renderFailure('WebGL unavailable',true)).find(n=>n.type==='iframe').props.src,'/amalaya-board/modelo-completo.html?embed=1&vista=volumen&identificar=1','Identification remains available in recovery');

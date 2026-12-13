@@ -35,7 +35,7 @@ export function buscarPunto(routes, routeId, pointId) {
 export function vecinoRecorrido(route, index, delta) {
   const destino = index + delta
   const punto = route?.puntos?.[destino]
-  return punto && destino >= 0 ? { index: destino, punto, etiqueta: `P${String(destino + 1).padStart(2, '0')}` } : null
+  return punto && destino >= 0 ? { index: destino, punto, etiqueta: punto.clave || `P${String(destino + 1).padStart(2, '0')}` } : null
 }
 export function urlPanorama(base, route, point) {
   const q = new URLSearchParams({ embed:'1', portal:'1', r:route.id, p:point.id })

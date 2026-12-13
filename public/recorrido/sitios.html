@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172222">
+<title>Amalaya · Recorrido del PAC</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./sitios.css">
+</head>
+<body>
+<header>
+ <h1>Amalaya<span>Hermosillo, Sonora</span></h1>
+ <nav aria-label="Vista del recorrido"><button id="calle" aria-pressed="true">Caminar 3D</button><button id="foto" aria-pressed="false">360°</button><button id="plano" aria-pressed="false">Mapa PAC</button></nav>
+</header>
+<main>
+  <section id="escena" aria-label="Escena de Amalaya">
+    <canvas id="compatible" aria-label="Modelo a pie de calle sin WebGL" hidden></canvas>
+    <iframe title="Caminata por el modelo de Amalaya" allow="fullscreen; pointer-lock" id="visor"></iframe>
+    <div id="espera" role="status"><strong>Preparando la calle…</strong><span>Arrastra para mirar a tu alrededor.</span></div>
+    <div class="luces"><select id="luz" aria-label="Comparar iluminación"><option value="calle">Luz natural</option><option value="base">Modelo anterior</option><option value="ligera">Luz ligera</option></select></div>
+    <div id="ubicacion"><div id="itinerario"></div><span id="indicacion"></span></div>
+  </section>
+  <section id="real" hidden aria-label="Vista real de la calle">
+    <iframe id="insercion" title="Street View de Google Maps" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </section>
+  <section id="mapa" aria-label="Mapa de los sitios del PAC" hidden>
+    <div id="capas"><select id="capa" aria-label="Mostrar puntos del mapa"><option value="anclas">Rutas 360</option><option value="sitios">Buscar cobertura</option><option value="miradas">Miradas del proyecto</option></select><div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="todo">Todo</button></div></div>
+    <svg id="dibujo" role="img" aria-label="Calles dentro del polígono PAC, con selección por toque"></svg>
+    <div id="aviso"></div>
+    <small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap · ODbL</a> · INEGI 2025 · PAC de referencia</small>
+  </section>
+</main>
+<footer id="pieReal" hidden>
+  <div class="ficha">
+    <div><label for="entradas">Estación 360°</label><select id="entradas"></select></div>
+    <div class="controles360">
+      <button id="prev360" aria-label="Estación anterior">←</button>
+      <button id="comparar">Ver en 3D</button>
+      <button id="sig360" aria-label="Estación siguiente">→</button>
+    </div>
+    <a id="externo" target="_blank" rel="noreferrer">Abrir en Google</a>
+  </div>
+  <div id="avisoReal"></div>
+</footer>
+<footer id="principal">
+ <div class="ficha">
+  <div id="ruta"><label for="rutas">Recorrido</label><select id="rutas"></select></div>
+  <div id="busca" hidden><label for="filtro">Calle o zona</label><select id="filtro"></select></div>
+  <div class="paso"><span id="conteo"></span><select id="pasos" aria-label="Seleccionar ubicación"></select></div>
+  <a id="google" href="https://www.google.com/maps/" rel="noreferrer" target="_blank">Street View</a>
+ </div>
+ <div class="avance"><button id="prev">Anterior</button><button id="play">Recorrer</button><button id="sig">Siguiente</button></div>
+ <div id="pie"><span id="detalle"></span><button id="salida" hidden></button></div>
+ <div id="progreso"><i></i></div>
+</footer>
+<noscript>Activa JavaScript para recorrer el modelo.</noscript>
+<script src="./camara360.js"></script>
+<script type="module" src="./sitios.js"></script>
+</body>
+</html>

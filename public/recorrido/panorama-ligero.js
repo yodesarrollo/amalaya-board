@@ -1,10 +1,13 @@
 // Perspective sampling of the existing equirectangular photographs, without WebGL.
-export function panoramaPixels(source,width,height,yaw=0,pitch=-.16,fov=100){
+export function panoramaPixels(source,width,height,yaw=0,pitch=-.16,fov=100,nivel={}){
  const out=new Uint8ClampedArray(width*height*4),f=width/(2*Math.tan(fov*Math.PI/360)),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ // Inversa de la corrección de horizonte del visor 3D con el mismo eje.
+ const roll=nivel.roll||0,eje=nivel.eje||0,ex=-Math.sin(eje),ez=-Math.cos(eje),c=Math.cos(roll),s=Math.sin(roll);
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const vx=(x+.5-width/2)/f,vy=(height/2-y-.5)/f,py=vy*cp+sp,pz=vy*sp-cp;
   const px=vx*cy-pz*sy,pzz=vx*sy+pz*cy,n=Math.hypot(vx,vy,1);
-  const u=((.5+Math.atan2(px,-pzz)/(2*Math.PI))%1+1)%1,v=Math.max(0,Math.min(.999999,.5-Math.asin(py/n)/Math.PI));
+  const dot=(ex*px+ez*pzz)*(1-c),x1=px*c-ez*py*s+ex*dot,y1=py*c+(ez*px-ex*pzz)*s,z1=pzz*c+ex*py*s+ez*dot;
+  const u=((.5+Math.atan2(x1,-z1)/(2*Math.PI))%1+1)%1,v=Math.max(0,Math.min(.999999,.5-Math.asin(Math.max(-1,Math.min(1,y1/n)))/Math.PI));
   const i=(Math.floor(v*source.height)*source.width+Math.floor(u*source.width))*4,j=(y*width+x)*4;
   out[j]=source.data[i];out[j+1]=source.data[i+1];out[j+2]=source.data[i+2];out[j+3]=255;
  }
@@ -15,47 +18,98 @@ export async function iniciarPanoramaLigero(){
  const ctx=canvas.getContext('2d'),params=new URLSearchParams(location.search),slider=document.getElementById('mezcla'),estado=document.getElementById('estado');
  document.querySelector('.mini').hidden=true;document.querySelector('.brujula').style.display='none';
  for(const id of ['bAuto','bAccion','bExportar'])document.getElementById(id).style.display='none';
- const bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:80px;z-index:7;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap';
- const previous=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span'),google=document.createElement('a');
- previous.textContent='← Anterior';next.textContent='Siguiente →';google.textContent='Abrir Street View ↗';google.className='b';google.target='_blank';google.rel='noreferrer';label.style.cssText='font:12px system-ui;background:#141010db;padding:9px;border-radius:8px';
- bar.append(previous,label,next,google);document.body.append(bar);
- let routes=[],route,index=0,yaw=0,pitch=-.16,fov=100,before,after,request=0,queued=false,drag=null;
- const renders=new Map();slider.disabled=true;estado.textContent='Cargando panorama…';
- function draw(){queued=false;if(!before||!ctx)return;const w=Math.min(640,Math.max(160,canvas.clientWidth)),h=Math.min(640,Math.max(120,Math.round(w*canvas.clientHeight/Math.max(1,canvas.clientWidth))));canvas.width=w;canvas.height=h;
-  const a=panoramaPixels(before,w,h,yaw,pitch,fov),mix=Number(slider.value)/100;
-  if(after&&mix){const b=panoramaPixels(after,w,h,yaw,pitch,fov);for(let i=0;i<a.length;i++)a[i]=Math.round(a[i]*(1-mix)+b[i]*mix);}
+ const google=document.createElement('a'),reintentar=document.getElementById('reintentar');
+ google.textContent='Abrir Street View ↗';google.className='b enlace-ligero';google.target='_blank';google.rel='noreferrer';
+
+ document.body.append(google);
+ let disponibles, routes=[],route,index=0,yaw=0,pitch=-.11,apertura=92,before,after,request=0,queued=false,posicion,roll={},privado,renderSeq=0;
+ const actualizarPasos=Camara360.navegacion(()=>go(index-1),()=>go(index+1));
+ slider.disabled=true;estado.textContent='Cargando panorama…';
+ const paint=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
+ let reposo, moviendo=false;
+ function draw(){
+  queued=false;if(!before||!ctx)return;
+  // Un único factor de escala preserva proporciones también en 440×956.
+  const W=Math.max(1,canvas.clientWidth),H=Math.max(1,canvas.clientHeight),k=Math.min(1,(moviendo?410:850)/Math.max(W,H));
+  const w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const fov=Camara360.proyeccion(w,h,apertura).horizontal, nivel=roll[route.puntos[index].id];
+  const mix=after?Number(slider.value)/100:0;
+  const a=panoramaPixels(mix===1?after:before,w,h,yaw,pitch,fov,nivel);
+  if(mix>0&&mix<1){const b=panoramaPixels(after,w,h,yaw,pitch,fov,nivel);for(let i=0;i<a.length;i++)a[i]=Math.round(a[i]*(1-mix)+b[i]*mix)}
   ctx.putImageData(new ImageData(a,w,h),0,0);
  }
- const paint=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
  function imageData(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,c.width,c.height);resolve(g.getImageData(0,0,c.width,c.height));}catch(e){reject(e)}};img.onerror=()=>reject(Error('No se pudo abrir la fotografía.'));img.src=url;});}
- function sourceLink(){const p=route.puntos[index],u=new URL('https://www.google.com/maps/');u.search=new URLSearchParams({api:'1',map_action:'pano',viewpoint:`${p.lat},${p.lng}`,heading:String((yaw*180/Math.PI+360)%360)});google.href=u.href;}
- function updateAfter(data){after=data;slider.disabled=!after;slider.value=after&&window.amalayaVersion==='amalaya'?100:0;estado.textContent=after?'Panorama ligero · antes y después':'Panorama ligero · arrastra para mirar';paint();}
- async function go(i,orient=true){
-  const token=++request;index=Math.max(0,Math.min(route.puntos.length-1,i));const p=route.puntos[index],q=route.puntos[index+1]||route.puntos[index-1];
-  if(orient&&q)yaw=Math.atan2((q.lng-p.lng)*97200,(q.lat-p.lat)*110950);
-  previous.disabled=index===0;next.disabled=index===route.puntos.length-1;label.textContent=`${route.nombre} · ${index+1}/${route.puntos.length}`;sourceLink();
-  document.getElementById('titulo').firstChild.textContent=p.nombre;document.getElementById('sub').textContent=label.textContent;estado.textContent='Cargando panorama…';
-  const url=new URL(location.href);url.searchParams.set('r',route.id);url.searchParams.set('p',p.id);history.replaceState(null,'',url);
-  if(parent!==window)parent.postMessage({tipo:'recorrido360',ruta:route.id,punto:p.id,lat:p.lat,lng:p.lng,orden:p.orden},location.origin);
-  // Clear the preceding point immediately so a late/failed load cannot display the wrong street.
-  before=null;after=null;ctx?.clearRect(0,0,canvas.width,canvas.height);slider.disabled=true;
-  try{const data=await imageData(encodeURIComponent(p.id)+'.jpg');if(token!==request)return;before=data;updateAfter(renders.get(p.id));
-   if(!after){const response=await fetch('despues/'+encodeURIComponent(p.id)+'.jpg');if(response.ok){const blob=URL.createObjectURL(await response.blob());try{const data=await imageData(blob);if(token===request)updateAfter(data)}finally{URL.revokeObjectURL(blob)}}}
-  }catch{if(token===request)estado.textContent=before?'Panorama ligero · arrastra para mirar':'Fotografía no disponible · abre Street View';}
+ function sourceLink(){
+  if(!route)return;
+  const p=route.puntos[index],u=new URL('https://www.google.com/maps/@');
+  u.search=new URLSearchParams({api:'1',map_action:'pano',viewpoint:p.lat+','+p.lng,heading:String((yaw*180/Math.PI%360+360)%360),pitch:String(pitch*180/Math.PI)});
+  google.href=u.href;
  }
- previous.onclick=()=>go(index-1);next.onclick=()=>go(index+1);slider.oninput=paint;
- canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!drag)return;yaw=drag.yaw-(e.clientX-drag.x)*.004;pitch=Math.max(-1.2,Math.min(1.2,drag.pitch+(e.clientY-drag.y)*.003));paint();};
- canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;if(route)sourceLink()};
- canvas.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(55,Math.min(110,fov+e.deltaY*.03));paint()},{passive:false});addEventListener('resize',paint);
+ function updateAfter(data){
+  after=data;slider.disabled=!after;slider.value=after&&window.amalayaVersion==='amalaya'?100:0;
+  document.querySelector('.slider').classList.toggle('apagado',!after);
+  estado.textContent=after?'Panorama ligero · antes y después':window.amalayaVersion==='amalaya'?'Vista actual · pendiente de render':'Panorama ligero · arrastra para mirar';
+  paint()
+ }
+ async function go(i,heading,repetir=false){
+  const p=route?.puntos[i];if(!p)return;
+  const siguiente=Camara360.destino(posicion,route,i,heading);
+  Camara360.avisar(route,p);
+  if(siguiente.igual&&!repetir){if(Number.isFinite(heading)){yaw=siguiente.rumbo;sourceLink();paint()}return}
+  if(siguiente.rumbo!=null)yaw=siguiente.rumbo;
+  if(siguiente.cambioRuta)pitch=roll[p.id]?.alto==null?-.075:Math.max(-.15,Math.min(.02,roll[p.id].alto-.18));
+  const token=++request;renderSeq++;posicion=siguiente;index=i;
+  actualizarPasos(index,route.puntos.length);sourceLink();
+  reintentar.hidden=true;document.getElementById('titulo').firstChild.textContent=p.nombre;
+  document.getElementById('sub').textContent=route.nombre+' · paso '+(index+1)+' de '+route.puntos.length;
+  estado.textContent='Cargando panorama…';
+  before=null;after=null;privado=null;ctx?.clearRect(0,0,canvas.width,canvas.height);slider.disabled=true;slider.value=0;
+  document.querySelector('.slider').classList.add('apagado');
+  try{
+   const data=await imageData(encodeURIComponent(p.id)+'.jpg');if(token!==request)return;
+   before=data;updateAfter(privado);
+   if(!privado && (!Array.isArray(disponibles)||disponibles.includes(p.id))){
+    const response=await fetch('despues/'+encodeURIComponent(p.id)+'.jpg');
+    if(response.ok&&token===request&&!privado){
+     const blob=URL.createObjectURL(await response.blob());
+     try{const data=await imageData(blob);if(token===request&&!privado)updateAfter(data)}finally{URL.revokeObjectURL(blob)}
+    }
+   }
+  }catch{if(token===request&&!before){estado.textContent='Fotografía no disponible';reintentar.hidden=false}}
+ }
+ reintentar.onclick=()=>go(index,null,true); slider.oninput=paint;
+ Camara360.gestos(canvas,()=>({yaw,pitch,apertura}),v=>{
+   yaw=v.yaw; pitch=v.pitch; apertura=v.apertura; moviendo=true;paint();sourceLink();
+   clearTimeout(reposo);reposo=setTimeout(()=>{moviendo=false;paint()},125)
+ });
+ addEventListener('resize',paint);
  addEventListener('message',async e=>{
   if(e.origin!==location.origin||e.source!==parent)return;const d=e.data||{};
-  if(d.tipo==='ir360'){const r=routes.find(r=>r.id===d.ruta&&r.puntos.some(p=>p.id===d.punto));if(r){route=r;document.getElementById('selRuta').value=r.id;go(r.puntos.findIndex(p=>p.id===d.punto));}}
-  if(d.tipo==='version360'){if(Number.isFinite(d.heading))yaw=d.heading*Math.PI/180;if(['actual','amalaya'].includes(d.version))window.amalayaVersion=d.version;slider.value=after&&window.amalayaVersion==='amalaya'?100:0;paint();if(route)sourceLink();}
-  if(d.tipo==='render360'&&typeof d.dataUrl==='string'&&d.dataUrl.startsWith('data:image/')){try{const data=await imageData(d.dataUrl);renders.set(d.punto,data);if(route?.puntos[index]?.id===d.punto)updateAfter(data)}catch{}}
+  if(d.tipo==='ir360'){
+   const r=routes.find(r=>r.id===d.ruta&&r.puntos.some(p=>p.id===d.punto));
+   if(r){route=r;document.getElementById('selRuta').value=r.id;go(r.puntos.findIndex(p=>p.id===d.punto),d.heading)}
+  }
+  if(d.tipo==='version360'){
+   if(Number.isFinite(d.heading))yaw=d.heading*Math.PI/180;
+   if(['actual','amalaya'].includes(d.version))window.amalayaVersion=d.version;
+   if(before)updateAfter(after);sourceLink()
+  }
+  if(d.tipo==='render360'&&d.punto===route?.puntos[index]?.id&&typeof d.dataUrl==='string'&&d.dataUrl.startsWith('data:image/')){
+   const sec=++renderSeq;
+   try{const data=await imageData(d.dataUrl);if(sec===renderSeq){privado=data;if(before)updateAfter(data)}}catch{}
+  }
  });
- try{const response=await fetch('rutas.json');if(!response.ok)throw Error();routes=(await response.json()).rutas;route=routes.find(r=>r.id===params.get('r'))||routes.find(r=>r.puntos.some(p=>p.id===params.get('p')))||routes[0];
-  const select=document.getElementById('selRuta');select.replaceChildren(...routes.map(r=>new Option(r.nombre,r.id)));select.value=route.id;select.onchange=()=>{route=routes.find(r=>r.id===select.value);go(0)};
-  await go(Math.max(0,route.puntos.findIndex(p=>p.id===params.get('p'))));if(parent!==window)parent.postMessage({tipo:'amalaya:360-ready'},location.origin);
- }catch{estado.textContent='No se pudo abrir el recorrido. Recarga para reintentar.';previous.disabled=next.disabled=true;google.style.display='none';}
+ try{
+  const [red,niveles]=await Promise.all([Camara360.cargarRutas(),Camara360.niveles(params)]);
+  routes=red.rutas;disponibles=red.renders;roll=niveles;
+  route=routes.find(r=>r.id===params.get('r'))||routes.find(r=>r.puntos.some(p=>p.id===params.get('p')))||routes[0];
+  const select=document.getElementById('selRuta');
+  select.replaceChildren(...routes.map(r=>new Option(r.nombre,r.id)));select.value=route.id;
+  select.onchange=()=>{route=routes.find(r=>r.id===select.value);go(0)};
+  go(Math.max(0,route.puntos.findIndex(p=>p.id===params.get('p'))));
+  if(parent!==window)parent.postMessage({tipo:'amalaya:360-ready'},location.origin);
+ }catch{
+  estado.textContent='No se pudo abrir el recorrido';reintentar.hidden=false;reintentar.onclick=()=>location.reload();google.style.display='none';
+ }
 }

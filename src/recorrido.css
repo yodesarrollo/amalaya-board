@@ -14,3 +14,7 @@
 .tour [hidden], .recorrido-unico [hidden] {display:none!important}
 
 @media(max-width:760px){.public-nav{flex-wrap:wrap;gap:8px 18px}.public-nav>a{font-size:12px;min-height:36px;display:flex;align-items:center}.public-nav>a:first-child{margin-right:auto}}
+
+.tour-pac { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; padding-top:8px; }
+.tour .tour-pac :is(a,button) { color:var(--gold); display:inline-flex; align-items:center; min-height:44px; font-weight:650; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+.tour .tour-pac button { background:transparent; border:none; cursor:pointer; }

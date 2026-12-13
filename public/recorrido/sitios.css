@@ -1,0 +1,115 @@
+@font-face{font-family:Figtree;src:url(../levantamiento/visor/fonts/Figtree-VF.subset.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#132321;--gold:#f2c36c;--sub:#b7c9c2;--light:#fffdf6;--line:#455754;--sea:#2f4943;font:16px Figtree,system-ui,sans-serif;color:var(--light);background:var(--ink)}
+body{height:100vh;height:100dvh;margin:0;display:flex;flex-direction:column;overflow:hidden}
+h1{margin:0;font:500 clamp(1.62rem,3vw,2.18rem)/1 Georgia,serif;letter-spacing:-.03em}
+h1 span{display:inline-block;font:550 .8rem Figtree,sans-serif;letter-spacing:.035em;color:var(--sub);margin-left:1.2rem}
+button,select,#google{font:650 .96rem Figtree,system-ui,sans-serif;cursor:pointer;border:1px solid var(--line);border-radius:9px;min-height:44px;background:transparent;color:inherit;padding:0 15px;transition:background .16s;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled),select:hover{background-color:var(--sea)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header,footer{position:relative;z-index:2;padding:14px clamp(14px,3vw,52px);flex:none;background:var(--ink)}
+header,nav,.ficha,.avance,#pie,#capas,#zoom{display:flex;align-items:center;gap:9px}
+header,#pie,#capas{justify-content:space-between}
+nav{border:1px solid var(--line);padding:3px;border-radius:12px;gap:2px}
+nav button{border:0}
+nav [aria-pressed=true],nav [aria-pressed=true]:hover:not(:disabled),#google{background:var(--gold);color:var(--ink);border-color:transparent}
+main{position:relative;flex:1;min-height:0;isolation:isolate}
+section,iframe,#espera{position:absolute;inset:0;width:100%;height:100%;border:0}
+#espera{display:grid;gap:10px;place-content:center;background:#203532;color:white;text-align:center;padding:22px}
+#espera strong{font:1.8rem Georgia,serif}
+#espera span{color:#d1dcda}
+.luces,#ubicacion{position:absolute;left:clamp(14px,3vw,52px);border-radius:10px;box-shadow:0 3px 15px #17222117;background:rgba(14,28,27,.87)}
+.luces{top:16px}
+#ubicacion{bottom:20px;padding:13px 18px;max-width:calc(100% - 32px);pointer-events:none}
+#itinerario{font:1.42rem/1.25 Georgia,serif}
+#indicacion,#aviso,#pie{font-size:.875rem}
+#indicacion{display:block;color:#f7e2ba;margin-top:5px}
+select{display:block;max-width:100%;min-width:0;text-overflow:ellipsis;padding-right:31px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23ecc076' stroke-width='2' d='m4 7 6 6 6-6'/%3E%3C/svg%3E");background-position:right 10px center;background-repeat:no-repeat}
+option{color:var(--ink);background:var(--light)}
+.ficha{flex:1;min-width:0;gap:18px}
+.ficha div{flex:1;min-width:0}
+.ficha select{margin-top:2px;width:100%;border:0;padding-left:0;font-size:1.08rem}
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 26px;padding-bottom:max(env(safe-area-inset-bottom),14px)}
+#pie{grid-column:1/-1;color:var(--sub);min-height:24px}
+label,#conteo{display:block;color:var(--sub);font-weight:550;font-size:.82rem}
+#google{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#play{color:var(--gold);min-width:112px;background:var(--sea)}
+#salida{border:none;text-decoration:underline;text-underline-offset:3px;color:var(--gold);padding:0}
+#progreso{position:absolute;width:100%;top:0;height:3px;background:var(--line)}
+#progreso i{display:block;height:100%;background:var(--gold);transition:width .3s}
+#mapa{background:#f5f4ee;color:var(--ink);overflow:hidden}
+#capas,#aviso,#mapa small{position:absolute;left:clamp(12px,3vw,52px);right:clamp(12px,3vw,52px);z-index:2}
+#capas{top:12px;pointer-events:none}
+#capas>*{pointer-events:auto}
+#capas select,#capas button{background-color:var(--ink);color:white;border:0}
+#capas button{min-width:44px;padding:0 11px}
+#aviso{bottom:31px;margin:auto;max-width:560px;background:#fffef9f7;box-shadow:0 2px 14px #14221b18;padding:10px 14px;border-radius:8px;line-height:1.32;pointer-events:none}
+#mapa small{bottom:7px;text-align:center;font-size:.78rem}
+small a{color:inherit}
+#dibujo{width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+@media(max-width:900px){
+  footer{grid-template-columns:1fr;gap:8px}
+  .avance button{flex:1}
+  #pie{font-size:.83rem}
+  h1 span{display:none}
+}
+@media(max-width:600px){
+  header{padding:10px 12px}
+  button,select,#google{padding-left:10px;padding-right:10px;font-size:.9rem}
+  select{padding-right:28px}
+  nav button{padding:0 10px}
+  footer{padding:12px 12px max(env(safe-area-inset-bottom),9px);gap:5px}
+  .ficha{gap:6px}
+  .ficha select{font-size:.94rem;background-position:right 2px center;padding-right:20px}
+  .ficha .paso{flex:.86}
+  #google{font-size:.88rem}
+  #ubicacion{bottom:19px;padding:10px 12px}
+  #itinerario{font-size:1.13rem}
+  #indicacion{font-size:.8rem}
+  #pie{min-height:30px}
+  #zoom{gap:4px}
+  #salida{font-size:.84rem}
+  #capas select{width:calc(100% - 154px);font-size:.87rem}
+}
+@media(max-height:540px) {
+  header,footer{padding:4px 10px}
+  footer{grid-template-columns:minmax(0,1fr) auto;gap:4px}
+  #ubicacion,#pie,h1 span{display:none}
+  .avance{gap:4px}
+  button,#google,#play{padding:0 8px;min-width:0}
+  #aviso{font-size:.78rem;bottom:22px;padding:4px}
+}
+#compatible{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#pieReal{display:block}
+#pieReal .ficha{max-width:820px;margin:auto}
+#avisoReal{color:var(--sub);font-size:.88rem;line-height:1.4;margin:8px auto 0;text-align:center}
+#externo{color:var(--gold);min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){
+ #pieReal .ficha{display:grid;grid-template-columns:1fr auto}
+ #externo{grid-column:1/-1;justify-content:center}
+ #avisoReal{margin:0}
+}
+@media(max-width:400px){nav button{padding:0 6px;font-size:.84rem}header{padding:8px}h1{font-size:1.35rem}}
+nav button[aria-pressed="false"]{background:transparent;color:var(--light)}
+nav button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+#pieReal .ficha .controles360{display:flex;gap:5px;flex:none}
+#prev360,#sig360{font:1.15rem system-ui;min-width:44px;padding:0}
+#pieReal .ficha select{min-width:0}
+#comparar{white-space:nowrap}
+@media(max-width:600px){
+ #pieReal .ficha{grid-template-columns:minmax(0,1fr) auto}
+ #pieReal .ficha .controles360{grid-column:1/-1;grid-row:2}
+ #comparar{flex:1}
+ #externo{grid-column:2;grid-row:1;font-size:.88rem}
+ #avisoReal{font-size:.79rem;padding:3px}
+ #mapa small{font-size:.7rem}
+ #aviso{bottom:36px}
+}
+@media(max-height:540px){
+ #pieReal .ficha{display:flex}
+ #pieReal .ficha select{margin:0;font-size:.88rem}
+ #pieReal label{display:none}
+ #avisoReal{font-size:.75rem;margin:1px auto}
+}

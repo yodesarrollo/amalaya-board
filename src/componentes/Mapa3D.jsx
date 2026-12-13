@@ -1,3 +1,4 @@
+import { cargarRed } from '../red-recorrido.js'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -18,6 +19,7 @@ import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos, CONTORNO_P
 import { TOTALES_PAC } from '../cuadras-pac.js'
 import { pixelToGeo } from '../calco2d-model.js'
 import { registrarContextoChinche, describirToqueMapa } from '../chinche-contexto.js'
+import SitiosPAC from './SitiosPAC.jsx'
 
 // ============================================================
 // Mapa 3D — el corazón de Amalaya sobre la ciudad real.
@@ -582,7 +584,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addSource('paradas', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'paradas', type: 'circle', source: 'paradas', paint: { 'circle-radius': 5, 'circle-color': '#141010', 'circle-stroke-color': '#C9A45C', 'circle-stroke-width': 2 } })
 
-      // Recorrido 360 (borrador): puntos cada ~10 m con panorama propio
+      // Estaciones e intermedios documentados. Cada cruce se dibuja una sola vez.
       m.addSource('recorrido', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'recorrido-linea', type: 'line', source: 'recorrido', filter: ['==', '$type', 'LineString'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['coalesce', ['get', 'color'], '#FFB84D'], 'line-width': 3, 'line-opacity': 0.55, 'line-dasharray': [1, 1.5] } })
       // El aro invisible es el que recibe el dedo (44 px de objetivo); el círculo pintado es discreto.
@@ -590,12 +592,17 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addLayer({ id: 'recorrido-puntos', type: 'circle', source: 'recorrido', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 2.5, 17, 4.5, 19, 7], 'circle-color': ['coalesce', ['get', 'color'], '#FFB84D'], 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 1, 'circle-opacity': 0.9 } })
       m.addSource('recorrido-activo', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'recorrido-activo', type: 'circle', source: 'recorrido-activo', paint: { 'circle-radius': 11, 'circle-color': '#FFB84D', 'circle-opacity': 0.35, 'circle-stroke-color': '#FFB84D', 'circle-stroke-width': 3 } })
-      fetch(`${BASE}recorrido/rutas.json`).then((r) => r.json()).then((d) => {
+      cargarRed(BASE).then((d) => {
         const feats = []
+        const marcados = new Set()
         for (const R of d.rutas || []) {
           const pts = R.puntos || []
           feats.push({ type: 'Feature', properties: { ruta: R.id, color: R.color }, geometry: { type: 'LineString', coordinates: pts.map((q) => [q.lng, q.lat]) } })
-          for (const q of pts) feats.push({ type: 'Feature', properties: { id: q.id, ruta: R.id, color: R.color, nombre: q.nombre, orden: q.orden }, geometry: { type: 'Point', coordinates: [q.lng, q.lat] } })
+          for (const q of pts) {
+            if (marcados.has(q.id)) continue
+            marcados.add(q.id)
+            feats.push({ type: 'Feature', properties: { id: q.id, ruta: R.id, color: R.color, nombre: q.nombre, orden: q.orden }, geometry: { type: 'Point', coordinates: [q.lng, q.lat] } })
+          }
         }
         m.getSource('recorrido')?.setData({ type: 'FeatureCollection', features: feats })
       }).catch(() => {})
@@ -1132,6 +1139,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         <details className="mapa-plan-b__detalles">
           <summary>Recorridos, fichas y descargas</summary>
           <div className="mapa-plan-b__acciones">
+            <SitiosPAC ruta="R-001" punto="Apyr0uKeZr_XWmfLfLeBjQ" className="ctrl-mapa" />
             <a className="ctrl-mapa" href={`${BASE}levantamiento/visor/?embed=1&character=sonora&route=R-001&waypoint=3&view=street&movement=walk&clean=1&heading=185`}>Caminar por Amalaya</a>
             <a className="ctrl-mapa" href={`${BASE}recorrido/?embed=1&portal=1&r=R-001&p=Apyr0uKeZr_XWmfLfLeBjQ`}>Street View 360</a>
             <a className="ctrl-mapa" href={`${BASE}modelo-completo.html?embed=1&vista=volumen`}>Ampliar modelo ligero</a>
