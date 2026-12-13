@@ -3,18 +3,32 @@ import { sanearIdUrl } from './ux-p1.js'
 
 const EVENTO_ESPACIO_URL = 'amalaya:espacio-url'
 
+function leerPrimerEspacioValido(searchParams) {
+  for (const raw of searchParams.getAll('espacio')) {
+    const limpio = sanearIdUrl(raw)
+    if (limpio) return limpio
+  }
+  return null
+}
+
+function normalizarEspacioEnUrl(url) {
+  const todos = url.searchParams.getAll('espacio')
+  if (todos.length === 0) return { changed: false, value: null }
+  const primeroValido = leerPrimerEspacioValido(url.searchParams)
+  if (todos.length > 1 || !primeroValido || todos[0] !== primeroValido) {
+    if (primeroValido) url.searchParams.set('espacio', primeroValido)
+    else url.searchParams.delete('espacio')
+    return { changed: true, value: primeroValido }
+  }
+  return { changed: false, value: primeroValido }
+}
+
 export function limpiarEspacioInvalidoUrl() {
   if (typeof window === 'undefined' || typeof location === 'undefined' || typeof history === 'undefined') return null
   const url = new URL(location.href)
-  const raw = url.searchParams.get('espacio')
-  if (raw === null) return null
-  const limpio = sanearIdUrl(raw)
-  if (!limpio) {
-    url.searchParams.delete('espacio')
-    history.replaceState({}, '', url)
-    return null
-  }
-  return limpio
+  const { changed, value } = normalizarEspacioEnUrl(url)
+  if (changed) history.replaceState({}, '', url)
+  return value
 }
 
 export function usePortalNavigation() {
@@ -39,10 +53,7 @@ export function usePortalNavigation() {
       if (espacioSaneado) url.searchParams.set('espacio', espacioSaneado)
       else url.searchParams.delete('espacio')
     } else {
-      const rawActual = url.searchParams.get('espacio')
-      if (rawActual !== null && !sanearIdUrl(rawActual)) {
-        url.searchParams.delete('espacio')
-      }
+      normalizarEspacioEnUrl(url)
     }
     if (url.href !== location.href) history[replace ? 'replaceState' : 'pushState']({}, '', url)
     setRequested(id)
@@ -59,7 +70,7 @@ export function usePortalNavigation() {
 }
 
 export function useEspacioUrl() {
-  const read = () => sanearIdUrl(new URLSearchParams(location.search).get('espacio'))
+  const read = () => leerPrimerEspacioValido(new URLSearchParams(location.search))
   const [espacioId, setEspacioId] = useState(read)
   useEffect(() => {
     limpiarEspacioInvalidoUrl()

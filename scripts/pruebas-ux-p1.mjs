@@ -999,9 +999,12 @@ await testAsync('Visor excluye nombres y conteos de archivos privados y URL púb
   const linksVisor = []
   const fotosRendered = []
   const ImagenDriveStub = (p) => { fotosRendered.push(p.fileId); return null }
-  const archivosMix = [
+  const archivosSoloPrivado = [
     { id: 'A-PRIV', espacio_id: 'E-001', tipo: 'documento', nombre: 'contrato-confidencial.pdf', file_id: 'https://ejemplo.local/privado.pdf', privado: 'si', fecha: '2026-12-13' },
     { id: 'A-FOTO-PRIV', espacio_id: 'E-001', tipo: 'foto', nombre: 'foto-interna.jpg', file_id: 'https://ejemplo.local/privada.jpg', privado: 'si', fecha: '2026-12-13' },
+  ]
+  const archivosMix = [
+    ...archivosSoloPrivado,
     { id: 'A-PUB', espacio_id: 'E-001', tipo: 'foto', nombre: 'vista-publica.jpg', file_id: 'https://ejemplo.local/publica.jpg', privado: 'no', fecha: '2026-12-13' },
   ]
   const datosVisor = {
@@ -1011,8 +1014,13 @@ await testAsync('Visor excluye nombres y conteos de archivos privados y URL púb
     Finanzas_Lineas: [],
     Tareas: [],
     Conocimientos: [],
-    Historial: [{ fecha: '2026-12-13', usuario: 'Ana', tab: 'Archivos', llave: 'A-1', campo: 'nombre', antes: 'x', despues: 'contrato-confidencial.pdf' }],
+    Historial: [
+      { fecha: '2026-12-13T10:00:00Z', usuario: 'Ana', tab: 'Archivos', llave: 'A-PRIV', campo: 'nombre', antes: 'archivo-viejo-privado.pdf', despues: 'archivo-nuevo-privado.pdf' },
+      { fecha: '2026-12-13T10:05:00Z', usuario: 'Ana', tab: 'Espacios', llave: 'E-001', campo: 'nombre', antes: 'Viejo', despues: 'Foro Amalaya' },
+    ],
   }
+  const datosLlenadoSoloPriv = { ...datosVisor, Archivos: archivosSoloPrivado }
+  let usarSoloPrivados = true
   const mod = cargarModuloJsx('src/componentes/FichaEspacio.jsx', {
     __h: mr.h,
     __Frag: mr.Fragment,
@@ -1022,7 +1030,7 @@ await testAsync('Visor excluye nombres y conteos de archivos privados y URL púb
     '../datos.jsx': {
       usarDatos: () => ({
         sesion: { rol: 'visor', nombre: 'Invitado' },
-        datos: datosVisor,
+        datos: usarSoloPrivados ? datosLlenadoSoloPriv : datosVisor,
         modo: 'vivo',
         editarFila() {},
         crearFila: async () => ({}),
@@ -1047,9 +1055,21 @@ await testAsync('Visor excluye nombres y conteos de archivos privados y URL púb
     document: { getElementById: () => null, createElement: () => ({ click() { linksVisor.push(true) } }) },
   })
   const FichaEspacio = mod.default
-  let tree = mr.render(FichaEspacio, { espacio: { id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue' }, onCerrar() {} })
+  let tree = mr.render(FichaEspacio, { espacio: { id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue', m2: '2442' }, onCerrar() {} })
+  assert.ok(textoDe(tree).includes('1 de 6'), 'Una foto privada no debe subir el llenado de 1 de 6 a 2 de 6 para visor')
+
+  usarSoloPrivados = false
+  tree = mr.render(FichaEspacio, { espacio: { id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue', m2: '2442' }, onCerrar() {} })
+  assert.ok(textoDe(tree).includes('2 de 6'), 'Con foto pública sí avanza el llenado a 2 de 6')
   const txtSintesis = textoDe(nodosDe(tree).find((n) => n.props?.['data-ux'] === 'sintesis-ficha'))
   assert.ok(txtSintesis.includes('1 fotos · 0 docs'), `Síntesis visor no debe contar privados: ${txtSintesis}`)
+
+  nodosDe(tree).find((n) => n.props?.role === 'tab' && textoDe(n) === 'Historial').props.onClick()
+  tree = mr.render(FichaEspacio, { espacio: { id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue', m2: '2442' }, onCerrar() {} })
+  const histTxt = textoDe(tree)
+  assert.equal(histTxt.includes('archivo-viejo-privado.pdf'), false, 'Historial visor no debe mostrar nombre anterior de archivo privado')
+  assert.equal(histTxt.includes('archivo-nuevo-privado.pdf'), false, 'Historial visor no debe mostrar nombre nuevo de archivo privado')
+  assert.ok(histTxt.includes('Foro Amalaya'), 'Historial visor conserva cambios de Espacios')
 
   nodosDe(tree).find((n) => n.props?.role === 'tab' && textoDe(n) === 'Fotos').props.onClick()
   tree = mr.render(FichaEspacio, { espacio: { id: 'E-001', nombre: 'Foro Amalaya', tipo: 'venue' }, onCerrar() {} })
@@ -1089,7 +1109,8 @@ await testAsync('Visor excluye nombres y conteos de archivos privados y URL púb
 
   const resumenVisor = construirResumenProyecto(datosVisor, { nombre: 'Ana', rol: 'visor' })
   assert.equal(resumenVisor.conteos.archivos, 1, 'Resumen visor solo debe contar archivo no privado')
-  assert.equal(resumenVisor.cambiosRecientes.length, 0, 'Resumen visor no debe exponer Historial de Archivos')
+  assert.equal(resumenVisor.cambiosRecientes.length, 1, 'Resumen visor filtra Archivos y conserva Espacios')
+  assert.equal(resumenVisor.cambiosRecientes[0].tab, 'Espacios')
 
   // Limpieza de ?espacio=U-003 incluso en navegador sin sesión (usePortalNavigation)
   const mrNav = crearMiniReact()
@@ -1121,11 +1142,21 @@ await testAsync('Visor excluye nombres y conteos de archivos privados y URL púb
   assert.equal(new URL(navLoc.href).searchParams.get('espacio'), null, 'usePortalNavigation sin sesión debe limpiar ?espacio=U-003 al montar')
   assert.equal(histLog[0][0], 'replace')
 
-  navLoc.href = 'https://yodesarrollo.github.io/amalaya-board/?espacio=U-003'
-  navLoc.search = '?espacio=U-003'
-  navApi[1]('capas')
-  assert.equal(new URL(navLoc.href).searchParams.get('espacio'), null, 'navigate sin sesión debe limpiar ?espacio=U-003 al navegar')
-  assert.equal(new URL(navLoc.href).searchParams.get('seccion'), 'capas')
+    navLoc.href = 'https://yodesarrollo.github.io/amalaya-board/?espacio=U-003'
+    navLoc.search = '?espacio=U-003'
+    navApi[1]('capas')
+    assert.equal(new URL(navLoc.href).searchParams.get('espacio'), null, 'navigate sin sesión debe limpiar ?espacio=U-003 al navegar')
+    assert.equal(new URL(navLoc.href).searchParams.get('seccion'), 'capas')
+
+    navLoc.href = 'https://yodesarrollo.github.io/amalaya-board/?espacio=E-001&espacio=U-003'
+    navLoc.search = '?espacio=E-001&espacio=U-003'
+    modNav.limpiarEspacioInvalidoUrl()
+    assert.deepEqual(new URL(navLoc.href).searchParams.getAll('espacio'), ['E-001'], 'Debe colapsar ?espacio=E-001&espacio=U-003 eliminando U-003')
+
+    navLoc.href = 'https://yodesarrollo.github.io/amalaya-board/?espacio=E-001&espacio=U-003'
+    navLoc.search = '?espacio=E-001&espacio=U-003'
+    navApi[1]('presentacion')
+    assert.deepEqual(new URL(navLoc.href).searchParams.getAll('espacio'), ['E-001'], 'navigate debe colapsar parámetros duplicados eliminando U-003')
 
   const datosSrc = leer('src/datos.jsx')
   assert.match(datosSrc, /guardarLocal\(LLAVE_DATOS,\s*\{[^}]*congelada:\s*r\.congelada/)

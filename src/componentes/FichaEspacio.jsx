@@ -277,7 +277,8 @@ function M2Construidos({ espacio }) {
 // que este espacio cuente completo en el reporte.
 // ------------------------------------------------------------
 function Llenado({ espacio, editable, onIr, onIrFinanzas }) {
-  const { datos } = usarDatos()
+  const { sesion, datos } = usarDatos()
+  const puedePrivados = Boolean(puedeEditarRol(sesion?.rol))
   const id = String(espacio.id)
   const lineas = (datos?.Finanzas_Lineas || []).filter((l) => String(l.espacio_id) === id)
   // [nombre, hecho, adónde lleva el botón del «siguiente paso»]
@@ -287,7 +288,7 @@ function Llenado({ espacio, editable, onIr, onIrFinanzas }) {
     ['factores', (datos?.Factores || []).some((f) => String(f.espacio_id) === id), 'factores'],
     ['un ingreso', lineas.some((l) => String(l.tipo).toLowerCase() === 'ingreso'), 'finanzas'],
     ['un costo', lineas.some((l) => String(l.tipo).toLowerCase() === 'costo'), 'finanzas'],
-    ['una foto', (datos?.Archivos || []).some((a) => String(a.espacio_id) === id && a.tipo === 'foto'), 'fotos'],
+    ['una foto', (datos?.Archivos || []).some((a) => String(a.espacio_id) === id && a.tipo === 'foto' && (puedePrivados || !esArchivoPrivado(a))), 'fotos'],
   ]
   const siguiente = pasos.find(([, ok]) => !ok)
   const TEXTO_PASO = {
@@ -1148,15 +1149,21 @@ function ResumenArriba({ espacio }) {
 // ligadas (factores, líneas, tareas…). Lo escribe el servidor.
 // ------------------------------------------------------------
 const TABS_LIGADAS = ['Factores', 'Finanzas_Lineas', 'Escenarios', 'Tareas', 'Conocimientos', 'Archivos']
-export function historialDeEspacio(datos, espacioId) {
+export function historialDeEspacio(datos, espacioId, { incluirPrivados = true } = {}) {
   const id = String(espacioId)
+  const tabs = incluirPrivados ? TABS_LIGADAS : TABS_LIGADAS.filter((t) => t !== 'Archivos')
+  const tabsPermitidas = new Set(['Espacios', ...tabs])
   const ligadas = new Set()
-  for (const tab of TABS_LIGADAS) {
+  for (const tab of tabs) {
     for (const f of datos?.[tab] || []) if (String(f.espacio_id) === id) ligadas.add(`${tab}|${f.id}`)
   }
   return (datos?.Historial || [])
-    .filter((h) => (h.tab === 'Espacios' && String(h.llave) === id) || ligadas.has(`${h.tab}|${h.llave}`) ||
-      (String(h.antes || '').includes(`"espacio_id":"${id}"`)) || (String(h.despues || '').includes(`"espacio_id":"${id}"`)))
+    .filter((h) => {
+      if (!h || (!incluirPrivados && h.tab === 'Archivos') || !tabsPermitidas.has(h.tab)) return false
+      if (!incluirPrivados && (/"tipo"\s*:\s*"documento"/i.test(`${h.antes || ''}${h.despues || ''}`) || /"privado"\s*:\s*"(?:si|sí|true|1)"/i.test(`${h.antes || ''}${h.despues || ''}`))) return false
+      return (h.tab === 'Espacios' && String(h.llave) === id) || ligadas.has(`${h.tab}|${h.llave}`) ||
+        (String(h.antes || '').includes(`"espacio_id":"${id}"`)) || (String(h.despues || '').includes(`"espacio_id":"${id}"`))
+    })
     .slice(-20)
     .reverse()
 }
@@ -1169,8 +1176,9 @@ function corto(v) {
 }
 
 function Historial({ espacio }) {
-  const { datos } = usarDatos()
-  const filas = historialDeEspacio(datos, espacio.id)
+  const { sesion, datos } = usarDatos()
+  const puedePrivados = Boolean(puedeEditarRol(sesion?.rol))
+  const filas = historialDeEspacio(datos, espacio.id, { incluirPrivados: puedePrivados })
   if (filas.length === 0) {
     return <p className="text-terciario text-sm">Todavía no hay cambios anotados. Cada cambio que se guarde aparecerá aquí.</p>
   }
