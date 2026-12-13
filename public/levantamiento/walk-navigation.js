@@ -72,6 +72,9 @@ export function installWalkingNavigation(Character,{colliders,bounds,notify=()=>
     if(Math.hypot(p.x-safe.x,p.z-safe.z)>.1)notify('Punto ajustado al paso libre más cercano.');
     const position=p.clone().set(safe.x,safe.y,safe.z);
     originalEnter.call(this,position,yaw);
+    // enter vuelve a mostrar al personaje. Recuperar la vista elegida antes
+    // de dibujar evita ver su cara desde dentro al avanzar en primera persona.
+    this.setFirstPerson(this.firstPerson);
     if(!this.firstPerson){this.camera.position.copy(this.cameraWanted);this.camera.lookAt(this.cameraTarget);}
     this._lastGround=this.actor.position.clone();
     return true;

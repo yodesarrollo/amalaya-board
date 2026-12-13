@@ -55,7 +55,7 @@ export function iluminarCalle(scene, R, query) {
       // PCFShadowMap, computed only for a small area around the walker.
       renderer.shadowMap.type = 1
       renderer.shadowMap.enabled = query.get('luz') !== 'ligera' &&
-        !(navigator.deviceMemory <= 2 || navigator.connection?.saveData)
+        !(globalThis.navigator?.deviceMemory <= 2 || globalThis.navigator?.connection?.saveData)
       renderer.shadowMap.autoUpdate = false
     }
     const p = camera.position

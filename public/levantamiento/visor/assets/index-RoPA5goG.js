@@ -4366,6 +4366,6 @@ import { applyPlanReview as applyPlanReviewRefinement } from "../../plan-review-
 
 import { applySheetPlan as applySheetPlanRefinement } from "../../sheet-plan-refinement.js?v=b2a7e4d2b73d";
 
-import { installWalkingNavigation } from "../../walk-navigation.js?v=bb936ac8c9e3";
+import { installWalkingNavigation } from "../../walk-navigation.js?v=c28a6c34517c";
 
-import { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass, hasBlockWalkEntry, applyBlockWalkEntry, c33StationStatus } from "../../sector-visor.js?v=81f012044043";
+import { ensureViewerSector, enterBoardPoint, shouldBuildOsmContextMass, hasBlockWalkEntry, applyBlockWalkEntry, c33StationStatus } from "../../sector-visor.js?v=eb3cf5cb3701";

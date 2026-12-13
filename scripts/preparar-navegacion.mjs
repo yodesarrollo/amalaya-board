@@ -82,7 +82,7 @@ async function versionImports(path, children) {
 export async function prepareNavigation(){
  const dir='public/levantamiento/';
  await versionImports(dir+'c18-terreno.js',['sheet-plan-data.js']);
- await versionImports(dir+'sector-visor.js',['c18-caminata.js','c18-evidencia.js','c18-terreno.js']);
+ await versionImports(dir+'sector-visor.js',['c18-caminata.js','c18-evidencia.js','c18-terreno.js','luz-calle.js']);
  await versionImports(dir+'modelo-completo.js',['c18-caminata.js','c18-evidencia.js']);
  await versionImports('public/modelo-completo.html',['modelo-completo.js']);
  const path='public/levantamiento/visor/assets/index-RoPA5goG.js';
