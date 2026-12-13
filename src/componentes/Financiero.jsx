@@ -8,6 +8,13 @@ import AvisoIncompleto, { ListaErrores } from './AvisoIncompleto.jsx'
 import AvisoSupuestos from './AvisoSupuestos.jsx'
 import { haySupuestosFinancieros } from '../confianza.js'
 import { resumenGlobal, resumenEspacio, montoLinea, mapaConfig, configNum, normalizarId, resumenConEscenario, sugerirFactores } from '../calc.js'
+import {
+  RESUMEN_PLUSVALIA_PAC,
+  CORREDORES_SUELO_PAC,
+  calcularDeltaEscenario,
+  formatoValorM2,
+  formatoDeltaTexto,
+} from '../impacto-suelo.js'
 
 // ============================================================
 // El motor financiero — la vista donde el modelo de negocio se
@@ -376,8 +383,8 @@ function YSi({ ajuste, setAjuste }) {
           <div className="flex items-center justify-between">
             <span className="text-terciario text-[11px]">Mueve los ingresos; no guarda nada.</span>
             {movido && (
-              <button className="text-[11px] text-arena hover:text-marfil flex items-center gap-1" onClick={() => setAjuste({ ocupacion: 0, precio: 0 })}>
-                <RotateCcw size={11} /> volver
+              <button type="button" className="text-[11px] text-arena hover:text-marfil flex items-center gap-1" onClick={() => setAjuste({ ocupacion: 0, precio: 0 })}>
+                <RotateCcw size={11} /> Restablecer simulación
               </button>
             )}
           </div>
@@ -508,11 +515,180 @@ function DesgloseCristiano({ g, config, onCerrar }) {
   )
 }
 
+// --- Banner UX-21: escenario vigente vs. simulación temporal --
+function BannerEscenarioUX21({ gBase, gSim, ajuste, simulacionActiva, onRestablecer }) {
+  if (!simulacionActiva) {
+    return (
+      <section className="tarjeta p-3.5 flex flex-wrap items-center justify-between gap-2" role="status" aria-label="Escenario financiero vigente">
+        <div className="text-xs leading-relaxed">
+          <span className="uppercase tracking-wide font-semibold text-salvia mr-2">Escenario vigente</span>
+          <span className="text-arena">
+            Cifras actuales del modelo guardado. Usa <b className="text-marfil">¿Y si…?</b> para ensayar una simulación temporal sin escribir al Sheet.
+          </span>
+        </div>
+      </section>
+    )
+  }
+
+  const tieneAccion = gBase.valorPorAccion.porAccion !== null && gSim.valorPorAccion.porAccion !== null
+  const metricas = [
+    {
+      titulo: 'Valor por acción',
+      base: gBase.valorPorAccion.porAccion === null ? '—' : moneda(gBase.valorPorAccion.porAccion),
+      sim: gSim.valorPorAccion.porAccion === null ? '—' : moneda(gSim.valorPorAccion.porAccion),
+      delta: tieneAccion ? calcularDeltaEscenario(gBase.valorPorAccion.porAccion, gSim.valorPorAccion.porAccion) : null,
+    },
+    {
+      titulo: 'Valor del proyecto',
+      base: moneda(gBase.valorPorAccion.total),
+      sim: moneda(gSim.valorPorAccion.total),
+      delta: calcularDeltaEscenario(gBase.valorPorAccion.total, gSim.valorPorAccion.total),
+    },
+    {
+      titulo: 'Utilidad anual total',
+      base: moneda(gBase.utilidadTotal),
+      sim: moneda(gSim.utilidadTotal),
+      delta: calcularDeltaEscenario(gBase.utilidadTotal, gSim.utilidadTotal),
+    },
+  ]
+
+  return (
+    <section className="tarjeta border-t-2 border-t-ambar p-4 space-y-3" role="status" aria-label="Comparativa entre escenario vigente y simulación temporal">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="uppercase tracking-wide font-semibold text-ambar">Simulación temporal (¿Y si…?)</span>
+            <span className="text-terciario">·</span>
+            <span className="text-arena">
+              Diferencia frente al <b className="text-marfil">escenario vigente</b> · no se guarda en el Sheet
+            </span>
+          </div>
+          <p className="text-xs text-terciario">
+            Ajuste activo: Ocupación{' '}
+            <b className="cifra text-marfil">{ajuste.ocupacion > 0 ? '+' : ''}{ajuste.ocupacion}%</b> · Precios{' '}
+            <b className="cifra text-marfil">{ajuste.precio > 0 ? '+' : ''}{ajuste.precio}%</b>
+          </p>
+        </div>
+        <button
+          type="button"
+          className="boton-secundario !px-3 !py-1.5 text-xs flex items-center gap-1.5 shrink-0"
+          onClick={onRestablecer}
+        >
+          <RotateCcw size={12} /> Restablecer simulación
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        {metricas.map((m) => (
+          <div key={m.titulo} className="rounded-xl border border-linea p-2.5 space-y-1">
+            <div className="text-terciario uppercase tracking-wide text-[10px]">{m.titulo}</div>
+            <div className="flex justify-between gap-2 text-arena">
+              <span>Escenario vigente</span>
+              <span className="cifra">{m.base}</span>
+            </div>
+            <div className="flex justify-between gap-2 text-marfil font-medium">
+              <span>Simulación</span>
+              <span className="cifra">{m.sim}</span>
+            </div>
+            <div className="flex justify-between gap-2 border-t border-linea pt-1">
+              <span className="text-terciario">Diferencia</span>
+              <span className={`cifra font-medium ${!m.delta ? 'text-terciario' : m.delta.deltaAbs >= 0 ? 'text-salvia' : 'text-ladrillo'}`}>
+                {m.delta ? formatoDeltaTexto(m.delta.deltaAbs, m.delta.deltaPct, moneda) : '—'}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// --- Referencia agregada de suelo por corredor (careta-safe) --
+function ReferenciaSueloCorredores() {
+  return (
+    <details className="tarjeta overflow-hidden">
+      <summary className="w-full p-4 flex items-center justify-between gap-3 cursor-pointer text-left">
+        <div>
+          <div className="font-titulo text-lg text-marfil">
+            Referencia agregada de valor de suelo por corredor (+34.9%)
+          </div>
+          <div className="text-xs text-terciario mt-0.5">
+            {formatoValorM2(RESUMEN_PLUSVALIA_PAC.valorActualM2)} → {formatoValorM2(RESUMEN_PLUSVALIA_PAC.valorAmalayaM2)} / m² · proyección agregada de estudio, sin lotes individuales
+          </div>
+        </div>
+        <ChevronDown size={16} className="text-terciario shrink-0" />
+      </summary>
+
+      <div className="px-4 pb-4 space-y-3 border-t border-linea pt-3 text-xs">
+        <p className="text-arena leading-relaxed rounded-lg border border-linea p-2.5">
+          Aviso metodológico: {RESUMEN_PLUSVALIA_PAC.fuente}. Es una referencia territorial agregada; no representa precios de lotes individuales ni modifica los parámetros del Sheet.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="rounded-xl border border-linea p-2.5">
+            <div className="text-terciario uppercase tracking-wide text-[10px]">Promedio actual zona</div>
+            <div className="cifra text-sm text-marfil font-medium mt-0.5">{formatoValorM2(RESUMEN_PLUSVALIA_PAC.valorActualM2)} / m²</div>
+          </div>
+          <div className="rounded-xl border border-linea p-2.5">
+            <div className="text-terciario uppercase tracking-wide text-[10px]">Proyección Amalaya</div>
+            <div className="cifra text-sm text-oro font-medium mt-0.5">{formatoValorM2(RESUMEN_PLUSVALIA_PAC.valorAmalayaM2)} / m²</div>
+          </div>
+          <div className="rounded-xl border border-linea p-2.5">
+            <div className="text-terciario uppercase tracking-wide text-[10px]">Incremento proyectado</div>
+            <div className="cifra text-sm text-salvia font-medium mt-0.5">
+              +{formatoValorM2(RESUMEN_PLUSVALIA_PAC.incrementoM2)} / m² (+{RESUMEN_PLUSVALIA_PAC.incrementoPct}%)
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-terciario text-left border-b border-linea">
+                <th className="font-normal py-1.5 pr-2">Corredor</th>
+                <th className="font-normal py-1.5 px-2 text-right">Cat. 2013</th>
+                <th className="font-normal py-1.5 px-2 text-right">Cat. 2023</th>
+                <th className="font-normal py-1.5 px-2 text-right">Cat. 2027</th>
+                <th className="font-normal py-1.5 px-2 text-right">TCM 13–27</th>
+                <th className="font-normal py-1.5 px-2 text-right">Com. 2027</th>
+                <th className="font-normal py-1.5 px-2 text-right">Conservador</th>
+                <th className="font-normal py-1.5 px-2 text-right">Base</th>
+                <th className="font-normal py-1.5 pl-2 text-right">Alto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CORREDORES_SUELO_PAC.map((c) => (
+                <tr key={c.id} className="border-t border-linea">
+                  <td className="py-1.5 pr-2 text-marfil font-medium whitespace-nowrap">{c.nombre}</td>
+                  <td className="cifra py-1.5 px-2 text-right text-arena">{formatoValorM2(c.cat2013, 0)}</td>
+                  <td className="cifra py-1.5 px-2 text-right text-arena">{formatoValorM2(c.cat2023, 0)}</td>
+                  <td className="cifra py-1.5 px-2 text-right text-arena">{formatoValorM2(c.cat2027, 0)}</td>
+                  <td className="cifra py-1.5 px-2 text-right text-terciario">{c.tcm13_27Pct.toFixed(1)}%</td>
+                  <td className="cifra py-1.5 px-2 text-right text-arena">{formatoValorM2(c.com2027Base)}</td>
+                  <td className="cifra py-1.5 px-2 text-right text-arena">{formatoValorM2(c.amalayaConservador)}</td>
+                  <td className="cifra py-1.5 px-2 text-right text-oro font-medium">{formatoValorM2(c.amalayaBase)}</td>
+                  <td className="cifra py-1.5 pl-2 text-right text-salvia">{formatoValorM2(c.amalayaAlto)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  )
+}
+
 // --- El panel del VALOR POR ACCIÓN ---------------------------
-function PanelValor({ g, onExplicar, ajuste, setAjuste }) {
+function PanelValor({ g, gBase, onExplicar, ajuste, setAjuste }) {
   const { datos } = usarDatos()
   const v = g.valorPorAccion
   const total = Math.max(v.total, 1)
+  const simulacionActiva = Boolean(ajuste?.ocupacion || ajuste?.precio)
+  const deltaPanel = simulacionActiva && gBase
+    ? (gBase.valorPorAccion.porAccion !== null && v.porAccion !== null
+        ? calcularDeltaEscenario(gBase.valorPorAccion.porAccion, v.porAccion)
+        : calcularDeltaEscenario(gBase.valorPorAccion.total, v.total))
+    : null
   const partes = [
     { nombre: 'Inmobiliario', valor: v.inmobiliario, color: 'bg-terracota' },
     { nombre: 'Operativo', valor: v.operativo, color: 'bg-oro' },
@@ -522,7 +698,7 @@ function PanelValor({ g, onExplicar, ajuste, setAjuste }) {
   return (
     <div className="tarjeta bg-elevada border-t-2 border-t-ambar p-5">
       <div className="text-xs uppercase tracking-[0.2em] text-arena">
-        Valor por acción{(ajuste?.ocupacion || ajuste?.precio) ? <span className="text-ambar normal-case tracking-normal"> · ¿y si…?</span> : null}
+        Valor por acción{simulacionActiva ? <span className="text-ambar normal-case tracking-normal"> · simulación ¿y si…?</span> : <span className="text-salvia normal-case tracking-normal"> · vigente</span>}
       </div>
       <button
         className="cifra font-cartel font-normal text-4xl text-marfil mt-1 glow-ambar text-left"
@@ -534,6 +710,11 @@ function PanelValor({ g, onExplicar, ajuste, setAjuste }) {
       <button className="block text-terciario text-xs underline decoration-linea underline-offset-2" onClick={onExplicar}>
         ¿qué significa?
       </button>
+      {deltaPanel && (
+        <p className={`text-xs mt-1.5 cifra ${deltaPanel.deltaAbs >= 0 ? 'text-salvia' : 'text-ladrillo'}`}>
+          Dif. vs. vigente: {formatoDeltaTexto(deltaPanel.deltaAbs, deltaPanel.deltaPct, moneda)}
+        </p>
+      )}
       <AvisoIncompleto g={g} />
       <ListaErrores g={g} />
 
@@ -599,14 +780,26 @@ export default function Financiero() {
 
   const espacios = datos?.Espacios || []
   const config = mapaConfig(datos?.Config || [])
-  const g = resumenGlobal({
+  const simulacionActiva = ajuste.ocupacion !== 0 || ajuste.precio !== 0
+  const gBase = resumenGlobal({
     espacios,
     lineas: datos?.Finanzas_Lineas || [],
     factores: datos?.Factores || [],
     escenarios: datos?.Escenarios || [],
     config,
-    ajuste,
+    ajuste: null,
   })
+  const g = simulacionActiva
+    ? resumenGlobal({
+        espacios,
+        lineas: datos?.Finanzas_Lineas || [],
+        factores: datos?.Factores || [],
+        escenarios: datos?.Escenarios || [],
+        config,
+        ajuste,
+      })
+    : gBase
+  const restablecerSimulacion = () => setAjuste({ ocupacion: 0, precio: 0 })
 
   // Hay regalías en el modelo → se enseña el reparto (mata la duda de
   // "¿regalías de quién?" que levantó el productor del panel).
@@ -622,6 +815,13 @@ export default function Financiero() {
       <div className="space-y-4 pb-40 sm:pb-28 lg:pb-8">
         <h2 className="font-cartel font-normal uppercase tracking-wide text-2xl">El modelo de negocio</h2>
         <AvisoSupuestos datos={datos} />
+        <BannerEscenarioUX21
+          gBase={gBase}
+          gSim={g}
+          ajuste={ajuste}
+          simulacionActiva={simulacionActiva}
+          onRestablecer={restablecerSimulacion}
+        />
         {espacios.length === 0 && (
           <div className="tarjeta p-8 text-center">
             <p className="text-marfil font-medium">Aún no hay espacios.</p>
@@ -658,18 +858,19 @@ export default function Financiero() {
         )}
 
         <Parametros esAdmin={esAdmin} />
+        <ReferenciaSueloCorredores />
       </div>
 
       {/* Panel lateral siempre visible en pantalla ancha */}
       <div className="hidden lg:block sticky top-20">
-        <PanelValor g={g} onExplicar={() => setExplicando(true)} ajuste={ajuste} setAjuste={setAjuste} />
+        <PanelValor g={g} gBase={gBase} onExplicar={() => setExplicando(true)} ajuste={ajuste} setAjuste={setAjuste} />
       </div>
 
       {/* En teléfono: barra inferior fija, colapsada, que se expande */}
       <div className="lg:hidden fixed inset-x-0 bottom-14 sm:bottom-0 z-40">
         {panelAbierto && (
           <div className="mx-3 mb-2 max-h-[60dvh] overflow-y-auto rounded-2xl shadow-2xl">
-            <PanelValor g={g} onExplicar={() => setExplicando(true)} ajuste={ajuste} setAjuste={setAjuste} />
+            <PanelValor g={g} gBase={gBase} onExplicar={() => setExplicando(true)} ajuste={ajuste} setAjuste={setAjuste} />
           </div>
         )}
         <button

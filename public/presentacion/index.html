@@ -11,7 +11,7 @@
     <title>Amalaya · Presentación Interactiva</title>
     <link rel="icon" type="image/webp" href="../brand/logo-amalaya-tierra-sonora.webp" />
     <link rel="stylesheet" href="../brand/brand.css" />
-    <link rel="stylesheet" href="./presentacion.css?v=m13-1" />
+    <link rel="stylesheet" href="./presentacion.css?v=m14-1" />
   </head>
   <body>
     <div class="pres-shell">
@@ -58,7 +58,10 @@
               <button type="button" class="pres-state-btn" data-estado="corte" aria-pressed="false">Corte</button>
               <button type="button" class="pres-state-btn" data-estado="activacion" aria-pressed="false">Activación</button>
             </div>
-            <span class="pres-state-kpi" id="pres-state-kpi"></span>
+            <div class="pres-visual-tools">
+              <button type="button" class="pres-mode-btn" id="btn-modo-arte" aria-pressed="true" title="Alternar entre ilustración arquitectónica V1 y esquema técnico">Ilustración V1</button>
+              <span class="pres-state-kpi" id="pres-state-kpi"></span>
+            </div>
           </div>
           <div class="pres-canvas" id="pres-canvas"></div>
           <div class="pres-caption-bar" id="pres-caption"></div>
@@ -106,6 +109,6 @@
       </div>
     </div>
 
-    <script type="module" src="./presentacion.js?v=m13-1"></script>
+    <script type="module" src="./presentacion.js?v=m14-1"></script>
   </body>
 </html>

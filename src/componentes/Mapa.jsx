@@ -1,6 +1,6 @@
 import '../mapa-workspace.css'
-import { useState, useCallback, useMemo } from 'react'
-import { Plus, Pencil, Check, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ClipboardList, X } from 'lucide-react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
+import { Plus, Pencil, Check, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ClipboardList, X, ChevronUp, ChevronDown } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import FichaEspacio from './FichaEspacio.jsx'
@@ -34,7 +34,7 @@ function zonaDeFila(e) {
 
 const acot = (v, min, max) => Math.min(Math.max(v, min), max)
 
-export default function Mapa({ onIrFinanzas }) {
+export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, onCrearTareaEspacio, rutaInicial }) {
   const { sesion, datos, modo, editarFila, crearFila } = usarDatos()
   const espaciosSheet = datos?.Espacios || []
   // UX-02: mover es una PREVISUALIZACIÓN. Nada llega al Sheet hasta «Aplicar»;
@@ -50,17 +50,34 @@ export default function Mapa({ onIrFinanzas }) {
   const [vista, setVista] = useState('3d') // '3d' | 'rutas'
   const [mapaLigero, setMapaLigero] = useState(false)
 
-  // Espacios
+  // Espacios (soporta modo controlado desde Principal con ?espacio= y modo standalone en Acceso)
   const [modoEdicion, setModoEdicion] = useState(false)
   const [seleccion, setSeleccion] = useState(null)
-  const [abierto, setAbierto] = useState(null)
+  const [abiertoLocal, setAbiertoLocal] = useState(null)
+  const controlado = onCambioEspacio !== undefined || espacioAbiertoId !== undefined
+  const abierto = controlado ? (espacioAbiertoId ?? null) : abiertoLocal
+  const setAbierto = useCallback((nextId) => {
+    if (onCambioEspacio) onCambioEspacio(nextId)
+    if (!controlado) setAbiertoLocal(nextId)
+  }, [onCambioEspacio, controlado])
   const [creando, setCreando] = useState(false)
+  // UX-23: altura alternable por toque en móvil (compacta 48dvh ↔ expandida 90dvh).
+  const [fichaExpandida, setFichaExpandida] = useState(false)
 
   // Rutas
   const [rutaSel, setRutaSel] = useState(null)
   const [editandoPuntos, setEditandoPuntos] = useState(false)
   const [recorrido, setRecorrido] = useState(null) // {rutaId, idx}
   const [verPeticiones, setVerPeticiones] = useState(false)
+
+  useEffect(() => {
+    if (!rutaInicial?.rutaId) return
+    setVista('rutas')
+    setRutaSel(rutaInicial.rutaId)
+    setModoEdicion(false)
+    setSeleccion(null)
+    setEditandoPuntos(false)
+  }, [rutaInicial?.ts, rutaInicial?.rutaId])
 
   const empujar = useCallback((dx, dy) => {
     const e = espacios.find((x) => x.id === seleccion)
@@ -99,7 +116,14 @@ export default function Mapa({ onIrFinanzas }) {
 
   // --- ficha abierta y recorrido activo ----------------------
   const espacioAbierto = espacios.find((e) => e.id === abierto)
-  const refFicha = usarDialogo(!!espacioAbierto, () => setAbierto(null), 'button[title="Lista y buscador de espacios"]')
+  const cerrarFicha = useCallback(() => {
+    setFichaExpandida(false)
+    setAbierto(null)
+  }, [setAbierto])
+  useEffect(() => {
+    if (!espacioAbierto) setFichaExpandida(false)
+  }, [espacioAbierto])
+  const refFicha = usarDialogo(!!espacioAbierto, cerrarFicha, 'button[title="Lista y buscador de espacios"]')
   const rutaRecorrida = recorrido ? rutas.find((r) => r.id === recorrido.rutaId) : null
 
   const enRutas = vista === 'rutas'
@@ -232,25 +256,44 @@ export default function Mapa({ onIrFinanzas }) {
 
       {/* Ficha del espacio */}
       <aside
+        id="ficha-espacio-panel"
         ref={refFicha}
         role="dialog"
         aria-modal={espacioAbierto ? 'true' : undefined}
         aria-label={espacioAbierto ? `Ficha: ${espacioAbierto.nombre}` : undefined}
         className={`fixed z-50 bg-elevada border-linea shadow-2xl
-          inset-x-0 bottom-0 rounded-t-2xl border-t max-h-[85dvh]
+          inset-x-0 bottom-0 rounded-t-2xl border-t ${fichaExpandida ? 'max-h-[90dvh]' : 'max-h-[48dvh]'}
           sm:inset-y-0 sm:right-0 sm:left-auto sm:w-[28rem] sm:rounded-none sm:border-t-0 sm:border-l sm:max-h-none
-          transition-transform duration-panel ease-casa overflow-y-auto
+          transition-[transform,max-height] duration-panel ease-casa overflow-y-auto
           ${espacioAbierto ? 'translate-y-0 sm:translate-x-0' : 'translate-y-full sm:translate-y-0 sm:translate-x-full'}`}
         aria-hidden={!espacioAbierto}
       >
         {espacioAbierto && (
           <>
-            <ManijaSheet onCerrar={() => setAbierto(null)} />
+            <div className="sm:hidden sticky top-0 z-10 bg-elevada border-b border-linea/60">
+              <ManijaSheet onCerrar={cerrarFicha} />
+              <div className="flex items-center justify-between gap-2 px-4 pb-2">
+                <span className="text-[11px] text-terciario truncate">
+                  {fichaExpandida ? 'Ficha expandida' : 'Vista compacta'}
+                </span>
+                <button
+                  type="button"
+                  className="boton-secundario !px-3 !py-1.5 text-xs inline-flex items-center gap-1.5 min-h-[36px]"
+                  aria-expanded={fichaExpandida}
+                  aria-controls="ficha-espacio-panel"
+                  onClick={() => setFichaExpandida((v) => !v)}
+                >
+                  {fichaExpandida ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronUp size={14} aria-hidden="true" />}
+                  <span>{fichaExpandida ? 'Compactar ficha' : 'Expandir ficha'}</span>
+                </button>
+              </div>
+            </div>
             <FichaEspacio
               key={espacioAbierto.id}
               espacio={espacioAbierto}
-              onCerrar={() => setAbierto(null)}
+              onCerrar={cerrarFicha}
               onIrFinanzas={onIrFinanzas}
+              onCrearTareaEspacio={onCrearTareaEspacio}
               posicion={`${espacios.indexOf(espacioAbierto) + 1} de ${espacios.length}`}
               onAnterior={espacios.length > 1 ? () => setAbierto(espacios[(espacios.indexOf(espacioAbierto) - 1 + espacios.length) % espacios.length].id) : null}
               onSiguiente={espacios.length > 1 ? () => setAbierto(espacios[(espacios.indexOf(espacioAbierto) + 1) % espacios.length].id) : null}
@@ -259,7 +302,7 @@ export default function Mapa({ onIrFinanzas }) {
         )}
       </aside>
       {espacioAbierto && (
-        <div className="fixed inset-0 z-40" onClick={() => setAbierto(null)} aria-hidden="true" />
+        <div className="fixed inset-0 z-40" onClick={cerrarFicha} aria-hidden="true" />
       )}
 
       {/* Recorrido de la ruta activa */}

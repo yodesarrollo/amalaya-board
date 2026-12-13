@@ -112,7 +112,7 @@ export function DatosProvider({ children }) {
       setCongelada(r.congelada || null)
       setModo('vivo')
       setUltimaSync(new Date())
-      guardarLocal(LLAVE_DATOS, { datos: r.datos, v: r.v ?? null, ts: Date.now() })
+      guardarLocal(LLAVE_DATOS, { datos: r.datos, v: r.v ?? null, congelada: r.congelada || null, ts: Date.now() })
       return true
     } catch (e) {
       setErrorSync(e.message)
@@ -157,9 +157,15 @@ export function DatosProvider({ children }) {
       }
       // Mostrar la copia local mientras el servidor confirma.
       const cache = leerLocal(LLAVE_DATOS)
-      if (cache && cache.datos && !cancelado) {
+      const cacheTieneMetaCongelada = cache && Object.prototype.hasOwnProperty.call(cache, 'congelada')
+      const cacheUsable = cache && cache.datos && (s?.rol !== 'inversionista' || cacheTieneMetaCongelada)
+      if (!cacheUsable && cache && s?.rol === 'inversionista' && !cacheTieneMetaCongelada) {
+        borrarLocal(LLAVE_DATOS)
+      }
+      if (cacheUsable && !cancelado) {
         setDatos(cache.datos)
         setVersion(cache.v ?? null)
+        setCongelada(cache.congelada ?? null)
         setModo('copia')
         setCopiaTs(cache.ts || null)
         setSesion(s)
@@ -179,6 +185,7 @@ export function DatosProvider({ children }) {
           borrarLocal(LLAVE_DATOS)
           setSesion(null)
           setDatos(null)
+          setCongelada(null)
         } else {
           // Sin red: la copia local queda marcada como tal.
           setErrorSync(e.message)
@@ -232,6 +239,7 @@ export function DatosProvider({ children }) {
     setSesion(null)
     setDatos(null)
     setVersion(null)
+    setCongelada(null)
     setModo('vivo')
     parchesPendientes.current = {}
     tocadoReciente.current = {}

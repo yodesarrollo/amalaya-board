@@ -299,8 +299,47 @@ body.pres-ensayar .pres-footer-extra {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   flex-wrap: wrap;
+}
+
+.pres-visual-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#btn-modo-arte {
+  appearance: none;
+  border: 1px solid var(--p-line);
+  background: var(--p-paper-soft);
+  color: var(--p-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+#btn-modo-arte:hover {
+  border-color: var(--p-terracota);
+  color: var(--p-ink);
+}
+
+#btn-modo-arte[aria-pressed='true'] {
+  background: var(--p-oro-soft);
+  border-color: #DECAA3;
+  color: var(--p-oro);
+}
+
+#btn-modo-arte[aria-pressed='true'][data-activo-v1='false'] {
+  background: var(--p-paper-soft);
+  border-color: var(--p-line);
+  color: var(--p-muted);
 }
 
 .pres-state-tabs {
@@ -350,13 +389,39 @@ body.pres-ensayar .pres-footer-extra {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 10px;
 }
 
 .pres-canvas svg {
   width: 100%;
   height: auto;
-  max-height: 315px;
+  max-height: 440px;
   display: block;
+}
+
+.pres-canvas svg text {
+  font-family: 'Amalaya Montserrat', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.pres-cut-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p-terracota-dark);
+  background: rgba(184, 92, 56, 0.1);
+  border: 1px solid rgba(184, 92, 56, 0.28);
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+
+.draft-detail {
+  opacity: 0.78;
+  pointer-events: none;
 }
 
 .pres-caption-bar {
@@ -553,12 +618,25 @@ body.pres-ensayar .pres-footer-extra {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .pres-btn,
+  .pres-bullet,
+  .pres-dot,
+  #btn-modo-arte,
+  .pres-canvas svg,
+  .moving {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 @media print {
   .pres-topbar,
   .pres-bottom,
   .pres-drawer,
   .pres-state-tabs,
-  .pres-links-row {
+  .pres-links-row,
+  #btn-modo-arte {
     display: none !important;
   }
   body,
@@ -570,5 +648,15 @@ body.pres-ensayar .pres-footer-extra {
   .pres-visual-col {
     box-shadow: none;
     margin-top: 16px;
+  }
+  .pres-canvas svg {
+    max-height: none;
+  }
+  .draft-detail {
+    opacity: 0.9;
+  }
+  .pres-cut-badge {
+    border-color: #B85C38;
+    background: #F9EFEA;
   }
 }

@@ -13,25 +13,39 @@ import { usarContenidoPortal } from '../portal-contenido-cliente.js'
 // ============================================================
 
 export const AYUDA_PANTALLA = {
+  resumen: {
+    titulo: 'Resumen',
+    lineas: [
+      'Consulta en un vistazo «Tu pendiente principal» (ordenado por semáforo y fecha) y «Próximos hitos y metas» según los permisos de tu rol.',
+      'Usa «Atender» o «Ver espacio» para ir directo al Plan de acción o a la ficha del espacio, y «Buscar» (Ctrl+K) para saltar a cualquier sección.',
+      'El tablero recuerda automáticamente tu última sección visitada al volver (salvo vistas públicas o inversionista).',
+    ],
+  },
+  presentacion: {
+    titulo: 'Presentación',
+    lineas: [
+      'Alterna entre «Ilustración V1» y «Esquema técnico» con el botón superior del lienzo para comparar el trazo arquitectónico y el diagrama.',
+      'Cambia la vista entre «Conjunto», «Corte» y «Activación» con sus pestañas o con las teclas 1, 2 y 3.',
+      'Navega las escenas con ← / → (botones o flechas), abre «Mapa» (M) para saltar de escena o «Guion» (G) para consultar y copiar las notas.',
+    ],
+  },
   recintos: {
     titulo: 'Recintos y negocios',
     lineas: [
-      'Selecciona un recinto y abre sus unidades de negocio. Todas las cifras de esta vista son supuestos de trabajo.',
-      'Prudente, Base e Impulso recalculan demanda, precio y costos sin cambiar el escenario base guardado.',
-      'Editar supuestos y las decisiones guarda el borrador privado con los permisos de tu sesión; revisa el indicador de guardado.',
-      'El valor por acción suma los recintos después de deuda. El valor de unidad es una asignación del modelo, no una acción adicional.',
-      'Las cinco etapas dependen de cada negocio. Escribir una decisión no equivale a aprobarla.',
-      'Este borrador no sustituye el Reporte congelado del inversionista. Las caras son referencias musicales propuestas.'
+      'Selecciona un recinto y abre sus unidades; compara Prudente, Base e Impulso sin alterar el borrador guardado (supuestos de trabajo, no sustituyen el Reporte congelado).',
+      'Editar supuestos y decisiones guarda en tu borrador privado según permisos; el valor por acción suma los recintos después de deuda.',
+      'Consulta la Ficha Técnica Oficial del Foro (2,442 m² · 1,428/952 de pie/butacas, programa en 5 zonas y blindaje) en modo solo lectura.',
+      'Usa el simulador de agenda diurna y sus presets de aforo para medir cuánto costo fijo anual cubre la programación de mañana sin tocar Conocimientos.',
     ],
     gifs: [],
   },
   mapa: {
     titulo: 'El mapa',
     lineas: [
-      'Entra en 2D y se levanta en 3D; toca en cualquier parte para saltar la entrada.',
-      'Las 5 rayitas de cada espacio son su avance: idea, negociación, proyecto, obra, operando.',
-      '«Espacios» abre la lista con buscador; toca uno para volar hacia él y abrir su ficha.',
-      '«Mover espacios» (editor en adelante): arrastra un rótulo a su lugar y se guarda al soltar.',
+      'Entra en 2D y se levanta en 3D; toca para saltar la entrada. En «Capas» usa los presets de capas (Proyecto, Ciudad, Comparar, Presentación) para cambiar la vista en un clic.',
+      'Abre el buscador global con Ctrl+K (o Cmd+K) para ir directo a espacios, rutas o documentos autorizados, o usa «Espacios» para volar a su ficha.',
+      'Las 5 rayitas de cada espacio muestran su avance: idea, negociación, proyecto, obra, operando.',
+      '«Mover espacios» (editor en adelante): arrastra rótulos en vista previa y guarda con «Aplicar» (o descarta con «Cancelar»).',
       '«Rutas» → elige una → «Trazar (toca el mapa)» y ve tocando el mapa punto por punto.',
     ],
     gifs: [['mover-espacio.gif', 'Mover un espacio'], ['trazar-ruta.gif', 'Trazar una ruta']],
@@ -68,10 +82,10 @@ export const AYUDA_PANTALLA = {
   predios: {
     titulo: 'Predios y suelo',
     lineas: [
-      'Uso exclusivo de Administración y Máster: el padrón privado nunca sale en vistas públicas.',
-      'Mueve primero los 5 campos clave y abre Ajustes financieros avanzados solo cuando necesites calibrar obra, TIR o deuda.',
-      'El Termómetro anti-especulación avisa si la renta requerida rebasa el tope accesible para talento local.',
-      'Aplica el tope calculado al predio seleccionado con un solo clic para contrastarlo contra su precio pedido.',
+      'Uso exclusivo de Administración (admin) y Máster (master): el padrón privado nunca se expone al portal público ni a otros roles.',
+      'En la Calculadora Residual ajusta primero los 5 campos clave (y Ajustes financieros avanzados si calibras obra, TIR o deuda) y aplica el tope calculado al predio seleccionado.',
+      'El Termómetro anti-especulación alerta si la renta requerida rebasa el tope accesible para talento local al comparar compra directa contra aportación al PAC.',
+      'Filtra los predios privados por cuadra (C01–C33), zona PAC, estatus, elegibilidad de Fideicomiso PAC, ruta activa o texto en el buscador.',
     ],
   },
   ayuda: {

@@ -203,3 +203,21 @@ export function simularUsoDiurnoForo(params = {}) {
     disclaimer: DISCLAIMER_ESTUDIO,
   }
 }
+
+/**
+ * Normaliza una capacidad de referencia (p. ej. presets 800 / 952 / 1,428 de
+ * src/foro-ficha.js) contra LIMITES_USO_DIURNO.capacidadBaseForo y devuelve una
+ * nueva mezcla de parámetros lista para simularUsoDiurnoForo.
+ */
+export function aplicarCapacidadForo(params = {}, capacidad = DEFAULTS_USO_DIURNO.capacidadBaseForo) {
+  const src = params && typeof params === 'object' ? params : {}
+  return {
+    ...DEFAULTS_USO_DIURNO,
+    ...src,
+    capacidadBaseForo: normalizarNumero(
+      capacidad,
+      DEFAULTS_USO_DIURNO.capacidadBaseForo,
+      LIMITES_USO_DIURNO.capacidadBaseForo,
+    ),
+  }
+}

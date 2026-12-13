@@ -690,21 +690,25 @@ test('Paridad exacta entre src/roles.js, src/portal-model.js y apps-script/Code.
     const secs = availableSections({ role: rol, data: all.datos, models: true }).map((s) => s.id)
     if (rol === 'inversionista') {
       assert.deepEqual(secs, ['reporte'])
+      assert.equal(secs.includes('resumen'), false)
     } else if (rol === 'visor') {
       assert.equal(secs.includes('plan'), false)
       assert.equal(secs.includes('predios'), false)
       assert.equal(secs.includes('recintos'), true)
       assert.equal(secs.includes('finanzas'), true)
+      assert.equal(secs.includes('resumen'), true)
     } else if (rol === 'editor') {
       assert.equal(secs.includes('plan'), true)
       assert.equal(secs.includes('predios'), false)
       assert.equal(secs.includes('recintos'), true)
       assert.equal(secs.includes('finanzas'), true)
+      assert.equal(secs.includes('resumen'), true)
     } else {
       assert.equal(secs.includes('plan'), true)
       assert.equal(secs.includes('predios'), true)
       assert.equal(secs.includes('recintos'), true)
       assert.equal(secs.includes('finanzas'), true)
+      assert.equal(secs.includes('resumen'), true)
     }
   }
 
@@ -723,10 +727,12 @@ test('Paridad exacta entre src/roles.js, src/portal-model.js y apps-script/Code.
 
   const pubSecs = availableSections({ publicMode: true }).map((s) => s.id)
   assert.deepEqual(pubSecs, PUBLIC_SECTIONS)
-  assert.equal(SECTIONS.length, 13)
+  assert.equal(SECTIONS.length, 14)
+  assert.equal(pubSecs.includes('resumen'), false)
   assert.equal(pubSecs.includes('presentacion'), true)
   assert.equal(pubSecs.includes('predios'), false)
   assert.equal(resolveSection('finanzas', availableSections({ publicMode: true })), 'mapa')
+  assert.equal(resolveSection('resumen', availableSections({ publicMode: true })), 'mapa')
 })
 
 let fallos = 0

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, lazy, Suspense } from 'react'
-import { X, Upload, FileText, Download, Plus, Check, Share2, ChevronLeft, ChevronRight, History, ArrowRight, Box, ExternalLink } from 'lucide-react'
+import { X, Upload, FileText, Download, Plus, Check, Share2, ChevronLeft, ChevronRight, History, ArrowRight, Box, ExternalLink, Image, Lock, Globe } from 'lucide-react'
 import { BASE } from '../config.js'
 import { ARTISTAS_SONORA, FUENTE_RECINTO } from '../recintos.js'
 import { usarDatos } from '../datos.jsx'
@@ -13,6 +13,7 @@ import { m2Construidos, resumenEspacio } from '../calc.js'
 import { nivelAvance, nombreEstado } from '../avance.js'
 import { moneda, monedaCorta, fechaHora } from '../formato.js'
 import { compartirCard } from '../compartir.js'
+import { construirSintesisFicha } from '../ux-p1.js'
 
 // ============================================================
 // La ficha de un espacio: Factores | Fotos | Documentos |
@@ -67,10 +68,23 @@ export function inicialesDe(nombre) {
     .join('')
 }
 
-export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguiente, posicion, onIrFinanzas }) {
+export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguiente, posicion, onIrFinanzas, onCrearTareaEspacio }) {
   const { sesion, datos, modo, editarFila } = usarDatos()
   const editable = modo !== 'demo' && puedeEditarRol(sesion?.rol)
   const [pestana, setPestana] = useState((datos?.Conocimientos || []).some(c => c.espacio_id === espacio.id && c.fuente === FUENTE_RECINTO) ? 'negocio' : 'factores')
+  const sintesis = construirSintesisFicha(espacio, datos)
+
+  function ejecutarProximaAccion() {
+    const { destino, tipo } = sintesis.proximaAccion || {}
+    if (!destino) return
+    if (tipo === 'campo' || destino.startsWith('campo-')) {
+      document.getElementById(destino)?.focus()
+    } else if (tipo === 'seccion' && destino === 'finanzas') {
+      onIrFinanzas ? onIrFinanzas() : setPestana('factores')
+    } else {
+      setPestana(destino)
+    }
+  }
 
   // Modelo 3D: el vínculo validado del Sheet manda; si no hay, el de la lámina puesta en su sitio.
   const zonasE = zonasDeEspacio(espacio)
@@ -112,6 +126,42 @@ export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguient
         <button className="text-arena hover:text-marfil p-2 -m-2 transition-colors duration-micro ease-casa" onClick={onCerrar} aria-label="Cerrar">
           <X size={20} />
         </button>
+      </div>
+
+      <div className="tarjeta p-3 mt-4 space-y-2" data-ux="sintesis-ficha" aria-label="Síntesis rápida del espacio">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-marfil font-medium">{sintesis.tipo} · <span className="capitalize">{sintesis.etapa}</span></span>
+          <span className="text-arena cifra">
+            {sintesis.evidencia.fotos} fotos · {sintesis.evidencia.documentos} docs · {sintesis.evidencia.modelo3d ? '3D' : 'sin 3D'}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-terciario">
+            Responsable:{' '}
+            <strong className={sintesis.tieneResponsable ? 'text-marfil font-medium' : 'text-oro font-normal'}>
+              {sintesis.responsable}
+            </strong>
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-linea/60">
+          <button
+            type="button"
+            className="text-xs text-oro hover:text-ambar inline-flex items-center gap-1"
+            onClick={ejecutarProximaAccion}
+          >
+            <span>Siguiente paso: {sintesis.proximaAccion.texto}</span>
+            <ArrowRight size={12} />
+          </button>
+          {onCrearTareaEspacio && (
+            <button
+              type="button"
+              className="boton-secundario !px-2.5 !py-1 text-xs ml-auto inline-flex items-center gap-1"
+              onClick={() => onCrearTareaEspacio(espacio)}
+            >
+              <Plus size={12} /> Crear tarea
+            </button>
+          )}
+        </div>
       </div>
 
       <ResumenArriba espacio={espacio} />
@@ -432,39 +482,273 @@ function Representante({ espacio, editable }) {
 }
 
 // ------------------------------------------------------------
+// UX-19 & UX-20: clasificación del expediente por nombre/extensión/tipo,
+// marca de versión vigente por categoría y estado real de subida.
+// ------------------------------------------------------------
+export const FILTROS_EXPEDIENTE = Object.freeze([
+  'Todos',
+  'Modelos',
+  'Planos',
+  'Fotos',
+  'Contratos',
+  'Reportes',
+])
+
+export const DESTINO_SUBIDA = Object.freeze({
+  publico: 'Público del espacio',
+  privado: 'Privado · solo equipo autorizado',
+})
+
+export const ETAPAS_SUBIDA = Object.freeze([
+  'Preparando…',
+  'Enviando…',
+  'Registrando…',
+])
+
+const EXTS_MODELOS = new Set(['glb', 'gltf', 'obj', 'mtl', 'fbx', 'skp', 'rvt', 'ifc', '3ds', 'dae', 'stl', 'blend', 'ply', '3dm', 'usdz'])
+const EXTS_PLANOS = new Set(['dwg', 'dxf', 'svg', 'dgn'])
+const EXTS_REPORTES = new Set(['xlsx', 'xls', 'csv', 'pptx', 'ppt'])
+const EXTS_FOTOS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif', 'avif', 'bmp', 'tif', 'tiff'])
+
+function normalizarTextoArchivo(v) {
+  return String(v ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
+export function formatearTamanoArchivo(bytes) {
+  const n = Number(bytes)
+  if (!Number.isFinite(n) || n < 0) return '—'
+  if (n === 0) return '0 KB'
+  if (n < 1024 * 1024) {
+    const kb = n / 1024
+    return kb < 10 ? `${kb.toFixed(1)} KB` : `${Math.round(kb)} KB`
+  }
+  const mb = n / (1024 * 1024)
+  return mb >= 10 ? `${mb.toFixed(0)} MB` : `${mb.toFixed(1)} MB`
+}
+
+export function esArchivoPrivado(archivo) {
+  const p = String(archivo?.privado ?? '').trim().toLowerCase()
+  if (['si', 'sí', 'true', '1'].includes(p)) return true
+  if (['no', 'false', '0'].includes(p)) return false
+  return normalizarTextoArchivo(archivo?.tipo) !== 'foto'
+}
+
+export function clasificarArchivoExpediente(archivo) {
+  const tipo = normalizarTextoArchivo(archivo?.tipo)
+  const nombre = normalizarTextoArchivo(archivo?.nombre)
+  const extMatch = nombre.match(/\.([a-z0-9]{1,8})$/)
+  const ext = extMatch ? extMatch[1] : ''
+
+  if (/^modelo/.test(tipo) || tipo === '3d' || tipo === 'modelo3d') return 'Modelos'
+  if (/^plano/.test(tipo) || tipo === 'cad') return 'Planos'
+  if (/^contrato/.test(tipo) || tipo === 'legal' || tipo === 'convenio') return 'Contratos'
+  if (/^reporte/.test(tipo) || tipo === 'informe') return 'Reportes'
+
+  if (EXTS_MODELOS.has(ext)) return 'Modelos'
+  if (EXTS_PLANOS.has(ext)) return 'Planos'
+  if (tipo === 'foto' || tipo === 'fotos' || tipo === 'imagen') return 'Fotos'
+
+  if (/\b(contrato|contratos|convenio|escritura|arrendamiento|compraventa|comodato|acuerdo|legal|poder|licencia|permiso)\b/.test(nombre)) {
+    return 'Contratos'
+  }
+  if (/(plano|planta|corte|alzado|fachada|azotea|lotificacion|levantamiento|topograf|arquitecton|estructural|lamina|croquis)/.test(nombre)) {
+    return 'Planos'
+  }
+  if (/(modelo|volumetria|maqueta|\bbim\b|\b3d\b)/.test(nombre)) {
+    return 'Modelos'
+  }
+  if (EXTS_REPORTES.has(ext) || /(reporte|informe|resumen|balance|presupuesto|cotizacion|corrida|financier|avance|memoria|estudio|diagnostico|minuta|dictamen|presentacion)/.test(nombre)) {
+    return 'Reportes'
+  }
+  if (EXTS_FOTOS.has(ext) || /(foto|fotograf)/.test(nombre)) {
+    return 'Fotos'
+  }
+  return 'General'
+}
+
+function claveFechaArchivo(fecha) {
+  const s = String(fecha || '').trim()
+  if (!s) return 0
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    const t = Date.parse(`${s}T00:00:00Z`)
+    return Number.isFinite(t) ? t : 0
+  }
+  const t = Date.parse(s)
+  return Number.isFinite(t) ? t : 0
+}
+
+export function prepararExpedienteEspacio(archivos, espacioId) {
+  const id = String(espacioId ?? '')
+  const lista = (Array.isArray(archivos) ? archivos : [])
+    .filter((a) => {
+      if (!a || String(a.espacio_id) !== id) return false
+      const t = normalizarTextoArchivo(a.tipo)
+      return t !== 'cara' && t !== 'render360'
+    })
+    .map((archivo, idx) => ({
+      archivo,
+      idx,
+      categoria: clasificarArchivoExpediente(archivo),
+      privado: esArchivoPrivado(archivo),
+      fechaClave: claveFechaArchivo(archivo.fecha),
+    }))
+
+  const ganadorPorCat = new Map()
+  for (const item of lista) {
+    const actual = ganadorPorCat.get(item.categoria)
+    if (
+      !actual ||
+      item.fechaClave > actual.fechaClave ||
+      (item.fechaClave === actual.fechaClave && item.idx > actual.idx)
+    ) {
+      ganadorPorCat.set(item.categoria, item)
+    }
+  }
+
+  const conteos = { Todos: lista.length, Modelos: 0, Planos: 0, Fotos: 0, Contratos: 0, Reportes: 0 }
+  const items = lista
+    .map((item) => {
+      if (item.categoria in conteos) conteos[item.categoria]++
+      return {
+        ...item,
+        vigente: ganadorPorCat.get(item.categoria)?.idx === item.idx,
+      }
+    })
+    .sort((a, b) => (b.fechaClave - a.fechaClave) || (b.idx - a.idx))
+
+  return { items, conteos }
+}
+
+function esperarPintado() {
+  return new Promise((resolve) => setTimeout(resolve, 30))
+}
+
+function useSubidaEspacio({ espacioId, privado, soloImagen = false, subirArchivo }) {
+  const [subida, setSubida] = useState(null)
+  const [error, setError] = useState(null)
+  const subiendo = subida?.estado === 'curso'
+
+  async function manejarArchivo(file) {
+    if (!file) return
+    const destino = privado ? DESTINO_SUBIDA.privado : DESTINO_SUBIDA.publico
+    const base = {
+      nombre: file.name || 'archivo',
+      tamano: formatearTamanoArchivo(file.size),
+      destino,
+    }
+    setError(null)
+    if (soloImagen && !String(file.type || '').startsWith('image/')) {
+      setSubida({ ...base, etapa: ETAPAS_SUBIDA[0], estado: 'error' })
+      setError('Ese archivo no es una imagen. Para PDFs y documentos usa la pestaña Documentos.')
+      return
+    }
+    if (Number(file.size) > 10 * 1024 * 1024) {
+      setSubida({ ...base, etapa: ETAPAS_SUBIDA[0], estado: 'error' })
+      setError('El archivo pesa más de 10 MB. Usa una versión más ligera.')
+      return
+    }
+
+    setSubida({ ...base, etapa: ETAPAS_SUBIDA[0], estado: 'curso' })
+    try {
+      if (typeof file.slice === 'function') {
+        await file.slice(0, 16).arrayBuffer()
+      }
+      await esperarPintado()
+      setSubida({ ...base, etapa: ETAPAS_SUBIDA[1], estado: 'curso' })
+      await subirArchivo(espacioId, file, privado)
+      setSubida({ ...base, etapa: ETAPAS_SUBIDA[2], estado: 'curso' })
+      await esperarPintado()
+      setSubida({ ...base, etapa: ETAPAS_SUBIDA[2], estado: 'completado' })
+    } catch (e) {
+      setSubida((prev) => (prev ? { ...prev, estado: 'error' } : null))
+      setError(e.message)
+    }
+  }
+
+  return { subida, subiendo, error, setError, manejarArchivo }
+}
+
+function EstadoSubidaArchivo({ subida, privado }) {
+  const destino = subida?.destino || (privado ? DESTINO_SUBIDA.privado : DESTINO_SUBIDA.publico)
+  if (!subida) {
+    return (
+      <div className="flex items-center gap-1.5 text-xs text-terciario" data-ux="destino-subida">
+        {privado ? <Lock size={12} className="text-oro shrink-0" aria-hidden="true" /> : <Globe size={12} className="text-salvia shrink-0" aria-hidden="true" />}
+        <span>Destino al subir: <strong className="text-arena font-medium">{destino}</strong></span>
+      </div>
+    )
+  }
+
+  const idxEtapa = Math.max(0, ETAPAS_SUBIDA.indexOf(subida.etapa))
+  return (
+    <div className="tarjeta p-3 space-y-2" role="status" aria-live="polite" data-ux="estado-subida">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-sm text-marfil truncate">{subida.nombre}</div>
+          <div className="text-xs text-terciario cifra">{subida.tamano}</div>
+        </div>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] border ${privado ? 'border-oro/50 text-oro' : 'border-salvia/50 text-salvia'}`}>
+          {subida.destino}
+        </span>
+      </div>
+      <ol className="flex flex-wrap items-center gap-1.5 text-[11px]" aria-label="Etapas de subida">
+        {ETAPAS_SUBIDA.map((etapa, i) => {
+          const completada = subida.estado === 'completado' || (subida.estado === 'curso' && i < idxEtapa)
+          const activa = subida.estado === 'curso' && i === idxEtapa
+          return (
+            <li
+              key={etapa}
+              className={`rounded-full px-2 py-0.5 border ${
+                completada
+                  ? 'border-salvia/60 text-salvia'
+                  : activa
+                    ? 'border-oro text-oro font-medium'
+                    : 'border-linea text-terciario'
+              }`}
+            >
+              {etapa}
+            </li>
+          )
+        })}
+      </ol>
+      {subida.estado === 'completado' && (
+        <div className="text-xs text-salvia">Listo · registrado en {subida.destino}.</div>
+      )}
+    </div>
+  )
+}
+
+// ------------------------------------------------------------
 // Fotos: con enlace público (el board las pinta directo).
 // ------------------------------------------------------------
 function Fotos({ espacio, editable }) {
-  const { datos, subirArchivo } = usarDatos()
-  const [subiendo, setSubiendo] = useState(false)
-  const [error, setError] = useState(null)
+  const { sesion, datos, subirArchivo } = usarDatos()
+  const puedePrivados = Boolean(puedeEditarRol(sesion?.rol))
   const inputRef = useRef(null)
+  const { subida, subiendo, error, manejarArchivo } = useSubidaEspacio({
+    espacioId: espacio.id,
+    privado: false,
+    soloImagen: true,
+    subirArchivo,
+  })
 
   const fotos = (datos?.Archivos || []).filter(
-    (a) => String(a.espacio_id) === String(espacio.id) && a.tipo === 'foto'
+    (a) => String(a.espacio_id) === String(espacio.id) && a.tipo === 'foto' && (!esArchivoPrivado(a) || puedePrivados)
   )
 
   async function alElegir(ev) {
     const file = ev.target.files?.[0]
     ev.target.value = ''
     if (!file) return
-    if (!file.type.startsWith('image/')) {
-      setError('Ese archivo no es una imagen. Para PDFs y documentos usa la pestaña Documentos.')
-      return
-    }
-    setSubiendo(true)
-    setError(null)
-    try {
-      await subirArchivo(espacio.id, file, false)
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setSubiendo(false)
-    }
+    await manejarArchivo(file)
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-ux="fotos-espacio">
       {fotos.length === 0 && (
         <p className="text-terciario text-sm">
           Aún no hay fotos de este espacio.{editable ? ' Sube la primera.' : ''}
@@ -482,14 +766,15 @@ function Fotos({ espacio, editable }) {
         ))}
       </div>
       {editable && (
-        <>
+        <div className="space-y-2">
           <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={alElegir} />
+          <EstadoSubidaArchivo subida={subida} privado={false} />
           <button className="boton-secundario w-full text-sm" onClick={() => inputRef.current?.click()} disabled={subiendo}>
             <span className="flex items-center justify-center gap-1.5">
-              <Upload size={14} /> {subiendo ? 'Subiendo…' : 'Subir foto'}
+              <Upload size={14} /> {subiendo ? subida.etapa : 'Subir foto'}
             </span>
           </button>
-        </>
+        </div>
       )}
       {error && <p className="text-ladrillo text-sm" role="alert">{error}</p>}
       <p className="text-terciario text-xs leading-relaxed">
@@ -501,39 +786,52 @@ function Fotos({ espacio, editable }) {
 }
 
 // ------------------------------------------------------------
-// Documentos: privados en Drive; el servidor los entrega solo a
-// roles de trabajo, como base64 (jamás un enlace público).
+// Documentos: expediente con filtros, versión vigente y archivos
+// privados en Drive (entregados solo a roles de trabajo).
 // ------------------------------------------------------------
 function Documentos({ espacio, editable }) {
-  const { datos, subirArchivo, verArchivo } = usarDatos()
-  const [subiendo, setSubiendo] = useState(false)
+  const { sesion, datos, subirArchivo, verArchivo } = usarDatos()
+  const puedePrivados = Boolean(puedeEditarRol(sesion?.rol))
+  const [filtro, setFiltro] = useState('Todos')
   const [abriendo, setAbriendo] = useState(null)
-  const [error, setError] = useState(null)
   const inputRef = useRef(null)
+  const { subida, subiendo, error, setError, manejarArchivo } = useSubidaEspacio({
+    espacioId: espacio.id,
+    privado: true,
+    soloImagen: false,
+    subirArchivo,
+  })
 
-  const docs = (datos?.Archivos || []).filter(
-    (a) => String(a.espacio_id) === String(espacio.id) && a.tipo === 'documento'
-  )
+  const { items: expediente, conteos } = prepararExpedienteEspacio(datos?.Archivos, espacio.id)
+  const visibles = filtro === 'Todos'
+    ? expediente
+    : expediente.filter((item) => item.categoria === filtro)
 
   async function alElegir(ev) {
     const file = ev.target.files?.[0]
     ev.target.value = ''
     if (!file) return
-    setSubiendo(true)
-    setError(null)
-    try {
-      await subirArchivo(espacio.id, file, true)
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setSubiendo(false)
-    }
+    await manejarArchivo(file)
   }
 
   async function abrir(a) {
+    if (esArchivoPrivado(a) && !puedePrivados) {
+      setError('Tu rol no puede abrir documentos privados.')
+      return
+    }
     setAbriendo(a.id)
     setError(null)
     try {
+      const fid = String(a.file_id || '')
+      if (fid.startsWith('local:') || /^https?:\/\//.test(fid)) {
+        const liga = document.createElement('a')
+        liga.href = fid.startsWith('local:') ? `${BASE}caras/${fid.slice(6)}` : fid
+        liga.download = a.nombre || 'archivo'
+        liga.target = '_blank'
+        liga.rel = 'noreferrer'
+        liga.click()
+        return
+      }
       const r = await verArchivo(a.file_id)
       const bytes = Uint8Array.from(atob(r.base64), (c) => c.charCodeAt(0))
       const blob = new Blob([bytes], { type: r.mime })
@@ -551,38 +849,93 @@ function Documentos({ espacio, editable }) {
   }
 
   return (
-    <div className="space-y-3">
-      {docs.length === 0 && (
+    <div className="space-y-3" data-ux="expediente-documentos">
+      {expediente.length > 0 && (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar expediente por tipo">
+          {FILTROS_EXPEDIENTE.map((cat) => {
+            const activo = filtro === cat
+            const n = conteos[cat] || 0
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={activo}
+                onClick={() => setFiltro(cat)}
+                className={`rounded-full px-2.5 py-1 text-xs border transition-colors duration-micro ease-casa inline-flex items-center gap-1 ${
+                  activo
+                    ? 'border-oro bg-oro text-noche font-medium'
+                    : 'border-linea text-arena hover:text-marfil hover:border-arena'
+                }`}
+              >
+                <span>{cat}</span>
+                {n > 0 && <span className="cifra text-[11px] opacity-80">({n})</span>}
+              </button>
+            )
+          })}
+        </div>
+      )}
+      {expediente.length === 0 && (
         <p className="text-terciario text-sm">
           Aún no hay documentos.{editable ? ' Sube el primero (PDF, plano, contrato…).' : ''}
         </p>
       )}
-      {docs.map((a) => (
-        <div key={a.id} className="tarjeta p-3 flex items-center gap-3">
-          <FileText size={18} className="text-oro shrink-0" />
-          <div className="flex-1 min-w-0">
-            <div className="text-sm text-marfil truncate">{a.nombre}</div>
-            <div className="text-xs text-terciario">{a.fecha}</div>
-          </div>
-          <button
-            className="text-arena hover:text-marfil p-2 transition-colors duration-micro ease-casa"
-            onClick={() => abrir(a)}
-            disabled={abriendo === a.id}
-            title="Descargar"
-          >
-            <Download size={16} className={abriendo === a.id ? 'animate-pulse' : ''} />
+      {expediente.length > 0 && visibles.length === 0 && (
+        <div className="tarjeta p-3 flex items-center justify-between gap-2 text-xs text-terciario">
+          <span>No hay archivos en {filtro}.</span>
+          <button type="button" className="text-oro hover:text-ambar" onClick={() => setFiltro('Todos')}>
+            Ver todos
           </button>
         </div>
-      ))}
+      )}
+      {visibles.map((item) => {
+        const a = item.archivo
+        const Icono = item.categoria === 'Fotos' ? Image : FileText
+        return (
+          <div key={a.id || `${item.idx}-${a.nombre}`} className="tarjeta p-3 flex items-center gap-3">
+            <Icono size={18} className="text-oro shrink-0" aria-hidden="true" />
+            <div className="flex-1 min-w-0">
+              <div className="text-sm text-marfil truncate">{a.nombre}</div>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-terciario mt-1">
+                <span>{a.fecha || 'Sin fecha'}</span>
+                {item.vigente && (
+                  <span className="rounded-full px-2 py-0.5 text-[11px] font-medium border border-salvia/60 text-salvia">
+                    Vigente
+                  </span>
+                )}
+                <span className="rounded-full px-2 py-0.5 text-[11px] border border-linea text-arena">
+                  {item.categoria === 'General' ? 'Documento' : item.categoria}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] border ${
+                    item.privado ? 'border-oro/50 text-oro' : 'border-salvia/50 text-salvia'
+                  }`}
+                >
+                  {item.privado ? 'Privado' : 'Público'}
+                </span>
+              </div>
+            </div>
+            <button
+              className="text-arena hover:text-marfil disabled:opacity-40 disabled:cursor-not-allowed p-2 transition-colors duration-micro ease-casa"
+              onClick={() => abrir(a)}
+              disabled={abriendo === a.id || (item.privado && !puedePrivados)}
+              aria-label={item.privado && !puedePrivados ? `Documento privado ${a.nombre || 'archivo'} (solo roles de trabajo)` : `Descargar ${a.nombre || 'archivo'}`}
+              title={item.privado && !puedePrivados ? 'Solo roles de trabajo' : 'Descargar'}
+            >
+              <Download size={16} className={abriendo === a.id ? 'animate-pulse' : ''} />
+            </button>
+          </div>
+        )
+      })}
       {editable && (
-        <>
+        <div className="space-y-2">
           <input ref={inputRef} type="file" className="hidden" onChange={alElegir} />
+          <EstadoSubidaArchivo subida={subida} privado={true} />
           <button className="boton-secundario w-full text-sm" onClick={() => inputRef.current?.click()} disabled={subiendo}>
             <span className="flex items-center justify-center gap-1.5">
-              <Upload size={14} /> {subiendo ? 'Subiendo…' : 'Subir documento'}
+              <Upload size={14} /> {subiendo ? subida.etapa : 'Subir documento'}
             </span>
           </button>
-        </>
+        </div>
       )}
       {error && <p className="text-ladrillo text-sm" role="alert">{error}</p>}
       <p className="text-terciario text-xs leading-relaxed">

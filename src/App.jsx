@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { usarDatos } from './datos.jsx'
 import Acceso from './componentes/Acceso.jsx'
 import Encabezado from './componentes/Encabezado.jsx'
@@ -10,6 +10,8 @@ const Financiero = lazy(() => import('./componentes/Financiero.jsx'))
 const Reporte = lazy(() => import('./componentes/Reporte.jsx'))
 const Ayuda = lazy(() => import('./componentes/Ayuda.jsx'))
 const PlanAccion = lazy(() => import('./componentes/PlanAccion.jsx'))
+const ResumenProyecto = lazy(() => import('./componentes/ResumenProyecto.jsx'))
+import BuscadorGlobal from './componentes/BuscadorGlobal.jsx'
 import AyudaPantalla from './componentes/AyudaPantalla.jsx'
 import { BASE, APPS_SCRIPT_URL } from './config.js'
 import { apiCall } from './api.js'
@@ -20,7 +22,8 @@ import PortalRecorrido from './componentes/PortalRecorrido.jsx'
 import { CambioSeleccionRecorrido } from './seleccion-recorrido.js'
 import SistemaAmalaya from './componentes/SistemaAmalaya.jsx'
 import { availableSections, resolveSection } from './portal-model.js'
-import { usePortalNavigation } from './usePortalNavigation.js'
+import { usePortalNavigation, useEspacioUrl } from './usePortalNavigation.js'
+import { guardarUltimaSeccion, leerUltimaSeccion, resolverClaveUsuario, sanearIdUrl } from './ux-p1.js'
 import './portal.css'
 import './brand.css'
 import './brand-mapa.css'
@@ -90,38 +93,142 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
   const { sesion, datos, modo } = usarDatos()
   const { contenido } = usarContenidoPortal()
   const [requested, navigate] = usePortalNavigation()
+  const [espacioActivoId, setEspacioActivoId] = useEspacioUrl()
   const [seleccionRecorrido, setSeleccionRecorrido] = useState(null)
+  const [buscadorAbierto, setBuscadorAbierto] = useState(false)
+  const [planContexto, setPlanContexto] = useState(null)
+  const [rutaContexto, setRutaContexto] = useState(null)
   const esInversionista = sesion?.rol === 'inversionista'
   const secciones = availableSections({role:sesion?.rol,data:datos,models:BIBLIOTECA_3D})
+  const seccionIds = useMemo(() => secciones.map((s) => s.id), [secciones])
   const seccion = resolveSection(requested,secciones)
+  const usuarioPersistKey = useMemo(
+    () => (esInversionista ? null : resolverClaveUsuario(sesion)),
+    [esInversionista, sesion],
+  )
+
+  useEffect(() => {
+    if (!espacioActivoId) return
+    if (esInversionista) {
+      setEspacioActivoId(null, { replace: true })
+      return
+    }
+    const espacios = datos?.Espacios
+    if (!Array.isArray(espacios)) return
+    if (!espacios.some((e) => e?.id === espacioActivoId)) {
+      setEspacioActivoId(null, { replace: true })
+    }
+  }, [esInversionista, espacioActivoId, datos?.Espacios, setEspacioActivoId])
+  const restauradaRef = useRef(false)
+  const restaurandoARef = useRef(null)
+
+  useEffect(() => {
+    if (esInversionista || !usuarioPersistKey || restauradaRef.current) return
+    const params = new URLSearchParams(window.location.search)
+    if (params.has('seccion')) {
+      restauradaRef.current = true
+      return
+    }
+    if (params.has('espacio') && sanearIdUrl(params.get('espacio'))) {
+      restauradaRef.current = true
+      return
+    }
+    const guardada = leerUltimaSeccion(usuarioPersistKey, seccionIds)
+    restauradaRef.current = true
+    if (guardada && guardada !== seccion) {
+      restaurandoARef.current = guardada
+      navigate(guardada, { replace: true })
+    }
+  }, [esInversionista, usuarioPersistKey, seccionIds, seccion, navigate])
+
+  useEffect(() => {
+    if (esInversionista || !usuarioPersistKey || !restauradaRef.current) return
+    if (restaurandoARef.current && seccion !== restaurandoARef.current) return
+    restaurandoARef.current = null
+    guardarUltimaSeccion(usuarioPersistKey, seccion, seccionIds)
+  }, [esInversionista, usuarioPersistKey, seccion, seccionIds])
+
+  useEffect(() => {
+    if (esInversionista) return undefined
+    const onKeyDown = (ev) => {
+      if (!(ev.ctrlKey || ev.metaKey) || ev.key.toLowerCase() !== 'k') return
+      const tag = (ev.target?.tagName || '').toLowerCase()
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.target?.isContentEditable) return
+      ev.preventDefault()
+      setBuscadorAbierto((abierto) => !abierto)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [esInversionista])
+
   usarChinche(sesion, modo, seccion)
 
   // Conservar el contrato: el inversionista sólo recibe la vista Reporte.
   if (esInversionista) return <><Encabezado /><main><Suspense fallback={<p className="p-6">Abriendo reporte…</p>}><Reporte /></Suspense></main></>
 
+  const puedePlan = secciones.some((s) => s.id === 'plan')
+  const abrirEspacioEnMapa = (id) => {
+    const limpio = sanearIdUrl(id)
+    if (!limpio) return
+    navigate('mapa', { espacio: limpio })
+  }
+
   return <>
-    <Encabezado onInicio={()=>navigate('mapa')} onVistaPrevia={onVistaPrevia} vistaPreviaActiva={vistaPreviaActiva}>
+    <Encabezado onInicio={()=>navigate('mapa')} onVistaPrevia={onVistaPrevia} vistaPreviaActiva={vistaPreviaActiva} onAbrirBuscador={() => setBuscadorAbierto(true)}>
       {secciones.some(({id}) => id === 'mapa') && <PortalRecorrido seleccion={seleccionRecorrido} etiqueta={contenido.cabecera_boton_recorrido} />}
     </Encabezado>
     <PortalShell sections={secciones} section={seccion} onNavigate={navigate} help={<AyudaPantalla seccion={seccion} />}>
       <main id="portal-contenido" tabIndex="-1" className="portal-content">
         {seccion === 'mapa' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}>
           <CambioSeleccionRecorrido.Provider value={setSeleccionRecorrido}>
-            <Mapa onIrFinanzas={() => navigate('finanzas')} />
+            <Mapa
+              onIrFinanzas={() => navigate('finanzas')}
+              espacioAbiertoId={espacioActivoId}
+              onCambioEspacio={setEspacioActivoId}
+              rutaInicial={rutaContexto}
+              onCrearTareaEspacio={puedePlan && modo !== 'demo' ? (espacio) => {
+                if (!espacio?.id) return
+                setPlanContexto({ espacioId: String(espacio.id), ts: Date.now() })
+                navigate('plan')
+              } : undefined}
+            />
           </CambioSeleccionRecorrido.Provider>
+        </Suspense>}
+        {seccion === 'resumen' && <Suspense fallback={<p className="p-6">Abriendo resumen…</p>}>
+          <ResumenProyecto
+            secciones={secciones}
+            onNavegar={navigate}
+            onAbrirEspacio={abrirEspacioEnMapa}
+            onAbrirBuscador={() => setBuscadorAbierto(true)}
+          />
         </Suspense>}
         {seccion === 'recintos' && <Suspense fallback={<p className="p-4">Cargando recintos…</p>}><Recintos /></Suspense>}
         {seccion === 'modelos' && BIBLIOTECA_3D && <Suspense fallback={<p className="p-4">Cargando biblioteca…</p>}><Biblioteca3D /></Suspense>}
         {seccion === 'finanzas' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Financiero /></Suspense>}
         {seccion === 'predios' && <Suspense fallback={<p className="p-6">Abriendo predios…</p>}><Predios /></Suspense>}
         {seccion === 'reporte' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Reporte /></Suspense>}
-        {seccion === 'plan' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><PlanAccion /></Suspense>}
+        {seccion === 'plan' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><PlanAccion contextoInicial={planContexto} /></Suspense>}
         {seccion === 'ayuda' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Ayuda /></Suspense>}
         {['observatorio','seguimiento','capas','presentacion'].includes(seccion) && <PortalFrame type={seccion} />}
         {seccion === 'sistema' && <SistemaAmalaya sections={secciones} onNavigate={navigate} />}
         {modo === 'demo' && seccion !== 'reporte' && !['observatorio','seguimiento','sistema','capas','presentacion'].includes(seccion) && <p className="portal-demo-note">{contenido.aviso_demo}</p>}
       </main>
     </PortalShell>
+    {buscadorAbierto && (
+      <BuscadorGlobal
+        abierto={buscadorAbierto}
+        onCerrar={() => setBuscadorAbierto(false)}
+        secciones={secciones}
+        onIrEspacio={abrirEspacioEnMapa}
+        onIrRuta={(rutaId) => {
+          setRutaContexto({ rutaId, ts: Date.now() })
+          navigate('mapa', { espacio: null })
+        }}
+        onIrPlan={() => navigate('plan')}
+        onIrResumen={() => navigate('resumen')}
+        onIrSeccion={(sec) => navigate(sec)}
+      />
+    )}
   </>
 }
 

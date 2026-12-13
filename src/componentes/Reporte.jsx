@@ -13,6 +13,12 @@ import AvisoIncompleto, { ListaErrores } from './AvisoIncompleto.jsx'
 import LineaAmalaya from './LineaAmalaya.jsx'
 import { nombreEstado } from '../avance.js'
 import AvisoSupuestos from './AvisoSupuestos.jsx'
+import {
+  RESUMEN_PLUSVALIA_PAC,
+  CORREDORES_SUELO_PAC,
+  INDICADORES_MACRO_HOJA3,
+  formatoValorM2,
+} from '../impacto-suelo.js'
 
 // ============================================================
 // El Reporte — el plan de negocios limpio para banco e
@@ -31,6 +37,7 @@ const INDICE = [
   ['r-por-espacio', 'Qué parte de cada acción es cada espacio'],
   ['r-espacios', 'Los espacios'],
   ['r-rutas', 'Las rutas temáticas'],
+  ['r-impacto-suelo', 'Impacto territorial agregado por corredor (estudio PAC)'],
   ['r-supuestos', 'Supuestos y fuentes'],
 ]
 
@@ -98,9 +105,12 @@ export default function Reporte() {
     ? consolidadoRecintos.porAccion
     : null
 
-  const indice = planesValidados.length > 0
-    ? [...INDICE.slice(0, 4), ['r-recintos', 'Consolidado de recintos'], ...INDICE.slice(4)]
+  const baseIndice = versionMostrada
+    ? INDICE.filter(([id]) => id !== 'r-impacto-suelo')
     : INDICE
+  const indice = planesValidados.length > 0
+    ? [...baseIndice.slice(0, 4), ['r-recintos', 'Consolidado de recintos'], ...baseIndice.slice(4)]
+    : baseIndice
 
   const nombre = config[normalizarId('nombre_proyecto')] || 'Amalaya'
   const resumen = config[normalizarId('resumen_proyecto')] || ''
@@ -591,6 +601,9 @@ export default function Reporte() {
         </p>
       </section>
 
+      {/* Impacto territorial agregado por corredor */}
+      {!versionMostrada && <ImpactoTerritorialPAC />}
+
       {/* Supuestos y fuentes */}
       <SupuestosYFuentes datos={datos} espacios={espacios} escenarios={escenarios} />
 
@@ -602,6 +615,95 @@ export default function Reporte() {
         </p>
       </footer>
     </div>
+  )
+}
+
+// ------------------------------------------------------------
+// Impacto territorial agregado por corredor (careta pública estricta).
+// ------------------------------------------------------------
+function ImpactoTerritorialPAC() {
+  const indicadorCalculado = INDICADORES_MACRO_HOJA3.find((i) => i.estado === 'calculado')
+  const indicadoresPendientes = INDICADORES_MACRO_HOJA3.filter((i) => i.estado === 'pendiente_censo')
+
+  return (
+    <section id="r-impacto-suelo" className="mt-10 imp-seccion">
+      <h2 className="font-titulo text-2xl mb-1">Impacto territorial agregado por corredor (estudio PAC)</h2>
+      <p className="text-terciario text-xs mb-4 leading-relaxed">
+        Promedio zonal: <b className="cifra text-marfil imp-oro">$5,919.54 → $7,985.46 / m² (+34.9%)</b> · {RESUMEN_PLUSVALIA_PAC.fuente}
+      </p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+        <div className="tarjeta p-4">
+          <div className="text-xs text-terciario">Valor promedio actual</div>
+          <div className="cifra text-marfil text-lg mt-1">{formatoValorM2(RESUMEN_PLUSVALIA_PAC.valorActualM2)} / m²</div>
+        </div>
+        <div className="tarjeta p-4">
+          <div className="text-xs text-terciario">Proyección Amalaya</div>
+          <div className="cifra text-marfil text-lg mt-1 imp-oro">{formatoValorM2(RESUMEN_PLUSVALIA_PAC.valorAmalayaM2)} / m²</div>
+        </div>
+        <div className="tarjeta p-4">
+          <div className="text-xs text-terciario">Incremento promedio</div>
+          <div className="cifra text-salvia text-lg mt-1 imp-oro">
+            +{formatoValorM2(RESUMEN_PLUSVALIA_PAC.incrementoM2)} / m² (+{RESUMEN_PLUSVALIA_PAC.incrementoPct}%)
+          </div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-xs text-terciario text-left">
+              <th className="font-normal py-1.5 pr-2">Corredor</th>
+              <th className="font-normal py-1.5 px-2 text-right">Catastral 2013–2027</th>
+              <th className="font-normal py-1.5 px-2 text-right">Comercial 2027</th>
+              <th className="font-normal py-1.5 px-2 text-right">Amalaya Conservador</th>
+              <th className="font-normal py-1.5 px-2 text-right">Amalaya Base</th>
+              <th className="font-normal py-1.5 pl-2 text-right">Amalaya Alto</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CORREDORES_SUELO_PAC.map((c) => (
+              <tr key={c.id} className="border-t border-linea">
+                <td className="py-2 pr-2">
+                  <div className="text-marfil">{c.nombre}</div>
+                  <div className="text-[11px] text-terciario cifra">TCM 2013–2027: {c.tcm13_27Pct.toFixed(1)}%</div>
+                </td>
+                <td className="cifra text-right text-arena px-2 whitespace-nowrap">
+                  <div>{formatoValorM2(c.cat2013, 0)} → {formatoValorM2(c.cat2027, 0)}</div>
+                  <div className="text-[11px] text-terciario">2023: {formatoValorM2(c.cat2023, 0)}</div>
+                </td>
+                <td className="cifra text-right text-arena px-2 whitespace-nowrap">{formatoValorM2(c.com2027Base)}</td>
+                <td className="cifra text-right text-arena px-2 whitespace-nowrap">{formatoValorM2(c.amalayaConservador)}</td>
+                <td className="cifra text-right text-marfil px-2 whitespace-nowrap imp-oro">{formatoValorM2(c.amalayaBase)}</td>
+                <td className="cifra text-right text-marfil pl-2 whitespace-nowrap">{formatoValorM2(c.amalayaAlto)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-5 tarjeta p-4 space-y-2.5">
+        <div className="text-xs uppercase tracking-wide text-terciario">
+          Indicadores macro del polígono (sin cifras estimadas sin censo)
+        </div>
+        {indicadorCalculado && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-linea pb-2">
+            <span className="text-marfil font-medium">{indicadorCalculado.nombre}</span>
+            <span className="cifra text-marfil imp-oro">
+              {indicadorCalculado.actual} → {indicadorCalculado.amalaya}
+            </span>
+          </div>
+        )}
+        <ul className="space-y-1.5 text-xs">
+          {indicadoresPendientes.map((ind) => (
+            <li key={ind.id} className="flex flex-wrap items-center justify-between gap-2 text-arena">
+              <span>· {ind.nombre}</span>
+              <span className="text-terciario italic">Pendiente de censo</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   )
 }
 
