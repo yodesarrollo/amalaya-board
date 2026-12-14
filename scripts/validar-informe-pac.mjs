@@ -45,6 +45,27 @@ for(const caso of ['piloto','ordinal','U64'])for(const version of ['previa','cal
   const foto=bytes(caso+'-'+version+'.webp')
   assert.equal(foto.subarray(8,12).toString(),'WEBP')
 }
+const lote=aud.tomas.filter(t=>t.lote)
+assert.equal(lote.length,50)
+assert.deepEqual(lote,aud.tomas.slice(0,50))
+assert.equal(aud.lote1.motor,aud.motorSHA256)
+assert.match(aud.lote1.motorAnterior,/^770b398bb844[0-9a-f]{52}$/)
+assert.deepEqual([aud.lote1.ancho,aud.lote1.alto],[960,540])
+const bal={},semaforo={}
+for(const [i,t] of lote.entries()){
+  const x=t.lote
+  assert.equal(x.n,i+1)
+  for(const k of ['cambio','ancla','incertidumbre','tareaAntes','evidenciaAntes'])assert(x[k]?.length>8)
+  for(const k of ['shaAntes','shaDespues'])assert.match(x[k],/^[a-f0-9]{64}$/)
+  assert(['resuelta','parcial','sin cambio','regresión','sin evidencia'].includes(x.mejora))
+  if(['resuelta','parcial'].includes(x.mejora))assert.notEqual(x.shaAntes,x.shaDespues)
+  assert.equal(x.mejora==='resuelta',t.estado==='verde')
+  bal[x.mejora]=(bal[x.mejora]||0)+1
+  semaforo[t.estado]=(semaforo[t.estado]||0)+1
+}
+assert.deepEqual(aud.lote1.mejoras,bal)
+assert.deepEqual(aud.lote1.estados,semaforo)
+console.log('Primeras 50 tomas',bal,semaforo)
 if(process.argv[2]){
   const sha=createHash('sha256').update(bytes('calle-ligera.js')).digest('hex')
   assert.equal(sha,aud.motorSHA256,'La revisión independiente corresponde a otro motor')
