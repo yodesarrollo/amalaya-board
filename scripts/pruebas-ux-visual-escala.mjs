@@ -677,7 +677,7 @@ test('ux-visual memoria de guía y Mapa3D.jsx cumplen Moderados #6, #8, #9 y #10
       isStyleLoaded() { return true }
       getStyle() { return { layers: [], sources: {} } }
       addControl() {}
-      addSource(id, spec) { this._sources.set(id, { data: spec.data, setData(d) { this.data = d }, setCoordinates() {} }) }
+      addSource(id, spec) { this._sources.set(id, { ...spec, setData(d) { this.data = d }, setCoordinates() {} }) }
       getSource(id) { return this._sources.get(id) }
       addLayer(spec) { this._layers.set(spec.id, { ...spec, layout: { ...(spec.layout || {}) }, paint: { ...(spec.paint || {}) } }) }
       getLayer(id) { return this._layers.get(id) }
@@ -806,6 +806,8 @@ test('ux-visual memoria de guía y Mapa3D.jsx cumplen Moderados #6, #8, #9 y #10
 
     // Montaje 1 con localStorage bloqueado: guía se abre una vez y marca memoria
     const ses1 = montarMapa()
+    assert.equal(ses1.m.getSource('satelite').maxzoom, 19, 'Ampliar la ortofoto del PAC en los acercamientos')
+    assert.equal(ses1.m.getLayer('satelite').maxzoom, undefined, 'La capa permanece visible a cualquier zoom')
     assert.equal(ses1.m.getBearing(), 0, 'Una sesión anterior al PAC completo estrena la vista de conjunto')
     for (const id of ['pac-edificios', 'pac-sitios', 'expansion-pac-3d']) {
       assert.equal(ses1.m.getLayer(id).layout.visibility, 'visible', id + ' visible desde la entrada')
