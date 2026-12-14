@@ -147,7 +147,8 @@ assert.equal(ligera.outputFiles.length, 1)
 const entradas = [output, Object.values(ligera.metafile.outputs)[0]]
 const componentes = ['arquitectura-pac.js', 'arquitectura-pac-datos.js', 'arquitectura-pac-hitos.js',
   'arquitectura-pac-c24.js', 'arquitectura-pac-c24-datos.js',
-  'suelo-pac.js', 'poste-p14.js', 'urbano-muebles.js', 'urbano-verde.js', 'arquitectura-pac-relieve.js']
+  'suelo-pac.js', 'poste-p14.js', 'urbano-muebles.js', 'urbano-verde.js', 'arquitectura-pac-relieve.js',
+  'lote100.js', ...['acceso','azul','rey','mural','obra','plaza','sur'].map(x=>'lote100-'+x+'.js')]
 for (const nombre of componentes) {
   const pesos = entradas.map(({ inputs }) => Object.entries(inputs)
     .filter(([ruta]) => basename(ruta) === nombre)

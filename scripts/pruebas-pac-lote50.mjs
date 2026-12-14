@@ -10,6 +10,7 @@ import {caras as abrir,cara} from '../public/recorrido/calle-ligera.js'
 import {mejorarFachadas} from '../public/levantamiento/arquitectura-pac.js'
 import {cerrarBanquetas} from '../public/levantamiento/suelo-pac.js'
 import {loteMovil,loteWebGL} from '../public/levantamiento/lote50.js'
+import {cierreMovil,cierreWebGL} from "../public/levantamiento/lote100.js"
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const hash=s=>createHash('sha256').update(s).digest('hex')
 const fails=[]
@@ -123,4 +124,25 @@ for(const f of movil)if(f.lote50){
 }
 check(lotes.size===8&&esperado.every(id=>lotes.has(id))&&lotes.has('torreon'),'Grupos ausentes en móvil')
 console.log('Móvil',movil.length,'caras y',hilos.length,'tramos finos.')
+if(fails.length)throw Error(fails.slice(0,6).join(', '))
+
+// El lote nuevo actúa tras #188. La escena y el binario son los de producción.
+const grupos100=['acceso','azul','comercios','mural','obra','plaza','sur']
+cierreWebGL(world,R)
+visibles.clear()
+world.traverseVisible(o=>visibles.add(o))
+const extra=objetos().filter(o=>o.userData.lote100)
+check(JSON.stringify(extra.map(o=>o.userData.lote100).sort())===JSON.stringify(grupos100),'Grupos del lote 100 en WebGL')
+for(const o of extra)validar(o,'100-'+o.userData.lote100)
+check(colliders()===inicial&&referencias.every((r,i)=>r===world.userData.navigationColliders[i]),'Cambios de colisión en las 100 vistas')
+const antes100=movil.length
+cierreMovil(movil,cara,modelo,hilos)
+const presentes=new Set()
+for(const t of movil)if(t.lote100){
+ presentes.add(t.lote100)
+ check([...t.a,...t.b,...t.d,t.rgb].every(Number.isFinite)&&Math.hypot(t.nx,t.ny,t.nz)>1e-10,'Cara móvil no válida en '+t.lote100)
+}
+check(grupos100.every(g=>presentes.has(g))&&presentes.size===7,'Grupos del lote 100 en móvil')
+check(hilos.every(([a,b,d,k])=>d>0&&[...a,...b,d,k].every(Number.isFinite)),'Trazos no válidos en el lote 100')
+console.log('PAC 100',JSON.stringify({grupos:grupos100.map(g=>[g,caras['100-'+g].n]),antes100,movil:movil.length,hilos:hilos.length,colisionadores:referencias.length,sha:colliders(),fails}))
 if(fails.length)throw Error(fails.slice(0,6).join(', '))

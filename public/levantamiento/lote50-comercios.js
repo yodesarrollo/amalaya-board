@@ -1,7 +1,7 @@
 // Revisión visual R-001. Las aristas proceden de las plantas ajustadas del
 // mundo. Los vuelos, la modulación y los perfiles son aproximaciones gráficas.
 // No se modifican plantas, aperturas de navegación ni volúmenes de colisión.
-function frente(g,[x,z],[X,Z],lado=1){
+export function frente(g,[x,z],[X,Z],lado=1){
  const L=Math.hypot(X-x,Z-z), c=(X-x)/L, s=(Z-z)/L
  const p=(u,y,d)=>[x+c*u-lado*s*d,y,z+s*u+lado*c*d]
  const panel=(a,b,y,h,d,color)=>g.quad(p(a,y,d),p(b,y,d),p(b,h,d),p(a,h,d),color)

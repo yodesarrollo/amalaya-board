@@ -10,15 +10,20 @@
 <header><div class="fila"><a id="marca" href="./sitios.html">‹ Amalaya</a><span>Hermosillo · PAC</span><a id="abrir" href="./comparar.html">Comparar en 360° ↗</a></div></header>
 <main>
 <div class="inicio"><div><b class="sobre">AUDITORÍA VISUAL &nbsp; / &nbsp; RECORRIDO 360°</b><h1>El recorrido, punto por punto</h1></div><p id="corte" role="status">Abriendo el informe…</p></div>
-<div class="cuentas" id="cuentas"></div>
-
 <section id="revision">
-  <div class="fila"><h2>Resultados por toma</h2><input id="buscar" type="search" placeholder="Buscar cámara, calle o detalle" aria-label="Buscar cámara, calle o detalle"></div>
   <div id="alcance" role="group" aria-label="Grupo de tomas" hidden>
-    <button id="primero"></button>
-    <button id="todas"></button>
+    <button id="cien" data-lote="100">1–100</button>
+    <button id="primero" data-lote="1">1–50</button>
+    <button id="segundo" data-lote="2">51–100</button>
+    <button id="todas" data-lote="">Informe completo</button>
+  </div>
+  <div class="cuentas" id="cuentas" aria-live="polite">
+    <div><b id="revisadas"></b>tomas revisadas</div>
+    <div><b id="verdes"></b>en verde</div>
+    <div><b id="pendientes"></b>pendientes</div>
   </div>
   <div id="balance" hidden></div>
+  <div class="fila"><h2>Resultados por toma</h2><input id="buscar" type="search" placeholder="Buscar toma, cámara, calle o detalle" aria-label="Buscar toma, cámara, calle o detalle"></div>
   <div id="filtros" role="group" aria-label="Filtrar por dictamen"></div>
   <p id="metodo"></p>
   <div id="resultados" aria-live="polite"></div>
@@ -35,7 +40,7 @@
 </article>
 <section id="inventario">
   <div class="fila"><h2>Las 33 cuadras</h2><select id="cuadra" aria-label="Cuadra"></select></div>
-  <p>El número del tablero y la clave catastral del proyecto son distintos. La cuadra 18 del tablero es C24. C18 ocupa el lugar 33. Las cámaras por unidad son candidatas geométricas y requieren comprobación fotográfica.</p>
+  <p><span id="encuadres"></span> El número del tablero y la clave catastral del proyecto son distintos. La cuadra 18 del tablero es C24. C18 ocupa el lugar 33. Las cámaras por unidad son candidatas geométricas y requieren comprobación fotográfica.</p>
   <div id="unidades"></div>
 </section>
 <section>
@@ -49,7 +54,7 @@
 <section><h2>Cómo interpretar la revisión</h2>
  <p id="cobertura"></p>
  <p>Las coordenadas identifican un punto del proyecto. La altura del ojo de 1.74 m es estimada. El centro de captura de Google puede variar. La fotografía del archivo y el modelo admiten giros enlazados. Con Street View en línea usa los controles comunes o gira el modelo. Si giras dentro de Google, pulsa «Centrar» para recuperar la toma.</p>
- <p>La propuesta distingue arbolado y mobiliario de diseño de los elementos observados. Las parejas de imágenes del archivo comparan #185 con #186. Las tomas del primer lote permiten comparar #186 con el modelo actual. Las imágenes de esta página corresponden únicamente al modelo. La consulta de Street View abre Google Maps y conserva su atribución.</p>
+ <p>La propuesta distingue arbolado y mobiliario de diseño de los elementos observados. Las imágenes de ejemplo muestran únicamente el modelo y corresponden al archivo de #185 y #186. Los enlaces de cada toma abren la versión indicada frente a su foto de referencia. La consulta de Street View abre Google Maps y conserva su atribución.</p>
  <p>Para repetir una comprobación, abre «Revisar» en el comparador. Guarda la evidencia del mismo punto, rumbo, inclinación y apertura. El archivo exportado queda en tu equipo. Solo una nueva revisión independiente puede cerrar un hallazgo.</p>
 </section>
 </main><footer>Amalaya &nbsp; / &nbsp; Polígono PAC &nbsp; · &nbsp; Hermosillo, Sonora</footer>

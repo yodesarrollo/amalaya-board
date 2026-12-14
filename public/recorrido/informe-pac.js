@@ -39,10 +39,7 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
   el.marca.href=url('./sitios.html')
   el.abrir.href=url('./comparar.html')
   el.corte.textContent='Las 33 cuadras tienen cámara de revisión. Ninguna cuenta aún con aprobación visual completa.'
-  for(const [n,t] of [[resumen.unidades,'unidades con encuadre'],[tot.ambas,'puntos con ambas fuentes'],[r.tomas,'tomas revisadas'],[r.verde,'tomas en verde']]){
-    const e=crear('div')
-    e.append(crear('b',numero(n)),t);el.cuentas.append(e)
-  }
+  el.encuadres.textContent=numero(resumen.unidades)+' unidades con encuadre y '+numero(tot.ambas)+' puntos con ambas fuentes.'
   const ejemplos=new Map([['piloto',{...indice.get(piloto),nombre:'La casa azul de Obregón',texto:'En C18, la esquina de C22 tapaba cuatro de cinco ejes de la fachada. Se despejaron los cinco. El radio del torreón y el retranqueo siguen estimados. Falta comprobar el mural y los vanos laterales.'}],
     ['ordinal',{...indice.get(pilotoOrdinal),nombre:'Cuadra 18 del tablero · C24',texto:'P014 queda a 102 m de R-001/P14. Se conserva su posición. Falta una fotografía registrada en este punto para emitir un dictamen.'}]])
   for(const u of unidades)if(u.numero===64||local?.fotos?.['U'+u.numero]){
@@ -54,8 +51,8 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     el.frente.textContent=c.nombre
     for(const n of [el.antes,el.despues])n.height=k.startsWith('U')?600:540
     el.muestra.value=k
-    el.antes.src=local?.fotos[k][0]||'./'+k+'-previa.webp'
-    el.despues.src=local?.fotos[k][1]||'./'+k+'-calle.webp'
+    el.antes.src=local?.fotos?.[k]?.[0]||'./'+k+'-previa.webp'
+    el.despues.src=local?.fotos?.[k]?.[1]||'./'+k+'-calle.webp'
     el.pose.textContent=c.id+'  ·  '+c.heading+'°  ·  inclinación '+c.pitch+'°  ·  campo '+c.fov+'°'
     el.lectura.textContent=c.texto
     el.referencia.hidden=!c.pano
@@ -68,26 +65,47 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
   const otras=camaras.filter(c=>!c.archivo)
   const estado={ambas:'Falta comparación fotográfica directa',soloPanorama:'Sin cámara 3D despejada',soloModelo:'Sin panorama registrado',sinPar:'Sin panorama ni cámara 3D'}
   const cola=otras.map(c=>({camara:c.id,heading:c.heading,estado:'gris',responsable:c.modelo?'A1':'A2',evidencia:estado[c.cobertura],tarea:c.modelo?'Confirmar el encuadre y solicitar revisión.':'Verificar la cobertura del modelo y el acceso a pie.',repetir:'./comparar.html?id='+encodeURIComponent(c.id)}))
-  const lote=aud.tomas.filter(t=>t.lote)
-  let soloLote=lote.length>0&&q.get('lote')==='1'
-  const historicas=aud.tomas.length-lote.length
+  const nuevas=aud.tomas.filter(t=>t.revision100)
+  const lote1=nuevas.length?nuevas.filter(t=>t.revision100.n<=50):aud.tomas.filter(t=>t.lote)
+  const grupos=new Map([
+    ['',aud.tomas],['100',nuevas],['1',lote1],['2',nuevas.filter(t=>t.revision100.n>50)]
+  ])
+  const revision=t=>t.revision100||t.lote
   const rotulo=s=>s.charAt(0).toUpperCase()+s.slice(1)
-  const conteos=new Map()
-  for(const t of lote)conteos.set(t.lote.mejora,(conteos.get(t.lote.mejora)||0)+1)
-  if(lote.length){
+  const actualizadas=nuevas.length||lote1.length
+  if(actualizadas){
     el.alcance.hidden=false
-    el.primero.textContent='Lote 1 · '+lote.length+' tomas'
-    el.todas.textContent='Informe completo · '+aud.tomas.length
-    el.corte.textContent='Se volvieron a revisar las primeras '+lote.length+' tomas. Las otras '+historicas+' conservan el dictamen de #186.'
-    el.balance.append(crear('b','Cambio respecto a #186'))
-    for(const [clave,nombre,singular] of [['resuelta','resueltas','resuelta'],['parcial','parciales','parcial'],['sin cambio','sin cambio'],['regresión','con regresión'],['sin evidencia','sin evidencia']]){
-      if(!conteos.has(clave))continue
-      const n=conteos.get(clave)
-      el.balance.append(crear('span',n+' '+(n===1&&singular?singular:nombre)))
+    el.todas.textContent='Informe completo · '+numero(aud.tomas.length)
+    el.corte.textContent='Las primeras '+actualizadas+' tomas comparan '+(nuevas.length?'#188':'#186')+' con el modelo actual.'
+    const resto=aud.tomas.length-actualizadas
+    if(resto)el.corte.append(' Las otras '+resto+' conservan el dictamen de #186.')
+  }
+  function resumenGrupo(lista){
+    const verdes=lista.filter(t=>t.estado==='verde').length
+    el.revisadas.textContent=numero(lista.length)
+    el.verdes.textContent=numero(verdes)
+    el.pendientes.textContent=numero(lista.length-verdes)
+    el.balance.hidden=!grupo
+    if(!grupo)return
+    el.balance.replaceChildren(crear('b','Cambio respecto a '+(nuevas.length?'#188':'#186')))
+    for(const [clave,nombre,singular] of [['resuelta','resueltas','resuelta'],['conservada','conservadas','conservada'],['parcial','parciales','parcial'],['sin cambio','sin cambio'],['regresión','con regresión'],['sin evidencia','sin evidencia']]){
+      const n=lista.filter(t=>revision(t).mejora===clave).length
+      if(n)el.balance.append(crear('span',n+' '+(n===1&&singular?singular:nombre)))
     }
   }
+  function repetir(t,version,pose){
+    const u=new URL(t.repetir,base)
+    u.searchParams.set('version',version)
+    if(pose){
+      u.searchParams.set('h',pose.heading)
+      u.searchParams.set('pitch',pose.pitch)
+      u.searchParams.set('fov',pose.fov)
+    }
+    return u
+  }
   function revisada(t,nombre){
-    const l=t.lote,registro=crear('article',null,'contraste')
+    const l=revision(t),registro=crear('article',null,'contraste')
+    registro.dataset.toma=l.n
     const cabecera=crear('div',null,'fila')
     const id=crear('div')
     id.append(crear('b','Toma '+String(l.n).padStart(2,'0')+' · '+t.camara),
@@ -95,49 +113,83 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     const cambio=l.mejora==='parcial'?'Mejora parcial':rotulo(l.mejora)
     cabecera.append(id,crear('span',cambio,'mejora'))
     const par=crear('div',null,'dictamenes')
+    const anterior=t.revision100?'188':'186'
     for(const [version,label,estado,texto] of [
-      ['v186','Antes · #186',l.estadoAntes,l.evidenciaAntes],
+      ['v'+anterior,'Antes · #'+anterior,l.estadoAntes,l.evidenciaAntes],
       ['calle','Después · actual',t.estado,t.evidencia]
     ]){
-      const u=new URL(t.repetir,base)
-      u.searchParams.set('version',version)
-      const item=crear('div'),a=enlace(u,label+' ↗')
+      const item=crear('div'),a=enlace(repetir(t,version),label+' ↗')
       a.setAttribute('aria-label',label+' · Toma '+l.n+' · '+t.camara+' · '+t.heading+'°')
       item.append(a,crear('span',rotulo(estado),'etiqueta '+estado),crear('p',texto))
       par.append(item)
     }
+    registro.append(cabecera,par)
+    if(l.complemento){
+      const c=l.complemento
+      const extra=crear('p',null,'complemento')
+      extra.append(enlace(repetir(t,'calle',c),'Repetir vista complementaria ↗'),' · '+c.motivo)
+      registro.append(extra)
+    }
     const detalle=crear('details')
     detalle.append(crear('summary','Cambio, referencia y límites'))
-    for(const [titulo,texto] of [['Intervención',l.cambio],['Referencia',l.ancla],['Límites',l.incertidumbre],[t.responsable,t.tarea]]){
+    for(const [titulo,texto] of [['Tarea en #'+anterior,l.tareaAntes],['Intervención',l.cambio],['Referencia',l.ancla],['Límites',l.incertidumbre],[t.responsable,t.tarea]]){
+      if(!texto)continue
       const p=crear('p')
       p.append(crear('b',titulo+' · '),texto)
       detalle.append(p)
     }
-    registro.append(cabecera,par,detalle)
+    if(t.revision100&&t.lote){
+      const archivo=crear('p')
+      archivo.append(enlace(repetir(t,'v186'),'Archivo · #186 ↗'),' · '+rotulo(t.lote.estadoAntes)+' · '+t.lote.evidenciaAntes)
+      detalle.append(archivo)
+    }
+    const destino=new URL('./informe-pac.html',base)
+    if(grupo)destino.searchParams.set('lote',grupo)
+    destino.searchParams.set('toma',l.n)
+    detalle.append(enlace(destino,'Enlace a la toma '+l.n))
+    registro.append(detalle)
     return registro
   }
+  let grupo=grupos.get(q.get('lote'))?.length?q.get('lote'):''
   let tipo='todas',pagina=0
   const tam=8
-  if(origen&&indice.has(origen)){
+  const directa=Number(q.get('toma'))
+  if(Number.isInteger(directa)&&directa>0){
+    el.buscar.value='Toma '+directa
+  }else if(origen&&indice.has(origen)){
     el.buscar.value=origen
-    if(!soloLote&&!indice.get(origen).archivo)tipo='cola'
+    if(!grupo&&!indice.get(origen).archivo)tipo='cola'
+  }
+  function sincronizar(toma){
+    if(local)return
+    const u=new URL(location.href)
+    if(grupo)u.searchParams.set('lote',grupo)
+    else u.searchParams.delete('lote')
+    if(toma)u.searchParams.set('toma',toma)
+    else u.searchParams.delete('toma')
+    if(el.buscar.value!==origen||!origen)u.searchParams.delete('camara')
+    if(u.href!==location.href)history.replaceState(null,'',u)
   }
   function listar(){
     const texto=limpio(el.buscar.value.trim())
+    const toma=tipo!=='cola'&&texto.match(/^(?:toma\s*|#)?(\d+)$/)?.[1]
+    sincronizar(toma)
     for(const e of el.filtros.children)e.setAttribute('aria-pressed',String(tipo===e.dataset.tipo))
-    const fuente=tipo==='cola'?cola:soloLote?lote:aud.tomas
+    const fuente=tipo==='cola'?cola:grupos.get(grupo)
     const filtradas=fuente.filter(t=>{
       if(!['todas','cola',t.estado].includes(tipo))return false
+      const l=revision(t)
+      if(toma)return l?.n===Number(toma)
       const c=indice.get(t.camara)
       return !texto||limpio([t.camara,t.aliases,c?.calle||rutas[t.camara.slice(0,5)],t.responsable,t.evidencia,t.tarea,
-        t.lote?.evidenciaAntes,t.lote?.cambio,t.lote?.ancla,t.lote?.mejora].join(' ')).includes(texto)
+        l?.evidenciaAntes,l?.tareaAntes,l?.cambio,l?.ancla,l?.mejora,l?.incertidumbre,l?.complemento?.motivo,t.lote?.evidenciaAntes].join(' ')).includes(texto)
     })
     const inicio=pagina*tam
     const fragmento=document.createDocumentFragment()
     for(const t of filtradas.slice(inicio,inicio+tam)){
       const c=indice.get(t.camara)
       const nombre=c?.calle||rutas[t.camara.slice(0,5)]||'Mirada'
-      if(t.lote){
+      if(revision(t)){
         fragmento.append(revisada(t,nombre))
         continue
       }
@@ -153,18 +205,17 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     el.prev.disabled=!pagina
     el.next.disabled=inicio+tam>=filtradas.length
     el.metodo.textContent=tipo==='cola'?'Estas ubicaciones y miradas se cuentan aparte. Siguen en gris hasta revisar sus imágenes.':
-      soloLote?'Antes y después abren el mismo encuadre frente a la foto de archivo. El color evalúa solo el rasgo señalado.':
+      grupo?'El verde indica que el rasgo señalado coincide con la foto. Los demás colores señalan pendientes.':
       r.archivos+' panorámicas distintas en '+r.estaciones+' estaciones. Se revisaron cuatro sectores de 90° por panorama y una toma adicional de P14. Cada dictamen describe la diferencia principal del encuadre.'
   }
   function filtros(){
-    el.revision.classList.toggle('lote',soloLote)
-    el.primero.setAttribute('aria-pressed',String(soloLote))
-    el.todas.setAttribute('aria-pressed',String(!soloLote))
-    el.balance.hidden=!soloLote
+    const lista=grupos.get(grupo)
+    resumenGrupo(lista)
+    el.revision.classList.toggle('lote',!!grupo)
+    for(const btn of el.alcance.children)btn.setAttribute('aria-pressed',String(btn.dataset.lote===grupo))
     el.filtros.replaceChildren()
-    const lista=soloLote?lote:aud.tomas
-    for(const [id,label] of [['todas',soloLote?'Todas':'Revisadas'],['rojo','Rojo'],['amarillo','Amarillo'],['verde','Verde'],['gris','Gris'],['cola','Puntos pendientes']]){
-      if(soloLote&&id==='cola')continue
+    for(const [id,label] of [['todas',grupo?'Todas':'Revisadas'],['rojo','Rojo'],['amarillo','Amarillo'],['verde','Verde'],['gris','Gris'],['cola','Puntos sin archivo']]){
+      if(grupo&&id==='cola')continue
       const n=id==='cola'?cola.length:id==='todas'?lista.length:lista.filter(t=>t.estado===id).length
       const btn=crear('button',label+' · '+numero(n))
       btn.dataset.tipo=id
@@ -173,22 +224,16 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     }
     listar()
   }
-  function alcance(nuevo){
-    soloLote=nuevo
-    pagina=0
-    tipo='todas'
-    el.buscar.value=''
-    if(!local){
-      const u=new URL(location.href)
-      u.searchParams.delete('camara')
-      if(nuevo)u.searchParams.set('lote','1')
-      else u.searchParams.delete('lote')
-      history.replaceState(null,'',u)
+  for(const btn of el.alcance.children){
+    btn.hidden=!grupos.get(btn.dataset.lote).length
+    btn.onclick=()=>{
+      grupo=btn.dataset.lote
+      pagina=0
+      tipo='todas'
+      el.buscar.value=''
+      filtros()
     }
-    filtros()
   }
-  el.primero.onclick=()=>alcance(true)
-  el.todas.onclick=()=>alcance(false)
   el.buscar.oninput=()=>{pagina=0;listar()}
   el.next.onclick=()=>{pagina++;listar();el.filtros.scrollIntoView({block:'start'})}
   el.prev.onclick=()=>{pagina--;listar();el.filtros.scrollIntoView({block:'start'})}

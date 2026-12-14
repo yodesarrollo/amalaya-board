@@ -1,5 +1,6 @@
 // Cámara en primera persona sin WebGL. Reutiliza las caras del LOD móvil.
 // Coordenadas en metros. Misma dirección de luz que en luz-calle.js.
+import {cierreMovil} from '../levantamiento/lote100.js'
 import {loteMovil} from '../levantamiento/lote50.js'
 import {mejorarFachadas} from '../levantamiento/arquitectura-pac.js'
 import {acabadoSuelo,cerrarBanquetas} from '../levantamiento/suelo-pac.js'
@@ -148,10 +149,10 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
   if(signal?.aborted)throw signal.reason??new DOMException('Carga cancelada','AbortError')
   const ctx=c.getContext('2d',{alpha:false})
   const hilos=[]
-  let faces=[],cantidadBase=0,mejorada,entorno=false,centro=null
+  let grupos=null,faces=[],cantidadBase=0,mejorada,entorno=false,centro=null
   function prepararModelo(){
     const aplicar=control.value!=='base'&&control.value!=='previa'
-    const edicion=aplicar?control.value==='v186'?1:2:0
+    const edicion=aplicar?control.value==='v186'?1:control.value==='v188'?2:3:0
     if(edicion===mejorada)return
     mejorada=edicion
     faces=caras(m,data)
@@ -162,7 +163,9 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
       cerrarBanquetas(faces,cara,typeof __CANTOS_PAC__==='undefined'?null:__CANTOS_PAC__)
     }
     hilos.length=0
-    if(edicion===2)loteMovil(faces,cara,m,(...tramo)=>hilos.push(tramo))
+    if(edicion>=2)loteMovil(faces,cara,m,(...tramo)=>hilos.push(tramo))
+    if(edicion===3)cierreMovil(faces,cara,m,hilos)
+    grupos=null
     cantidadBase=faces.length
     centro=tile=null
   }
@@ -170,9 +173,28 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     if(!visible&&!centro)return
     if(visible&&centro&&Math.hypot(x-centro[0],z-centro[1])<28)return
     tile=null
+    grupos=null
     faces.length=cantidadBase
     centro=visible?[x,z]:null
     if(centro)dibujarEntorno((a,b,d,rgb)=>faces.push(cara(a,b,d,rgb,true)),true,centro)
+  }
+  // Conservar el orden original para resolver empates de profundidad. Cada
+  // grupo encierra incluso los márgenes que usa la prueba de cada triángulo.
+  function agrupar(){
+    const bloques=[]
+    for(let i=0;i<faces.length;i+=32){
+      let a=Infinity,b=-Infinity,c=Infinity,d=-Infinity,alto=0,cerro=false
+      const fin=Math.min(i+32,faces.length)
+      for(let j=i;j<fin;j++){
+        const t=faces[j],r=t.radio*1.42
+        a=Math.min(a,t.x-r);b=Math.max(b,t.x+r)
+        c=Math.min(c,t.z-r);d=Math.max(d,t.z+r)
+        alto=Math.max(alto,t.alto)
+        cerro||=t.arquitecturaPAC==='cerro'
+      }
+      bloques.push({i,fin,x:(a+b)*.5,z:(c+d)*.5,r:Math.hypot(b-a,d-c)*.5+.001,alto,cerro})
+    }
+    return bloques
   }
   let origin,cam={yaw:0,pitch:-.04,apertura:82},pending=0,idle=0,frame,shadow,tile
   function shadowPos(p){return [512+(p[0]-sx*p[1]-tile[0])*12,512+(p[2]-sz*p[1]-tile[1])*12,p[1]]}
@@ -180,14 +202,14 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     if(!origin||!c.clientWidth||!c.clientHeight)return
     const x=(origin.lng+110.9547151)*97200,z=(29.076115-origin.lat)*110950
     prepararModelo()
-    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa||control.value==='v186'
+    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa||control.value==='v186'||control.value==='v188'
     actualizarEntorno(x,z,entorno&&!base&&!previa)
     if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>13)){
       tile=[Math.round(x),Math.round(z)]
       shadow??=createDepthFrame(1024,1024)
       drawDepthFrame(shadow,faces.filter(f=>Math.max(Math.abs(f.x-x),Math.abs(f.z-z))<68+f.radio).map(f=>[f.a,f.b,f.d,0]),shadowPos)
     }
-    const scale=Math.min(devicePixelRatio,(moving?448:1296)/Math.max(c.clientWidth,c.clientHeight))
+    const scale=Math.min(devicePixelRatio,(moving?(mejorada===3?384:448):1296)/Math.max(c.clientWidth,c.clientHeight))
     const W=Math.max(1,Math.round(c.clientWidth*scale)),H=Math.max(1,Math.round(c.clientHeight*scale))
     if(!frame||W!==frame.width||H!==frame.height){c.width=W;c.height=H;frame=createDepthFrame(W,H)}
     // En doble vista la apertura horizontal es idéntica en ambos paneles.
@@ -199,22 +221,29 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     }
     const project=p=>[W/2+p[0]*F/p[2],H/2-p[1]*F/p[2],1/p[2]]
     const tris=[],tan=W/(2*F),slope=Math.abs(sp)
-    for(let index=0;index<faces.length;index++){
-      const t=faces[index],dx=t.x-x,dz=t.z-z
-      if(Math.max(Math.abs(dx),Math.abs(dz))>185+t.radio&&t.arquitecturaPAC!=='cerro')continue
-      // Descartar sólo si el volumen completo queda fuera del cono de visión.
-      const margin=1.42*t.radio,limit=(dx*sn-dz*cs+margin)*cp+slope*t.alto
-      if(limit<=.14||Math.abs(dx*cs+dz*sn)>margin+limit*tan)continue
-      const a=view(t.a),b=view(t.b),d=view(t.d),far=Math.max(a[2],b[2],d[2])
-      if(far<=.14)continue
-      const half=far*tan
-      if(Math.min(a[0],b[0],d[0])>half||Math.max(a[0],b[0],d[0])< -half)continue
-      const points=Math.min(a[2],b[2],d[2])>.14?[a,b,d]:recortar(a,b,d)
-      // El LOD tiene caras de doble lado. Orientar la normal hacia el observador.
-      const frente=t.nx*(x-t.a[0])+t.ny*(eye-t.a[1])+t.nz*(z-t.a[2])
-      t.directa=Math.max(0,frente>=0?t.luz:-t.luz)
-      // Guardar el índice de la cara en RGB para recuperar material y luz por píxel.
-      for(let j=2;j<points.length;j++)tris.push([points[0],points[j-1],points[j],index])
+    grupos??=agrupar()
+    for(const g of grupos){
+      const gx=g.x-x,gz=g.z-z
+      if(!g.cerro&&Math.max(Math.abs(gx),Math.abs(gz))>185+g.r)continue
+      const lejos=(gx*sn-gz*cs)*cp+g.r*Math.abs(cp)+slope*g.alto
+      if(lejos<=.14||Math.abs(gx*cs+gz*sn)>g.r+lejos*tan)continue
+      for(let index=g.i;index<g.fin;index++){
+        const t=faces[index],dx=t.x-x,dz=t.z-z
+        if(Math.max(Math.abs(dx),Math.abs(dz))>185+t.radio&&t.arquitecturaPAC!=='cerro')continue
+        // Descartar sólo si el volumen completo queda fuera del cono de visión.
+        const margin=1.42*t.radio,limit=(dx*sn-dz*cs+margin)*cp+slope*t.alto
+        if(limit<=.14||Math.abs(dx*cs+dz*sn)>margin+limit*tan)continue
+        const a=view(t.a),b=view(t.b),d=view(t.d),far=Math.max(a[2],b[2],d[2])
+        if(far<=.14)continue
+        const half=far*tan
+        if(Math.min(a[0],b[0],d[0])>half||Math.max(a[0],b[0],d[0])< -half)continue
+        const points=Math.min(a[2],b[2],d[2])>.14?[a,b,d]:recortar(a,b,d)
+        // El LOD tiene caras de doble lado. Orientar la normal hacia el observador.
+        const frente=t.nx*(x-t.a[0])+t.ny*(eye-t.a[1])+t.nz*(z-t.a[2])
+        t.directa=Math.max(0,frente>=0?t.luz:-t.luz)
+        // Guardar el índice de la cara en RGB para recuperar material y luz por píxel.
+        for(let j=2;j<points.length;j++)tris.push([points[0],points[j-1],points[j],index])
+      }
     }
     drawDepthFrame(frame,tris,project)
     const {depth,pixels}=frame
@@ -314,6 +343,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     life.abort()
     clearTimeout(idle)
     cancelAnimationFrame(pending)
+    grupos=null
     faces.length=0
     origin=frame=shadow=null
     c.width=c.height=1
@@ -334,6 +364,7 @@ function dibujarHilos(hilos,view,project,F,{width:W,height:H,depth,pixels}){
   if(a[2]<cerca)a=corte(a,b)
   if(b[2]<cerca)b=corte(b,a)
   let [x,y,z]=project(a),[X,Y,Z]=project(b)
+  if(Math.max(x,X)<-ancho*F*Math.max(z,Z)-1||Math.min(x,X)>W+ancho*F*Math.max(z,Z)+1||Math.max(y,Y)<-ancho*F*Math.max(z,Z)-1||Math.min(y,Y)>H+ancho*F*Math.max(z,Z)+1)continue
   const vertical=Math.abs(Y-y)>Math.abs(X-x)
   if(vertical){[x,y]=[y,x];[X,Y]=[Y,X]}
   if(X<x){[x,X]=[X,x];[y,Y]=[Y,y];[z,Z]=[Z,z]}
