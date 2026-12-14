@@ -626,8 +626,9 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       recuperacion.ready()
       console.info('mapa3d load', m.getStyle().layers.length, Object.keys(m.getStyle().sources))
       vestir(m, TEMAS[temaRef.current])
-      // Satélite (apagado por defecto)
-      m.addSource('satelite', { type: 'raster', tiles: [SATELITE], tileSize: 256, attribution: 'Esri World Imagery' })
+      // En el PAC, Esri puede devolver el aviso de falta de cobertura como imagen
+      // por encima de z19. MapLibre amplía la última foto sin limitar la cámara 3D.
+      m.addSource('satelite', { type: 'raster', tiles: [SATELITE], tileSize: 256, maxzoom: 19, attribution: 'Esri World Imagery' })
       const primeraEtiqueta = m.getStyle().layers.find((l) => l.type === 'symbol')?.id
       m.addLayer({ id: 'satelite', type: 'raster', source: 'satelite', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.72, 'raster-saturation': -0.48, 'raster-brightness-min': 0.14, 'raster-brightness-max': 0.9, 'raster-contrast': -0.06 } }, primeraEtiqueta)
 
