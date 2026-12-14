@@ -2,7 +2,7 @@
 import { VERSION_LEVANTAMIENTO } from './levantamiento-version.js'
 import { VERSION_CAMINATA } from './caminata-version.js'
 
-const versionMapa = VERSION_LEVANTAMIENTO + '-' + VERSION_CAMINATA
+const versionMapa = VERSION_LEVANTAMIENTO + '-' + VERSION_CAMINATA + '-pac193'
 const fallos = new Map()
 
 // El navegador conserva también los errores de importación de módulos.
@@ -31,6 +31,14 @@ export async function importarMundoMapa(base, signal) {
   return importar(`${base}world.js?v=${VERSION_LEVANTAMIENTO}`)
 }
 
+// Descarga única en paralelo con el estilo remoto. Aplazar la entrega de
+// un posible error hasta que el mapa esté montado y pueda mostrar respaldo.
+export function precargarMundoMapa(base, signal) {
+  const carga = importarMundoMapa(base, signal)
+  carga.catch(() => {})
+  return () => carga
+}
+
 async function conRespaldo(base, signal, abrir) {
   try {
     return await abrir(base)
@@ -49,11 +57,15 @@ export async function leerContextoMapa(api, base, signal) {
   })
 }
 
+function retirarSuelo(world) {
+  if (world?.userData?.groundReference) world.userData.groundReference.disposed = true
+}
+
 // Preparar las mallas antes del primer dibujo y de calcular las sombras.
-export async function crearMundoMapa(api, base, signal) {
+export async function crearMundoMapa(api, base, signal, { sinAlzados = false, pausa } = {}) {
   const carga = api.montarDetalleMapa ? api :
     importar(`${base}detalle-mapa-pac.js?v=${versionMapa}`).catch(() => null)
-  const crear = () => api.contextoMapa ? api.createWorld(base, signal) :
+  const crear = () => api.contextoMapa ? api.createWorld(base, signal, 'pilot', { pausa }) :
     conRespaldo(base, signal, ruta => api.createWorld(ruta, signal))
   const world = await crear()
   if (signal.aborted || !world.traverse) return world
@@ -70,48 +82,130 @@ export async function crearMundoMapa(api, base, signal) {
   }
   if (!detalle || signal.aborted) return world
   try {
-    detalle.montarDetalleMapa(world)
+    if (pausa) await pausa()
+    detalle.montarDetalleMapa(world, { sinAlzados })
     return world
   } catch (error) {
     // Ante una incompatibilidad descartar la instancia a medio montar.
-    console.warn('No se pudo añadir el detalle del recorrido al mapa.', error)
-    if (world.userData?.groundReference) world.userData.groundReference.disposed = true
+    retirarSuelo(world)
     api.disposeWorld(world)
+    if (signal.aborted) throw error
+    console.warn('No se pudo añadir el detalle del recorrido al mapa.', error)
     return crear()
   }
 }
 
-export function montarLevantamiento({ map, mercator, base, onReady, onError, load = importarMundoMapa }) {
+// Dejar pasar mensajes de las teselas y eventos táctiles entre los lotes
+// pesados. No depender de requestAnimationFrame en pestañas ocultas.
+async function cederTurno(signal) {
+  await new Promise(resolve => setTimeout(resolve, 0))
+  signal.throwIfAborted?.()
+}
+
+function primerDibujo(map, signal) {
+  return new Promise(resolve => {
+    const fin = () => {
+      clearTimeout(t)
+      map.off('render', comprobar)
+      signal.removeEventListener('abort', fin)
+      resolve()
+    }
+    const comprobar = () => {
+      if (!map.getSource('pac-inventario') || map.isSourceLoaded('pac-inventario')) fin()
+    }
+    // Si se demora o falla el índice, el núcleo se prepara de todas formas.
+    const t = setTimeout(fin, 350)
+    signal.addEventListener('abort', fin, { once: true })
+    map.on('render', comprobar)
+    map.triggerRepaint()
+  })
+}
+
+export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, onError, load = importarMundoMapa }) {
   const abort = new AbortController()
-  let active = true, api, world, layer, attached = false, scenario = 'actual'
+  let active = true, api, world, layer, nucleo, attached = false, scenario = 'actual'
   const events = typeof window === 'undefined' ? null : window
+  const escenario = () => {
+    layer?.setScenario(scenario)
+    const grupo = nucleo || (!api?.crearEntornoMapa && world)
+    if (!grupo?.children) return
+    const propuesta = scenario === 'amalaya'
+    if (propuesta) grupo.userData?.prepararPropuesta?.()
+    for (const o of grupo.children) if (o.userData?.propuestaUrbana) o.visible = propuesta
+  }
   const alCambiarEscenario = event => {
     const value = event.detail?.version
     if (value !== 'actual' && value !== 'amalaya') return
     scenario = value
-    layer?.setScenario(scenario)
+    escenario()
+    layer?.actualizarSombras?.()
     map.triggerRepaint()
   }
   events?.addEventListener('amalaya:scenario', alCambiarEscenario)
+  const montar = () => {
+    layer = api.createMapLayer({ mercator, world })
+    escenario()
+    map.addLayer(layer, 'rutas-halo')
+    attached = true
+    const alzados = world.userData?.entornoPAC && world.children.filter(o => o.userData.alzadoPAC || o.userData.arquitecturaPAC === 'C41')
+    return alzados?.length ? visible => {
+      for (const o of alzados) o.visible = visible
+      map.triggerRepaint()
+    } : null
+  }
   ;(async () => {
     try {
       api = await load(base, abort.signal)
       if (!active) return
-      world = await crearMundoMapa(api, base, abort.signal)
-      if (world.userData?.groundReference) world.userData.groundReference.mapOwnsGround = true
-      if (!active) { if (world.userData?.groundReference) world.userData.groundReference.disposed = true; api.disposeWorld(world); return }
-      layer = api.createMapLayer({ mercator, world })
-      layer.setScenario(scenario)
-      map.addLayer(layer, 'rutas-halo')
-      attached = true
-      const alzados = world.userData?.entornoPAC && world.children.filter(o => o.userData.alzadoPAC || o.userData.arquitecturaPAC === 'C41')
-      onReady(alzados?.length ? visible => {
-        for (const o of alzados) o.visible = visible
-        map.triggerRepaint()
-      } : null)
+      let activar
+      // La expansión completa ya incluye las cubiertas de C26 y C27.
+      // Dibujarla sin esperar las texturas y los paramentos del núcleo.
+      if (onEntorno && api.crearEntornoMapa) {
+        try { world = api.crearEntornoMapa() }
+        catch (error) { console.warn('Se usará el montaje completo del mapa.', error) }
+        if (world) {
+          activar = montar()
+          onEntorno(activar)
+          if (!active) return
+          await primerDibujo(map, abort.signal)
+          if (!active) return
+          await cederTurno(abort.signal)
+        }
+      }
+      const resultado = await crearMundoMapa(api, base, abort.signal, {
+        sinAlzados: attached,
+        pausa: attached ? async parcial => {
+          try { await cederTurno(abort.signal) }
+          catch (error) {
+            // El núcleo todavía no pertenece a la capa y no se libera al retirarla.
+            if (parcial) { retirarSuelo(parcial); api.disposeWorld(parcial) }
+            throw error
+          }
+        } : undefined,
+      })
+      if (resultado.userData?.groundReference) resultado.userData.groundReference.mapOwnsGround = true
+      if (!active) { retirarSuelo(resultado); api.disposeWorld(resultado); return }
+      if (attached) {
+        // El primer pase contiene el Mercado completo. Descartar sólo
+        // el volumen duplicado del núcleo antes de incorporarlo.
+        nucleo = resultado
+        const mercado = nucleo.children.find(o => o.userData.arquitecturaPAC === 'C41')
+        if (mercado) {
+          nucleo.remove(mercado)
+          mercado.geometry.dispose()
+          mercado.material.dispose()
+        }
+        world.add(nucleo)
+        escenario()
+        layer.actualizarSombras?.()
+      } else {
+        world = resultado
+        activar = montar()
+      }
+      onReady(activar)
       map.triggerRepaint()
     } catch (error) {
-      if (!attached && world && active) api.disposeWorld(world)
+      if (!attached && world && active) { retirarSuelo(world); api.disposeWorld(world) }
       if (active && error.name !== 'AbortError') onError(error)
     }
   })()
@@ -119,7 +213,8 @@ export function montarLevantamiento({ map, mercator, base, onReady, onError, loa
     active = false
     events?.removeEventListener('amalaya:scenario', alCambiarEscenario)
     abort.abort()
-    if (world?.userData?.groundReference) world.userData.groundReference.disposed = true
+    retirarSuelo(nucleo)
+    retirarSuelo(world)
     if (attached && map.getLayer('amalaya-levantamiento')) map.removeLayer('amalaya-levantamiento')
   }
 }

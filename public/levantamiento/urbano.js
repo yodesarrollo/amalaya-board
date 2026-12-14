@@ -5,11 +5,13 @@ import {verde} from './urbano-verde.js'
 import {mueble,tendido} from './urbano-muebles.js'
 import {piso} from './urbano-piso.js'
 
-export function dibujarEntorno(tri,ligero=false,centro=null) {
+export function dibujarEntorno(tri,ligero=false,centro=null,omitir=null) {
   // La vista móvil sólo genera geometría próxima al observador y conserva
   // un margen entre actualizaciones para no cambiar de detalle a cada paso.
   const cerca=(x,z)=>!centro||(x-centro[0])**2+(z-centro[1])**2<=10000
-  for(const [tipo,x,y,z,angulo,semilla] of SITIOS) {
+  for(const sitio of SITIOS) {
+    if(omitir?.has(sitio))continue
+    const [tipo,x,y,z,angulo,semilla]=sitio
     if(!cerca(x,z))continue
     const c=Math.cos(angulo),s=Math.sin(angulo)
     // En la malla móvil el paso vertical de cuantización es 5 cm.
@@ -21,6 +23,7 @@ export function dibujarEntorno(tri,ligero=false,centro=null) {
   }
   for(const [i,j] of TENDIDOS){
     const a=SITIOS[i],b=SITIOS[j]
+    if(omitir?.has(a)||omitir?.has(b))continue
     if(cerca(a[1],a[3])||cerca(b[1],b[3]))tendido(a,b,tri,ligero)
   }
   piso(centro?(a,b,d,color)=>{if(cerca(a[0],a[2]))tri(a,b,d,color)}:tri,ligero)
@@ -32,7 +35,7 @@ const lineal=Array.from({length:256},(_,n)=>{
   const u=n/255
   return u<=.04045?u/12.92:((u+.055)/1.055)**2.4
 })
-export function montarEntorno(scene,R) {
+export function montarEntorno(scene,R,omitir=null) {
   let Geometry=R.BufferGeometry,Attribute=R.Float32BufferAttribute,Material=R.MeshStandardMaterial
   scene.traverse(o=>{
     if(!o.isMesh)return
@@ -50,7 +53,7 @@ export function montarEntorno(scene,R) {
     cell.xyz.push(...a,...b,...c)
     const r=lineal[(rgb>>16)&255],v=lineal[(rgb>>8)&255],az=lineal[rgb&255]
     cell.col.push(r,v,az,r,v,az,r,v,az)
-  })
+  },false,null,omitir)
   const mate=new Material({color:0xffffff,vertexColors:true,side:2,roughness:.88,metalness:0})
   const lotes=[]
   for(const [k,{xyz,col}] of celdas) {

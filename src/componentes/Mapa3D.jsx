@@ -17,7 +17,7 @@ import { COLOR_TIPO, TIPOS, claveTipo } from '../tipos.js'
 import { m2Construidos } from '../calc.js'
 import { recuperarCartografia } from '../mapa-recuperacion.js'
 import referenciaSuelo from '../../public/levantamiento/ground-reference.json'
-import { montarLevantamiento } from '../levantamiento-mapa.js'
+import { montarLevantamiento, precargarMundoMapa } from '../levantamiento-mapa.js'
 import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, clasificarCuadraEnPac } from '../territorio.js'
 import { TOTALES_PAC } from '../cuadras-pac.js'
 import { pixelToGeo } from '../calco2d-model.js'
@@ -81,6 +81,10 @@ const VISTAS_FACHADA = [
   { id: 'C67', nombre: 'Palacio de Gobierno', center: [-110.95854,29.07488], zoom: 19.5, bearing: 97 },
   { id: 'C34', nombre: 'Guerrero', center: [-110.953739,29.080355], zoom: 19.7, bearing: 108 },
   { id: 'C65', nombre: 'Catedral', center: [-110.959488,29.075049], zoom: 18.9, bearing: -87 },
+  { id: 'C41', nombre: 'Mercado Municipal', center: [-110.952764,29.078243], zoom: 19.24, bearing: 8 },
+  { id: 'C64', nombre: 'Palacio Municipal', center: [-110.95830,29.07549], zoom: 19.28, bearing: 174 },
+  { id: 'C08', nombre: 'Andador Juan Álvarez', center: [-110.954818,29.075682], zoom: 19.5, bearing: 0 },
+  { id: 'C46', nombre: 'Cuadra 46', center: [-110.95031,29.077045], zoom: 18.95, bearing: -16 },
   { id: 'C26', nombre: 'Cuadra 26', center: [-110.952736,29.077954], zoom: 19.28, bearing: 167 },
   { id: 'C27', nombre: 'Cuadra 27', center: [-110.95125,29.077555], zoom: 19.23, bearing: 168 },
 ]
@@ -437,6 +441,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   useEffect(() => { setMasAbierto(false) }, [enfocado, colapsarSecundarias])
   const [cartelaAbierta, setCartelaAbierta] = useState(() => { try { return localStorage.getItem('amalaya_cartela') === '1' } catch { return false } })
   const alzadosPac = useRef(null)
+  const [entornoListo, setEntornoListo] = useState(false)
   const [modelosListos, setModelosListos] = useState(false)
   const [errorModelo, setErrorModelo] = useState(false)
   const [expansionIncompleta, setExpansionIncompleta] = useState(false)
@@ -588,6 +593,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       setFalla3d('El mapa 3D no arrancó en este equipo.')
       return
     }
+    const cargarMundo = precargarMundoMapa?.(`${BASE}levantamiento/`, carga.signal)
     const recuperacion = recuperarCartografia(m, {
       onFallback: () => setRespaldoMapa(true),
       onFailure: () => setFalla3d('No fue posible iniciar la cartografía de respaldo.'),
@@ -815,7 +821,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       })
       // Misma maqueta y controles: sustituir únicamente la representación 3D.
       desmontarLevantamiento = montarLevantamiento({
-        map: m, mercator: maplibregl.MercatorCoordinate, base: `${BASE}levantamiento/`,
+        map: m, mercator: maplibregl.MercatorCoordinate, base: `${BASE}levantamiento/`, load: cargarMundo,
+        onEntorno: activar => { alzadosPac.current = activar; setEntornoListo(true) },
         onReady: activar => { alzadosPac.current = activar; setModelosListos(true) },
         onError: err => {
           setErrorModelo(true)
@@ -1146,7 +1153,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     vis('expansion-pac-plazas', capas.expansionPac && etapa >= 1)
     // Los prismas de MapLibre sirven de respaldo mientras carga la geometría.
     // Dibujarlos al mismo tiempo taparía los vanos retranqueados.
-    const conAlzados = modelosListos && capas.modelos && !!alzadosPac.current
+    const conAlzados = (entornoListo || modelosListos) && capas.modelos && !!alzadosPac.current
     alzadosPac.current?.(capas.expansionPac && etapa >= 1)
     vis('expansion-pac-3d', capas.expansionPac && etapa >= 1 && !conAlzados)
     vis('expansion-pac-borde', capas.expansionPac && etapa >= 1 && !conAlzados)
@@ -1188,7 +1195,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       el.classList.toggle('pin3d-seleccionado', Boolean(enfocado) && el.dataset.espacioId === String(enfocado))
     })
     if (m.getLayer('calco')) m.setPaintProperty('calco', 'raster-opacity', calibrando ? 0.7 : opacidadCalco)
-  }, [listo, capas, opacidadCalco, calibrando, etapa, tema, espacios, tiposOcultos, modelosListos, respaldoMapa, enfocado])
+  }, [listo, capas, opacidadCalco, calibrando, etapa, tema, espacios, tiposOcultos, modelosListos, entornoListo, respaldoMapa, enfocado])
 
   // --- inclinación -------------------------------------------------
   // Una sola maqueta, cuatro caras: el mapa gira 90° por clic y se mira en
@@ -1417,6 +1424,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                   {VISTAS_FACHADA.map(v => <button type="button" key={v.id}
                     onClick={() => verFachada(mapa.current, v, reducido ? 0 : 700)}>{v.nombre}</button>)}
                 </div>
+                <a className="pac-cotejar" href={BASE + 'recorrido/comparar.html?grupo=fachadas&id=S1089&vista=doble&fuente=google'} target="_blank" rel="noopener noreferrer">Comparar fachadas con Street View ↗</a>
+                <span>Elige Amalaya para ver la propuesta de arbolado y mobiliario.</span>
                 <span>Los puntos de colores siguen las rutas del archivo.</span>
               </div>
             )}

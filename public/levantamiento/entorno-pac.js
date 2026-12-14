@@ -1,11 +1,15 @@
 // Envolventes externas al catálogo de 139 unidades. Las cotas y el ritmo
 // de las fachadas son orientativos. No se alteran inventario ni navegación.
+import {detalleAzotea,matiz as modular} from './entorno-azoteas.js'
 import {cuerpos} from './entorno-datos.js'
-import {frenteHito,catedral as volumenCatedral} from './entorno-hitos.js'
+import {azoteaHito,frenteHito,catedral as volumenCatedral} from './entorno-hitos.js'
 
 const matices=[0x9a513a,0x335d61,0x506557,0x805844,0xc18a46,0x485a6a,0x804043]
-const cal=0xf3e6ce,hierro=0x313a40,vidrio=0x4e666a,sombra=0x252f32
-const modular=(c,k)=>[16,8,0].reduce((v,b)=>v|(Math.min(255,Math.round(((c>>b)&255)*k))<<b),0)
+// Aplanados estimados en las series que repiten los tonos de inventario.
+// Las referencias particulares y la piedra de los hitos conservan su color.
+const genericos=new Set([0xddd3c2,0xcec0a8,0xd5c8b3,0xe2d9ca,0xcbbba0,0xd9cebc,0xd6c8b5,0xd2c0a4,0xdccfbb])
+const estucos=[0xdbb991,0xead9bf,0xd6997a,0xe7d8c6,0xbecac2,0xf3e8d3,0xe3be85,0xd0bfb3,0xe2cdbc,0xbbcfce,0xdda388,0xf4e1c4,0xcebd9c]
+const cal=0xf3e6ce,hierro=0x313a40,vidrio=0x58767c
 
 // Coordenadas propias de cada frente. El eje +Z sale hacia la calle.
 // El eje +X sigue el borde del anillo, ordenado en sentido horario en XZ.
@@ -32,11 +36,22 @@ function plano(emitir,x,z,X,Z){
  return {ancho,tri,quad,rect,caja}
 }
 
+// Toldo inclinado anclado al dintel y rematado con un faldón. Relieve
+// máximo de 52 cm en el frente principal y sin apoyos sobre la acera.
+function toldo({quad,rect,tri,ligero},l,r,y,acento){
+ const d=.52
+ quad([l,y,d],[r,y,d],[r,y+.26,0],[l,y+.26,0],modular(acento,1.14))
+ rect(l,y-.14,r,y,d,acento)
+ if(ligero)return
+ for(const x of [l,r])tri([x,y,d],[x,y,0],[x,y+.26,0],modular(acento,.68))
+ rect(l,y-.14,r,y-.104,d+.012,cal)
+}
+
 function alzado(p,clase,semilla){
  const {ancho:w,base,alto,tono,rect,quad,caja,nombre,ligero}=p
  const comercial=/Mercado|Comercio|comercial|Coppel|Café|Farmacia|Parisina|Terraza|Modatelas|China Loa|Zazueta/i.test(nombre)
  const publico=/Estatal|Congreso|ISAP|Tribunal|Edificio Plaza|SIDUR|Escuela|Museo|Auditorio/.test(nombre)
- const acento=matices[semilla%matices.length]
+ const acento=matices[(semilla>>>3)%matices.length]
  const principal=clase===3, acceso=principal||comercial
  const h=alto-base
  const niveles=h>=9.8&&!comercial?3:h>=6.1&&(!comercial||h>7.1)?2:1
@@ -56,57 +71,71 @@ function alzado(p,clase,semilla){
  const ritmo=w/n,dy=(fondo-base)/niveles
  const puerta=semilla%n
  const ornamento=principal||publico
+ const conToldos=principal&&comercio&&dy>=3.35&&(semilla%5!==2||/Mercado|Guerrero/.test(nombre))
+ const cantera=!comercio&&ornamento&&semilla%3===2
+ const marco=cantera?modular(acento,1.22):cal
+ // Dintel y zócalo corridos. Compartir cada machón entre dos vanos
+ // evita multiplicar el coste de un muro por la cantidad de ventanas.
+ if(ligero)rect(0,base,w,fondo,0,tono)
+ if(!acceso)rect(0,base,w,base+.30,.019,zoclo)
  for(let piso=0;piso<niveles;piso++){
   const y=base+piso*dy,techo=y+dy
   const tienda=comercio&&piso===0&&acceso
+  const t=y+Math.min(dy-.42,dy*.81,tienda?3.45:2.72)
+  let anterior=0
+  if(!ligero)rect(0,t,w,techo,0,tono)
   for(let i=0;i<n;i++){
    const abre=acceso&&piso===0&&i===puerta
    const x=i*ritmo,X=x+ritmo,c=(x+X)*.5
    const radio=Math.min(ritmo*(tienda?.397:.323),tienda?2.48:abre?.87:publico?1.04:.59+semilla%4*.084)
    const l=c-radio,r=c+radio
-   const b=y+(abre?.05:tienda?.36:Math.min(1.04,dy*.32)),t=y+Math.min(dy-.42,dy*.81,tienda?3.45:2.72)
+   const b=y+(abre?.05:tienda?.36:Math.min(1.04,dy*.32))
    const d=ligero?0:tienda?-.21:-.145
+   if(tienda&&conToldos)toldo(p,x+.115,X-.115,t+.07,acento)
    const cierre=abre?(comercio?hierro:modular(acento,.64)):tienda?vidrio:modular(vidrio,.72+(i+piso+semilla)%4*.09)
+   if(abre){
+    rect(0,y,l,y+.30,.019,zoclo)
+    rect(r,y,w,y+.30,.019,zoclo)
+   }
    if(ligero){
-    rect(x,y,X,techo,0,tono)
     rect(l,b,r,t,.036,cierre)
-    if(!piso&&!abre)rect(x,y,X,y+.32,.019,zoclo)
-    if(ornamento)rect(l-.09,t,r+.09,t+.14,.04,cal)
+    if(ornamento)rect(l-.09,t,r+.09,t+.14,.04,marco)
     continue
    }
-   // Dintel, jambas, alféizar y carpintería dentro del hueco real.
-   rect(x,y,l,techo,0,tono)
-   rect(r,y,X,techo,0,tono)
+   rect(anterior,y,l,t,0,tono)
+   anterior=r
+   if(i===n-1)rect(r,y,w,t,0,tono)
    rect(l,y,r,b,0,tono)
-   rect(l,t,r,techo,0,tono)
-   rect(l,b,r,t,d,cierre)
+   // Dos reflejos separados por el travesaño, sin coplanares.
+   const tragaluz=ornamento||tienda
+   if(tragaluz){
+    rect(l,b,r,t-.34,d,cierre)
+    rect(l,t-.34,r,t,d,abre&&!tienda?0x48585a:0x779195)
+   }else rect(l,b,r,t,d,cierre)
    const lateral=modular(tono,.71)
    quad([l,b,0],[l,b,d],[l,t,d],[l,t,0],lateral)
    quad([r,b,d],[r,b,0],[r,t,0],[r,t,d],lateral)
    quad([l,t,0],[r,t,0],[r,t,d],[l,t,d],modular(tono,.49))
    quad([l,b,d],[r,b,d],[r,b,0],[l,b,0],cal)
-   if(!piso){
-    if(!abre)rect(x,y,X,y+.3,.015,zoclo)
-    else{
-     rect(x,y,l,y+.3,.015,zoclo)
-     rect(r,y,X,y+.3,.015,zoclo)
-    }
-   }
    if(!abre||tienda)rect(c-.033,b,c+.033,t,d+.016,hierro)
-   rect(l,t-.37,r,t-.298,d+.02,hierro)
+   if(tragaluz)rect(l,t-.37,r,t-.298,d+.02,hierro)
    if(abre&&tienda){
     rect(l+.11,b+.16,r-.11,t-.43,d+.028,modular(vidrio,.87))
     rect(c-.045,b+.13,c+.045,t-.42,d+.053,hierro)
     rect(c+.12,b+.95,c+.165,b+1.39,d+.07,cal)
    }
    if(abre&&!tienda){
-    rect(l+.12,b+.19,r-.12,t-.51,d+.01,acento)
+    const eje=c+radio*.08
+    rect(l+.12,b+.17,r-.12,b+.76,d+.016,acento)
+    rect(l+.12,b+.85,eje-.035,t-.51,d+.016,acento)
+    rect(eje+.035,b+.85,r-.12,t-.51,d+.016,acento)
     rect(r-.22,b+.86,r-.175,b+1.19,d+.033,cal)
    }
    if(ornamento||tienda){
-    rect(l-.106,b,l,t+.06,.024,cal)
-    rect(r,b,r+.106,t+.06,.024,cal)
-    rect(l-.106,t,r+.106,t+.157,.032,cal)
+    rect(l-.106,b,l,t+.06,.024,marco)
+    rect(r,b,r+.106,t+.06,.024,marco)
+    rect(l-.106,t,r+.106,t+.157,.032,marco)
+    if(cantera)rect(l-.156,t+.157,r+.156,t+.23,.064,cal)
     if(!abre)rect(l-.126,b-.08,r+.126,b,.053,cal)
     if(tienda){
      for(let a=l+.92;a<r-.25;a+=1.05)rect(a,b,a+.055,t-.37,d+.011,hierro)
@@ -123,7 +152,7 @@ function alzado(p,clase,semilla){
  else{
   rect(0,fondo-.13,w,fondo+.02,.022,modular(tono,.56))
   caja(0,fondo,w,alto-.135,0,.145,moldura)
-  if(comercio&&acceso){
+  if(comercio&&acceso&&!conToldos){
    const y=base+Math.min(dy*.81,3.45)+.24
    caja(.09,y,w-.09,y+.135,0,.36,acento)
   }
@@ -153,11 +182,15 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
   if(catedral&&volumenCatedral({id,pts,base,alto,tono,ligero,emitir}))continue
   // Bajar la losa y cerrar el pretil hacia el interior para que la cubierta
   // sea legible en la vista de conjunto, sin aumentar la cota de la huella.
-  const azotea=!ligero&&nuevo&&!mercado&&!catedral&&!kiosco
+  const singular=mercado||catedral||kiosco||id.startsWith('OLA-A-C39-H')||/^ola_c-C(?:64|67)-palacio-/.test(id)
+  const acabado=!singular&&genericos.has(tono)?estucos[semilla%estucos.length]:tono
+  const techoPropio=nuevo&&azoteaHito({id,pts,base,alto,tono,ligero,emitir})
+  const azotea=!techoPropio&&!ligero&&nuevo&&!mercado&&!catedral&&!kiosco
   const y=alto-(azotea?.21:0)
   const cubierta=pts.map(([x,z])=>[x,y,z])
   const colorTecho=kiosco?0x406658:modular(tono,.85+semilla%5*.03)
-  if(nuevo)for(let i=0;i<techo.length;i+=3){
+  const resuelta=techoPropio||(!singular&&detalleAzotea({pts,techo,semilla,tono,y,alto,ligero,emitir}))
+  if(nuevo&&!resuelta)for(let i=0;i<techo.length;i+=3){
    const [a,b,c]=[cubierta[techo[i]],cubierta[techo[i+1]],cubierta[techo[i+2]]]
    emitir(c,b,a,colorTecho)
    if(kiosco)emitir(...[c,b,a].map(([x,,z])=>[x,base,z]),0xad9070)
@@ -171,9 +204,9 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
     rect(0,y,w,alto,-.115,modular(tono,.68))
    }
    if(kiosco)rect(0,0,w,base,0,0x957455)
-   const fachada={...p,indice:i,clase,id,nombre,base,alto,ligero,tono,frente:clase>=2}
+   const fachada={...p,indice:i,clase,id,nombre,base,alto,nuevo,ligero,tono:acabado,techoPropio,frente:clase>=2}
    if(frenteHito(fachada)){
-    if(nuevo&&!kiosco)rect(0,base,w,alto,0,tono)
+    if(nuevo&&!kiosco&&!fachada.muroPropio)rect(0,base,w,alto,0,tono)
    }else if(catedral||mercado){
     if(nuevo)rect(0,base,w,alto,0,tono)
    }else alzado(fachada,clase,semilla)

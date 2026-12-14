@@ -6,9 +6,10 @@ import { cerrarBanquetasWebGL } from './suelo-pac.js'
 import { loteWebGL } from './lote50.js'
 import { cierreWebGL } from './lote100.js'
 import { completarWebGL } from './lote253.js'
+import { prepararCallesMapa } from './calles-mapa-pac.js'
 
 const preparados = new WeakSet()
-export function montarDetalleMapa(world) {
+export function montarDetalleMapa(world, { sinAlzados = false } = {}) {
   if (preparados.has(world)) return
   // Reutilizar la clase Mesh del propio levantamiento. Las mallas agrupadas
   // y sus materiales se liberan junto con el mundo en disposeWorld.
@@ -26,6 +27,7 @@ export function montarDetalleMapa(world) {
   cierreWebGL(world, R)
   completarWebGL(world, R)
   // La caminata incluye Catedral en su escena nativa. El mapa carece de ella.
-  montarAlzados(world,{incluirCatedral:true})
+  if (!sinAlzados) montarAlzados(world,{incluirCatedral:true})
+  prepararCallesMapa(world, R)
   preparados.add(world)
 }

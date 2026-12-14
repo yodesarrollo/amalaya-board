@@ -1,6 +1,7 @@
 // Dos paneles con una sola pose. Street View oficial recibe órdenes por URL.
 // La referencia del archivo utiliza el mismo proyector del recorrido existente.
 import {panoramaPixels} from './panorama-ligero.js'
+import {vistasFachada} from './fachadas-pac.js'
 const el=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const frame=document.querySelector('iframe')
 const url=new URL(location.href), q=url.searchParams
@@ -32,13 +33,28 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     grupos.get(c.archivo?c.id.split('/')[0]:c.id.startsWith('S')?'sitios':'miradas').push(c)
     if(c.modelo&&c.pano)grupos.get('pares').push(c)
   }
+  // Estas cámaras sólo amplían el selector. No cambian el inventario ni
+  // convierten el sitio de referencia en un punto transitable o en un par.
+  const fachadas=[]
+  for(const [id,fachada,heading,pitch,fov] of vistasFachada){
+    const sitio=index.get(id)
+    if(!sitio?.pano||sitio.motivo!=='fuera')continue
+    const modelo={lat:sitio.lat,lng:sitio.lng,desvioM:0}
+    fachadas.push({...sitio,fachada,heading,pitch,fov,modelo})
+  }
+  if(fachadas.length){
+    opciones.push(['fachadas','Fachadas del entorno'])
+    grupos.set('fachadas',fachadas)
+    const fijas=new Map(fachadas.map(c=>[c.id,c]))
+    grupos.set('sitios',grupos.get('sitios').map(c=>fijas.get(c.id)||c))
+  }
   grupos.set('pilotos',[index.get(piloto),index.get(pilotoOrdinal)])
   for(const u of unidades){
     const cam=index.get(u.camara)
     grupos.get('edificios').push({...cam,id:u.camara||'sin-camara',u,heading:u.heading??cam?.heading??0,pitch:u.pitch??0})
   }
   const getId=c=>c.u?'U'+c.u.numero:c.id
-  const etiqueta=c=>c.u?c.u.cuadra+' · '+c.u.numero+' / '+c.u.edificio:c.id===piloto?'C18 · R-001 / P14':c.id===pilotoOrdinal?'C24 · P014 · Cuadra 18':c.id+' · '+(c.calle||nombres[c.id.split('/')[0]]||'Mirada')
+  const etiqueta=c=>c.u?c.u.cuadra+' · '+c.u.numero+' / '+c.u.edificio:c.id===piloto?'C18 · R-001 / P14':c.id===pilotoOrdinal?'C24 · P014 · Cuadra 18':c.id+' · '+(c.fachada||c.calle||nombres[c.id.split('/')[0]]||'Mirada')
   options(el.grupo,opciones)
   const primera=grupos.get(q.get('grupo'))?.[0]
   const id=q.get('id')||(primera?getId(primera):piloto)
@@ -55,7 +71,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
   function colocarGrupo(g,destino,primera=false){
     el.grupo.value=g
     lista=grupos.get(g)
-    options(el.punto,lista.map((a,j)=>[j,etiqueta(a)+(!a.modelo?' · Sin 3D':!a.pano?' · Sin foto':'')]))
+    options(el.punto,lista.map((a,j)=>[j,etiqueta(a)+(a.fachada?' · Vista fija':!a.modelo?' · Sin 3D':!a.pano?' · Sin foto':'')]))
     escoger(Math.max(0,lista.findIndex(x=>getId(x)===destino)),primera)
   }
   function enlazar(){
@@ -74,7 +90,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
       salida.searchParams.set('p',c.archivo||c.id)
       if(c.archivo)salida.searchParams.set('r',c.id.split('/')[0])
       if(q.get('volver')==='mapa'||!c.modelo&&!c.pano)salida.searchParams.set('mapa',c.archivo?'anclas':c.id[0]==='P'?'miradas':'sitios')
-      else salida.searchParams.set('vista',q.get('volver')==='360'&&c.pano||!c.modelo?'360':'3d')
+      else salida.searchParams.set('vista',q.get('volver')==='360'&&c.pano||!c.modelo||c.fachada?'360':'3d')
     }
     if(!q.has('volver') || q.get('volver')==='mapa'){
       salida.searchParams.delete('vista')
@@ -100,7 +116,9 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     else if(fuentes())partes.push('Arrastra cualquiera de las vistas · Archivo de Google Street View'+(c.fecha?' · '+c.fecha:''))
     else partes.push('Gira desde el modelo o los controles. Si mueves Google por separado, pulsa Centrar.')
     if(c.id===piloto&&el.version.value!=='previa')partes.push('Esquina C22 estimada')
-    if(c.modelo && modo!=='foto' && ['calle','propuesta'].includes(el.version.value))partes.push('Fachadas del entorno estimadas')
+    if(!c.fachada && c.modelo && modo!=='foto' && ['calle','propuesta','v192'].includes(el.version.value))partes.push('Fachadas del entorno estimadas')
+    if(c.modelo && modo!=='foto' && el.version.value==='v192')partes.unshift('Luz de #192 con la geometría actual')
+    if(c.fachada)partes.unshift('Vista fija · fuera de la caminata · fachada estimada')
     if(el.version.value==='propuesta')partes.push('Mobiliario propuesto')
     el.aviso.textContent=partes.join(' · ')
   }
@@ -177,6 +195,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
   }
   function vista(v){
     modo=['doble','foto','modelo'].includes(v)?v:'doble'
+    aviso()
     for(const key of ['doble','foto','modelo'])el[key].setAttribute('aria-pressed',String(key===modo))
     el.izq.hidden=modo==='modelo'
     el.der.hidden=modo==='foto'
@@ -208,10 +227,13 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     el.fuente.options[0].disabled=!c.archivo
     el.fuente.value=c.archivo?fuente:'google'
     el.fuente.disabled=!c.archivo
-    if(inicial&&['calle','v191','v189','v188','v186','previa','propuesta'].includes(q.get('version')))el.version.value=q.get('version')
+    if(inicial&&['calle','v192','v191','v189','v188','v186','previa','propuesta'].includes(q.get('version')))el.version.value=q.get('version')
+    for(const op of el.version.options){
+      op.disabled=op.hidden=Boolean(c.fachada)&&!op.hasAttribute('data-fija')
+    }
+    if(el.version.selectedOptions[0]?.disabled)el.version.value='calle'
     centrar(inicial)
     ++turno;foto=null;frame.hidden=true;frame.removeAttribute('src')
-    aviso()
     vista(inicial?q.get('vista'):modo)
   }
   function cambios(){
