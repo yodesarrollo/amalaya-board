@@ -75,6 +75,15 @@ const ENTRADA_BASE = { lamina: 600, rutas: 1500, trazo: 1300, puntos: 2900, vuel
 const ENTRADA_MS = new Proxy(ENTRADA_BASE, { get: (o, k) => o[k] * ((typeof window !== 'undefined' && window.__amalayaEntradaX) || 1) })
 const CLAVE_ENTRADA_VISTA = 'amalaya_entrada_vista_v1'
 const VERSION_ENTRADA = 'pac-2'
+// Centros de encuadre visuales. No mueven las cámaras de Street View.
+const VISTAS_FACHADA = [
+  { id: 'C39', nombre: 'El Parián', center: [-110.952965,29.07866], zoom: 19.7, bearing: 8 },
+  { id: 'C67', nombre: 'Palacio de Gobierno', center: [-110.95854,29.07488], zoom: 19.5, bearing: 97 },
+  { id: 'C34', nombre: 'Guerrero', center: [-110.953739,29.080355], zoom: 19.7, bearing: 108 },
+  { id: 'C65', nombre: 'Catedral', center: [-110.959488,29.075049], zoom: 18.9, bearing: -87 },
+  { id: 'C26', nombre: 'Cuadra 26', center: [-110.952736,29.077954], zoom: 19.28, bearing: 167 },
+  { id: 'C27', nombre: 'Cuadra 27', center: [-110.95125,29.077555], zoom: 19.23, bearing: 168 },
+]
 const GUIA_LLAVE = 'amalaya_guia_mapa_v1'
 const GUIA = [
   'Gira la maqueta: arrastra con clic derecho (o con dos dedos) o usa ↺ ↻.',
@@ -373,6 +382,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const params = new URLSearchParams(window.location?.search)
     return !enfocado && !params.has('espacio') && params.get('pac') === 'todo'
   }, [])
+  const fachadaInicial = useMemo(() => {
+    if (!abrirTodo) return null
+    const id = new URLSearchParams(window.location?.search).get('fachada')
+    return VISTAS_FACHADA.find(v => v.id === id)
+  }, [abrirTodo])
   const guardadoEntradaInicial = useMemo(() => preferenciaEntradaAnimada(), [])
   const entradaVistaPreviaLocal = useMemo(() => { try { return localStorage.getItem(CLAVE_ENTRADA_VISTA) === 'si' } catch { return false } }, [])
   const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>
@@ -422,6 +436,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const colapsarSecundarias = Boolean(enfocado) || pantallaMediana
   useEffect(() => { setMasAbierto(false) }, [enfocado, colapsarSecundarias])
   const [cartelaAbierta, setCartelaAbierta] = useState(() => { try { return localStorage.getItem('amalaya_cartela') === '1' } catch { return false } })
+  const alzadosPac = useRef(null)
   const [modelosListos, setModelosListos] = useState(false)
   const [errorModelo, setErrorModelo] = useState(false)
   const [expansionIncompleta, setExpansionIncompleta] = useState(false)
@@ -801,7 +816,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       // Misma maqueta y controles: sustituir únicamente la representación 3D.
       desmontarLevantamiento = montarLevantamiento({
         map: m, mercator: maplibregl.MercatorCoordinate, base: `${BASE}levantamiento/`,
-        onReady: () => setModelosListos(true),
+        onReady: activar => { alzadosPac.current = activar; setModelosListos(true) },
         onError: err => {
           setErrorModelo(true)
           console.warn('Levantamiento 3D: se conserva la maqueta de respaldo.', err)
@@ -817,7 +832,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           setCara(((Math.round(cam.bearing / 90) % 4) + 4) % 4)
           return
         }
-        volar(m, 0)
+        if (fachadaInicial) verFachada(m, fachadaInicial, 0)
+        else volar(m, 0)
         return
       }
       encuadrarPac(m, { pitch: 0, top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 })
@@ -863,7 +879,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       observador.disconnect()
       window.visualViewport?.removeEventListener('resize', ajustar)
       pinesModelo.forEach(pin => pin.remove()); pinesModelo = []; clearTimeout(reloj)
-      relojesEntrada.current.forEach(clearTimeout); cancelAnimationFrame(trazo.current); desmontarLevantamiento(); m.remove(); mapa.current = null
+      relojesEntrada.current.forEach(clearTimeout); cancelAnimationFrame(trazo.current); desmontarLevantamiento(); alzadosPac.current = null; m.remove(); mapa.current = null
     }
   }, [falla3d]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1128,8 +1144,12 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     vis('pac-relleno', capas.pac); vis('pac-halo', capas.pac); vis('pac-linea', capas.pac)
     vis('nucleo-relleno', capas.nucleo); vis('nucleo-halo', capas.nucleo); vis('nucleo-linea', capas.nucleo)
     vis('expansion-pac-plazas', capas.expansionPac && etapa >= 1)
-    vis('expansion-pac-3d', capas.expansionPac && etapa >= 1)
-    vis('expansion-pac-borde', capas.expansionPac && etapa >= 1)
+    // Los prismas de MapLibre sirven de respaldo mientras carga la geometría.
+    // Dibujarlos al mismo tiempo taparía los vanos retranqueados.
+    const conAlzados = modelosListos && capas.modelos && !!alzadosPac.current
+    alzadosPac.current?.(capas.expansionPac && etapa >= 1)
+    vis('expansion-pac-3d', capas.expansionPac && etapa >= 1 && !conAlzados)
+    vis('expansion-pac-borde', capas.expansionPac && etapa >= 1 && !conAlzados)
     vis('expansion-pac-hitos', capas.expansionPac && etapa >= 1)
     vis('catalogo-pac-relleno', capas.catalogoPac); vis('catalogo-pac-borde', capas.catalogoPac); vis('catalogo-pac-etiqueta', capas.catalogoPac)
     vis('auditoria-pac-relleno', capas.auditoriaPac); vis('auditoria-pac-borde', capas.auditoriaPac); vis('auditoria-pac-etiqueta', capas.auditoriaPac)
@@ -1198,6 +1218,16 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const lateral = Math.min(ENCUADRE.left, m.getContainer().clientWidth * .09)
     const cam = m.cameraForBounds(bboxDe(geo), { padding: { ...ENCUADRE, left: lateral, right: lateral }, bearing }) || {}
     m.easeTo({ center: cam.center || centroGeo(geo), zoom: cam.zoom ?? 16.4, pitch: inclinado ? 58 : 0, bearing, duration: reducido ? 0 : 800 })
+  }
+  function verFachada(m, vista, duracion) {
+    if (!m) return
+    const { center, zoom, bearing } = vista
+    const ancho = m.getContainer().clientWidth
+    setCapas(c => ({ ...c, modelos: true, expansionPac: true }))
+    setLeyendaAbierta(false)
+    setInclinado(true)
+    setCara((Math.round(bearing / 90) + 4) % 4)
+    m.easeTo({ center, zoom: zoom + Math.min(0, Math.log2(ancho / 700)), bearing, pitch: 56, duration: duracion })
   }
   function verPacCompleto() {
     const m = mapa.current
@@ -1382,6 +1412,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 <span><i style={{background:'#C44D1B'}} />{indicePac.edificios} edificios 3D</span>
                 <span><i style={{background:'#006A6C'}} />{indicePac.fotos} sitios con 360°</span>
                 <span><i style={{background:'#626869'}} />Sitios y miradas sin foto</span>
+                <span>Fachadas estimadas del entorno</span>
+                <div className="pac-fachadas">
+                  {VISTAS_FACHADA.map(v => <button type="button" key={v.id}
+                    onClick={() => verFachada(mapa.current, v, reducido ? 0 : 700)}>{v.nombre}</button>)}
+                </div>
                 <span>Los puntos de colores siguen las rutas del archivo.</span>
               </div>
             )}
@@ -1487,7 +1522,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
               {[
                 ['pac', 'Contorno PAC Amalaya (36.6 ha · Puebla Arq.)'],
                 ['nucleo', 'Zona Núcleo Amalaya (6.45 ha)'],
-                ['expansionPac', 'Expansión 3D del PAC (Olas A·B·C)'],
+                ['expansionPac', 'Entorno 3D · fachadas estimadas'],
                 ['catalogoPac', 'Catálogo C34+ (manzanas por ola)'],
                 ['auditoriaPac', 'Auditoría: 33 cuadras 3D vs PAC'],
                 ['modelos', 'Modelo 3D y edificios'],

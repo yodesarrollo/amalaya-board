@@ -1,4 +1,5 @@
 import {completarMovil} from '../levantamiento/lote253.js'
+import {emitirEntorno} from '../levantamiento/entorno-pac.js'
 // Cámara en primera persona sin WebGL. Reutiliza las caras del LOD móvil.
 // Coordenadas en metros. Misma dirección de luz que en luz-calle.js.
 import {cierreMovil} from '../levantamiento/lote100.js'
@@ -151,9 +152,11 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
   const ctx=c.getContext('2d',{alpha:false})
   const hilos=[]
   let grupos=null,faces=[],cantidadBase=0,mejorada,entorno=false,centro=null
+  const horizonte=400,pasoEntorno=32
+  let finNucleo=0,centroPac=null
   function prepararModelo(){
     const aplicar=control.value!=='base'&&control.value!=='previa'
-    const edicion=aplicar?control.value==='v186'?1:control.value==='v188'?2:control.value==='v189'?3:4:0
+    const edicion=aplicar?control.value==='v186'?1:control.value==='v188'?2:control.value==='v189'?3:control.value==='v191'?4:5:0
     if(edicion===mejorada)return
     mejorada=edicion
     faces=caras(m,data)
@@ -166,10 +169,27 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     hilos.length=0
     if(edicion>=2)loteMovil(faces,cara,m,(...tramo)=>hilos.push(tramo))
     if(edicion>=3)cierreMovil(faces,cara,m,hilos)
-    if(edicion===4)completarMovil(faces,cara,m,hilos)
+    if(edicion>=4)completarMovil(faces,cara,m,hilos)
+    // Solo en la edición actual se sustituye la Catedral prismática.
+    if(edicion===5)faces=faces.filter(f=>f.arquitecturaPAC!=='C65')
     grupos=null
+    cantidadBase=finNucleo=faces.length
+    centroPac=centro=tile=null
+  }
+  // Los edificios existentes siguen en pantalla aunque el usuario apague
+  // el mobiliario propuesto. Reutilizar el sector al girar y al dar pasos.
+  function actualizarEdificios(x,z){
+    if(mejorada!==5||centroPac&&Math.hypot(x-centroPac[0],z-centroPac[1])<pasoEntorno)return
+    faces.length=finNucleo
+    centroPac=[x,z]
+    emitirEntorno((a,b,d,hex,id)=>{
+      const f=cara(a,b,d,hex,true)
+      f.urbano=false
+      f.arquitecturaPAC=id
+      faces.push(f)
+    },{ligero:true,incluirCatedral:true,centro:centroPac,radio:horizonte+pasoEntorno})
     cantidadBase=faces.length
-    centro=tile=null
+    centro=tile=grupos=null
   }
   function actualizarEntorno(x,z,visible){
     if(!visible&&!centro)return
@@ -204,7 +224,9 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     if(!origin||!c.clientWidth||!c.clientHeight)return
     const x=(origin.lng+110.9547151)*97200,z=(29.076115-origin.lat)*110950
     prepararModelo()
-    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa||control.value==='v186'||control.value==='v188'||control.value==='v189'
+    actualizarEdificios(x,z)
+    const alcance=mejorada===5?horizonte:185
+    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa||control.value==='v186'||control.value==='v188'||control.value==='v189'||control.value==='v191'
     actualizarEntorno(x,z,entorno&&!base&&!previa)
     if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>13)){
       tile=[Math.round(x),Math.round(z)]
@@ -226,12 +248,12 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     grupos??=agrupar()
     for(const g of grupos){
       const gx=g.x-x,gz=g.z-z
-      if(!g.cerro&&Math.max(Math.abs(gx),Math.abs(gz))>185+g.r)continue
+      if(!g.cerro&&Math.max(Math.abs(gx),Math.abs(gz))>alcance+g.r)continue
       const lejos=(gx*sn-gz*cs)*cp+g.r*Math.abs(cp)+slope*g.alto
       if(lejos<=.14||Math.abs(gx*cs+gz*sn)>g.r+lejos*tan)continue
       for(let index=g.i;index<g.fin;index++){
         const t=faces[index],dx=t.x-x,dz=t.z-z
-        if(Math.max(Math.abs(dx),Math.abs(dz))>185+t.radio&&t.arquitecturaPAC!=='cerro')continue
+        if(Math.max(Math.abs(dx),Math.abs(dz))>alcance+t.radio&&t.arquitecturaPAC!=='cerro')continue
         // Descartar sólo si el volumen completo queda fuera del cono de visión.
         const margin=1.42*t.radio,limit=(dx*sn-dz*cs+margin)*cp+slope*t.alto
         if(limit<=.14||Math.abs(dx*cs+dz*sn)>margin+limit*tan)continue
@@ -264,7 +286,8 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
         // La distancia radial conserva la bruma y el grano al girar la cámara.
         const dist=base?q:q*Math.sqrt(1+vx*vx+dy*dy)
         const haze=base?Math.min(.94,Math.max(0,(q-10)*.0036)):t?.arquitecturaPAC==='cerro'?
-          .11+.5*unit((dist-40)/680):unit((dist-10)*(.0033+dist*.000013))
+          .11+.5*unit((dist-40)/680):mejorada===5&&dist>80?
+          .3038+.6962*unit((dist-80)/(horizonte-80)):unit((dist-10)*(.0033+dist*.000013))
         let lum=1-haze,r=1,g=1,blue=1
         if(!base){
           const wx=x+rx*q,wz=z+rz*q,y=eye+vy*q

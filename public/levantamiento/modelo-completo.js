@@ -13,6 +13,40 @@ let groundImage=null,depthFrame=null,depthImage=null,scenario="actual",actualTri
 const faceCanvas=document.createElement('canvas'),faceContext=faceCanvas.getContext('2d');
 let yaw=-.314,tilt=0,span=620,target=[-24,0,20],triangles=[],buildings=[],width=1,height=1,drag,frame=0,loadId=0;
 let identification=null,visibleLabelHits=[],entryBlock=null;
+// La ampliación se dibuja aparte para conservar los índices del binario, las
+// alturas de las etiquetas de inventario y la separación actual/propuesta.
+let sectoresPac=[],limitesPac=null;
+function prepararAmpliacion(emitirEntorno){
+ const grupos=new Map();
+ let total=0;
+ emitirEntorno((a,b,c,hex,id)=>{
+  let grupo=grupos.get(id);
+  if(!grupo){
+   grupo={caras:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+   grupos.set(id,grupo);
+  }
+  for(const p of [a,b,c])for(let k=0;k<3;k++){
+   grupo.min[k]=Math.min(grupo.min[k],p[k]);
+   grupo.max[k]=Math.max(grupo.max[k],p[k]);
+  }
+  // Misma luz cenital que la geometría ligera de generar-vista-ligera.
+  const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2];
+  const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;
+  const luz=.68+.32*Math.abs((nx*-.3+ny+nz*.25)/((Math.hypot(nx,ny,nz)||1)*1.074));
+  const tono=canal=>Math.round((canal&255)*luz);
+  grupo.caras.push([a,b,c,(tono(hex>>16)<<16)|(tono(hex>>8)<<8)|tono(hex)]);
+  total++;
+ },{ligero:true,incluirHitos:true});
+ sectoresPac=Array.from(grupos.values());
+ for(const grupo of sectoresPac){
+  grupo.centro=grupo.min.map((v,i)=>(v+grupo.max[i])/2);
+  grupo.radio=Math.hypot(...grupo.min.map((v,i)=>grupo.centro[i]-v));
+ }
+ limitesPac=sectoresPac.length?[0,1,2].map(i=>[
+  Math.min(...sectoresPac.map(g=>g.min[i])),Math.max(...sectoresPac.map(g=>g.max[i]))
+ ]):null;
+ canvas.dataset.carasEntorno=String(total);
+}
 const labelTap=createLabelTap();
 const detailedWalkLinks=[...document.querySelectorAll('[data-detailed-walk]')].map(link=>({link,href:link.getAttribute('href'),label:link.textContent}));
 const c14Building=id=>/^D2-(16|17|18|19|20)$/.test(id);
@@ -212,16 +246,31 @@ function render(){
   ctx.save();ctx.transform((b[0]-a[0])/groundImage.width,(b[1]-a[1])/groundImage.width,(c[0]-a[0])/groundImage.height,(c[1]-a[1])/groundImage.height,a[0],a[1]);ctx.drawImage(groundImage,0,0);ctx.restore();
  }
  if(!depthFrame||depthFrame.width!==w||depthFrame.height!==h){depthFrame=createDepthFrame(w,h);depthImage=new ImageData(depthFrame.pixels,w,h);faceCanvas.width=w;faceCanvas.height=h;}
- drawDepthFrame(depthFrame,scenario==="amalaya"?triangles:triangles.slice(0,actualTriangles||triangles.length),p=>{const v=project(p);return[v[0]*ratio,v[1]*ratio,v[2]]});
+ const visibles=triangles.slice(0,scenario==="amalaya"?triangles.length:actualTriangles);
+ for(const grupo of sectoresPac){
+  const [x,y]=project(grupo.centro),r=grupo.radio*scale;
+  if(x+r<0||x-r>width||y+r<0||y-r>height)continue;
+  for(const cara of grupo.caras)visibles.push(cara);
+ }
+ drawDepthFrame(depthFrame,visibles,p=>{const v=project(p);return[v[0]*ratio,v[1]*ratio,v[2]]});
  faceContext.putImageData(depthImage,0,0);ctx.drawImage(faceCanvas,0,0,w,h,0,0,width,height);
  identificationDraw(project);
  ctx.fillStyle='#3c5b48';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='11px system-ui';ctx.fillText(`Esri World Imagery · Vista simplificada · ${Math.round(100/scale)} m por 100 px`,16,24);
+ if(span>=340&&sectoresPac.length)ctx.fillText('Entorno estimado',16,39);
 }
-function overviewSpan(){const rect=canvas.getBoundingClientRect();return rect.height<400&&rect.width>rect.height?340:500;}
+function encuadrarConjunto(){
+ const {width:w,height:h}=canvas.getBoundingClientRect();
+ if(!limitesPac||!w||!h){target=[-24,0,20];span=h<400&&w>h?340:500;return;}
+ target=limitesPac.map(([lo,hi])=>(lo+hi)/2);
+ const [dx,dy,dz]=limitesPac.map(([lo,hi])=>hi-lo);
+ const c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw));
+ const ancho=c*dx+s*dz,alto=Math.abs(Math.cos(tilt))*(s*dx+c*dz)+Math.abs(Math.sin(tilt))*dy;
+ span=Math.min(1400,Math.max(ancho/w,alto/h)*Math.min(w,h)*1.08);
+}
 function choose(id){
  showFacadeNote(id);
  $('building').value=id;delete canvas.dataset.focusLabel;const b=buildings.find(b=>b.id===id);$('detail').replaceChildren();
- if(!b){target=[-24,0,20];span=overviewSpan();$('detail').textContent='Elige un edificio para ubicarlo y ver su imagen.';updateSelection('');schedule();return}
+ if(!b){encuadrarConjunto();$('detail').textContent='Elige un edificio para ubicarlo y ver su imagen.';updateSelection('');schedule();return}
  const title=document.createElement('strong');title.textContent=b.id+' · '+b.name;const link=document.createElement('a');link.href='./';link.textContent='Volver al board Amalaya ↗';$('detail').append(title,link);
  historicalNotice(b.id);
  if(b.address){const info=document.createElement('p');info.textContent=[b.address.direccion,b.address.estado].filter(Boolean).join(' · ');$('detail').append(info);if(b.address.fuente){const source=document.createElement('a');source.href=b.address.fuente;source.target='_blank';source.rel='noreferrer';source.textContent='Consultar fuente de la dirección ↗';$('detail').append(source)}}
@@ -243,6 +292,7 @@ async function load(){
  const id=++loadId,control=new AbortController(),timeout=setTimeout(()=>control.abort(),15000);$('retry').hidden=true;$('error').textContent='';$('status').textContent='Abriendo vista ligera…';
  try{
   if(!ctx)throw Error('Este navegador no permite mostrar el plano.');
+  const ampliacion=import('./entorno-pac.js').catch(()=>null);
   const get=async(url,type='json')=>{const r=await fetch(url,{signal:control.signal,cache:type==='arrayBuffer'?'force-cache':'no-cache'});if(!r.ok)throw Error('La conexión no completó la descarga.');return r[type]()};
   const identify=params.get('identificar')==='1';const [board,meta,registry,assignments,serials,anchors,addresses]=await Promise.all([get('seguimiento-ligero.json'),get('levantamiento/modelo-ligero.json'),(requestedBlock||identify)?get('levantamiento/cuadras.json'):Promise.resolve(null),identify?get('levantamiento/cuadras/asignaciones.json'):Promise.resolve(null),identify?get('levantamiento/identificadores-provisionales.json'):Promise.resolve(null),identify?get('levantamiento/anclas-geometria-actual.json'):Promise.resolve(null),get('levantamiento/direcciones-referencias.json')]);
   const mobile=meta.mobile?.format==='delta-caras-v1'?meta.mobile:null;
@@ -251,9 +301,12 @@ async function load(){
   if(buffer.byteLength!==meta.triangles*20)throw Error('La vista llegó incompleta.');
   actualTriangles=meta.actualTriangles||meta.triangles;const view=new DataView(buffer);triangles=[];for(let i=0;i<meta.triangles;i++){const p=[];for(let v=0;v<3;v++)p.push([0,1,2].map(c=>view.getInt16(i*20+(v*3+c)*2,true)*meta.scale));triangles.push([...p,meta.palette[view.getUint16(i*20+18,true)]])}
   buildings=board.buildings.map(b=>({...b,name:addresses.registros[b.id]?.nombre||b.name,address:addresses.registros[b.id]||null}));if(identify){identification=makeIdentification(registry,assignments,serials,anchors,addresses);identificationPanel();document.body.dataset.identification='1';}$('count').textContent=buildings.filter(b=>!b.publicSpace).length+(identify?' registros':' edificios');$('building').replaceChildren(new Option('Todo el conjunto',''));for(const b of buildings)$('building').add(new Option(b.id+' · '+b.name,b.id));
+  const modulo=await ampliacion;
+  if(id!==loadId)return;
+  if(modulo)prepararAmpliacion(modulo.emitirEntorno);
   if(params.get('host')==='1')parent.postMessage({type:'amalaya:compatible-ready',faces:triangles.length},location.origin);
   entryBlock=registry?.blocks.find(block=>block.id===requestedBlock)||null;
-  $('status').textContent='Vista ligera lista · arrastra para mover y usa + / − para acercar.';
+  $('status').textContent=modulo?'Vista ligera lista · arrastra para mover y usa + / − para acercar.':'Vista ligera · no se pudo cargar el entorno del PAC.';
   const previousLabel=history.state?.amalayaLabel;
   choose(requested);
   const selected=$('building').value;
@@ -280,7 +333,7 @@ window.addEventListener('message',event=>{
   if(d.action==='right')yaw+=Math.PI/8;
   if(d.action==='in')span=Math.max(15,span*.8);
   if(d.action==='out')span=Math.min(1400,span/.8);
-  if(d.action==='center'){target=[-24,0,20];span=overviewSpan();yaw=-.314;}
+  if(d.action==='center'){yaw=-.314;encuadrarConjunto();}
   schedule();
  }
  if(d?.type==='amalaya:scenario'){scenario=d.version;canvas.dataset.scenario=scenario;$('status').textContent=scenario==='amalaya'?'Visión Amalaya · ensayo conceptual de sombra y estancia, pendiente de aprobación.':'Modelo compatible listo · arrastra para mover · + / − para acercar.';schedule();}

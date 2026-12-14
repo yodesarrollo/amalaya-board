@@ -1,3 +1,4 @@
+import {montarAlzados} from './entorno-webgl.js'
 import {completarWebGL} from './lote253.js'
 import {entorno,escucharEntorno} from './urbano-estado.js'
 import {cierreWebGL} from './lote100.js'
@@ -36,7 +37,10 @@ export function iluminarCalle(scene, R, query) {
           loteWebGL(scene,R)
           if(query.get('luz')!=='v188'){
             cierreWebGL(scene,R)
-            if(query.get('luz')!=='v189')completarWebGL(scene,R)
+            if(query.get('luz')!=='v189'){
+              completarWebGL(scene,R)
+              if(query.get('luz')!=='v191')montarAlzados(scene)
+            }
           }
         }
       }

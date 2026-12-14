@@ -113,7 +113,7 @@ function update(){
  ui.google.title=integrado?'Abrir la vista de Google dentro del portal':own||panoSitio(p)?'Abrir la estación en Google Maps':'Buscar la foto más cercana en Google Maps'
  ui.itinerario.textContent=own?pretty(route)+' · '+p.clave:p.name+' · '+p.id
  const tramo=puedeSeguir()?'Siguiente paso a '+Math.round(distancia(camara(),camara(siguiente())))+' m':own?'Fin del recorrido':'Vista puntual'
- ui.indicacion.textContent=tramo+' · '+(escena.ligera?'Modelo ligero':ui.luz.value==='base'?'Luz original':'Modelo 3D')
+ ui.indicacion.textContent=tramo+' · '+(ui.luz.value==='base'?'Luz original':escena.ligera?'Modelo ligero · entorno estimado':'Modelo 3D · entorno estimado')
  const link=own&&all.find(a=>a.id===p.id&&a.r.id!==route.id)
  ui.salida.hidden=!link
  if(link){ui.salida.textContent='Seguir por '+pretty(link.r);ui.salida.onclick=()=>choose(link.r,link.i)}

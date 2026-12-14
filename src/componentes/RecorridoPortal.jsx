@@ -131,6 +131,11 @@ export default function RecorridoPortal({ board = false, espacios = EMPTY_SPACES
           montarExpansionPac({map:m,base:BASE,signal}).then(r=>{
             if (alive && r?.faltantes) setNotice('Falta parte del contexto urbano. Puedes consultar el plano en Ver todo.')
           }).catch(()=>{if (alive) setNotice('No se pudo cargar el contexto de las cuadras exteriores.')})
+          if (world.userData.entornoPAC) {
+            for (const id of ['expansion-pac-3d','expansion-pac-borde']) {
+              if (m.getLayer(id)) m.setLayoutProperty(id,'visibility','none')
+            }
+          }
           const l = api.createMapLayer({mercator:maplibregl.MercatorCoordinate,world})
           layer.current=l; m.addLayer(l); l.setScenario(latest.current.version)
           m.addSource('route',{type:'geojson',data:{type:'FeatureCollection',features:[]}})
@@ -270,7 +275,7 @@ export default function RecorridoPortal({ board = false, espacios = EMPTY_SPACES
         alAbrir={() => setPacAbierto(true)} alVolver={volverDelPAC} />}
       {mode==='map' && !mapLight && mapReady && <button className="tour-outline" onClick={()=>setMapFallback(true)}>Vista ligera</button>}
       {mapLight && <><span className="tour-version">Vista ligera activa · gira y acerca el modelo</span><button className="tour-outline" onClick={()=>{setMapFallback(false);setMapAttempt(n=>n+1)}}>Volver al 3D completo</button></>}
-      <span className="tour-version tour-avance" hidden={lightView}>{version==='actual'?'Levantamiento en desarrollo':'Ensayo conceptual · no aprobado'}</span>
+      <span className="tour-version tour-avance" hidden={lightView}>{version==='actual'?'Entorno con fachadas estimadas':'Ensayo conceptual · no aprobado'}</span>
       <div className="tour-segment tour-modes" aria-label="Forma de recorrer">{[['map','Territorio',Map],['walk','Caminar 3D',PersonStanding],['360','Puntos 360',Scan]].map(([v,t,Icon])=><button key={v} aria-pressed={mode===v} onClick={()=>{if(v==='walk'&&mode===v&&['failed','light','timeout'].includes(walkState))setWalkAttempt(n=>n+1);setMode(v);if(v!=='map')setShowRoutes(true)}}><Icon size={15}/>{t}</button>)}</div>
     </div>
     <div className="tour-stage">
