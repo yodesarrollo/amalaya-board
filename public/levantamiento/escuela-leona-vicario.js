@@ -1,3 +1,4 @@
+import {accesoLeona} from './acceso-leona.js'
 // Primaria Leona Vicario. Proporciones, distribución y paños interiores
 // estimados. El pórtico de Yáñez reserva 1,12 m sobre la cubierta.
 export function escuela({id,indice:i,ancho:w,alto:h,ligero,rect,quad,tri,caja},pts,emitir){
@@ -59,13 +60,14 @@ export function escuela({id,indice:i,ancho:w,alto:h,ligero,rect,quad,tri,caja},p
    quad([c,z,.07],[u+.1,t,.07],[u+.1,t+.17,.07],[c,z+.17,.07],rojo)
    for(let v=1;v<=4;v++){
     const x=l+v*r*.4
-    rect(x-.022,y,x+.022,t,.079,metal)
+    rect(x-.032,y,x+.032,t,.079,metal)
    }
    rect(l,t-.68,u,t-.62,.081,metal)
    rect(l,y-.12,u,y,.075,rojo)
   }
  }
  if(oeste){
+  accesoLeona({quad,rect,caja,tri,ancho:w,ligero})
   const g=w/3
   for(const x of [g*1.25,g*1.75])arco(x,g/4-.24,true)
   vanos(0,g,3);vanos(g*2,w,3)

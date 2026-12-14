@@ -13,10 +13,16 @@ Se contrastaron las ortofotos con las vistas de calle en tres manzanas. Se susti
 | Cuadra | Lo que se ve | Qué se modeló y qué se estimó |
 |---|---|---|
 | [08 · Sufragio Efectivo](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=cuadras&id=S0427&vista=doble&fuente=google) | S0427 y S0428 de febrero de 2026 y S0481 de diciembre de 2023 muestran el portón y la cubierta de lámina. | El techo ocupa unos 56 m² en planta. Se estiman los apoyos y la apertura hacia el patio. El portón aparece en el primer paño sur para conservar el muro y el paso originales. En la foto está sobre un chaflán. |
-| [42 · Primaria Leona Vicario](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=cuadras&id=S0031&vista=doble&fuente=google) | S0031, S0061 y S0054 de enero de 2026 muestran el pórtico de Yáñez, las ventanas altas de Plutarco Elías Calles y el arco de García Morales. | Se abrieron cuatro patios y se trazó el núcleo central. Las molduras rojas, la reja y los arcos se modelaron con proporciones aproximadas. El reparto de vanos y el frente norte se estiman. |
+| [42 · Primaria Leona Vicario](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=cuadras&id=S0031&vista=doble&fuente=google) | S0031, S0061 y S0054 de enero de 2026 muestran el pórtico de Yáñez, las ventanas altas de Plutarco Elías Calles y el arco de García Morales. | Se abrieron cuatro patios y se trazó el núcleo central. Se añadieron las molduras rojas, los arcos y el acceso exterior de Yáñez con reja, letrero y árbol. Las dimensiones y la vegetación se estiman. El reparto de vanos y el frente norte se estiman. |
 | [76 · Congreso](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=cuadras&id=S0859&vista=doble&fuente=google) | S0858 y S0859 de enero de 2026 muestran una barda blanca y cubiertas de perfil quebrado con cantos ocres. S0401 y S0402 muestran los frentes de Allende. | Se conservaron el Congreso y dos pasos de servicio. Se trazaron dos anexos, tres techumbres y una barda. El ritmo de las cumbreras, el interior y los apoyos son aproximados. Se liberaron seis posiciones del plano, sin dar de alta nuevas cámaras de caminata. |
 
 [Planta antes y después](evidencia/pac-patios-planta.jpg) · [Vista 3D antes y después](evidencia/pac-patios-3d.jpg)
+
+### Acceso de la escuela desde Yáñez
+
+Al abrir S0031 en la revisión 198 se distinguían los arcos del edificio, pero faltaba el acceso de la calle. La revisión 199 añade el zócalo y los pilares rojos, el letrero arqueado, la herrería, el sendero y un árbol. Se conservó un vano de paso en el centro de la portada. La posición, las medidas, la forma de la copa y el pavimento son aproximaciones. En el modelo, el conjunto queda dentro de la manzana y a más de dos metros de la acera. La foto sigue disponible en el comparador de Google.
+
+[Vista del modelo en la revisión 199](evidencia/leona-vicario-yanez.jpg) · [Comparar con la foto desde S0031](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=cuadras&id=S0031&vista=doble&fuente=google)
 
 ## Cómo comprobarlo
 
