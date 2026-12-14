@@ -9,6 +9,14 @@ const { chromium } = require('playwright')
 const outDir = resolve(process.argv[2] || 'dist')
 const base='/amalaya-board/'
 const {camaras,unidades,piloto}=JSON.parse(readFileSync(resolve(outDir,'recorrido/camaras-pac.json')))
+const centrosFoto=new Map([
+  ['S0077','29.0776558,-110.9492855'],
+  ['S0303','29.0740415,-110.9557756'],
+  ['S0297','29.073868,-110.9560153'],
+  ['S0294','29.0736006,-110.9559712'],
+  ['S0293','29.0735103,-110.9559369'],
+  ['S0266','29.0734951,-110.9557601'],
+])
 const norte=new Map([
   ['G35-1','sKR9Q0jid_XKpbOKJuGXqg'],['G35-2','jo3ul4W3tW__RHPf9mK7PA'],
   ['G35-3','--e58zPqv6jkX0m_FTvzpg'],['G35-4','CSy69vcS4d-7VLAL2pZf9A']
@@ -194,6 +202,7 @@ try{
       assert.equal(url('id'),id)
       const mapa=new URL(await p.locator('#maps').getAttribute('href'))
       const fuente=new URL(await p.locator('iframe').getAttribute('src'))
+      if(centrosFoto.has(id))assert.equal(mapa.searchParams.get('viewpoint'),centrosFoto.get(id),id)
       for(const vista of [mapa,fuente]){
         assert.equal(vista.searchParams.get('pano'),norte.get(id)||camaras.find(c=>c.id===id).pano)
         assert.equal(vista.searchParams.get('heading'),String(h))

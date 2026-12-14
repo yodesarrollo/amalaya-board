@@ -55,12 +55,19 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
   for(const [id,lat,lng,pano] of referenciasGuerrero){
     sitios.set(id,{id,lat,lng,pano,fachada:'Guerrero y Noriega',modelo:{lat,lng,fija:true,desvioM:0}})
   }
-  // En Arista el centro del panorama difiere del ancla de ruta.
-  // Ajustar solo la toma fija del comparador, conservando el sitio registrado.
-  const arista=sitios.get('S0077')
-  if(arista?.pano==='nCm0675qqofY1QpWFKAxcw'&&arista.modelo?.fija){
-    const posicion={lat:29.0776558,lng:-110.9492855}
-    sitios.set('S0077',{...arista,...posicion,modelo:{...arista.modelo,...posicion}})
+  // Solo en Patios y cubiertas. La posición de la panorámica puede diferir
+  // del ancla de ruta. Si cambia el panorama, volver a la posición original.
+  for(const [id,lat,lng,pano] of [
+    ['S0077',29.0776558,-110.9492855,'nCm0675qqofY1QpWFKAxcw'],
+    ['S0303',29.0740415,-110.9557756,'pga0JXKRAtTq5h7DIzR2wA'],
+    ['S0297',29.073868,-110.9560153,'3HzOL2u2ibrBapyFT_IYfg'],
+    ['S0294',29.0736006,-110.9559712,'QOfEqp-DQA0ZEW9PZp5a6Q'],
+    ['S0293',29.0735103,-110.9559369,'rBZ9Z50xlCSheVt9u-hSaw'],
+    ['S0266',29.0734951,-110.9557601,'GyWVmRqRM9WwYzYetAITYw'],
+  ]){
+    const sitio=sitios.get(id)
+    if(sitio?.pano!==pano||!sitio.modelo?.fija)continue
+    sitios.set(id,{...sitio,lat,lng,centroFoto:true,modelo:{...sitio.modelo,lat,lng}})
   }
   const visitas=[
     ['S0427','C08','Esquina de Sufragio Efectivo',32],
@@ -192,7 +199,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
       if(d>25)partes.push('Salto de '+Math.round(d)+' m desde el anterior')
     }
     if(c.modelo?.desvioM)partes.push('3D desplazado '+c.modelo.desvioM+' m')
-    if(!fuentes()&&c.sustitucionM)partes.push('Foto cercana a '+c.sustitucionM+' m')
+    if(!c.centroFoto&&!fuentes()&&c.sustitucionM)partes.push('Foto cercana a '+c.sustitucionM+' m')
     if(!c.pano||!c.modelo)partes.push('Sin par completo · evidencia insuficiente')
     else if(fuentes())partes.push('Arrastra cualquiera de las vistas · Archivo de Google Street View'+(c.fecha?' · '+c.fecha:''))
     else partes.push('Gira desde el modelo o los controles. Si mueves Google por separado, pulsa Centrar.')
@@ -364,7 +371,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     fila('Cámara',h+'° · inclinación '+pitch+'° · campo '+fov+'°')
     fila('Altura','1.74 m en modelo · desconocida en foto')
     fila('Versión',el.version.selectedOptions[0].textContent)
-    el.limite.textContent='El eje y la altura de la toma son aproximaciones. '+(c.archivo?'La referencia usa el horizonte del catálogo. ':'El sitio es el ancla del modelo. El centro de la foto puede diferir. ')+(c.u?'La dirección por edificio es candidata y requiere contraste visual. ':'')+el.aviso.textContent
+    el.limite.textContent='El eje y la altura de la toma son aproximaciones. '+(c.centroFoto?'Cámara fija en las coordenadas de la panorámica. ':c.archivo?'La referencia usa el horizonte del catálogo. ':'El sitio es el ancla del modelo. El centro de la foto puede diferir. ')+(c.u?'La dirección por edificio es candidata y requiere contraste visual. ':'')+el.aviso.textContent
     el.registro.reset()
     el.confirmaGoogle.hidden=fuentes()||frame.hidden||!c.modelo||el.version.value==='propuesta'||modo!=='doble'
     el.alineada.onchange=()=>{
