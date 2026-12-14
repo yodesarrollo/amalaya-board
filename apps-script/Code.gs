@@ -190,6 +190,14 @@ const TABS = {
     ],
     prefix: 'PD-',
   },
+  // Observatorio: publicaciones territoriales compartidas en el tablero.
+  // Fuera de PESTANAS_POR_ROL y ESCRITURA_POR_ROL; solo se opera vía acciones
+  // dedicadas listarObservatorio y guardarObservatorio.
+  Observatorio: {
+    keyField: 'id',
+    headers: ['id', 'url_canonica', 'payload_json', 'actualizado_por', 'actualizado_en'],
+    prefix: 'OB-',
+  },
 };
 
 // Qué pestañas recibe cada rol. El filtrado es AQUÍ, no en la pantalla.
@@ -210,9 +218,9 @@ const PESTANAS_POR_ROL = {
 
 // Qué pestañas puede ESCRIBIR cada rol.
 const ESCRITURA_POR_ROL = {
-  // Historial, Versiones, Chinches, Portal_Revisiones y Predios solo los escribe el servidor.
+  // Historial, Versiones, Chinches, Portal_Revisiones, Predios y Observatorio solo los escribe el servidor.
   admin: Object.keys(TABS).filter(function (t) {
-    return t !== 'Historial' && t !== 'Versiones' && t !== 'Chinches' && t !== 'Portal_Revisiones' && t !== 'Predios';
+    return t !== 'Historial' && t !== 'Versiones' && t !== 'Chinches' && t !== 'Portal_Revisiones' && t !== 'Predios' && t !== 'Observatorio';
   }),
   editor: ['Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas', 'Tareas', 'Metas', 'Objetivos', 'Conocimientos', 'Archivos'],
   master: ['Espacios', 'Factores', 'Finanzas_Lineas', 'Escenarios', 'Rutas', 'Paradas', 'Tareas', 'Metas', 'Objetivos', 'Conocimientos', 'Archivos'],
@@ -368,6 +376,7 @@ function blindarColumnas(hoja, headers) {
     'cuadra_id', 'edificio_id', 'alias', 'frente_calle', 'm2_terreno', 'contacto_ref',
     'estatus_negociacion', 'precio_pedido', 'valor_banqueta_m2', 'valor_residual_max',
     'esquema_propuesto', 'notas', 'actualizado_por', 'actualizado_en',
+    'url_canonica', 'payload_json',
   ];
   const maxFilas = Math.max(hoja.getMaxRows() - 1, 1);
   headers.forEach(function (col, i) {
@@ -504,6 +513,10 @@ function doPost(e) {
         return accGuardarPredio(usuario, body);
       case 'eliminarPredio':
         return accEliminarPredio(usuario, body);
+      case 'listarObservatorio':
+        return accListarObservatorio(usuario);
+      case 'guardarObservatorio':
+        return accGuardarObservatorio(usuario, body);
       default:
         return jsonOut({ ok: false, error: 'Acción no reconocida.' });
     }
@@ -2783,6 +2796,354 @@ function accEliminarPredio(usuario, body) {
     }
     hoja.deleteRow(numFila);
     return { ok: true, id: id, v: subirVersion() };
+  });
+}
+
+// ---------------------------------------------------------------------------
+//  Observatorio — Registro compartido de publicaciones territoriales (B2)
+//  - Lectura (listarObservatorio): admin, master, editor y visor.
+//  - Escritura (guardarObservatorio): admin, master y editor (upsert idempotente).
+//  - Fuera de PESTANAS_POR_ROL y ESCRITURA_POR_ROL; nunca viaja por getAll ni
+//    se expone su traza de Historial al rol visor.
+// ---------------------------------------------------------------------------
+const OBSERVATORIO_MAX_PAYLOAD_BYTES = 32768;
+
+function tienePermisoLecturaObservatorio(usuario) {
+  return Boolean(usuario && ['admin', 'master', 'editor', 'visor'].indexOf(usuario.rol) !== -1);
+}
+
+function tienePermisoEscrituraObservatorio(usuario) {
+  return Boolean(usuario && ['admin', 'master', 'editor'].indexOf(usuario.rol) !== -1);
+}
+
+function limpiarApostrofeObservatorio(v) {
+  const s = String(v === undefined || v === null ? '' : v);
+  if (s.charAt(0) === "'" && /^[=+\-@\t\r{[]/.test(s.slice(1))) return s.slice(1);
+  return s;
+}
+
+function canonizarUrlObservatorio(raw) {
+  if (typeof raw !== 'string') return '';
+  if (PORTAL_CONTENIDO_ESQUEMA_V1.caracteresControlRe.test(raw)) return '';
+  const s = raw.trim();
+  if (!s || s.length > 2048 || /\s/.test(s)) return '';
+  const m = /^(https?):\/\/([^/?#]+)(\/[^?#]*)?(\?[^#]*)?(#.*)?$/i.exec(s);
+  if (!m) return '';
+  const scheme = m[1].toLowerCase();
+  const authority = m[2];
+  if (!authority || authority.indexOf('@') !== -1 || /[<>"'\\]/.test(authority)) return '';
+  const authMatch = /^([a-z0-9.-]+)(?::(\d{1,5}))?$/i.exec(authority);
+  if (!authMatch) return '';
+  const host = authMatch[1].toLowerCase();
+  if (!host || host.charAt(0) === '.' || host.charAt(host.length - 1) === '.' || host.indexOf('..') !== -1) return '';
+  if (host !== 'localhost' && host.indexOf('.') === -1) return '';
+  const port = authMatch[2] || '';
+  if (port) {
+    const portNum = Number(port);
+    if (!isFinite(portNum) || portNum < 1 || portNum > 65535) return '';
+  }
+  let hostOut = host;
+  if (port && !((scheme === 'http' && port === '80') || (scheme === 'https' && port === '443'))) {
+    hostOut += ':' + String(Number(port));
+  }
+  const path = m[3] || '/';
+  let queryOut = '';
+  if (m[4] && m[4].length > 1) {
+    const parts = m[4].slice(1).split('&');
+    const kept = [];
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (!part) continue;
+      const eq = part.indexOf('=');
+      const rawKey = eq >= 0 ? part.slice(0, eq) : part;
+      let keyDecoded = rawKey;
+      try { keyDecoded = decodeURIComponent(rawKey.replace(/\+/g, ' ')); } catch (e) { keyDecoded = rawKey; }
+      if (keyDecoded.indexOf('utm_') === 0 || keyDecoded === 'fbclid' || keyDecoded === 'gclid' || keyDecoded === 'outputType') {
+        continue;
+      }
+      kept.push(part);
+    }
+    if (kept.length > 0) queryOut = '?' + kept.join('&');
+  }
+  const href = scheme + '://' + hostOut + path + queryOut;
+  return href.replace(/\/$/, '');
+}
+
+function neutralizarCamposObservatorio(val) {
+  if (typeof val === 'string') {
+    return /^[=+\-@\t\r]/.test(val) ? "'" + val : val;
+  }
+  if (Array.isArray(val)) {
+    const arr = [];
+    for (let i = 0; i < val.length; i++) {
+      arr.push(neutralizarCamposObservatorio(val[i]));
+    }
+    return arr;
+  }
+  if (val && typeof val === 'object') {
+    const out = {};
+    const keys = Object.keys(val);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      if (val[k] === undefined) continue;
+      const cleanKey = /^[=+\-@\t\r]/.test(k) ? "'" + k : k;
+      out[cleanKey] = neutralizarCamposObservatorio(val[k]);
+    }
+    return out;
+  }
+  return val;
+}
+
+function validarObjetoObservatorioProfundo(val, profundidad) {
+  if (profundidad > 12) return { ok: false, error: 'El JSON del Observatorio excede la profundidad permitida.' };
+  if (val === undefined || val === null || typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') {
+    if (typeof val === 'number' && !isFinite(val)) {
+      return { ok: false, error: 'El JSON contiene números no válidos.' };
+    }
+    return { ok: true };
+  }
+  if (Array.isArray(val)) {
+    for (let i = 0; i < val.length; i++) {
+      const r = validarObjetoObservatorioProfundo(val[i], profundidad + 1);
+      if (!r.ok) return r;
+    }
+    return { ok: true };
+  }
+  if (esObjetoPlanoPortal(val)) {
+    const keys = Object.getOwnPropertyNames(val);
+    for (let i = 0; i < keys.length; i++) {
+      const r = validarObjetoObservatorioProfundo(val[keys[i]], profundidad + 1);
+      if (!r.ok) return r;
+    }
+    return { ok: true };
+  }
+  return { ok: false, error: 'El JSON contiene valores u objetos no permitidos.' };
+}
+
+function formatearFilaObservatorio(fila) {
+  const id = String(limpiarApostrofeObservatorio(fila.id) || '').trim();
+  const urlCanonica = String(limpiarApostrofeObservatorio(fila.url_canonica) || '').trim();
+  const payloadStr = String(limpiarApostrofeObservatorio(fila.payload_json) || '').trim();
+  const actualizadoPor = String(limpiarApostrofeObservatorio(fila.actualizado_por) || '').trim();
+  const actualizadoEn = String(limpiarApostrofeObservatorio(fila.actualizado_en) || '').trim();
+  let payload = null;
+  if (payloadStr) {
+    try {
+      const parsed = JSON.parse(payloadStr);
+      if (esObjetoPlanoPortal(parsed)) payload = parsed;
+    } catch (e) {
+      payload = null;
+    }
+  }
+  return {
+    id: id,
+    url_canonica: urlCanonica,
+    payload_json: payloadStr,
+    payload: payload,
+    actualizado_por: actualizadoPor,
+    actualizado_en: actualizadoEn,
+  };
+}
+
+function buscarFilaObservatorioPorUrl(hoja, conf, urlCanonica) {
+  const colUrl = conf.headers.indexOf('url_canonica');
+  if (colUrl < 0) return -1;
+  const ultima = hoja.getLastRow();
+  if (ultima < 2) return -1;
+  const valores = hoja.getRange(2, colUrl + 1, ultima - 1, 1).getValues();
+  for (let i = 0; i < valores.length; i++) {
+    const raw = String(limpiarApostrofeObservatorio(valores[i][0]) || '').trim();
+    if (!raw) continue;
+    if (raw === urlCanonica || canonizarUrlObservatorio(raw) === urlCanonica) return i + 2;
+  }
+  return -1;
+}
+
+function accListarObservatorio(usuario) {
+  if (!tienePermisoLecturaObservatorio(usuario)) {
+    return jsonOut({ ok: false, error: 'Tu rol no puede consultar el Observatorio.' });
+  }
+  obtenerHojaSeguro('Observatorio', false);
+  const items = leerHoja('Observatorio').map(formatearFilaObservatorio);
+  return jsonOut({
+    ok: true,
+    items: items,
+    total: items.length,
+    v: versionActual(),
+  });
+}
+
+function accGuardarObservatorio(usuario, body) {
+  if (!tienePermisoEscrituraObservatorio(usuario)) {
+    return jsonOut({ ok: false, error: 'Permiso denegado: tu rol no puede editar el Observatorio.' });
+  }
+  const tieneEnvoltorio = Boolean(
+    body && (
+      body.entrada !== undefined ||
+      body.publicacion !== undefined ||
+      body.item !== undefined ||
+      body.registro !== undefined
+    )
+  );
+  const crudo = tieneEnvoltorio
+    ? (body.entrada !== undefined ? body.entrada :
+      (body.publicacion !== undefined ? body.publicacion :
+      (body.item !== undefined ? body.item : body.registro)))
+    : body;
+
+  if (!esObjetoPlanoPortal(crudo)) {
+    return jsonOut({ ok: false, error: 'La entrada del Observatorio debe ser un objeto válido.' });
+  }
+
+  let payloadBase = null;
+  if (Object.prototype.hasOwnProperty.call(crudo, 'payload_json') && crudo.payload_json !== undefined) {
+    if (typeof crudo.payload_json === 'string') {
+      if (utf8BytesLengthPortal(crudo.payload_json) > OBSERVATORIO_MAX_PAYLOAD_BYTES) {
+        return jsonOut({ ok: false, error: 'payload_json excede el límite máximo de ' + OBSERVATORIO_MAX_PAYLOAD_BYTES + ' bytes.' });
+      }
+      if (!crudo.payload_json.trim()) {
+        return jsonOut({ ok: false, error: 'payload_json no puede estar vacío.' });
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(crudo.payload_json);
+      } catch (e) {
+        return jsonOut({ ok: false, error: 'payload_json debe ser un JSON válido.' });
+      }
+      if (!esObjetoPlanoPortal(parsed)) {
+        return jsonOut({ ok: false, error: 'payload_json debe representar un objeto JSON válido.' });
+      }
+      payloadBase = parsed;
+    } else if (esObjetoPlanoPortal(crudo.payload_json)) {
+      payloadBase = crudo.payload_json;
+    } else {
+      return jsonOut({ ok: false, error: 'payload_json debe ser una cadena o un objeto JSON válido.' });
+    }
+  } else if (Object.prototype.hasOwnProperty.call(crudo, 'payload') && crudo.payload !== undefined) {
+    if (!esObjetoPlanoPortal(crudo.payload)) {
+      return jsonOut({ ok: false, error: 'payload debe ser un objeto JSON válido.' });
+    }
+    payloadBase = crudo.payload;
+  } else {
+    payloadBase = {};
+    const omitir = tieneEnvoltorio
+      ? { url_canonica: true, actualizado_por: true, actualizado_en: true }
+      : { action: true, codigo: true, token: true, url_canonica: true, actualizado_por: true, actualizado_en: true };
+    const llaves = Object.getOwnPropertyNames(crudo);
+    for (let i = 0; i < llaves.length; i++) {
+      const k = llaves[i];
+      if (omitir[k]) continue;
+      if (crudo[k] !== undefined) payloadBase[k] = crudo[k];
+    }
+  }
+
+  const profCheck = validarObjetoObservatorioProfundo(payloadBase, 0);
+  if (!profCheck.ok) {
+    return jsonOut({ ok: false, error: profCheck.error });
+  }
+
+  const tieneUrlCanonica = Object.prototype.hasOwnProperty.call(crudo, 'url_canonica') &&
+    crudo.url_canonica !== undefined && crudo.url_canonica !== null && String(crudo.url_canonica).trim() !== '';
+  const urlCanonicaInput = tieneUrlCanonica ? canonizarUrlObservatorio(crudo.url_canonica) : '';
+  if (tieneUrlCanonica && !urlCanonicaInput) {
+    return jsonOut({ ok: false, error: 'url_canonica debe ser una URL http:// o https:// válida.' });
+  }
+
+  const urlPayloadCruda = Object.prototype.hasOwnProperty.call(payloadBase, 'url') && payloadBase.url !== undefined && payloadBase.url !== null
+    ? payloadBase.url
+    : (Object.prototype.hasOwnProperty.call(crudo, 'url') ? crudo.url : undefined);
+  const tieneUrlPayload = urlPayloadCruda !== undefined && urlPayloadCruda !== null && String(urlPayloadCruda).trim() !== '';
+  const urlCanonicaPayload = tieneUrlPayload ? canonizarUrlObservatorio(urlPayloadCruda) : '';
+  if (tieneUrlPayload && !urlCanonicaPayload) {
+    return jsonOut({ ok: false, error: 'La URL de la publicación debe comenzar con http:// o https://.' });
+  }
+
+  if (urlCanonicaInput && urlCanonicaPayload && urlCanonicaInput !== urlCanonicaPayload) {
+    return jsonOut({ ok: false, error: 'url_canonica no coincide con la URL del payload.' });
+  }
+
+  const urlCanonica = urlCanonicaInput || urlCanonicaPayload;
+  if (!urlCanonica) {
+    return jsonOut({ ok: false, error: 'Se requiere una URL http:// o https:// obligatoria.' });
+  }
+
+  const idCrudo = crudo.id !== undefined && crudo.id !== null
+    ? crudo.id
+    : (payloadBase.id !== undefined && payloadBase.id !== null ? payloadBase.id : '');
+  const idObjetivo = typeof idCrudo === 'string' || typeof idCrudo === 'number' ? String(idCrudo).trim() : '';
+
+  const payloadSanitizado = neutralizarCamposObservatorio(payloadBase);
+  if (!payloadSanitizado.url) payloadSanitizado.url = urlCanonica;
+
+  const bytesPreliminar = utf8BytesLengthPortal(JSON.stringify(payloadSanitizado));
+  if (bytesPreliminar > OBSERVATORIO_MAX_PAYLOAD_BYTES) {
+    return jsonOut({ ok: false, error: 'payload_json excede el límite máximo de ' + OBSERVATORIO_MAX_PAYLOAD_BYTES + ' bytes.' });
+  }
+
+  return conCandado(function () {
+    const conf = TABS.Observatorio;
+    const hoja = obtenerHojaSeguro('Observatorio', true);
+    const filaPorUrl = buscarFilaObservatorioPorUrl(hoja, conf, urlCanonica);
+    const filaPorId = idObjetivo ? buscarFila(hoja, conf, idObjetivo) : -1;
+
+    if (filaPorUrl > 0 && filaPorId > 0 && filaPorUrl !== filaPorId) {
+      return { ok: false, conflicto: true, error: 'El identificador y la URL corresponden a registros distintos del Observatorio.' };
+    }
+
+    const numFila = filaPorUrl > 0 ? filaPorUrl : filaPorId;
+    let idFinal = '';
+    let prevUrl = '';
+    if (numFila > 0) {
+      const vals = hoja.getRange(numFila, 1, 1, conf.headers.length).getValues()[0];
+      idFinal = String(limpiarApostrofeObservatorio(vals[0]) || '').trim() || (conf.prefix + siguienteNumero(hoja, conf));
+      prevUrl = String(limpiarApostrofeObservatorio(vals[1]) || '').trim();
+    } else {
+      idFinal = conf.prefix + siguienteNumero(hoja, conf);
+    }
+
+    if (!payloadSanitizado.id) {
+      payloadSanitizado.id = idFinal;
+    }
+    const payloadJson = JSON.stringify(payloadSanitizado);
+    if (utf8BytesLengthPortal(payloadJson) > OBSERVATORIO_MAX_PAYLOAD_BYTES) {
+      return { ok: false, error: 'payload_json excede el límite máximo de ' + OBSERVATORIO_MAX_PAYLOAD_BYTES + ' bytes.' };
+    }
+
+    const ahora = new Date().toISOString();
+    const actor = String(usuario.nombre || usuario.id || '');
+    const filaSerializada = [
+      sanitizarValor(idFinal),
+      sanitizarValor(urlCanonica),
+      sanitizarValor(payloadJson),
+      sanitizarValor(actor),
+      sanitizarValor(ahora),
+    ];
+
+    if (numFila > 0) {
+      hoja.getRange(numFila, 1, 1, conf.headers.length).setValues([filaSerializada]);
+      anotarHistorial(usuario, 'Observatorio', idFinal, [['(actualización)', prevUrl || idFinal, urlCanonica]]);
+    } else {
+      hoja.appendRow(filaSerializada);
+      anotarHistorial(usuario, 'Observatorio', idFinal, [['(registro nuevo)', '', urlCanonica]]);
+    }
+
+    const v = subirVersion();
+    return {
+      ok: true,
+      creado: numFila < 0,
+      id: idFinal,
+      url_canonica: urlCanonica,
+      item: {
+        id: idFinal,
+        url_canonica: urlCanonica,
+        payload_json: payloadJson,
+        payload: payloadSanitizado,
+        actualizado_por: actor,
+        actualizado_en: ahora,
+      },
+      v: v,
+    };
   });
 }
 

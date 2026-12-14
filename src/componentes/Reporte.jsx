@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Printer, Snowflake, Eye, X, FileText, Download } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { BASE } from '../config.js'
@@ -28,6 +28,12 @@ import {
   INDICADORES_MACRO_HOJA3,
   formatoValorM2,
 } from '../impacto-suelo.js'
+import * as puenteCapas from '../puente-capas-cam.js'
+
+const leerTramoPuente = () =>
+  typeof puenteCapas.leerTramoCapas === 'function' ? puenteCapas.leerTramoCapas() : null
+const limpiarTramoPuente = () =>
+  typeof puenteCapas.limpiarTramoCapas === 'function' ? puenteCapas.limpiarTramoCapas() : false
 
 // ============================================================
 // El Reporte — el plan de negocios limpio para banco e
@@ -47,6 +53,7 @@ const INDICE = [
   ['r-espacios', 'Los espacios'],
   ['r-rutas', 'Las rutas temáticas'],
   ['r-impacto-suelo', 'Impacto territorial agregado por corredor (estudio PAC)'],
+  ['r-corredor-cam', 'Corredor operativo, CAM y Fideicomiso (Por Capas)'],
   ['r-supuestos', 'Supuestos y fuentes'],
 ]
 
@@ -98,6 +105,17 @@ export default function Reporte() {
   const [guardandoResumen, setGuardandoResumen] = useState(false)
   const [errorResumen, setErrorResumen] = useState(null)
   const [escenarioRecintos, setEscenarioRecintos] = useState('base')
+  const [tramoCapas, setTramoCapas] = useState(() => leerTramoPuente())
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
+    const clave = puenteCapas.PUENTE_CAPAS_KEY || 'amalaya_tramo_capas_v1'
+    const onStorage = (ev) => {
+      if (ev && ev.key && ev.key !== clave) return
+      setTramoCapas(leerTramoPuente())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
   const datos = viendo?.datos || datosVivos
   const versionMostrada = viendo?.version || congelada
   const config = mapaConfig(datos?.Config || [])
@@ -179,7 +197,7 @@ export default function Reporte() {
           : modo === 'copia'
             ? 'Copia local en navegador (sin conexión con el servidor al exportar); cifras sujetas a supuestos de trabajo.'
             : 'Documento en vivo generado con los datos vigentes del momento; cifras sujetas a supuestos de trabajo.'
-      const html = generarLaminaHtmlReporte({
+      const htmlBase = generarLaminaHtmlReporte({
         titulo: nombre,
         subtitulo: versionMostrada
           ? `Versión congelada · ${versionMostrada.nombre || versionMostrada.id || ''}`
@@ -201,6 +219,10 @@ export default function Reporte() {
         ],
         leyendaSupuestos,
       })
+      const tramoActual = leerTramoPuente() ?? tramoCapas
+      const html = typeof puenteCapas.insertarBloqueCorredorEnLaminaHtml === 'function'
+        ? puenteCapas.insertarBloqueCorredorEnLaminaHtml(htmlBase, tramoActual)
+        : htmlBase
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -812,6 +834,16 @@ export default function Reporte() {
       {/* Impacto territorial agregado por corredor */}
       {!versionMostrada && <ImpactoTerritorialPAC />}
 
+      {/* Corredor operativo, CAM y Fideicomiso (Por Capas) */}
+      <SeccionCorredorCam
+        tramo={tramoCapas}
+        onRecargar={() => setTramoCapas(leerTramoPuente())}
+        onLimpiar={() => {
+          limpiarTramoPuente()
+          setTramoCapas(null)
+        }}
+      />
+
       {/* Supuestos y fuentes */}
       <SupuestosYFuentes datos={datos} espacios={espacios} escenarios={escenarios} />
 
@@ -911,6 +943,158 @@ function ImpactoTerritorialPAC() {
           ))}
         </ul>
       </div>
+    </section>
+  )
+}
+
+// ------------------------------------------------------------
+// Corredor operativo, CAM y Fideicomiso importado desde Por Capas.
+// 100% aislado de resumenGlobal() y de Finanzas_Lineas.
+// ------------------------------------------------------------
+function SeccionCorredorCam({ tramo, onRecargar, onLimpiar }) {
+  const fmtPct = (v, dec = 1) =>
+    typeof puenteCapas.formatoPorcentajePuente === 'function'
+      ? puenteCapas.formatoPorcentajePuente(v, dec)
+      : `${Number(v || 0).toFixed(dec)}%`
+  const fmtDec = (v) =>
+    typeof puenteCapas.formatoDecimalPuente === 'function'
+      ? puenteCapas.formatoDecimalPuente(v)
+      : String(v ?? '0')
+  const fmtFecha = (iso) =>
+    typeof puenteCapas.formatoFechaPuente === 'function'
+      ? puenteCapas.formatoFechaPuente(iso)
+      : String(iso || '—')
+
+  return (
+    <section id="r-corredor-cam" className="mt-10 imp-seccion">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div>
+          <h2 className="font-titulo text-2xl">Corredor operativo, CAM y Fideicomiso (Por Capas)</h2>
+          <p className="text-terciario text-xs mt-0.5">
+            Referencia paramétrica local del navegador · independiente de los cálculos base y del valor por acción.
+          </p>
+        </div>
+        <div className="no-imprimir flex flex-wrap items-center gap-2">
+          <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={onRecargar}>
+            Recargar tramo
+          </button>
+          {tramo && (
+            <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs" onClick={onLimpiar}>
+              Limpiar tramo
+            </button>
+          )}
+        </div>
+      </div>
+
+      {!tramo ? (
+        <div className="tarjeta p-4 text-xs text-arena space-y-1">
+          <p className="text-marfil font-medium">Sin tramo enviado desde Amalaya por capas en este navegador.</p>
+          <p className="text-terciario">
+            Para incluir aquí el desglose de CAPEX del tramo, operación CAM mensual/anual, autonomía solar, ingresos complementarios y ficha Fideicomiso, abre «Amalaya por capas» y pulsa «Enviar a Financiero y Reporte».
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <p className="text-xs text-terciario">
+            Tramo de <b className="cifra text-marfil">{tramo.tramo.longitudM} m</b> · separación cada <b className="cifra text-marfil">{tramo.tramo.separacionTotemM} m</b> · <b className="cifra text-marfil">{tramo.tramo.capas.length}</b> capas activas · <b className="cifra text-marfil">{tramo.parametros.localesAdheridos}</b> locales adheridos ({moneda(tramo.parametros.cuotaMensualCam)}/mes) · actualizado {fmtFecha(tramo.actualizadoEn)}
+          </p>
+
+          {tramo.tramo.capasDetalle.length > 0 && (
+            <div className="flex flex-wrap gap-1.5" aria-label="Capas activas del corredor">
+              {tramo.tramo.capasDetalle.map((c) => (
+                <span key={c.id} className="text-[11px] rounded-full border border-linea px-2.5 py-0.5 text-arena">
+                  {c.label}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="tarjeta p-3.5">
+              <div className="text-[11px] text-terciario">CAPEX paramétrico</div>
+              <div className="cifra text-marfil text-base mt-1 imp-oro">{moneda(tramo.resumen.capexTotal)}</div>
+              <div className="text-[11px] text-terciario cifra mt-0.5">{moneda(tramo.resumen.capexPorMetro)}/m lineal</div>
+            </div>
+            <div className="tarjeta p-3.5">
+              <div className="text-[11px] text-terciario">OPEX CAM (mensual / anual)</div>
+              <div className="cifra text-marfil text-base mt-1">{moneda(tramo.resumen.camOpexMensual)} / mes</div>
+              <div className="text-[11px] text-terciario cifra mt-0.5">{moneda(tramo.resumen.camOpexAnual)} / año</div>
+            </div>
+            <div className="tarjeta p-3.5">
+              <div className="text-[11px] text-terciario">Ingresos + cuotas CAM</div>
+              <div className="cifra text-marfil text-base mt-1">{moneda(tramo.resumen.camIngresosTotalesMensuales)} / mes</div>
+              <div className="text-[11px] text-terciario cifra mt-0.5">{moneda(tramo.resumen.camIngresosTotalesAnuales)} / año</div>
+            </div>
+            <div className="tarjeta p-3.5">
+              <div className="text-[11px] text-terciario">Balance operativo CAM</div>
+              <div className={`cifra text-base mt-1 ${tramo.resumen.camBalanceAnual >= 0 ? 'text-salvia' : 'text-ladrillo'}`}>
+                {moneda(tramo.resumen.camBalanceMensual)} / mes
+              </div>
+              <div className="text-[11px] text-terciario cifra mt-0.5">
+                {moneda(tramo.resumen.camBalanceAnual)} / año · cobertura {fmtPct(tramo.resumen.camCoberturaOpexPct)}
+              </div>
+            </div>
+            <div className="tarjeta p-3.5">
+              <div className="text-[11px] text-terciario">Autonomía solar</div>
+              <div className="cifra text-marfil text-base mt-1 imp-oro">{fmtPct(tramo.resumen.solarCoberturaPct)}</div>
+              <div className="text-[11px] text-terciario mt-0.5">
+                {fmtDec(tramo.resumen.solarGeneracionKwhDia)} / {fmtDec(tramo.resumen.solarDemandaKwhDia)} kWh/d · baterías {fmtDec(tramo.resumen.solarBancoBateriasKwh)} kWh
+              </div>
+            </div>
+            <div className="tarjeta p-3.5">
+              <div className="text-[11px] text-terciario">Ingresos complementarios</div>
+              <div className="cifra text-marfil text-base mt-1 imp-oro">{moneda(tramo.resumen.complementariosTotalMensual)} / mes</div>
+              <div className="text-[11px] text-terciario cifra mt-0.5">
+                {moneda(tramo.resumen.complementariosTotalAnual)} / año · combinado {fmtPct(tramo.resumen.combinadoCoberturaOpexPct)}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="tarjeta p-4 space-y-2">
+              <div className="text-terciario uppercase tracking-wide text-[10px]">Reglas y beneficios del Fideicomiso PAC</div>
+              <p className="text-marfil leading-relaxed">{tramo.fideicomiso.reglaActiva}</p>
+              {tramo.fideicomiso.beneficios.length > 0 && (
+                <ul className="space-y-1 text-arena border-t border-linea pt-2">
+                  {tramo.fideicomiso.beneficios.map((b) => (
+                    <li key={b.id}>
+                      · <b className="text-marfil">{b.titulo}:</b> {b.regla}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="tarjeta p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-terciario uppercase tracking-wide text-[10px]">Criterios bancables (NADBank / EDGE)</span>
+                <span className="cifra text-marfil font-medium imp-oro">
+                  {tramo.fideicomiso.criteriosBancables.cubiertos} / {tramo.fideicomiso.criteriosBancables.total} ({fmtPct(tramo.fideicomiso.criteriosBancables.porcentaje, 0)})
+                </span>
+              </div>
+              <div className="text-[11px] text-arena">
+                Veredicto solar: <b className="text-marfil">{tramo.resumen.solarVeredicto}</b> · Balance combinado: <b className="cifra text-marfil">{moneda(tramo.resumen.combinadoBalanceAnual)}/año</b>
+              </div>
+              {tramo.fideicomiso.criteriosBancables.criterios.length > 0 && (
+                <ul className="space-y-1 text-arena border-t border-linea pt-2">
+                  {tramo.fideicomiso.criteriosBancables.criterios.map((c) => (
+                    <li key={c.id}>
+                      {c.met ? '✓' : '○'} <b className="text-marfil">{c.label}:</b>{' '}
+                      {c.met
+                        ? (c.matched.length ? `Cubierto (${c.matched.join(', ')})` : 'Cubierto')
+                        : (c.detail || 'Pendiente')}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <p className="text-terciario text-[11px] leading-relaxed">
+            {tramo.notas}
+          </p>
+        </div>
+      )}
     </section>
   )
 }
