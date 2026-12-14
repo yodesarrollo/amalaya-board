@@ -4,9 +4,9 @@
 const piedra=0xedd7b0, sombra=0x806048, vidrio=0x48605e, fondo=0x283334, hierro=0x374441
 
 // Vano semicircular y dovelas sobre el arranque. El extradós no rebasa el módulo.
-function arco(p,x,y,a,r,color,prof=0,escala=1,pasos){
- const {rect,tri,quad,ligero}=p, n=pasos||(ligero?3:r>=2.9?12:6)
- const punto=(i,R,z)=>[x+Math.cos(Math.PI*i/n)*R,a+Math.sin(Math.PI*i/n)*R*escala,z]
+function arco(p,x,y,a,r,color,prof=0){
+ const {rect,tri,quad,ligero}=p, n=ligero?3:r>=2.9?12:6
+ const punto=(i,R,z)=>[x+Math.cos(Math.PI*i/n)*R,a+Math.sin(Math.PI*i/n)*R,z]
  const z=prof?-prof:.04
  rect(x-r,y,x+r,a,z,color)
  if(prof){
@@ -18,7 +18,7 @@ function arco(p,x,y,a,r,color,prof=0,escala=1,pasos){
   tri([x,a,z],punto(i,r,z),punto(i+1,r,z),color)
   if(prof){
    const A=punto(i,r,0),B=punto(i+1,r,0)
-   quad(B,A,[A[0],a+r*escala+.03,0],[B[0],a+r*escala+.03,0],p.tono)
+   quad(B,A,[A[0],a+r+.03,0],[B[0],a+r+.03,0],p.tono)
    quad(punto(i,r,z),punto(i+1,r,z),punto(i+1,r,.085),punto(i,r,.085),sombra)
   }
   if(!ligero)quad(punto(i,r,.085),punto(i,r+.16,.085),punto(i+1,r+.16,.085),punto(i+1,r,.085),i%2?piedra:0xe4cca2)
@@ -29,69 +29,97 @@ function arco(p,x,y,a,r,color,prof=0,escala=1,pasos){
   rect(j-.08,y,j+.08,a,.085,piedra)
   rect(j-.13,a-.13,j+.13,a,.1,0xf2e4c8)
  }
- rect(x-.1,a-.02,x+.1,a+r*escala-.08,.07-prof,hierro)
+ rect(x-.1,a-.02,x+.1,a+r-.08,.07-prof,hierro)
  rect(x-r,a-.06,x+r,a+.04,.08-prof,sombra)
 }
 
-// S1089, rumbo 347°, inclinación +10°. La entrada y los dos tríos
-// contiguos se interpretan a ojo. Se prolonga el ritmo a los extremos.
-const cantera=0x82766a
+// S1089 · 347° / +10° / 88°. Acceso y tríos inmediatos según la vista sur.
+// El ritmo de los extremos y todas las dimensiones son estimaciones.
 function accesoMercado(p){
- const {ancho:w,ligero,caja,rect,nuevo}=p
- const cal=0xfff1d9,arena=0xf6e5c6,ancho=(w-8)/4
- const prof=nuevo&&!ligero?.26:0,d=prof?0:.018
  p.muroPropio=true
- p.tono=cal
- // El cuerpo nativo de la caminata admite únicamente relieve hacia fuera.
- rect(0,prof?4.16:0,w,6.2,nuevo?0:.009,cal)
+ const {ancho:w,ligero,caja,rect,quad,nuevo}=p
+ const cal=0xfff8ee,arena=0xf6e9d9,cantera=0x927d70
+ const dintel=2.58
+ // No perforar el prisma nativo. Con malla propia remeter el vidrio y la reja.
+ const z=nuevo&&!ligero ? -.28 : .048,d=z<0 ? 0 : .018
  const moldura=(l,y,r,Y,d,k)=>ligero?rect(l,y,r,Y,d,k):caja(l,y,r,Y,0,d,k)
- let l=0
- for(const n of [3,3,1,3,3]){
-  const puerta=n===1,m=puerta?8:ancho/n,r=puerta?3.328:1.28
-  const b=l+n*m
+ const muro=(a,b)=>{
+  rect(a,0,b,1.51,d,cantera)
+  rect(a,1.51,b,dintel,d,cal)
+ }
+ rect(0,z<0?dintel:0,w,6.2,nuevo?0:.009,cal)
+
+ // Cuatro paños al oeste de la entrada, cinco al este. Repartir el último
+ // tramo hasta el ochavo sin prolongarlo sobre el retorno.
+ const limite=26.8
+ for(let i=0,l=0;i<10;i++){
+  const puerta=i===4,b=i<4?l+5.55:limite+(i-4)*(w-limite)/5
+  const n=puerta?1:3,m=(b-l-.6)/n,r=puerta?1.7:.55
+  let anterior=l
   for(let j=0;j<n;j++){
-   const a=l+m*j,x=a+m/2
-   for(const [u,v] of [[a,x-r],[x+r,a+m]]){
-    rect(u,0,v,1.98,d,cantera)
-    rect(u,1.98,v,4.16,d,cal)
+   const x=l+.3+(j+.5)*m,a=x-r,A=x+r
+   muro(anterior,a)
+   anterior=A
+   const h=puerta||j===1 ? .16 : .61
+   rect(a,0,A,h,d,cantera)
+   rect(a,h,A,dintel,z,puerta?0x191d1b:0x55534c)
+   if(z<0){
+    for(const u of [a,A])quad([u,h,z],[u,h,0],[u,dintel,0],[u,dintel,z],sombra)
+    for(const y of [h,dintel])quad([a,y,z],[A,y,z],[A,y,0],[a,y,0],0xae927d)
    }
-   const z=.058-prof
-   arco(p,x,0,2.85,r,puerta?0x191d1b:fondo,prof,1.28/r,ligero?6:12)
-   if(!ligero){
-    for(const signo of [-1,1]){
-     const t=x+signo*r*.72
-     rect(t-r*.27,.03,t+r*.27,2.79,z,puerta?0x52473b:vidrio)
+   if(puerta){
+    for(const u of [a,x+.5]){
+     moldura(u,0,u+r-.5,.63,.1,cantera)
+     moldura(u,.63,u+r-.5,.7,.13,arena)
+     rect(u+.1,.19,u+r-.6,.54,.11,0x7c6759)
+     rect(u,.63,u+r-.5,2.52,z+.012,0x534c42)
     }
-    const c=puerta?12:3
-    for(let i=-c;i<=c;i++){
-     const u=i/(c+1),t=x+u*r
-     rect(t-.029,.02,t+.029,2.81+1.28*Math.sqrt(1-u*u),z+.029,hierro)
+    for(let k=-12;k<=12;k++){
+     const t=x+k*.136
+     rect(t-.017,Math.abs(k)<4?2.03:.64,t+.017,dintel,z+.04,hierro)
     }
-    rect(x-r,.05,x+r,.34,z+.03,0x4b4540)
+    rect(a,1.99,A,2.06,z+.05,hierro)
+   }else{
+    rect(a+.05,h+.08,A-.05,2.41,z+.024,j===1?0x786f5e:0x7c7a6a)
+    if(!ligero)for(const u of [a-.04,A+.04])rect(u-.065,2.27,u+.065,2.52,.085,arena)
+    moldura(a-.02,h-.08,A+.02,h,.068,arena)
+   }
+   // Capota de gajos y faldón. La clave del arco da el mayor vuelo.
+   const pasos=ligero?4:8
+   const perfil=(i,alto)=>{
+    const t=i*Math.PI/pasos,s=Math.sin(t)
+    return [x-r*Math.cos(t),alto?dintel+s*(puerta ? .68 : .55):2.56,alto?d:.09+s*.49]
+   }
+   for(let u=0;u<pasos;u++){
+    const P=perfil(u,0),Q=perfil(u+1,0)
+    quad(P,Q,perfil(u+1,1),perfil(u,1),u%2?0x836e60:0x887567)
+    quad([P[0],2.48,P[2]],[Q[0],2.48,Q[2]],Q,P,0x50413b)
    }
   }
-  rect(l+.5,4.35,b-.5,4.91,.028,0xaa9478)
-  rect(l+.56,4.37,b-.56,4.84,.039,0xf1dfc3)
+  muro(anterior,b)
+  rect(l+.4,3.61,b-.4,4.41,.028,0xb8a18d)
+  rect(l+.45,3.66,b-.45,4.36,.039,cal)
   rect(l,5.4,b,6.2,.016,0x9f8d73)
-  const mallas=Math.round((b-l)/.43)
-  for(let i=0;i<mallas;i++){
-   const x=l+(i+.5)*(b-l)/mallas
-   rect(x-.086,5.4,x+.086,5.91,.093,arena)
-   if(!ligero)rect(x-.12,5.5,x+.12,5.7,.106,cal)
+  const mallas=Math.round((b-l)/.37)
+  for(let j=0;j<mallas;j++){
+   const x=l+(j+.5)*(b-l)/mallas
+   rect(x-.063,5.4,x+.063,5.91,.093,arena)
+   if(!ligero)rect(x-.095,5.5,x+.095,5.7,.106,cal)
+  }
+  for(const u of i===9?[l,w-.24]:[Math.max(.24,l)]){
+   moldura(u-.16,0,u+.16,1.51,.126,cantera)
+   moldura(u-.16,1.51,u+.16,4.76,.126,cal)
+   moldura(u-.24,0,u+.24,.52,.18,cantera)
+   moldura(u-.24,4.56,u+.24,4.83,.174,arena)
+   moldura(u-.21,5.4,u+.21,6.06,.149,cal)
+   moldura(u-.13,6.06,u+.13,6.2,.185,arena)
   }
   l=b
  }
- moldura(0,5.01,w,5.19,.089,piedra)
- moldura(0,5.19,w,5.4,.149,arena)
+ moldura(0,4.78,w,4.98,.089,piedra)
+ moldura(0,4.98,w,5.27,.149,arena)
+ moldura(0,5.27,w,5.4,.108,piedra)
  moldura(0,5.88,w,6.04,.129,arena)
- for(const x of [0,ancho,2*ancho,w-2*ancho,w-ancho,w]){
-  const u=Math.max(.35,Math.min(w-.35,x))
-  moldura(u-.24,.01,u+.24,5.01,.126,cal)
-  moldura(u-.34,0,u+.34,.52,.18,cantera)
-  moldura(u-.34,4.76,u+.34,5.08,.174,arena)
-  moldura(u-.25,5.4,u+.25,6.06,.149,cal)
-  moldura(u-.32,6.06,u+.32,6.2,.185,arena)
- }
 }
 
 function mercado(p){
@@ -121,7 +149,7 @@ function mercado(p){
   return
  }
  const n=Math.max(1,Math.round(w/5)),m=w/n
- rect(0,.05,w,1.98,.02,cantera)
+ rect(0,.05,w,1.98,.02,0x82766a)
  for(let i=0;i<n;i++){
   const x=m*(i+.5),r=Math.min(1.69,.36*m)
   arco(p,x,.1,3.14,r,fondo)

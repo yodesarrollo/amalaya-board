@@ -1,3 +1,4 @@
+import {emitirFrentes} from './calle-frentes.js'
 import {emitirEntorno} from './entorno-pac.js'
 import {cuerpos} from './entorno-datos.js'
 
@@ -110,7 +111,7 @@ export function montarAlzados(scene,{incluirCatedral=false,plantilla}={}){
  if(incluirCatedral)material.onBeforeCompile=acabadoMapa
  const lotes=new Map(),colores=new Map()
  let anterior,lote
- emitirEntorno((a,b,c,k,id)=>{
+ const guardar=(a,b,c,k,id)=>{
   if(id!==anterior){
    const cuadra=id.match(/C\d\d/)?.[0]||'PAC'
    if(!lotes.has(cuadra))lotes.set(cuadra,almacen())
@@ -124,7 +125,9 @@ export function montarAlzados(scene,{incluirCatedral=false,plantilla}={}){
    colores.set(k,color)
   }
   lote.cara(a,b,c,color)
- },{incluirMercado:true,incluirCatedral})
+ }
+ emitirEntorno(guardar,{incluirMercado:true,incluirCatedral})
+ emitirFrentes(guardar)
  const mallas=[]
  for(const [cuadra,datos] of lotes){
   const m=new Mesh(datos.geometria(G,A),material)

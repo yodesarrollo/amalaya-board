@@ -1,6 +1,7 @@
 // Vite copia public/ tal cual. Compactar las entradas de calle y el detalle
 // del mapa sin alterar el modelo, las fuentes auditadas ni el editor.
 import { build } from 'esbuild'
+import { generadorMateriales, laminaPorPartes, paramentoPorPartes } from './agilizar-mapa.mjs'
 import { cara, caras } from '../public/recorrido/calle-ligera.js'
 import { mejorarFachadas } from '../public/levantamiento/arquitectura-pac.js'
 import { cerrarBanquetas } from '../public/levantamiento/suelo-pac.js'
@@ -57,13 +58,21 @@ assert.equal(originalMundo.match(lector)?.length, 1, 'Revisar la carga de datos 
 // Sólo la entrada territorial se prepara por partes. Conservar los mismos
 // materiales y detalle del mundo original, y ceder el hilo entre sus lotes.
 const partesMapa = [
-  ['let e = Ap(d);', 'await r.pausa?.(c); let e = Ap(d);'],
-  ['let p = Pp(d);', 'await r.pausa?.(c); let p = Pp(d);'],
+  // Reservar los datos de textura sólo para esta escena y esperar a los
+  // píxeles antes de entregarla. El resto del mundo puede armarse ya.
+  ['function ld(e, t, n = 1024)', 'function ld(e, t, n = 1024, pendientes)'],
+  ['let r = cd(e, n),', "let r = pendientes?.get(e + ':' + n) || cd(e, n),"],
+  ['function Ap(e = 1024)', 'function Ap(e, ld)'],
+  ['function Pp(e = 1024)', 'function Pp(e, ld)'],
+  ['let e = Ap(d);', 'await r.pausa?.(c); let e = Ap(d, materialMapa);'],
+  ['let l = r.ob01 !== !1,', 'const materialMapa = (tipo, color, n) => ld(tipo, color, n, r.texturas?.enCurso); let l = r.ob01 !== !1,'],
+  ['let p = Pp(d);', 'await r.pausa?.(c); let p = Pp(d, materialMapa);'],
   ['applyIsc58Refinement(c,', 'await r.pausa?.(c), applyIsc58Refinement(c,'],
-  ['applySheetPlanRefinement(c,', 'await r.pausa?.(c), applySheetPlanRefinement(c,'],
+  ['applyEbSwRefinement(c,', 'await r.pausa?.(c), applyEbSwRefinement(c,'],
+  ['applySheetPlanRefinement(c,f,{', 'await r.pausa?.(c), await applySheetPlanRefinement(c,f,{pausa:r.pausa,'],
   // La ortofoto ya está gestionada por MapLibre. Marcarla antes de ceder
   // el hilo o el visor a pie la solicitaría también en el siguiente turno.
-  ['Ip(c, n), r.overview', 'c.userData.groundReference && (c.userData.groundReference.mapOwnsGround = true), await r.pausa?.(c), Ip(c, n), r.overview'],
+  ['Ip(c, n), r.overview', 'c.userData.groundReference && (c.userData.groundReference.mapOwnsGround = true), await r.texturas?.completar(r.pausa, c), await r.pausa?.(c), Ip(c, n), r.overview'],
   ['i.visible = e === "amalaya";', `i.visible = e === "amalaya";
     if(s)s.shadowMap.needsUpdate=true
     if(i.visible)t.userData.prepararPropuesta?.()
@@ -79,6 +88,8 @@ for (const [antes, despues] of partesMapa) {
 const entradaMapa = originalMapa + `
 const datosMapa = ${JSON.stringify(datosMapa)}
 const leerDatoMapa = nombre => JSON.parse(datosMapa[nombre])
+import { precalcular } from '../../src/materiales-mapa.js'
+export const precargarMateriales = signal => precalcular(${JSON.stringify(await generadorMateriales(originalMundo))}, nd, sd, cd, signal)
 export const contextoMapa = () => leerDatoMapa('osm-context')
 export { montarDetalleMapa } from './detalle-mapa-pac.js'
 import { montarAlzados } from './entorno-webgl.js'
@@ -100,6 +111,10 @@ const paqueteMapa = await build({
   plugins: [{
     name: 'modulos-de-mapa',
     setup(b) {
+      b.onLoad({ filter: /[\\/](sheet-plan|paramento)-refinement\.js$/ }, async ({ path }) => {
+        const cambio = basename(path) === 'sheet-plan-refinement.js' ? laminaPorPartes : paramentoPorPartes
+        return { contents: cambio(await readFile(path, 'utf8')) }
+      })
       b.onResolve({ filter: /^\.{1,2}\/[^?#]+\.js\?v=[a-f0-9]+$/ }, ({path, resolveDir}) =>
         ({ path: resolve(resolveDir, path.split('?')[0]) }))
     }
@@ -227,7 +242,7 @@ assert.equal(ligera.outputFiles.length, 1)
 // Una importación eliminada por esbuild no es una pieza disponible en el
 // recorrido. Verificar las contribuciones finales de ambas entradas.
 const entradas = [output, Object.values(ligera.metafile.outputs)[0]]
-const componentes = ['entorno-pac.js', 'entorno-hitos.js', 'entorno-datos.js', 'arquitectura-pac.js', 'arquitectura-pac-datos.js', 'arquitectura-pac-hitos.js',
+const componentes = ['calle-frentes.js', 'alzados-garcia.js', 'entorno-pac.js', 'entorno-hitos.js', 'entorno-datos.js', 'arquitectura-pac.js', 'arquitectura-pac-datos.js', 'arquitectura-pac-hitos.js',
   'arquitectura-pac-c24.js', 'arquitectura-pac-c24-datos.js',
   'suelo-pac.js', 'poste-p14.js', 'urbano-muebles.js', 'urbano-verde.js', 'arquitectura-pac-relieve.js',
   'lote253.js', ...['oeste', 'oriente', 'plaza', 'cafe', 'merceria', 'super', 'cruce'].map(x=>'lote253-'+x+'.js'),

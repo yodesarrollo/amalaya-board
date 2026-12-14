@@ -2,7 +2,7 @@
 import { VERSION_LEVANTAMIENTO } from './levantamiento-version.js'
 import { VERSION_CAMINATA } from './caminata-version.js'
 
-const versionMapa = VERSION_LEVANTAMIENTO + '-' + VERSION_CAMINATA + '-pac193'
+const versionMapa = VERSION_LEVANTAMIENTO + '-' + VERSION_CAMINATA + '-pac194'
 const fallos = new Map()
 
 // El navegador conserva también los errores de importación de módulos.
@@ -62,10 +62,10 @@ function retirarSuelo(world) {
 }
 
 // Preparar las mallas antes del primer dibujo y de calcular las sombras.
-export async function crearMundoMapa(api, base, signal, { sinAlzados = false, pausa } = {}) {
+export async function crearMundoMapa(api, base, signal, { sinAlzados = false, pausa, texturas } = {}) {
   const carga = api.montarDetalleMapa ? api :
     importar(`${base}detalle-mapa-pac.js?v=${versionMapa}`).catch(() => null)
-  const crear = () => api.contextoMapa ? api.createWorld(base, signal, 'pilot', { pausa }) :
+  const crear = () => api.contextoMapa ? api.createWorld(base, signal, 'pilot', { pausa, texturas }) :
     conRespaldo(base, signal, ruta => api.createWorld(ruta, signal))
   const world = await crear()
   if (signal.aborted || !world.traverse) return world
@@ -157,6 +157,7 @@ export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, o
     try {
       api = await load(base, abort.signal)
       if (!active) return
+      const texturas = api.precargarMateriales?.(abort.signal)
       let activar
       // La expansión completa ya incluye las cubiertas de C26 y C27.
       // Dibujarla sin esperar las texturas y los paramentos del núcleo.
@@ -173,7 +174,7 @@ export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, o
         }
       }
       const resultado = await crearMundoMapa(api, base, abort.signal, {
-        sinAlzados: attached,
+        sinAlzados: attached, texturas,
         pausa: attached ? async parcial => {
           try { await cederTurno(abort.signal) }
           catch (error) {

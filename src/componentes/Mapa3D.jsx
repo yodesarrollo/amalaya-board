@@ -77,16 +77,17 @@ const CLAVE_ENTRADA_VISTA = 'amalaya_entrada_vista_v1'
 const VERSION_ENTRADA = 'pac-2'
 // Centros de encuadre visuales. No mueven las cámaras de Street View.
 const VISTAS_FACHADA = [
-  { id: 'C39', nombre: 'El Parián', center: [-110.952965,29.07866], zoom: 19.7, bearing: 8 },
-  { id: 'C67', nombre: 'Palacio de Gobierno', center: [-110.95854,29.07488], zoom: 19.5, bearing: 97 },
+  { id: 'C39', sitio: 'S0464', nombre: 'El Parián', center: [-110.952965,29.07866], zoom: 19.7, bearing: 8 },
+  { id: 'C67', sitio: 'S0582', nombre: 'Palacio de Gobierno', center: [-110.95854,29.07488], zoom: 19.5, bearing: 97 },
   { id: 'C34', nombre: 'Guerrero', center: [-110.953739,29.080355], zoom: 19.7, bearing: 108 },
-  { id: 'C65', nombre: 'Catedral', center: [-110.959488,29.075049], zoom: 18.9, bearing: -87 },
-  { id: 'C41', nombre: 'Mercado Municipal', center: [-110.952764,29.078243], zoom: 19.24, bearing: 8 },
-  { id: 'C64', nombre: 'Palacio Municipal', center: [-110.95830,29.07549], zoom: 19.28, bearing: 174 },
+  { id: 'C65', sitio: 'S0509', nombre: 'Catedral', center: [-110.959488,29.075049], zoom: 18.9, bearing: -87 },
+  { id: 'C41', sitio: 'S1089', nombre: 'Mercado Municipal', center: [-110.952764,29.078243], zoom: 19.24, bearing: 8 },
+  { id: 'C47', sitio: 'S0008', nombre: 'Jesús García', center: [-110.948373,29.077153], zoom: 19.45, bearing: -98 },
+  { id: 'C64', sitio: 'S0594', nombre: 'Palacio Municipal', center: [-110.95830,29.07549], zoom: 19.28, bearing: 174 },
   { id: 'C08', nombre: 'Andador Juan Álvarez', center: [-110.954818,29.075682], zoom: 19.5, bearing: 0 },
-  { id: 'C46', nombre: 'Cuadra 46', center: [-110.95031,29.077045], zoom: 18.95, bearing: -16 },
-  { id: 'C26', nombre: 'Cuadra 26', center: [-110.952736,29.077954], zoom: 19.28, bearing: 167 },
-  { id: 'C27', nombre: 'Cuadra 27', center: [-110.95125,29.077555], zoom: 19.23, bearing: 168 },
+  { id: 'C46', sitio: 'S1143', nombre: 'Cuadra 46', center: [-110.95031,29.077045], zoom: 18.95, bearing: -16 },
+  { id: 'C26', sitio: 'S1085', nombre: 'Cuadra 26', center: [-110.952736,29.077954], zoom: 19.28, bearing: 167 },
+  { id: 'C27', sitio: 'S1146', nombre: 'Cuadra 27', center: [-110.95125,29.077555], zoom: 19.23, bearing: 168 },
 ]
 const GUIA_LLAVE = 'amalaya_guia_mapa_v1'
 const GUIA = [
@@ -391,6 +392,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const id = new URLSearchParams(window.location?.search).get('fachada')
     return VISTAS_FACHADA.find(v => v.id === id)
   }, [abrirTodo])
+  const [frenteComparado, setFrenteComparado] = useState(fachadaInicial)
   const guardadoEntradaInicial = useMemo(() => preferenciaEntradaAnimada(), [])
   const entradaVistaPreviaLocal = useMemo(() => { try { return localStorage.getItem(CLAVE_ENTRADA_VISTA) === 'si' } catch { return false } }, [])
   const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>
@@ -1229,6 +1231,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   function verFachada(m, vista, duracion) {
     if (!m) return
     const { center, zoom, bearing } = vista
+    setFrenteComparado(vista)
     const ancho = m.getContainer().clientWidth
     setCapas(c => ({ ...c, modelos: true, expansionPac: true }))
     setLeyendaAbierta(false)
@@ -1237,6 +1240,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     m.easeTo({ center, zoom: zoom + Math.min(0, Math.log2(ancho / 700)), bearing, pitch: 56, duration: duracion })
   }
   function verPacCompleto() {
+    setFrenteComparado(null)
     const m = mapa.current
     if (!m) return
     if (etapa < 4) saltarEntrada()
@@ -1424,7 +1428,9 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                   {VISTAS_FACHADA.map(v => <button type="button" key={v.id}
                     onClick={() => verFachada(mapa.current, v, reducido ? 0 : 700)}>{v.nombre}</button>)}
                 </div>
-                <a className="pac-cotejar" href={BASE + 'recorrido/comparar.html?grupo=fachadas&id=S1089&vista=doble&fuente=google'} target="_blank" rel="noopener noreferrer">Comparar fachadas con Street View ↗</a>
+                <a className="pac-cotejar" href={BASE + 'recorrido/comparar.html?grupo=fachadas&id=' + (frenteComparado?.sitio || 'S1089') + '&vista=doble&fuente=google'} target="_blank" rel="noopener noreferrer">
+                  Comparar {frenteComparado?.sitio ? frenteComparado.nombre : 'fachadas'} con Street View ↗
+                </a>
                 <span>Elige Amalaya para ver la propuesta de arbolado y mobiliario.</span>
                 <span>Los puntos de colores siguen las rutas del archivo.</span>
               </div>

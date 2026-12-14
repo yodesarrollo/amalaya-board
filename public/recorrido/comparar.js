@@ -39,7 +39,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
   for(const [id,fachada,heading,pitch,fov] of vistasFachada){
     const sitio=index.get(id)
     if(!sitio?.pano||sitio.motivo!=='fuera')continue
-    const modelo={lat:sitio.lat,lng:sitio.lng,desvioM:0}
+    const modelo={lat:sitio.lat,lng:sitio.lng,desvioM:0,fija:true}
     fachadas.push({...sitio,fachada,heading,pitch,fov,modelo})
   }
   if(fachadas.length){
@@ -118,7 +118,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     if(c.id===piloto&&el.version.value!=='previa')partes.push('Esquina C22 estimada')
     if(!c.fachada && c.modelo && modo!=='foto' && ['calle','propuesta','v192'].includes(el.version.value))partes.push('Fachadas del entorno estimadas')
     if(c.modelo && modo!=='foto' && el.version.value==='v192')partes.unshift('Luz de #192 con la geometría actual')
-    if(c.fachada)partes.unshift('Vista fija · fuera de la caminata · fachada estimada')
+    if(c.fachada)partes.unshift('Vista fija · fuera de la caminata · fachada y calle estimadas')
     if(el.version.value==='propuesta')partes.push('Mobiliario propuesto')
     el.aviso.textContent=partes.join(' · ')
   }
