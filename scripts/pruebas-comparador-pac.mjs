@@ -156,7 +156,7 @@ try{
     assert.equal(url('id'),'S1089')
     assert.equal(url('vista'),'modelo')
     assert.equal(url('h'),'347')
-    assert.equal(await p.locator('#punto option').count(),425)
+    assert.equal(await p.locator('#punto option').count(),426)
     assert.match(await p.locator('#aviso').innerText(),/Vista fija/)
     await p.click('#doble')
     await listo()
@@ -167,7 +167,7 @@ try{
     await cabe()
     await abrir('grupo=cuadras&id=S0031&vista=doble&fuente=google')
     await listo()
-    assert.equal(await p.locator('#punto option').count(),37)
+    assert.equal(await p.locator('#punto option').count(),54)
     assert.equal(url('id'),'S0031')
     for(const [i,[id,h,cuadra,pitch=3]] of [
       ['S0427',32,'C08'],['S0428',335,'C08'],['S0481',126,'C08'],
@@ -182,6 +182,12 @@ try{
       ['S1017',261,'C69',6],['S1019',265,'C69',7],['S1021',265,'C69',10],
       ['S0622',355,'C69',6],['S0303',209,'C74',10],['S0297',98,'C74',14],
       ['S0294',83,'C74',11],['S0293',42,'C74',9],['S0266',11,'C74',10],
+      ['S0970',6,'C44',2],['S0973',329,'C44',3],['S0029',261,'C44',3],
+      ['S0046',80,'C44',3],['S0232',139,'C70',7],['S1158',174,'C70',7],
+      ['S1161',174,'C70',6],['S1163',174,'C70',10],['S0927',264,'C70',6],
+      ['S0839',354,'C70',4],['S0840',145,'C73',9],['S0838',174,'C73',4],
+      ['S0836',174,'C73',6],['S1022',30,'C73',5],['S1024',354,'C73',4],
+      ['S1025',354,'C73',3],['S1028',354,'C73',3],
     ].entries()){
       await p.selectOption('#punto',String(i))
       await listo()
@@ -201,9 +207,9 @@ try{
     await p.reload()
     await listo()
     assert.equal(url('grupo'),'cuadras')
-    assert.equal(url('id'),'S0266')
+    assert.equal(url('id'),'S1028')
     assert.deepEqual(errores,[])
     await p.close()
-    console.log(width+'×'+height+' OK · entrada, proyección, arrastres, versiones, retorno, exportación, URL Embed simulada, P014 sin foto, 139 unidades, 512 pares, 425 vistas fijas, 4 referencias al norte y 37 cotejos de calle.')
+    console.log(width+'×'+height+' OK · entrada, proyección, arrastres, versiones, retorno, exportación, URL Embed simulada, P014 sin foto, 139 unidades, 512 pares, 426 vistas fijas, 4 referencias al norte y 54 cotejos de calle.')
   }
 }finally{await b?.close();await server.close()}

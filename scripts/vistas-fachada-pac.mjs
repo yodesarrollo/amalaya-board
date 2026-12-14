@@ -41,7 +41,7 @@ function libre(X,Z){
 // Conservar estaciones del recorrido anterior que ahora miran una
 // explanada despejada o un frente curvo. Comprobar el paso y la línea
 // de vista hacia la nueva envolvente aunque sea más corta u oblicua.
-const conservar=new Set('S0054 S0322 S0389 S0394 S0396 S0405 S0408 S0416 S0707 S0862 S0920 S0933 S0028 S0057 S0861 S0921 S0922 S0235 S0622'.split(' '))
+const conservar=new Set('S0054 S0322 S0389 S0394 S0396 S0405 S0408 S0416 S0707 S0862 S0920 S0933 S0028 S0057 S0861 S0921 S0922 S0235 S0622 S0524 S0555 S0556'.split(' '))
 function orientar(c){
  // El punto interior S0792 comparte la panorámica de S0858 tomada en
  // Pedro Moreno. Conservar el punto del mapa, sin ofrecer un falso frente.

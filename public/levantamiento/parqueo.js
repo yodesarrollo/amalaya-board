@@ -1,13 +1,26 @@
 // C69 · Paliza y Allende. S0339, S0340, S1017 y S1018, enero de 2026.
 // Ejes locales de INEGI, distancias estimadas. Acceso vehicular en chaflán.
+import {plaza} from './plaza.js'
+import {suelo} from './suelo.js'
 import {verde} from './urbano-verde.js'
 // Vista panorámica, mapa y calle comparten el mismo arbolado y la reja.
 export function emitirPatios(tri,centro){
  const cerca=(x,z)=>!centro||Math.hypot(x-centro[0],z-centro[1])<208
+ suelo(tri,centro)
+ if(cerca(-147,-215))plaza((a,b,c,k)=>tri(a,b,c,k,'C44-calle'))
+ // Plantaciones estimadas en los claros visibles de Paliza y Tehuantepec.
+ function arbol(id,x,z,semilla,ancho,alto){
+  const p=([a,h,b])=>[x+ancho*a,alto*h,z+ancho*b]
+  verde('arbol',semilla,(a,b,c,k)=>tri(p(a),p(b),p(c),k,id),true)
+ }
+ if(cerca(-425,198))arbol('C70-calle',-425.15,198.22,70,2.45,1.36)
+ if(cerca(-410,256)){
+  arbol('C73-calle',-396.26,246.04,73,2.68,1.92)
+  arbol('C73-calle',-424.58,266.79,74,1.92,1.26)
+ }
  if(cerca(131,-473)){
   // Guerrero. Copa detrás de la barda, con el patio libre.
-  const p=([x,y,z])=>[131.35+2.4*x,1.54*y,-473.4+2.4*z]
-  verde('arbol',35,(a,b,c,k)=>tri(p(a),p(b),p(c),k,'C35-calle'),true)
+  arbol('C35-calle',131.35,-473.40,35,2.4,1.54)
  }
  if(cerca(-315,180))estacionamiento((a,b,c,k)=>tri(a,b,c,k,'C69-calle'),true)
 }

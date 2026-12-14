@@ -8,10 +8,10 @@ import {vistasFachada,referenciasGuerrero} from '../public/recorrido/fachadas-pa
 
 const piezas=new Map(cuerpos.map(c=>[c[0],c]))
 const cambios=JSON.parse(await readFile('public/expansion-pac/cubiertas-aereas.geojson','utf8'))
-const cantidad=389
-assert.equal(cambios.features.length,110)
-assert.equal(cambios.retirar.length,111)
-assert.equal(new Set(cambios.retirar).size,111)
+const cantidad=387
+assert.equal(cambios.features.length,129)
+assert.equal(cambios.retirar.length,132)
+assert.equal(new Set(cambios.retirar).size,132)
 for(const id of cambios.retirar)assert(!piezas.has(id),id)
 const abiertas=new Set()
 // Cotejar por identificador. El orden de las sustituciones en el informe
@@ -77,6 +77,10 @@ assert(gzipSync(acceso).length<1500,'Revisar peso de la portada de Yáñez')
 const frentes=await Promise.all(['guerrero','parque','arista','paliza','parqueo','rosa'].map(n=>readFile('public/levantamiento/'+n+'.js')))
 const actualizado=gzipSync(Buffer.concat([...modulos,...hitos,acceso,...frentes])).length
 assert(actualizado-conjunto<8500&&actualizado<57000,'Revisar presupuesto de los seis frentes')
+const exteriores=await Promise.all(['poniente','tehuantepec','plaza','suelo'].map(n=>readFile('public/levantamiento/'+n+'.js')))
+const totalFuentes=gzipSync(Buffer.concat([...modulos,...hitos,acceso,...frentes,...exteriores])).length
+assert(totalFuentes-actualizado<8000&&totalFuentes<63000,'Revisar el peso de parque, vialidades y poniente')
+console.log('Fachadas y espacios exteriores ·',totalFuentes,'bytes gzip')
 console.log('Seis frentes ·',actualizado-conjunto,'bytes gzip adicionales y',actualizado,'en conjunto')
 console.log('Entorno PAC ·',peso,'bytes gzip en siete módulos fuente y',conjunto,'con escuela, acceso y Congreso')
 
@@ -128,6 +132,8 @@ for(const [cuadra,centros] of [
  ['C45',[[514,-183],[534,-182]]],
  ['C68',[[-278.88,175.12],[-260.13,176.75],[-282.3,199.7],[-290.99,178.71]]],
  ['C69',[[-318,173],[-314,168]]],
+ ['C70',[[-425.15,198.22],[-409.32,197.31],[-395.64,213.32],[-390.46,186.16],[-394.97,200.39]]],
+ ['C73',[[-396.26,246.04],[-424.58,266.79]]],
  ['C74',[[-96.2,274.3],[-100.5,260.2]]]
 ]){
  const manzana=cuerpos.filter(c=>c[0].split('-').includes(cuadra))
@@ -195,9 +201,9 @@ assert.equal(ubicaciones.length,687)
 console.log(ubicaciones.length,'cámaras despejadas · distancia mínima a las plantas del entorno',minimo.toFixed(3),'m')
 
 const vistas=new Map(vistasFachada.map(([id,,...angulos])=>[id,angulos]))
-assert.equal(vistas.size,425)
+assert.equal(vistas.size,426)
 assert.equal(vistas.size,vistasFachada.length)
-for(const id of ['S0048','S0050','S0078','S0235','S0622'])assert(vistas.has(id),id)
+for(const id of ['S0048','S0050','S0078','S0235','S0622','S0524','S0555','S0556','S0553'])assert(vistas.has(id),id)
 for(const [id,[rumbo,inclinacion,apertura]] of vistas){
  assert(rumbo>=0&&rumbo<360&&inclinacion>=0&&inclinacion<=18&&apertura>=40&&apertura<=96,id)
 }
@@ -221,9 +227,15 @@ for(const cables of [false,true]){
  assert.equal(hilos>0,cables)
  const patios=new Map()
  emitirEntorno((a,b,c,k,id)=>{
-  if(id.endsWith('-calle'))patios.set(id,(patios.get(id)||0)+1)
+  if(id.endsWith('-calle')||id.endsWith('-piso'))patios.set(id,(patios.get(id)||0)+1)
  },{ligero:true,incluirPatios:true})
- assert.equal(patios.size,2)
+ assert.equal(patios.size,7)
+ for(const [id,limite] of [['C35-piso',170],['C45-piso',340],['C44-calle',4500],['C70-calle',260],['C73-calle',520]]){
+  assert(patios.get(id)>100&&patios.get(id)<limite,id)
+  assert.equal(patios.get(id),calles.get(id))
+  calles.delete(id)
+  patios.delete(id)
+ }
  for(const id of ['C35-calle','C69-calle']){
   assert(patios.get(id)>200)
   assert.equal(patios.get(id),calles.get(id))
@@ -231,6 +243,19 @@ for(const cables of [false,true]){
  }
  assert([...patios.values()].reduce((a,b)=>a+b,0)<1100)
  assert([...calles.values()].reduce((a,b)=>a+b,0)<6000)
+}
+// En las vistas fijas solo añadir el piso de la zona próxima y los
+// tramos sin asfalto. Comprobar también los triángulos del cruce de Arista.
+for(const [centro,id] of [[[135,-475],'C35-piso'],[[542,-167],'C45-piso'],[[-161,-211],'C44-calle']]){
+ const ids=new Set()
+ emitirFrentes((a,b,c,k,nombre)=>{
+  ids.add(nombre)
+  assert([...a,...b,...c].every(Number.isFinite))
+  const [x,y,z]=a.map((n,i)=>n-b[i]),[u,v,w]=a.map((n,i)=>n-c[i])
+  assert(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-7,nombre)
+ },centro)
+ assert(ids.has(id))
+ assert.equal([...ids].filter(k=>k.endsWith('-piso')).length,id.endsWith('-piso')?1:0)
 }
 console.log(vistas.size,'vistas fijas · Mercado, Jesús García y Catedral verificados en el modelo')
 

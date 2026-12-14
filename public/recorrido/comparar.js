@@ -100,6 +100,24 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     ['S0294','C74','Arcos de Pino Suárez',83,11],
     ['S0293','C74','Esquina de Oposura',42,9],
     ['S0266','C74','Rejas de Oposura',11,10],
+    // Parque y frentes en torno a Hoeffer. Una fecha antigua se señala en la toma.
+    ['S0970','C44','Jardineras de la plaza',6,2],
+    ['S0973','C44','Cancha y gradas',329,3],
+    ['S0029','C44','Lado de Yáñez',261,3],
+    ['S0046','C44','Módulo y pérgola',80,3],
+    ['S0232','C70','Paliza y Ocampo',139,7],
+    ['S1158','C70','Puerta con arco',174,7],
+    ['S1161','C70','Portada de Paliza',174,6],
+    ['S1163','C70','Balaustrada',174,10],
+    ['S0927','C70','Locales de Comonfort',264,6],
+    ['S0839','C70','Acceso de Hoeffer · 2018',354,4],
+    ['S0840','C73','Esquina de Hoeffer · 2022',145,9],
+    ['S0838','C73','Alero de teja · 2022',174,4],
+    ['S0836','C73','Pilastras de Hoeffer · 2022',174,6],
+    ['S1022','C73','Inicio de Tehuantepec',30,5],
+    ['S1024','C73','Café y ventana enrejada',354,4],
+    ['S1025','C73','Barda y vano',354,3],
+    ['S1028','C73','Remate de Tehuantepec',354,3],
   ].flatMap(([id,cuadra,frente,heading,pitch=3])=>{
     const s=sitios.get(id)
     if(!s?.pano||!s.modelo)return []
