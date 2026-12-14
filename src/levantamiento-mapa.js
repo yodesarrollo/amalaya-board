@@ -1,8 +1,9 @@
 // Adapter only: the original map owns camera, routes, pins, records and editing.
 import { VERSION_LEVANTAMIENTO } from './levantamiento-version.js'
 import { VERSION_CAMINATA } from './caminata-version.js'
+import { ajustarSombrasEscena, homologarAzoteasCrema } from './homologar-maqueta3d.js'
 
-const versionMapa = VERSION_LEVANTAMIENTO + '-' + VERSION_CAMINATA + '-pac194'
+const versionMapa = VERSION_LEVANTAMIENTO + '-' + VERSION_CAMINATA + '-pac195'
 const fallos = new Map()
 
 // El navegador conserva también los errores de importación de módulos.
@@ -130,7 +131,10 @@ export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, o
     const grupo = nucleo || (!api?.crearEntornoMapa && world)
     if (!grupo?.children) return
     const propuesta = scenario === 'amalaya'
-    if (propuesta) grupo.userData?.prepararPropuesta?.()
+    if (propuesta) {
+      grupo.userData?.prepararPropuesta?.()
+      homologarAzoteasCrema(grupo)
+    }
     for (const o of grupo.children) if (o.userData?.propuestaUrbana) o.visible = propuesta
   }
   const alCambiarEscenario = event => {
@@ -144,7 +148,10 @@ export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, o
   events?.addEventListener('amalaya:scenario', alCambiarEscenario)
   const montar = () => {
     layer = api.createMapLayer({ mercator, world })
+    homologarAzoteasCrema(world)
+    ajustarSombrasEscena(world)
     escenario()
+    layer?.actualizarSombras?.()
     map.addLayer(layer, 'rutas-halo')
     attached = true
     const alzados = world.userData?.entornoPAC && world.children.filter(o => o.userData.alzadoPAC || o.userData.arquitecturaPAC === 'C41')
@@ -197,8 +204,10 @@ export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, o
           mercado.material.dispose()
         }
         world.add(nucleo)
+        homologarAzoteasCrema(nucleo)
+        ajustarSombrasEscena(world)
         escenario()
-        layer.actualizarSombras?.()
+        layer?.actualizarSombras?.()
       } else {
         world = resultado
         activar = montar()
