@@ -1,5 +1,6 @@
 // El mismo detalle se proyecta en calle y caminata. La versión #188
 // permanece disponible sin estas operaciones para repetir el cotejo.
+import {esFollaje,materialConHojas,clonarBase} from './follaje-webgl.js'
 import {recorrer} from './lote50-geometria.js'
 import * as acceso from './lote100-acceso.js'
 import * as plaza from './lote100-plaza.js'
@@ -28,10 +29,12 @@ export function cierreWebGL(scene,R){
  if(!muestra)return
  for(const z of Object.values(zonas))z.ajustarGL?.(scene,R)
  const G=muestra.geometry.constructor,A=muestra.geometry.attributes.position.constructor
- const Mesh=muestra.constructor,mat=muestra.material.clone(),rgb=mat.color.clone()
+ const Mesh=muestra.constructor,mat=clonarBase(muestra.material),rgb=mat.color.clone()
+ const aplicar=materialConHojas(scene,mat,R?.DataTexture)
  for(const [grupo,z] of Object.entries(zonas)){
-  const pos=[],col=[]
+  const pos=[],col=[],hojas=[]
   recorrer(z.dibujar,(a,b,c,k)=>{
+   if(esFollaje(k))hojas.push(pos.length/3)
    pos.push(...a,...b,...c)
    rgb.setHex(k)
    for(let j=0;j<3;j++)col.push(rgb.r,rgb.g,rgb.b)
@@ -42,7 +45,7 @@ export function cierreWebGL(scene,R){
   g.setAttribute('color',new A(new Float32Array(col),3))
   g.computeVertexNormals()
   g.computeBoundingSphere()
-  const o=new Mesh(g,mat)
+  const o=new Mesh(g,aplicar(g,hojas))
   o.userData.lote100=grupo
   o.name='PAC · 01–100 · '+grupo
   o.castShadow=o.receiveShadow=true

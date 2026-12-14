@@ -1,3 +1,4 @@
+import {esFollaje,materialConHojas,clonarBase} from './follaje-webgl.js'
 import {emitirFrentes} from './calle-frentes.js'
 import {emitirEntorno} from './entorno-pac.js'
 import {cuerpos} from './entorno-datos.js'
@@ -13,7 +14,9 @@ function almacen(){
   col[n++]=Math.round(rgb[2]*luz)
  }
  return {
-  cara(a,b,c,rgb){
+  hojas:[],
+  cara(a,b,c,rgb,hex){
+   if(esFollaje(hex))this.hojas.push(n/3)
    if(n===pos.length){
     const p=new Float32Array(2*n),k=new Uint8Array(2*n)
     p.set(pos);k.set(col);pos=p;col=k
@@ -97,8 +100,8 @@ function acabadoMapa(shader){
  `)
 }
 
-// Una malla por cuadra y un material compartido.
-export function montarAlzados(scene,{incluirCatedral=false,plantilla}={}){
+// Una malla por cuadra. Los lotes con hojas comparten el material con recorte.
+export function montarAlzados(scene,{incluirCatedral=false,plantilla,DataTexture}={}){
  if(scene.userData.entornoPAC)return true
  let muestra=plantilla,mercado
  scene.traverse(o=>{
@@ -107,8 +110,9 @@ export function montarAlzados(scene,{incluirCatedral=false,plantilla}={}){
  })
  if(!muestra)return false
  const G=muestra.geometry.constructor,A=muestra.geometry.attributes.position.constructor
- const Mesh=muestra.constructor,material=muestra.material.clone(),rgb=material.color.clone()
+ const Mesh=muestra.constructor,material=clonarBase(muestra.material),rgb=material.color.clone()
  if(incluirCatedral)material.onBeforeCompile=acabadoMapa
+ const aplicar=materialConHojas(scene,material,DataTexture)
  const lotes=new Map(),colores=new Map()
  let anterior,lote
  const guardar=(a,b,c,k,id)=>{
@@ -124,13 +128,14 @@ export function montarAlzados(scene,{incluirCatedral=false,plantilla}={}){
    color=[rgb.r*255,rgb.g*255,rgb.b*255]
    colores.set(k,color)
   }
-  lote.cara(a,b,c,color)
+  lote.cara(a,b,c,color,k)
  }
  emitirEntorno(guardar,{incluirMercado:true,incluirCatedral})
  emitirFrentes(guardar)
  const mallas=[]
  for(const [cuadra,datos] of lotes){
-  const m=new Mesh(datos.geometria(G,A),material)
+  const g=datos.geometria(G,A)
+  const m=new Mesh(g,aplicar(g,datos.hojas))
   m.name='Entorno · '+cuadra+' · fachadas estimadas'
   m.userData.alzadoPAC=cuadra
   m.castShadow=m.receiveShadow=true

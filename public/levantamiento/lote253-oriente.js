@@ -2,6 +2,8 @@
 // Acabados y elementos de calle a partir de las vistas consecutivas.
 // Las posiciones en los frentes son las del modelo. Los demás espesores,
 // tonalidades y alturas aparentes se interpretan, sin cambiar la planta.
+import {colorFollaje} from './follaje.js'
+
 const cal=0xede9df,cantera=0xc7bfb2,hierro=0x282831,oro=0xe5aa30,rojo=0xb44d50
 const pi=Math.PI
 function frente(g,[x,z],[X,Z],signo=1){
@@ -111,7 +113,7 @@ function chihuahua(g){
  r.losa(.265,10.97,7.515,-.79,.049,0x583e36)
  for(const x of [2.64,3.12,5.98,8.78]){
   r.panel(x-.18,x+.18,4.86,5.109,-.39,0x934936)
-  g.elipse(r.p(x,5.17,-.44),.261,.23,.21,0x61743c,5,2)
+  g.elipse(r.p(x,5.17,-.44),.261,.23,.21,colorFollaje(2,1.04),5,2)
  }
  for(const x of [2.58,6.14,9.44])r.linea(x-.85,3.917,x+.81,3.905,.109,.018,0x9a493f)
  r.caja(7.12,7.28,1.32,1.48,.015,.145,cantera)
@@ -218,30 +220,28 @@ function solar(g,m){
  }
  // Troncos situados por P05 / P05a y contracampos P06 / P06a.
  let semilla=0
- function copa(x,h,d,w,alto){
+ function copa(x,h,d,w,alto,familia){
   const n=m?6:8,s=++semilla
-  const pie=f.p(x-.21,h-alto*.74,d),cima=f.p(x+.26,h+alto,d+.243)
-  const puntos=Array.from({length:n},(_,j)=>{
-   const t=2*pi*j/n+s*1.76,r=w*(1+.18*Math.sin(s+j*5.48))
-   return f.p(x+r*Math.cos(t),h+.27*Math.cos(s*1.54+j*2.7),d+r*.84*Math.sin(t))
-  })
+  // Superponer abanicos a dos alturas, ocultando sus tallos en la copa.
   for(let j=0;j<n;j++){
-   const a=puntos[j],b=puntos[(j+1)%n]
-   g.tri(a,b,pie,[0x334631,0x4a5c3e,0x3e5035][(j+s)%3])
-   g.tri(a,b,cima,[0x64783e,0x5b753e,0x4e6e4e,0x71844c][(j+s)%4])
+   const t=2*pi*j/n+s*1.76,r=w*(1+.18*Math.sin(s+j*5.48))
+   const sol=1.16+.11*Math.sin(s+j*2.4),dh=.26*Math.cos(s*1.54+j*2.7)
+   const punta=(a,y,m=1)=>f.p(x+m*r*Math.cos(t+a),h+alto*y+dh,d+m*r*.84*Math.sin(t+a))
+   g.tri(punta(-.66,-.52),punta(.56,.57),punta(0,.26,-.23),colorFollaje(familia,sol-.34))
+   g.tri(punta(.69,.85),punta(-.64,.04),punta(0,-.1,-.23),colorFollaje(familia,sol))
   }
  }
  for(const [x,d,w,r,H] of [[1.85,-1.22,1.94,.14,4.8],[7.52,.21,1.52,.098,4.03],[14.63,.2,2.65,.203,3.56],[17.19,.17,2.82,.155,4.35],[25.73,-.18,1.83,.107,4.92],[30.89,.16,1.99,.099,4.25],[32.1,-.24,1.65,.077,4.95],[39.9,-.19,1.54,.08,3.67]]){
   const pie=f.p(x,.019,d),horquilla=f.p(x+.173,1.56,d-.098)
   g.tubo(pie,horquilla,r,gris,5,.86*r)
-  const n=w>2?5:3
+  const n=w>2?5:3,familia=w>2?0:r<.1?2:3
   for(let j=0;j<n;j++){
    const t=(2*pi*j/n)+x*.239,a=x+.99*w*Math.cos(t),b=d+.84*w*Math.sin(t),h=H+.53*Math.sin(j*4.62+x)
    const fin=f.p(a,h,b)
    g.tubo(horquilla,fin,r*.65,0x55493d,3,r*.25)
-   copa(a,h,b,w*.932,w*.637)
+   copa(a,h,b,w*.932,w*.637,familia)
   }
-  copa(x,H+w*.57,d,w*1.16,w*.69)
+  copa(x,H+w*.57,d,w*1.16,w*.69,familia)
  }
 }
 // Dos plantas separadas. El paño de enlace dibuja sólo lo que se
@@ -345,7 +345,7 @@ function garmendia(g,m){
   t.marco(x,.969,.81,3.134,.222,.11,cal)
   for(let i=0;i<7;i++){
    const u=x+(i-3)*.542
-   g.elipse(t.p(u,.228,.206),.345,.231+.05*Math.sin(i*4.7),.29,i%2?0x648337:0x536732,5,2)
+   g.elipse(t.p(u,.228,.206),.345,.231+.05*Math.sin(i*4.7),.29,colorFollaje(2,i%2?1.21:.95),5,2)
   }
  }
  const x=7.443
@@ -364,7 +364,7 @@ function garmendia(g,m){
    t.linea(c,1.04,c+.229*k,1.351,.121,.064,hierro)
   }
   t.caja(x+1.57*s,x+2.02*s,.061,.569,.062,.507,cantera)
-  g.elipse(t.p(x+1.783*s,.954,.28),.279,.617,.271,0x405f36,5,3)
+  g.elipse(t.p(x+1.783*s,.954,.28),.279,.617,.271,colorFollaje(3,.93),5,3)
  }
  // Cartela del comercio sin reproducir marcas ni texto.
  const placa=(a,x,h)=>{
@@ -380,8 +380,8 @@ function garmendia(g,m){
   const v=(r,h,e)=>[c[0]+r*Math.cos(a)-e*Math.sin(a),h,c[2]+r*Math.sin(a)+e*Math.cos(a)]
   const h=4.35+.652*Math.cos(i*2.69),r=1.59+.245*Math.sin(i*2.21)
   const l=v(.84,h,-.302),d=v(.84,h,.302)
-  g.tri(c,l,d,i%2?0x678040:0x657237)
-  g.tri(l,d,v(r,h-1.093,0),i%2?0x466142:0x778445)
+  g.tri(l,d,c,colorFollaje(2,i%2?1.16:1.01))
+  g.tri(d,v(r,h-1.093,0),l,colorFollaje(2,i%2?.87:1.18))
  }
 }
 

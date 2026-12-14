@@ -1,9 +1,10 @@
+import {esFollaje,ramaPlanta} from './follaje.js';
 import {c19WalkLink} from './c19-entradas.js';
 import {c15Entry,c15WalkLink} from './c15-walk.js';
 import {c18Camaras,enlaceC18} from './c18-caminata.js?v=feb540d2d95c';
 import {notaC18} from './c18-evidencia.js?v=82cea0a0f09e';
 import {expandFacePages} from './delta-caras-v1.js?v=dc499c443d5d';
-import {createDepthFrame,drawDepthFrame} from './depth-raster.js?v=20261007a';
+import {createDepthFrame,drawDepthFrame} from './depth-raster.js?v=20261214a';
 import { GROUND_REFERENCE } from './ground-reference-data.js';
 import { FRONT_BUILDINGS } from './paramento-data.js';
 import { labelAtPoint, createLabelTap } from './label-interaction.js';
@@ -34,7 +35,7 @@ function prepararAmpliacion(emitirEntorno){
   const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;
   const luz=.68+.32*Math.abs((nx*-.3+ny+nz*.25)/((Math.hypot(nx,ny,nz)||1)*1.074));
   const tono=canal=>Math.round((canal&255)*luz);
-  grupo.caras.push([a,b,c,(tono(hex>>16)<<16)|(tono(hex>>8)<<8)|tono(hex)]);
+  grupo.caras.push(esFollaje(hex)?[a,b,c,hex,ramaPlanta]:[a,b,c,(tono(hex>>16)<<16)|(tono(hex>>8)<<8)|tono(hex)]);
   total++;
  },{ligero:true,incluirHitos:true,incluirPatios:true});
  sectoresPac=Array.from(grupos.values());

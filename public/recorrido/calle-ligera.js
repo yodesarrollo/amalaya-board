@@ -1,3 +1,5 @@
+import {esFollaje,ramaPlanta,ramaCalle} from '../levantamiento/follaje.js'
+import {esTronco} from '../levantamiento/urbano-verde.js'
 import {emitirPisoExterior} from '../levantamiento/piso-exterior.js'
 import {emitirFrentes} from '../levantamiento/calle-frentes.js'
 import {completarMovil} from '../levantamiento/lote253.js'
@@ -162,7 +164,7 @@ export function cara(a,b,d,rgb,urbano){
   const x=(a[0]+b[0]+d[0])/3,z=(a[2]+b[2]+d[2])/3
   const radio=Math.max(Math.abs(a[0]-x),Math.abs(a[2]-z),Math.abs(b[0]-x),Math.abs(b[2]-z),Math.abs(d[0]-x),Math.abs(d[2]-z))
   const alto=Math.max(Math.abs(a[1]-eye),Math.abs(b[1]-eye),Math.abs(d[1]-eye))
-  return {a,b,d,urbano,x,z,radio,alto,nx,ny,nz,rgb,shade,plano:Math.abs(ny)>.85*nn,
+  return {a,b,d,urbano,x,z,radio,alto,nx,ny,nz,rgb,shade,follaje:urbano&&esFollaje(rgb),tronco:urbano&&esTronco(rgb),plano:Math.abs(ny)>.85*nn,
     luz:(sx*nx+ny+sz*nz)*sl/nn,directa:0}
 }
 
@@ -288,7 +290,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
       tile=[Math.round(x),Math.round(z)]
       shadow??=createDepthFrame(1024,1024)
       const cerca=faces.filter(f=>Math.max(Math.abs(f.x-x),Math.abs(f.z-z))<68+f.radio)
-      drawDepthFrame(shadow,cerca.map(f=>[f.a,f.b,f.d,0]),shadowPos)
+      drawDepthFrame(shadow,cerca.map(f=>f.follaje?[f.a,f.b,f.d,0,ramaPlanta]:[f.a,f.b,f.d,0]),shadowPos)
       if(mejorada===5)apoyos(contactos??=new Uint8Array(512*512),cerca,tile[0],tile[1])
     }
     const scale=Math.min(devicePixelRatio,(moving?(mejorada>=3?384:448):1296)/Math.max(c.clientWidth,c.clientHeight))
@@ -302,7 +304,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
       return [dx*cs+dz*sn,dy*cp-fw*sp,fw*cp+dy*sp]
     }
     const project=p=>[W/2+p[0]*F/p[2],H/2-p[1]*F/p[2],1/p[2]]
-    const tris=[],tan=W/(2*F),slope=Math.abs(sp)
+    const tris=[],tan=W/(2*F),tanY=H/(2*F),slope=Math.abs(sp)
     grupos??=agrupar()
     for(const g of grupos){
       const gx=g.x-x,gz=g.z-z
@@ -319,12 +321,23 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
         if(far<=.14)continue
         const half=far*tan
         if(Math.min(a[0],b[0],d[0])>half||Math.max(a[0],b[0],d[0])< -half)continue
-        const points=Math.min(a[2],b[2],d[2])>.14?[a,b,d]:recortar(a,b,d)
+        if(Math.min(a[1],b[1],d[1])>far*tanY||Math.max(a[1],b[1],d[1])< -far*tanY)continue
         // El LOD tiene caras de doble lado. Orientar la normal hacia el observador.
         const frente=t.nx*(x-t.a[0])+t.ny*(eye-t.a[1])+t.nz*(z-t.a[2])
         t.directa=Math.max(0,frente>=0?t.luz:-t.luz)
         // Guardar el índice de la cara en RGB para recuperar material y luz por píxel.
-        for(let j=2;j<points.length;j++)tris.push([points[0],points[j-1],points[j],index])
+        if(Math.min(a[2],b[2],d[2])>.14){
+          tris.push(t.follaje?[a,b,d,index,ramaCalle]:[a,b,d,index])
+        }else{
+          // Solo los recortes necesitan coordenadas de textura explícitas.
+          if(t.follaje){a.push(0,0);b.push(1,0);d.push(.5,1)}
+          const points=recortar(a,b,d)
+          for(let j=2;j<points.length;j++){
+            const tri=[points[0],points[j-1],points[j],index]
+            if(t.follaje)tri.push(ramaCalle)
+            tris.push(tri)
+          }
+        }
       }
     }
     drawDepthFrame(frame,tris,project)
@@ -367,8 +380,20 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
             g=.686+.630*sol
             blue=.748+.514*sol
           }
-          if(dist<44){
-            if(!t?.urbano)lum*=material(t,rgb,wx,y,wz,dist,moving,previa,actual)
+          if(t?.follaje){
+            // Translucidez difusa. Una fronda iluminada al trasluz conserva
+            // parte del verde y no revela los planos que forman la copa.
+            const luz=pixels[b+3]/128
+            lum=(.34+.75*luz)*(.83+.28*sol)
+            r=.95+.12*sol;g=1.02;blue=.93+.1*(1-sol)
+          }else if(dist<44){
+            if(t?.tronco&&dist<21){
+              // Vetas verticales y anillos de la palma en coordenadas de mundo.
+              const u=Math.abs(t.nx)>Math.abs(t.nz)?wz:wx
+              const v=noise(u*8,y*3)
+              const veta=rgb===0x80694d?noise(u*3,y*14+v*.002):noise(u*27+v*.006,y*2)
+              lum*=1+(.0026*veta+.0011*v)*unit((21-dist)/9)
+            }else if(!t?.urbano)lum*=material(t,rgb,wx,y,wz,dist,moving,previa,actual)
             if(actual&&dist<30&&y<.32&&(!t||t.plano)){
               const sombra=apoyo(contactos,256+(wx-tile[0])*6,256+(wz-tile[1])*6)
               lum*=1-.0015*unit((30-dist)/6)*sombra

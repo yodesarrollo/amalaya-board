@@ -1,5 +1,6 @@
 // Una geometría paramétrica para la caminata WebGL y la vista de baja memoria.
 // La capa es propuesta. Ninguna posición se utiliza para medir el levantamiento.
+import {esFollaje,materialConHojas} from './follaje-webgl.js'
 import {SITIOS,TENDIDOS} from './urbano-sitios.js'
 import {verde} from './urbano-verde.js'
 import {mueble,tendido} from './urbano-muebles.js'
@@ -30,7 +31,7 @@ export function dibujarEntorno(tri,ligero=false,centro=null,omitir=null) {
 }
 
 // Agrupar por sector permite descartar calles fuera del encuadre. El color
-// por vértice reutiliza un material. No se cargan atlas ni un segundo Three.
+// por vértice y el recorte de hojas comparten un material sin descargas.
 const lineal=Array.from({length:256},(_,n)=>{
   const u=n/255
   return u<=.04045?u/12.92:((u+.055)/1.055)**2.4
@@ -49,20 +50,22 @@ export function montarEntorno(scene,R,omitir=null) {
   dibujarEntorno((a,b,c,rgb)=>{
     const k=Math.floor(a[0]/64)+','+Math.floor(a[2]/64)
     let cell=celdas.get(k)
-    if(!cell){cell={xyz:[],col:[]};celdas.set(k,cell)}
+    if(!cell){cell={xyz:[],col:[],hojas:[]};celdas.set(k,cell)}
+    if(esFollaje(rgb))cell.hojas.push(cell.xyz.length/3)
     cell.xyz.push(...a,...b,...c)
     const r=lineal[(rgb>>16)&255],v=lineal[(rgb>>8)&255],az=lineal[rgb&255]
     cell.col.push(r,v,az,r,v,az,r,v,az)
   },false,null,omitir)
   const mate=new Material({color:0xffffff,vertexColors:true,side:2,roughness:.88,metalness:0})
+  const aplicar=materialConHojas(scene,mate,R.DataTexture)
   const lotes=[]
-  for(const [k,{xyz,col}] of celdas) {
+  for(const [k,{xyz,col,hojas}] of celdas) {
     const g=new Geometry()
     g.setAttribute('position',new Attribute(new Float32Array(xyz),3))
     g.setAttribute('color',new Attribute(new Float32Array(col),3))
     g.computeVertexNormals()
     g.computeBoundingSphere()
-    const mesh=new R.Mesh(g,mate)
+    const mesh=new R.Mesh(g,aplicar(g,hojas,true))
     mesh.name='Entorno propuesto · '+k
     mesh.castShadow=mesh.receiveShadow=true
     mesh.matrixAutoUpdate=false

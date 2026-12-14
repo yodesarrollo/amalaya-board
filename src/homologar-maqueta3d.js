@@ -7,9 +7,26 @@ const RE_AZOTEA_PURA = /^(Paramento · cubierta|C30 · cubierta|OB-01 · cubiert
 const RE_CONTENEDOR_MIXTO = /^(Entorno|Paramento · muro y cubierta agrupados|Superficies agrupadas|Huella del Instituto Sonorense|Planta física|Huella OSM|PAC · |C2\d · |C3\d · |B3-02 · |Frente aproximado · |Módulo \d+|Masa continua|Paño terracota|Cuadra · equipamiento)/i
 
 const yaHomologado = new WeakSet()
+const hojasIluminadas = new WeakSet()
 
 function corregirMaterialSombra(mat) {
   if (!mat || typeof mat !== 'object') return
+  // Luz transmitida al envés de las hojas. En los paños opacos del mismo
+  // lote la coordenada U es siempre cero. Se conserva el acabado de fachada.
+  if (mat.map?.userData?.follajePAC && !hojasIluminadas.has(mat)) {
+    const previo = mat.onBeforeCompile
+    const clave = mat.customProgramCacheKey?.() || ''
+    mat.onBeforeCompile = function (shader, renderer) {
+      previo?.call(this, shader, renderer)
+      shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        totalEmissiveRadiance += diffuseColor.rgb * (.29 * step(.001, vMapUv.x));
+      `)
+    }
+    mat.customProgramCacheKey = () => clave + '-follaje'
+    hojasIluminadas.add(mat)
+    mat.needsUpdate = true
+  }
   // Las losas a doble cara generan auto-sombra dentro del cuadro del sol si shadowSide queda en null.
   if (mat.side === 2 && mat.shadowSide !== 1) {
     mat.shadowSide = 1
@@ -63,6 +80,8 @@ function recolectarTriangulosAzotea(geom, mat, e, soloGrandes) {
   const idxArr = geom.index?.array
   const totalTris = idxArr ? Math.floor(idxArr.length / 3) : Math.floor(pos.count / 3)
   const colorAttr = geom.attributes?.color
+  // En estos lotes el margen blanco (0,1) representa la geometría opaca.
+  const hojas = mat?.map?.userData?.follajePAC && geom.attributes?.uv
   const res = []
 
   for (let t = 0; t < totalTris; t++) {
@@ -70,6 +89,7 @@ function recolectarTriangulosAzotea(geom, mat, e, soloGrandes) {
     const i1 = idxArr ? idxArr[t * 3 + 1] : t * 3 + 1
     const i2 = idxArr ? idxArr[t * 3 + 2] : t * 3 + 2
 
+    if (hojas && hojas.getY(i0) === 0) continue
     const A = puntoEnMundo(pos.getX(i0), pos.getY(i0), pos.getZ(i0), e)
     const B = puntoEnMundo(pos.getX(i1), pos.getY(i1), pos.getZ(i1), e)
     const C = puntoEnMundo(pos.getX(i2), pos.getY(i2), pos.getZ(i2), e)
@@ -156,7 +176,7 @@ function pintarGeometriaMixta(mesh, hex) {
     if (typeof mat.roughness === 'number') mat.roughness = 0.96
     if (typeof mat.metalness === 'number') mat.metalness = 0
     if (mat.userData) mat.userData = { ...mat.userData, homologadoAzotea: true }
-  } else if ('map' in mat && mat.map) {
+  } else if ('map' in mat && mat.map && !mat.map.userData?.follajePAC) {
     const m = mat.clone()
     m.map = null
     if (m.side === 2) m.shadowSide = 1
