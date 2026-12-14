@@ -98,6 +98,7 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
   const [buscadorAbierto, setBuscadorAbierto] = useState(false)
   const [planContexto, setPlanContexto] = useState(null)
   const [rutaContexto, setRutaContexto] = useState(null)
+  const [predioUnidadPendiente, setPredioUnidadPendiente] = useState(null)
   const esInversionista = sesion?.rol === 'inversionista'
   const secciones = availableSections({role:sesion?.rol,data:datos,models:BIBLIOTECA_3D})
   const seccionIds = useMemo(() => secciones.map((s) => s.id), [secciones])
@@ -172,6 +173,14 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
     if (!limpio) return
     navigate('mapa', { espacio: limpio })
   }
+  const abrirUnidadEnMapa = (unidad) => {
+    if (!unidad?.unidad_id) return
+    if (typeof window !== 'undefined') {
+      window.__amalayaUnidadPendiente = unidad.unidad_id
+      window.dispatchEvent(new CustomEvent('amalaya:enfocar-unidad', { detail: unidad }))
+    }
+    navigate('mapa', { espacio: null })
+  }
 
   return <>
     <Encabezado onInicio={()=>navigate('mapa')} onVistaPrevia={onVistaPrevia} vistaPreviaActiva={vistaPreviaActiva} onAbrirBuscador={() => setBuscadorAbierto(true)}>
@@ -186,6 +195,10 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
               espacioAbiertoId={espacioActivoId}
               onCambioEspacio={setEspacioActivoId}
               rutaInicial={rutaContexto}
+              onIrPredioConUnidad={(u) => {
+                setPredioUnidadPendiente(u)
+                navigate('predios')
+              }}
               onCrearTareaEspacio={puedePlan && modo !== 'demo' ? (espacio) => {
                 if (!espacio?.id) return
                 setPlanContexto({ espacioId: String(espacio.id), ts: Date.now() })
@@ -205,7 +218,7 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
         {seccion === 'recintos' && <Suspense fallback={<p className="p-4">Cargando recintos…</p>}><Recintos /></Suspense>}
         {seccion === 'modelos' && BIBLIOTECA_3D && <Suspense fallback={<p className="p-4">Cargando biblioteca…</p>}><Biblioteca3D /></Suspense>}
         {seccion === 'finanzas' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Financiero /></Suspense>}
-        {seccion === 'predios' && <Suspense fallback={<p className="p-6">Abriendo predios…</p>}><Predios /></Suspense>}
+        {seccion === 'predios' && <Suspense fallback={<p className="p-6">Abriendo predios…</p>}><Predios unidadInicial={predioUnidadPendiente} onConsumirUnidad={() => setPredioUnidadPendiente(null)} /></Suspense>}
         {seccion === 'reporte' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Reporte /></Suspense>}
         {seccion === 'plan' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><PlanAccion contextoInicial={planContexto} /></Suspense>}
         {seccion === 'ayuda' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Ayuda /></Suspense>}
@@ -220,6 +233,7 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
         onCerrar={() => setBuscadorAbierto(false)}
         secciones={secciones}
         onIrEspacio={abrirEspacioEnMapa}
+        onIrUnidad={abrirUnidadEnMapa}
         onIrRuta={(rutaId) => {
           setRutaContexto({ rutaId, ts: Date.now() })
           navigate('mapa', { espacio: null })

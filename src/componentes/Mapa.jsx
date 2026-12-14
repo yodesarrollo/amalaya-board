@@ -57,7 +57,7 @@ function leerPrefsSeguras(sesion) {
     : { favoritos: [], vistas: [] }
 }
 
-export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, onCrearTareaEspacio, rutaInicial }) {
+export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, onCrearTareaEspacio, rutaInicial, onIrPredioConUnidad = null }) {
   const { sesion, datos, modo, editarFila, crearFila } = usarDatos()
   const espaciosSheet = datos?.Espacios || []
   // UX-02: mover es una PREVISUALIZACIÓN. Nada llega al Sheet hasta «Aplicar»;
@@ -377,7 +377,7 @@ export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, 
           <div className="mapa-stage relative mx-auto rounded-2xl overflow-hidden border border-linea" style={{ height: 'calc(100dvh - 150px)', minHeight: '420px' }}>
             <Mapa3D
               onFalla={setMapaLigero}
-              espacios={espacios} rutas={rutas} paradas={paradas} onAbrir={setAbierto} enfocado={abierto}
+              espacios={espacios} rutas={rutas} paradas={paradas} onAbrir={setAbierto} enfocado={abierto} onIrPredioConUnidad={onIrPredioConUnidad}
               onNuevo={puedeEditar ? () => setCreando(true) : undefined}
               edicion={{
                 modoEdicion,

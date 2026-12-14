@@ -5,7 +5,7 @@ import '../mapa-conjunto-pac.css'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Layers, Box, Map as MapIcon, Image as ImageIcon, Crosshair, Check, X, RotateCw, PersonStanding, ExternalLink, Footprints, Search, List, MoreHorizontal, Info } from 'lucide-react'
+import { Layers, Box, Map as MapIcon, Image as ImageIcon, Crosshair, Check, X, RotateCw, PersonStanding, ExternalLink, Footprints, Search, List, MoreHorizontal, Info, MapPin, Store, Building2 } from 'lucide-react'
 import { PRESETS_MAPA_3D, CAPAS_MAPA_DEF, aplicarPresetMapa, leerCamaraGuardada, guardarCamara } from '../ux-p1.js'
 import { LEYENDA_SEMANTICA, esEstadoPropuesta, estadoMetaDe, preferenciaEntradaAnimada, guardarEntradaAnimada, debeAnimarEntrada, fueGuiaVistaMemoria, marcarGuiaVistaMemoria } from '../ux-visual.js'
 import { usarDatos } from '../datos.jsx'
@@ -24,6 +24,14 @@ import { TOTALES_PAC } from '../cuadras-pac.js'
 import { pixelToGeo } from '../calco2d-model.js'
 import { registrarContextoChinche, describirToqueMapa } from '../chinche-contexto.js'
 import SitiosPAC from './SitiosPAC.jsx'
+import {
+  ETIQUETA_CONFIANZA_DIRECCION,
+  ETIQUETA_VERIFICACION_NEGOCIO,
+  CATEGORIAS_NEGOCIO,
+  cargarUnidadesPac,
+  resolverUnidadPorModeloId,
+  unidadesAGeoJSON,
+} from '../unidades-pac.js'
 
 // ============================================================
 // Mapa 3D — el corazón de Amalaya sobre la ciudad real.
@@ -263,7 +271,7 @@ export const TEMAS = {
 
 function vestir(m, t) {
   for (const capa of m.getStyle().layers) {
-    if (/^(pac|nucleo|auditoria-pac|expansion-pac|catalogo-pac)-/.test(capa.id)) continue
+    if (/^(pac|nucleo|auditoria-pac|expansion-pac|catalogo-pac|unidades-pac)-/.test(capa.id)) continue
     try {
       if (capa.type === 'background') m.setPaintProperty(capa.id, 'background-color', t.fondo)
       else if (capa.type === 'fill') m.setPaintProperty(capa.id, 'fill-color', /water|ocean|river|lake/i.test(capa.id) ? t.agua : (/park|grass|wood|green|garden/i.test(capa.id) ? t.verde : t.tierra))
@@ -297,6 +305,11 @@ function vestir(m, t) {
     const oscuro = t.fondo === '#151110'
     m.setPaintProperty('expansion-pac-hitos', 'text-color', oscuro ? '#F5EFE4' : '#2C231C')
     m.setPaintProperty('expansion-pac-hitos', 'text-halo-color', oscuro ? '#1C1613' : '#FFFDF8')
+  }
+  if (m.getLayer('unidades-pac-etiquetas')) {
+    const oscuro = t.fondo === '#151110'
+    m.setPaintProperty('unidades-pac-etiquetas', 'text-color', oscuro ? '#F6EFE2' : '#1E1A16')
+    m.setPaintProperty('unidades-pac-etiquetas', 'text-halo-color', oscuro ? 'rgba(20,16,16,0.92)' : 'rgba(255,253,248,0.95)')
   }
   if (m.getLayer('expansion-pac-borde')) {
     m.setPaintProperty('expansion-pac-borde', 'line-color', t.fondo === '#151110' ? '#A8947A' : '#5C5043')
@@ -334,7 +347,7 @@ const NOMBRE_ETAPA = { idea: 'idea', negociacion: 'negociación', proyecto: 'pro
 
 const CAPAS_DEF = CAPAS_MAPA_DEF
 
-export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, onNuevo, onFalla, edicion = {}, enfocado = null }) {
+export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, onNuevo, onFalla, edicion = {}, enfocado = null, onIrPredioConUnidad = null }) {
   // edicion: { modoEdicion, editandoPuntos, rutaSel, onMoverEspacio(id, pctCentroX, pctCentroY), onAgregarPunto(pctX, pctY) }
   const edRef = useRef(edicion)
   useEffect(() => { edRef.current = edicion }, [edicion])
@@ -379,6 +392,22 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [identificarCuadras, setIdentificarCuadras] = useState(false)
   const [indicePac, setIndicePac] = useState(null)
   const [respaldoMapa, setRespaldoMapa] = useState(false)
+  const [verDirecciones, setVerDirecciones] = useState(true)
+  const [verNegocios, setVerNegocios] = useState(true)
+  const [unidadesPac, setUnidadesPac] = useState([])
+  const [unidadActiva, setUnidadActiva] = useState(null)
+  const unidadesPacRef = useRef([])
+  useEffect(() => { unidadesPacRef.current = unidadesPac }, [unidadesPac])
+  useEffect(() => {
+    if (typeof cargarUnidadesPac !== 'function') return undefined
+    let cancelado = false
+    cargarUnidadesPac(BASE)
+      .then((d) => {
+        if (!cancelado && Array.isArray(d?.unidades)) setUnidadesPac(d.unidades)
+      })
+      .catch(() => {})
+    return () => { cancelado = true }
+  }, [])
   // Entrada por capas: 0 satélite · 1 lámina · 2 rutas · 3 puntos · 4 fin
   const reducido = useMemo(() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }, [])
   const entradaPrevia = useMemo(() => { try { return sessionStorage.getItem('amalaya_entrada') === VERSION_ENTRADA } catch { return false } }, [])
@@ -706,6 +735,77 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         m.addLayer({ id: 'catalogo-pac-etiqueta', type: 'symbol', source: 'catalogo-pac', filter: ['==', '$type', 'Point'], layout: { visibility: 'none', 'text-field': ['get', 'etiqueta'], 'text-font': fuenteTxt, 'text-size': 10.5, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#1F1812', 'text-halo-width': 1.5 } })
         m.addLayer({ id: 'auditoria-pac-etiqueta', type: 'symbol', source: 'auditoria-pac', filter: ['==', '$type', 'Point'], layout: { visibility: 'none', 'text-field': ['get', 'etiqueta'], 'text-font': fuenteTxt, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#1F1812', 'text-halo-width': 1.6 } })
       }
+      m.addSource('unidades-pac', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      m.addLayer({
+        id: 'unidades-pac-puntos',
+        type: 'circle',
+        source: 'unidades-pac',
+        minzoom: 15.2,
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 15.2, 2.2, 17, 3.6, 19, 5],
+          'circle-color': ['coalesce', ['get', 'color_confianza'], '#6B7275'],
+          'circle-stroke-color': '#FFFDF8',
+          'circle-stroke-width': 1.1,
+          'circle-opacity': ['case', ['get', 'tiene_numero'], 0.9, 0.55],
+        },
+      })
+      m.addLayer({
+        id: 'unidades-pac-negocios',
+        type: 'circle',
+        source: 'unidades-pac',
+        filter: ['==', ['get', 'tiene_negocio'], true],
+        minzoom: 14.9,
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 14.9, 3, 17, 5, 19, 6.8],
+          'circle-color': ['case', ['get', 'tiene_negocio_foto'], '#0E7C66', '#C8781C'],
+          'circle-stroke-color': '#FFFDF8',
+          'circle-stroke-width': 1.4,
+          'circle-opacity': 0.94,
+        },
+      })
+      m.addLayer({
+        id: 'unidades-pac-activa',
+        type: 'circle',
+        source: 'unidades-pac',
+        filter: ['==', ['get', 'unidad_id'], ''],
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 7, 17, 11, 19, 14],
+          'circle-color': '#FFB84D',
+          'circle-opacity': 0.32,
+          'circle-stroke-color': '#C9A45C',
+          'circle-stroke-width': 2.5,
+        },
+      })
+      if (m.getStyle().glyphs) {
+        const fuenteTxtU = m.getStyle().layers.find((l) => l.layout?.['text-font'])?.layout['text-font'] || ['Noto Sans Regular']
+        m.addLayer({
+          id: 'unidades-pac-etiquetas',
+          type: 'symbol',
+          source: 'unidades-pac',
+          minzoom: 15.9,
+          layout: {
+            'text-field': [
+              'case',
+              ['get', 'tiene_negocio_foto'],
+              ['concat', ['get', 'etiqueta_numero'], '\n', ['get', 'etiqueta_negocio']],
+              ['get', 'etiqueta_numero'],
+            ],
+            'text-font': fuenteTxtU,
+            'text-size': ['interpolate', ['linear'], ['zoom'], 15.9, 9.5, 17.5, 11.2, 19, 12.5],
+            'text-line-height': 1.12,
+            'text-offset': [0, -0.85],
+            'text-anchor': 'bottom',
+            'text-max-width': 11,
+            'text-allow-overlap': false,
+            'text-padding': 3,
+          },
+          paint: {
+            'text-color': '#1E1A16',
+            'text-halo-color': 'rgba(255,253,248,0.95)',
+            'text-halo-width': 1.8,
+          },
+        })
+      }
       m.addSource('paradas', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'paradas', type: 'circle', source: 'paradas', paint: { 'circle-radius': 5, 'circle-color': '#141010', 'circle-stroke-color': '#C9A45C', 'circle-stroke-width': 2 } })
 
@@ -743,6 +843,17 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.on('click', ev => {
         if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos || etapaRef.current < 3) return
         if (m.queryRenderedFeatures(ev.point, { layers: ['paradas'] }).length) return
+        const capasUnidad = ['unidades-pac-etiquetas', 'unidades-pac-negocios', 'unidades-pac-puntos'].filter((id) => m.getLayer?.(id))
+        const hitUnidad = capasUnidad.length ? m.queryRenderedFeatures?.(ev.point, { layers: capasUnidad })?.[0] : null
+        if (hitUnidad?.properties?.unidad_id) {
+          const u = unidadesPacRef.current.find((x) => x.unidad_id === hitUnidad.properties.unidad_id)
+          if (u) {
+            setPanel(false)
+            setLeyendaAbierta(false)
+            setUnidadActiva(u)
+            return
+          }
+        }
         const p = puntoPac(ev)
         if (!p) return
         if (p.ruta) {
@@ -753,6 +864,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           window.dispatchEvent(new CustomEvent('amalaya:abrir-pac', { detail: { id: p.id, vista: p.pano ? '360' : 'mapa' } }))
         }
       })
+      for (const capaHover of ['unidades-pac-puntos', 'unidades-pac-negocios', 'unidades-pac-etiquetas']) {
+        m.on('mouseenter', capaHover, () => { if (!monitoActivo.current) m.getCanvas().style.cursor = 'pointer' })
+        m.on('mouseleave', capaHover, () => { m.getCanvas().style.cursor = '' })
+      }
       m.on('mouseenter', 'recorrido-toque', () => { m.getCanvas().style.cursor = 'pointer' })
       m.on('mouseleave', 'recorrido-toque', () => { m.getCanvas().style.cursor = '' })
 
@@ -1193,6 +1308,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.setPaintProperty('recorrido-puntos', 'circle-stroke-opacity', etapa >= 3 ? 1 : 0)
     }
     vis('calco', capas.calco || calibrando)
+    vis('unidades-pac-puntos', verDirecciones && etapa >= 2)
+    vis('unidades-pac-etiquetas', verDirecciones && etapa >= 2)
+    vis('unidades-pac-negocios', verNegocios && etapa >= 2)
+    vis('unidades-pac-activa', Boolean(unidadActiva))
     const filtro = tiposOcultos.length ? ['!', ['in', ['get', 'tipo'], ['literal', tiposOcultos]]] : null
     const filtroDef = filtro ? ['all', FILTRO_ESTADO_DEFINIDO, filtro] : FILTRO_ESTADO_DEFINIDO
     const filtroProp = filtro ? ['all', FILTRO_ESTADO_PROPUESTA, filtro] : FILTRO_ESTADO_PROPUESTA
@@ -1210,7 +1329,42 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       el.classList.toggle('pin3d-seleccionado', Boolean(enfocado) && el.dataset.espacioId === String(enfocado))
     })
     if (m.getLayer('calco')) m.setPaintProperty('calco', 'raster-opacity', calibrando ? 0.7 : opacidadCalco)
-  }, [listo, capas, opacidadCalco, calibrando, etapa, tema, espacios, tiposOcultos, modelosListos, entornoListo, respaldoMapa, enfocado])
+  }, [listo, capas, opacidadCalco, calibrando, etapa, tema, espacios, tiposOcultos, modelosListos, entornoListo, respaldoMapa, enfocado, verDirecciones, verNegocios, unidadActiva])
+
+  useEffect(() => {
+    const m = mapa.current
+    if (!m || !listo || !unidadesPac.length || typeof unidadesAGeoJSON !== 'function') return
+    try { m.getSource('unidades-pac')?.setData(unidadesAGeoJSON(unidadesPac)) } catch { /* fuente no lista */ }
+  }, [listo, unidadesPac])
+
+  useEffect(() => {
+    const m = mapa.current
+    if (!m || !listo || !m.getLayer?.('unidades-pac-activa')) return
+    try { m.setFilter('unidades-pac-activa', ['==', ['get', 'unidad_id'], unidadActiva?.unidad_id || '']) } catch { /* capa no lista */ }
+  }, [listo, unidadActiva])
+
+  useEffect(() => {
+    if (!listo || !unidadesPac.length) return undefined
+    const enfocarUnidad = (detalle) => {
+      const uid = typeof detalle === 'string' ? detalle : (detalle?.unidad_id || detalle?.unidad_key || '')
+      if (!uid) return
+      const u = unidadesPac.find((x) => x.unidad_id === uid || x.unidad_key === uid) || (typeof resolverUnidadPorModeloId === 'function' ? resolverUnidadPorModeloId(unidadesPac, uid) : null)
+      if (!u) return
+      setVerDirecciones(true)
+      if (u.negocios?.length) setVerNegocios(true)
+      setPanel(false)
+      setLeyendaAbierta(false)
+      setUnidadActiva(u)
+      mapa.current?.flyTo({ center: [u.lng, u.lat], zoom: 18.2, pitch: 45, duration: reducido ? 0 : 800 })
+      if (window.__amalayaUnidadPendiente) window.__amalayaUnidadPendiente = null
+    }
+    if (window.__amalayaUnidadPendiente) {
+      enfocarUnidad(window.__amalayaUnidadPendiente)
+    }
+    const onEnfocar = (ev) => enfocarUnidad(ev.detail)
+    window.addEventListener('amalaya:enfocar-unidad', onEnfocar)
+    return () => window.removeEventListener('amalaya:enfocar-unidad', onEnfocar)
+  }, [listo, unidadesPac, reducido])
 
   // --- inclinación -------------------------------------------------
   // Una sola maqueta, cuatro caras: el mapa gira 90° por clic y se mira en
@@ -1329,6 +1483,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   }
 
   const ancla = identificarCuadras.edificio ? identificarCuadras : null
+  const unidadDeAncla = ancla && typeof resolverUnidadPorModeloId === 'function' ? resolverUnidadPorModeloId(unidadesPac, ancla.edificio) : null
   const visorEdificio = ancla?.fachada
     ? `${BASE}recorrido/comparar.html?grupo=edificios&id=${encodeURIComponent(ancla.id)}&vista=modelo&version=calle`
     : `${BASE}modelo-completo.html?embed=1&vista=volumen&host=1&identificar=1${ancla ? '&' + new URLSearchParams({ cuadra: ancla.cuadra, edificio: ancla.edificio }) : ''}`
@@ -1373,7 +1528,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       {identificarCuadras && (
         <section className="mapa-identificar" aria-label="Identificación de cuadras y edificios">
           <div className={`mapa-identificar__barra${ancla ? ' pac-edificio' : ''}`}>
-            <span>{ancla ? `Edificio ${ancla.numero} · ${ancla.edificio}` : 'Cuadras y edificios'}</span>
+            <span>{ancla ? (unidadDeAncla ? `${unidadDeAncla.etiqueta_corta} · Edificio ${ancla.numero} (${ancla.edificio})` : `Edificio ${ancla.numero} · ${ancla.edificio}`) : 'Cuadras y edificios'}</span>
             {ancla && (
               <button type="button" className="pac-fachada" onClick={() => setIdentificarCuadras({ ...ancla, fachada: !ancla.fachada })}>
                 {ancla.fachada ? 'Vista aérea' : 'Fachada 3D'}
@@ -1611,6 +1766,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                   <span className="txt">{titulo}</span>
                 </button>
               ))}
+              <button type="button" role="switch" aria-checked={verDirecciones} className="fila-capa" onClick={() => setVerDirecciones((v) => !v)}>
+                <span className="sw" data-on={verDirecciones}><i /></span>
+                <span className="txt">Números y direcciones en techos (80 cuadras)</span>
+              </button>
+              <button type="button" role="switch" aria-checked={verNegocios} className="fila-capa" onClick={() => setVerNegocios((v) => !v)}>
+                <span className="sw" data-on={verNegocios}><i /></span>
+                <span className="txt">Negocios y locales consolidados</span>
+              </button>
               {capas.catalogoPac && (
                 <p className="panel-nota">
                   Verde: Ola A Norte · Azul: Ola B Oriente · Violeta: Ola C Poniente.
@@ -1848,6 +2011,159 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
             </button>
           </div>
         </div>
+      )}
+
+      {/* Ficha de unidad, dirección y negocios consolidados */}
+      {unidadActiva && !calibrando && !identificarCuadras && (
+        <aside
+          aria-label="Ficha de dirección y negocios del inmueble"
+          className="absolute bottom-16 left-4 right-4 sm:right-auto sm:top-16 sm:bottom-auto sm:w-[22.5rem] max-h-[68dvh] overflow-y-auto z-30 bg-elevada border border-oro/70 rounded-xl shadow-2xl p-3.5 text-marfil space-y-2.5"
+        >
+          <div className="flex items-start justify-between gap-2 border-b border-linea pb-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-oro">
+                <span className="cifra font-semibold">{unidadActiva.cuadra_id}</span>
+                <span>·</span>
+                <span className="cifra opacity-85">{unidadActiva.unidad_id}</span>
+                {unidadActiva.numero_provisional ? <span>· Edif. {unidadActiva.numero_provisional}</span> : null}
+              </div>
+              <h3 className="font-titulo text-base text-marfil leading-snug mt-0.5 flex items-center gap-1.5">
+                <MapPin size={15} className="text-oro shrink-0" />
+                <span>{unidadActiva.etiqueta_corta}</span>
+              </h3>
+              <p className="text-xs text-arena mt-0.5">{unidadActiva.direccion_completa}</p>
+            </div>
+            <button
+              type="button"
+              className="text-arena hover:text-marfil p-1 rounded-lg shrink-0"
+              onClick={() => setUnidadActiva(null)}
+              aria-label="Cerrar ficha de inmueble"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            <span className="rounded-md px-2 py-0.5 border border-linea bg-noche/60 text-marfil">
+              {(ETIQUETA_CONFIANZA_DIRECCION || {})[unidadActiva.confianza] || unidadActiva.confianza}
+            </span>
+            <span className="rounded-md px-2 py-0.5 border border-linea bg-noche/60 text-arena">
+              {unidadActiva.catastro?.claves_catastrales?.length
+                ? `Catastro: ${unidadActiva.catastro.claves_catastrales.join(', ')}`
+                : 'Catastro: pendiente (Fase 2)'}
+            </span>
+          </div>
+
+          {Array.isArray(unidadActiva.numeros_locales) && unidadActiva.numeros_locales.length > 1 && (
+            <p className="text-[11px] text-arena">
+              Locales detectados en frente: <span className="cifra text-marfil">{unidadActiva.numeros_locales.join(', ')}</span>
+            </p>
+          )}
+
+          {Array.isArray(unidadActiva.discrepancias_fuentes) && unidadActiva.discrepancias_fuentes.length > 0 && (
+            <details className="text-[11px] bg-noche/50 border border-linea rounded-lg px-2.5 py-1.5">
+              <summary className="cursor-pointer text-oro">
+                Notas de fuentes / paridad ({unidadActiva.discrepancias_fuentes.length})
+              </summary>
+              <ul className="mt-1 space-y-0.5 text-arena">
+                {unidadActiva.discrepancias_fuentes.slice(0, 5).map((d, i) => (
+                  <li key={i}>• {d}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          {Array.isArray(unidadActiva.catastro?.alias_anteriores) && unidadActiva.catastro.alias_anteriores.length > 0 && (
+            <p className="text-[11px] text-terciario">
+              Alias anteriores: {unidadActiva.catastro.alias_anteriores.join(' · ')}
+            </p>
+          )}
+
+          {Array.isArray(unidadActiva.negocios) && unidadActiva.negocios.length > 0 && (
+            <div className="space-y-2 border-t border-linea pt-2">
+              <div className="text-[11px] uppercase tracking-wide text-oro flex items-center gap-1.5">
+                <Store size={12} /> Negocios y locales en este inmueble ({unidadActiva.negocios.length})
+              </div>
+              <ul className="space-y-2">
+                {unidadActiva.negocios.slice(0, 8).map((n, idx) => (
+                  <li key={`${n.nombre}-${idx}`} className="bg-noche/55 border border-linea/80 rounded-lg p-2 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-xs font-medium text-marfil leading-snug">{n.nombre}</span>
+                      <span
+                        className={`text-[10px] shrink-0 rounded px-1.5 py-0.5 border ${
+                          n.verificacion_foto === 'comprobado_foto'
+                            ? 'border-salvia/70 text-salvia bg-noche/80'
+                            : n.verificacion_foto === 'consolidado_multifuente'
+                              ? 'border-oro/70 text-oro bg-noche/80'
+                              : 'border-linea text-terciario'
+                        }`}
+                      >
+                        {(ETIQUETA_VERIFICACION_NEGOCIO || {})[n.verificacion_foto] || n.verificacion_foto}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-arena">
+                      {(CATEGORIAS_NEGOCIO || {})[n.categoria] || n.categoria || 'Comercio'}
+                      {n.nota_visual ? ` · ${n.nota_visual}` : ''}
+                    </div>
+                    {n.foto_evidencia && (
+                      <img
+                        src={`${BASE}${n.foto_evidencia}`}
+                        alt={n.nombre}
+                        loading="lazy"
+                        className="w-full h-28 object-cover rounded-lg border border-linea mt-1"
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-1.5 pt-1 border-t border-linea">
+            {unidadActiva.zona === 'zona_nucleo' && unidadActiva.modelo_ids?.[0] && (
+              <button
+                type="button"
+                className="boton-secundario !py-1.5 !px-2.5 text-xs inline-flex items-center gap-1"
+                onClick={() =>
+                  setIdentificarCuadras({
+                    edificio: unidadActiva.modelo_ids[0],
+                    cuadra: unidadActiva.cuadra_id,
+                    numero: unidadActiva.numero_provisional || unidadActiva.unidad_id,
+                    id: unidadActiva.unidad_id,
+                  })
+                }
+              >
+                <Building2 size={13} /> Ver en 3D
+              </button>
+            )}
+            {unidadActiva.pano_id && (
+              <button
+                type="button"
+                className="boton-secundario !py-1.5 !px-2.5 text-xs inline-flex items-center gap-1"
+                onClick={() => window.dispatchEvent(new CustomEvent('amalaya:abrir-pac', { detail: { id: unidadActiva.pano_id, vista: '360' } }))}
+              >
+                <PersonStanding size={13} /> Fachada 360°
+              </button>
+            )}
+            <a
+              className="boton-secundario !py-1.5 !px-2.5 text-xs inline-flex items-center gap-1"
+              href={`https://www.google.com/maps/search/?api=1&query=${unidadActiva.lat},${unidadActiva.lng}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Google Maps <ExternalLink size={12} />
+            </a>
+            {modo !== 'demo' && ['admin', 'master'].includes(sesion?.rol) && typeof onIrPredioConUnidad === 'function' && (
+              <button
+                type="button"
+                className="boton-primario !py-1.5 !px-2.5 text-xs inline-flex items-center gap-1 ml-auto"
+                onClick={() => onIrPredioConUnidad(unidadActiva)}
+              >
+                Usar en Predios
+              </button>
+            )}
+          </div>
+        </aside>
       )}
 
       {/* Calibración */}

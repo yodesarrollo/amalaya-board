@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "fecha": "2026-12-14",
+  "fuente": "Google Maps + Google Street View (inspeccion visual directa en ChromeOS)",
+  "nota": "Lecturas directas sobre hitos, edificios y direcciones visibles en Google Maps / Street View del poligono PAC Amalaya.",
+  "hitos": [
+    {
+      "unidad_key": "E:GRP-C65-CATEDRAL",
+      "cuadra_id": "C65",
+      "nombre_lugar": "Catedral Metropolitana de Hermosillo (Nuestra Señora de la Asunción)",
+      "calle_normalizada": "Blvd. Miguel Hidalgo y Costilla",
+      "calle_corta": "Blvd. Hidalgo",
+      "numero_exterior": "S/N",
+      "etiqueta_corta": "Catedral Metropolitana · Plaza Zaragoza",
+      "observacion": "Google Maps la situa en Blvd. Miguel Hidalgo / Calle Comonfort / Av. Dr. Paliza, frente a Plaza Zaragoza."
+    },
+    {
+      "unidad_key": "E:GRP-C64-PALACIO-MUN",
+      "cuadra_id": "C64",
+      "nombre_lugar": "Palacio Municipal de Hermosillo",
+      "calle_normalizada": "Blvd. Miguel Hidalgo y Costilla",
+      "calle_corta": "Blvd. Hidalgo",
+      "numero_exterior": "S/N",
+      "etiqueta_corta": "Palacio Municipal · Blvd. Hidalgo",
+      "observacion": "Manzana C64 entre Blvd. Miguel Hidalgo, Comonfort e Ignacio Allende."
+    },
+    {
+      "unidad_key": "E:GRP-C67-PALACIO-GOB",
+      "cuadra_id": "C67",
+      "nombre_lugar": "Palacio de Gobierno del Estado de Sonora",
+      "calle_normalizada": "Calle Comonfort",
+      "calle_corta": "Comonfort",
+      "numero_exterior": "S/N",
+      "etiqueta_corta": "Palacio de Gobierno · Comonfort y Paliza",
+      "observacion": "Manzana C67 entre Comonfort, Ignacio Allende, Callejón Velazco y Av. Dr. Paliza."
+    },
+    {
+      "unidad_key": "E:GRP-C76-CONGRESO",
+      "cuadra_id": "C76",
+      "nombre_lugar": "H. Congreso del Estado de Sonora",
+      "calle_normalizada": "Calle Ignacio Allende",
+      "calle_corta": "Allende",
+      "numero_exterior": "S/N",
+      "etiqueta_corta": "Congreso del Estado · Allende y Tehuantepec",
+      "observacion": "Manzana C76 entre Ignacio Allende, Pedro Moreno, Dr. Hoeffer y Tehuantepec."
+    },
+    {
+      "unidad_key": "E:AER-C77-A01",
+      "cuadra_id": "C77",
+      "nombre_lugar": "Auditorio Cívico del Estado",
+      "calle_normalizada": "Calle Pedro Moreno",
+      "calle_corta": "Pedro Moreno",
+      "numero_exterior": "S/N",
+      "etiqueta_corta": "Auditorio Cívico · Tehuantepec y Pedro Moreno",
+      "observacion": "Manzana C77 entre Pedro Moreno, Rosales, Dr. Hoeffer y Tehuantepec."
+    },
+    {
+      "unidad_key": "E:ola_c-C80-osm-1-1",
+      "cuadra_id": "C80",
+      "nombre_lugar": "Poder Judicial / Supremo Tribunal de Justicia del Estado",
+      "calle_normalizada": "Calle Tehuantepec",
+      "calle_corta": "Tehuantepec",
+      "numero_exterior": "S/N",
+      "etiqueta_corta": "Supremo Tribunal de Justicia · Tehuantepec",
+      "observacion": "Google Maps lo muestra como 'Poder Judicial del Estado de Sonora' al sur de Plaza Bicentenario en Av. Tehuantepec y Pedro Moreno."
+    },
+    {
+      "unidad_key": "E:GRP-C41-MERCADO",
+      "cuadra_id": "C41",
+      "nombre_lugar": "Mercado Municipal No. 1 José María Pino Suárez",
+      "calle_normalizada": "Avenida Plutarco Elías Calles",
+      "calle_corta": "Elías Calles",
+      "numero_exterior": null,
+      "etiqueta_corta": "Mercado Municipal No. 1",
+      "observacion": "Manzana C41 entre Elías Calles, Matamoros, Aquiles Serdán y Guerrero."
+    },
+    {
+      "unidad_key": "E:GRP-C39-EL-PARIAN",
+      "cuadra_id": "C39",
+      "nombre_lugar": "Edificio El Parián",
+      "calle_normalizada": "Avenida Morelia",
+      "calle_corta": "Morelia",
+      "numero_exterior": "81",
+      "etiqueta_corta": "Morelia 81 · El Parián",
+      "observacion": "Google Maps muestra Edificio El Parián entre Guerrero, Matamoros, Morelia y Monterrey (DENUE ubica locales en Morelia 81 y Monterrey 33)."
+    },
+    {
+      "unidad_key": "E:GRP-C42-ESCUELA",
+      "cuadra_id": "C42",
+      "nombre_lugar": "Escuela Primaria Leona Vicario",
+      "calle_normalizada": "Avenida Plutarco Elías Calles",
+      "calle_corta": "Elías Calles",
+      "numero_exterior": null,
+      "etiqueta_corta": "Escuela Leona Vicario · Yáñez",
+      "observacion": "Manzana C42 entre Yáñez, Monterrey, García Morales y Plutarco Elías Calles."
+    },
+    {
+      "unidad_key": "E:GRP-C44-PARQUE",
+      "cuadra_id": "C44",
+      "nombre_lugar": "Parque Leona Vicario",
+      "calle_normalizada": "Avenida Plutarco Elías Calles",
+      "calle_corta": "Elías Calles",
+      "numero_exterior": null,
+      "etiqueta_corta": "Parque Leona Vicario",
+      "observacion": "Manzana C44 entre Pino Suárez, Monterrey, Yáñez y Plutarco Elías Calles."
+    },
+    {
+      "unidad_key": "E:GRP-C65-KIOSCO",
+      "cuadra_id": "C65",
+      "nombre_lugar": "Kiosco · Plaza Zaragoza",
+      "calle_normalizada": "Blvd. Miguel Hidalgo y Costilla",
+      "calle_corta": "Blvd. Hidalgo",
+      "numero_exterior": null,
+      "etiqueta_corta": "Plaza Zaragoza · Kiosco",
+      "observacion": "Centro de Plaza Zaragoza frente a Catedral y Palacio Municipal."
+    },
+    {
+      "unidad_key": "N:ISC-58",
+      "cuadra_id": "C30",
+      "nombre_lugar": "Instituto Sonorense de Cultura (ISC)",
+      "calle_normalizada": "Avenida Álvaro Obregón",
+      "calle_corta": "Obregón",
+      "numero_exterior": "58",
+      "etiqueta_corta": "Obregón 58",
+      "observacion": "Confirmado en Street View c30-obregon-isc-20261008.jpg ('58 Calle Gral Álvaro Obregón') y en el mapa como Sala de Arte ISC."
+    },
+    {
+      "unidad_key": "N:CH-YG-BBVA",
+      "cuadra_id": "C30",
+      "nombre_lugar": "Banco BBVA México · Sucursal Serdán",
+      "calle_normalizada": "Avenida Aquiles Serdán",
+      "calle_corta": "Aquiles Serdán",
+      "numero_exterior": "141",
+      "etiqueta_corta": "Aquiles Serdán 141",
+      "observacion": "Confirmado en Street View c30-yanez-banco-20261008.jpg ('141 Av Aquiles Serdán', rótulo BBVA) y marcador Google Maps."
+    },
+    {
+      "unidad_key": "N:B2-02",
+      "cuadra_id": "C30",
+      "nombre_lugar": "Casa Garmendia · Café y Churrería",
+      "calle_normalizada": "Calle Garmendia",
+      "calle_corta": "Garmendia",
+      "numero_exterior": "186",
+      "etiqueta_corta": "Garmendia 186",
+      "observacion": "Confirmado en Street View c30-garmendia-sur-20261008.jpg ('186 C. Garmendia') y marcador 'Casa Garmendia' en Google Maps."
+    },
+    {
+      "unidad_key": "N:A2-06",
+      "cuadra_id": "C30",
+      "nombre_lugar": "Farmacias Guadalajara · Sucursal Serdán",
+      "calle_normalizada": "Calle Garmendia",
+      "calle_corta": "Garmendia",
+      "numero_exterior": "169",
+      "etiqueta_corta": "Garmendia 169",
+      "observacion": "Confirmado en Street View c30-garmendia-norte-20261008.jpg ('169 C. Garmendia') y panorama-r000-p1-235.jpg (fachada Farmacia Guadalajara 24 Horas)."
+    },
+    {
+      "unidad_key": "N:C2-04",
+      "cuadra_id": "C20",
+      "nombre_lugar": "Casona Obregón 55",
+      "calle_normalizada": "Avenida Álvaro Obregón",
+      "calle_corta": "Obregón",
+      "numero_exterior": "55",
+      "etiqueta_corta": "Obregón 55",
+      "observacion": "Confirmado en mapa Google Maps ('CASONA OBREGÓN 55') y ficha oficial de Protección Civil."
+    },
+    {
+      "unidad_key": "N:C2-01",
+      "cuadra_id": "C08",
+      "nombre_lugar": "Esquina Obregón 58 / Juan Álvarez",
+      "calle_normalizada": "Avenida Álvaro Obregón",
+      "calle_corta": "Obregón",
+      "numero_exterior": "58",
+      "etiqueta_corta": "Obregón 58 · C2-01",
+      "observacion": "Confirmado en Street View c08-ne-foto.jpg ('58 Calle Gral Álvaro Obregón')."
+    },
+    {
+      "unidad_key": "N:C2-02",
+      "cuadra_id": "C08",
+      "nombre_lugar": "Centro Delta · Oficinas y Eventos",
+      "calle_normalizada": "Calle Juan Álvarez",
+      "calle_corta": "Juan Álvarez",
+      "numero_exterior": "19",
+      "etiqueta_corta": "Juan Álvarez 19",
+      "observacion": "Confirmado en Street View c08-se-foto.jpg ('19 Juan Álvarez', rótulo CENTRO DELTA) y marcador Google Maps 'Centro Delta Oficinas Negocios Eventos'."
+    },
+    {
+      "unidad_key": "N:C1-02",
+      "cuadra_id": "C05",
+      "nombre_lugar": "Espuma Artesanal Taproom / Bar La Verbena",
+      "calle_normalizada": "Avenida Álvaro Obregón",
+      "calle_corta": "Obregón",
+      "numero_exterior": "75",
+      "etiqueta_corta": "Obregón 75",
+      "observacion": "Confirmado en Street View foto-N3-SlP1-172.jpg ('75 Calle Gral Álvaro Obregón', rótulo ESPUMA ARTESANAL) y foto-E1-3cKC-224.jpg (Bar La Verbena)."
+    },
+    {
+      "unidad_key": "N:EB-SW",
+      "cuadra_id": "C21",
+      "nombre_lugar": "La Barra Hidalgo / Club Social Obregón / Posgrado ColSon",
+      "calle_normalizada": "Avenida Álvaro Obregón",
+      "calle_corta": "Obregón",
+      "numero_exterior": "22",
+      "etiqueta_corta": "Obregón 22 · Garmendia 193",
+      "observacion": "Confirmado en Google Maps ('La Barra Hidalgo', 'El Colegio De Sonora Posgrado') y P09-foto.jpg ('28 Av. Obregón · Club Obregón')."
+    },
+    {
+      "unidad_key": "N:B1-08",
+      "cuadra_id": "C03",
+      "nombre_lugar": "Edificio Miguel Hidalgo 6–12 (Torre y Portones)",
+      "calle_normalizada": "Blvd. Miguel Hidalgo y Costilla",
+      "calle_corta": "Blvd. Hidalgo",
+      "numero_exterior": "6",
+      "etiqueta_corta": "Blvd. Hidalgo 6",
+      "observacion": "Confirmado en Street View H01-foto.jpg ('6 Blvd. Miguel Hidalgo') y H05-foto.jpg ('12 Blvd. Miguel Hidalgo')."
+    },
+    {
+      "unidad_key": "N:CH-YG-BIB",
+      "cuadra_id": "C30",
+      "nombre_lugar": "Biblioteca Gerardo Cornejo Murrieta · El Colegio de Sonora",
+      "calle_normalizada": "Avenida Aquiles Serdán",
+      "calle_corta": "Aquiles Serdán",
+      "numero_exterior": "127",
+      "etiqueta_corta": "Aquiles Serdán 127",
+      "observacion": "Confirmado en c30-serdan-biblioteca-20261008.jpg (Street View 134 frente/obra) y ficha oficial ColSon Aquiles Serdán 127."
+    }
+  ]
+}

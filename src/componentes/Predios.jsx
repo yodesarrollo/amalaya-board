@@ -6,11 +6,14 @@ import {
   Check,
   ExternalLink,
   LockKeyhole,
+  MapPin,
   Pencil,
   Plus,
   RefreshCw,
   RotateCcw,
+  Search,
   ShieldCheck,
+  Store,
   Trash2,
 } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
@@ -18,6 +21,7 @@ import { BACKEND_LISTO, BASE } from '../config.js'
 import { fechaHora, metros2, moneda, monedaCorta, numero, porcentaje } from '../formato.js'
 import { CUADRA_IDS, urlVisorCuadra } from '../ficha-cuadra.js'
 import { obtenerZonaPacDeCuadra, ZONAS_PAC_FILTRO } from '../cuadras-pac.js'
+import { buscarUnidadesPac, cargarUnidadesPac, resolverUnidadPorModeloId } from '../unidades-pac.js'
 import {
   DEFAULTS_RESIDUAL,
   ESTATUS_PREDIOS,
@@ -161,7 +165,9 @@ function CampoNumero({ etiqueta, valor, onCambio, paso = 'any', sufijo = '', ayu
   )
 }
 
-export default function Predios() {
+const CUADRAS_PAC_80 = Array.from({ length: 80 }, (_, i) => `C${String(i + 1).padStart(2, '0')}`)
+
+export default function Predios({ unidadInicial = null, onConsumirUnidad = null } = {}) {
   const { sesion, modo, apiAccion } = usarDatos()
   const esDemo = modo === 'demo'
   const autorizado = !esDemo && ['admin', 'master'].includes(sesion?.rol)
@@ -189,6 +195,45 @@ export default function Predios() {
   const [guardando, setGuardando] = useState(false)
   const [confirmarEliminarId, setConfirmarEliminarId] = useState('')
   const [eliminandoId, setEliminandoId] = useState('')
+  const [unidadesPac, setUnidadesPac] = useState([])
+  const [buscaUnidadPac, setBuscaUnidadPac] = useState('')
+
+  useEffect(() => {
+    if (!autorizado || typeof cargarUnidadesPac !== 'function') return undefined
+    let cancelado = false
+    cargarUnidadesPac(typeof BASE === 'string' ? BASE : './')
+      .then((d) => {
+        if (!cancelado && Array.isArray(d?.unidades)) setUnidadesPac(d.unidades)
+      })
+      .catch(() => {})
+    return () => { cancelado = true }
+  }, [autorizado])
+
+  const aplicarUnidadAForm = useCallback((u) => {
+    if (!u) return
+    const modeloRef = u.modelo_ids?.[0] || u.unidad_id || ''
+    const nomNegocio = u.negocios?.[0]?.nombre || u.nombre_lugar || ''
+    setForm((prev) => ({
+      ...prev,
+      cuadra_id: u.cuadra_id || prev.cuadra_id,
+      edificio_id: modeloRef || prev.edificio_id,
+      frente_calle: u.etiqueta_corta || u.direccion_completa || prev.frente_calle,
+      alias: prev.alias.trim() ? prev.alias : (nomNegocio || u.etiqueta_corta || ''),
+    }))
+    setMensajeOk(`Unidad ${u.unidad_id} (${u.etiqueta_corta}) cargada en el formulario de Predios.`)
+    setErrorOperacion(null)
+  }, [])
+
+  useEffect(() => {
+    if (!autorizado || !unidadInicial) return
+    aplicarUnidadAForm(unidadInicial)
+    onConsumirUnidad?.()
+  }, [autorizado, unidadInicial, aplicarUnidadAForm, onConsumirUnidad])
+
+  const sugerenciasPac = useMemo(() => {
+    if (buscaUnidadPac.trim().length < 2 || typeof buscarUnidadesPac !== 'function') return []
+    return buscarUnidadesPac(unidadesPac, buscaUnidadPac, { limite: 6 })
+  }, [unidadesPac, buscaUnidadPac])
 
   const cargarPredios = useCallback(async () => {
     if (!autorizado) return
@@ -825,8 +870,8 @@ export default function Predios() {
               value={filtroCuadra}
               onChange={(e) => setFiltroCuadra(e.target.value)}
             >
-              <option value="">Todas las cuadras (C01–C33)</option>
-              {CUADRA_IDS.map((cid) => (
+              <option value="">Todas las cuadras (C01–C80)</option>
+              {(CUADRAS_PAC_80.length ? CUADRAS_PAC_80 : CUADRA_IDS).map((cid) => (
                 <option key={cid} value={cid}>{cid}</option>
               ))}
             </select>
@@ -949,6 +994,39 @@ export default function Predios() {
             )}
           </div>
 
+          <div className="bg-noche/45 border border-linea rounded-xl p-3 space-y-2">
+            <label className="block space-y-1">
+              <span className="text-xs text-oro flex items-center gap-1.5">
+                <Search size={12} /> Buscar dirección, negocio o ID en padrón PAC (80 cuadras) para autorrellenar
+              </span>
+              <input
+                type="search"
+                className="campo !py-1.5 !px-3 text-xs"
+                placeholder="Ej. Obregón 58, Su Super Burro, El Parián, C34…"
+                value={buscaUnidadPac}
+                onChange={(e) => setBuscaUnidadPac(e.target.value)}
+              />
+            </label>
+            {sugerenciasPac.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {sugerenciasPac.map((u) => (
+                  <button
+                    key={u.unidad_id}
+                    type="button"
+                    className="text-[11px] text-left border border-oro/40 hover:border-oro bg-noche/80 text-marfil rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5"
+                    onClick={() => { aplicarUnidadAForm(u); setBuscaUnidadPac('') }}
+                  >
+                    <MapPin size={11} className="text-oro shrink-0" />
+                    <span>{u.etiqueta_corta} ({u.cuadra_id})</span>
+                    {u.negocios?.[0]?.nombre && (
+                      <span className="text-arena">· {u.negocios[0].nombre}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <label className="block space-y-1">
               <span className="text-xs text-arena">Alias interno</span>
@@ -973,14 +1051,14 @@ export default function Predios() {
             </label>
 
             <label className="block space-y-1">
-              <span className="text-xs text-arena">Cuadra (C01–C33)</span>
+              <span className="text-xs text-arena">Cuadra (C01–C80)</span>
               <select
                 className="campo !py-2 !px-3 text-sm"
                 value={form.cuadra_id}
                 onChange={(e) => setForm((f) => ({ ...f, cuadra_id: e.target.value }))}
               >
                 <option value="">Sin asignar</option>
-                {CUADRA_IDS.map((cid) => (
+                {(CUADRAS_PAC_80.length ? CUADRAS_PAC_80 : CUADRA_IDS).map((cid) => (
                   <option key={cid} value={cid}>{cid}</option>
                 ))}
               </select>
@@ -1157,6 +1235,19 @@ export default function Predios() {
                         {p.cuadra_id}
                       </span>
                     )}
+                    {(() => {
+                      const uVinc = p.edificio_id && typeof resolverUnidadPorModeloId === 'function'
+                        ? resolverUnidadPorModeloId(unidadesPac, p.edificio_id)
+                        : null
+                      if (!uVinc) return null
+                      return (
+                        <span className="text-xs text-oro border border-oro/40 rounded-md px-2 py-0.5 inline-flex items-center gap-1">
+                          <Store size={11} />
+                          {uVinc.etiqueta_corta}
+                          {uVinc.catastro?.claves_catastrales?.length ? ` · Cat. ${uVinc.catastro.claves_catastrales[0]}` : ' · Cat. pendiente'}
+                        </span>
+                      )
+                    })()}
                     {badgeZona && (
                       <span className={`text-xs border rounded-full px-2.5 py-0.5 ${badgeZona.clase}`}>
                         {badgeZona.texto(zonaPac)}
