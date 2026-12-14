@@ -1,6 +1,7 @@
 // Envolventes externas al catálogo de 139 unidades. Las cotas y el ritmo
 // de las fachadas son orientativos. No se alteran inventario ni navegación.
 import {detalleAzotea,matiz as modular} from './entorno-azoteas.js'
+import {frenteGarcia,pasajeGarcia} from './alzados-garcia.js'
 import {cuerpos} from './entorno-datos.js'
 import {azoteaHito,frenteHito,catedral as volumenCatedral} from './entorno-hitos.js'
 
@@ -33,7 +34,7 @@ function plano(emitir,x,z,X,Z){
   quad([l,t,e],[r,t,e],[r,t,d],[l,t,d],k)
   quad([l,b,d],[r,b,d],[r,b,e],[l,b,e],modular(k,.7))
  }
- return {ancho,tri,quad,rect,caja}
+ return {ancho,tri,quad,rect,caja,punto}
 }
 
 // Toldo inclinado anclado al dintel y rematado con un faldón. Relieve
@@ -166,6 +167,7 @@ const zona=cuerpos.map(([id,nombre,base,alto,tono,xy,techo,frentes])=>{
  return {id,nombre,base,alto,tono,pts,techo,frentes,x0:Math.min(...x),x1:Math.max(...x),z0:Math.min(...z),z1:Math.max(...z)}
 })
 
+const jambaGarcia=zona.find(f=>f.id==='C47-17').pts[4]
 export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,incluirMercado=false,incluirCatedral=false,centro,radio=Infinity}={}){
  for(const f of zona){
   const {id,nombre,base,alto,tono,pts,techo,frentes}=f
@@ -179,12 +181,13 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
   const nuevo=!mercado||incluirHitos||incluirMercado
   const semilla=Array.from(id).reduce((v,l)=>(Math.imul(v,31)+l.charCodeAt(0))>>>0,0)
   const emitir=(a,b,c,k)=>tri(a,b,c,k,id)
+  if(id==='C47-16')pasajeGarcia(plano(emitir,...pts[1],...jambaGarcia),ligero)
   if(catedral&&volumenCatedral({id,pts,base,alto,tono,ligero,emitir}))continue
   // Bajar la losa y cerrar el pretil hacia el interior para que la cubierta
   // sea legible en la vista de conjunto, sin aumentar la cota de la huella.
   const singular=mercado||catedral||kiosco||id.startsWith('OLA-A-C39-H')||/^ola_c-C(?:64|67)-palacio-/.test(id)
   const acabado=!singular&&genericos.has(tono)?estucos[semilla%estucos.length]:tono
-  const techoPropio=nuevo&&azoteaHito({id,pts,base,alto,tono,ligero,emitir})
+  const techoPropio=id==='C47-17'||nuevo&&azoteaHito({id,pts,base,alto,tono,ligero,emitir})
   const azotea=!techoPropio&&!ligero&&nuevo&&!mercado&&!catedral&&!kiosco
   const y=alto-(azotea?.21:0)
   const cubierta=pts.map(([x,z])=>[x,y,z])
@@ -205,6 +208,7 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
    }
    if(kiosco)rect(0,0,w,base,0,0x957455)
    const fachada={...p,indice:i,clase,id,nombre,base,alto,nuevo,ligero,tono:acabado,techoPropio,frente:clase>=2}
+   if(frenteGarcia(fachada,pts,emitir))continue
    if(frenteHito(fachada)){
     if(nuevo&&!kiosco&&!fachada.muroPropio)rect(0,base,w,alto,0,tono)
    }else if(catedral||mercado){

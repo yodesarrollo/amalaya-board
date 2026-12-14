@@ -3,6 +3,8 @@ import {readFile} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
 import {cuerpos} from '../public/levantamiento/entorno-datos.js'
 import {emitirEntorno} from '../public/levantamiento/entorno-pac.js'
+import {emitirFrentes} from '../public/levantamiento/calle-frentes.js'
+import {vistasFachada} from '../public/recorrido/fachadas-pac.js'
 
 const piezas=new Map(cuerpos.map(c=>[c[0],c]))
 const cantidad=390
@@ -14,11 +16,14 @@ const lote=nuevas.filter(c=>/-R\d+$/.test(c[0]))
 assert.equal(lote.length,44)
 assert.equal(new Set(lote.map(c=>c[0].slice(4,7))).size,13)
 assert(lote.every(c=>c.at(-1).includes('3')))
-const fuentes=['datos','hitos','pac','webgl','azoteas']
-const modulos=await Promise.all(fuentes.map(n=>readFile('public/levantamiento/entorno-'+n+'.js')))
+const fuentes=['datos','hitos','pac','webgl','azoteas'].map(n=>'entorno-'+n)
+fuentes.push('alzados-garcia','calle-frentes')
+const modulos=await Promise.all(fuentes.map(n=>readFile('public/levantamiento/'+n+'.js')))
 const peso=gzipSync(Buffer.concat(modulos)).length
-assert(peso<35000,'Revisar peso de los alzados')
-console.log('Entorno PAC ·',peso,'bytes gzip en los cinco módulos fuente')
+// #193 dio 34,865 B en cinco módulos. El nuevo límite incluye ambos
+// alzados, las aceras, el mobiliario y la vegetación de los dos frentes.
+assert(peso<41000,'Revisar peso de los alzados')
+console.log('Entorno PAC ·',peso,'bytes gzip en siete módulos fuente')
 
 function probar(opciones,esperados,max){
  const colores=new Map()
@@ -75,3 +80,30 @@ for(const {id,modelo,altura} of ubicaciones){
 }
 assert.equal(ubicaciones.length,687)
 console.log(ubicaciones.length,'cámaras despejadas · distancia mínima a las plantas del entorno',minimo.toFixed(3),'m')
+
+const vistas=new Map(vistasFachada.map(([id,,...angulos])=>[id,angulos]))
+assert.equal(vistas.size,408)
+assert.equal(vistas.size,vistasFachada.length)
+for(const [id,[rumbo,inclinacion,apertura]] of vistas){
+ assert(rumbo>=0&&rumbo<360&&inclinacion>=0&&inclinacion<=18&&apertura>=40&&apertura<=96,id)
+}
+for(const [id,...pose] of [
+ ['S1089',347,10,88],['S0008',334,4,80],['S0009',262,7,96],['S0010',269,9,96],
+ ['S0011',273,8,94],['S0012',264,8,96],['S0353',134,14,76]
+])assert.deepEqual(vistas.get(id),pose,id)
+
+for(const cables of [false,true]){
+ const calles=new Map()
+ let hilos=0
+ emitirFrentes((a,b,c,color,id)=>{
+  assert(Number.isInteger(color)&&color>=0&&color<=0xffffff,id)
+  assert([...a,...b,...c].every(Number.isFinite),id)
+  const [x,y,z]=a.map((n,i)=>n-b[i]),[u,v,w]=a.map((n,i)=>n-c[i])
+  assert(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-7,'Cara degenerada '+id)
+  calles.set(id,(calles.get(id)||0)+1)
+ },null,cables?(a,b,r)=>{assert([...a,...b,r].every(Number.isFinite)&&r>0);hilos++}:undefined)
+ assert(calles.get('C41-calle')>100&&calles.get('C47-calle')>1000)
+ assert.equal(hilos>0,cables)
+ assert([...calles.values()].reduce((a,b)=>a+b,0)<6000)
+}
+console.log(vistas.size,'vistas fijas · Mercado, Jesús García y Catedral verificados en el modelo')

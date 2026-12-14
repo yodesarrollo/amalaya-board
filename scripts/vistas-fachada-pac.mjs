@@ -74,7 +74,19 @@ function orientar(c){
   assert.equal(f.id,'OLA-A-C41-H01')
   return [c.id,'Mercado Municipal',347,10,88]
  }
- return [c.id,nombre,dir,Math.max(2,Math.min(18,pitch)),80]
+ // Referencias cotejadas desde el eje de Jesús García. Conservar el
+ // ángulo abierto de la calle y los dos frentes del comercio y el acceso.
+ if(c.id==='S0008')return [c.id,nombre,334,4,80]
+ if(c.id==='S0009')return [c.id,nombre,262,7,96]
+ if(c.id==='S0010')return [c.id,nombre,269,9,96]
+ if(c.id==='S0011')return [c.id,nombre,273,8,94]
+ if(c.id==='S0012')return [c.id,nombre,264,8,96]
+ // Encuadre estimado hacia la torre lateral para evitar el muro en primer plano.
+ if(c.id==='S0353')return [c.id,nombre,134,14,76]
+ // A mayor distancia, encuadrar el alzado con un tamaño legible sin
+ // mover la estación. Se usa el mismo campo horizontal en ambos paneles.
+ const fov=Math.max(40,Math.min(80,Math.round(Math.atan(1.74*f.h/f.d)*360/Math.PI)))
+ return [c.id,nombre,dir,Math.max(2,Math.min(18,pitch)),fov]
 }
 const resultado=camaras.filter(c=>c.pano&&c.motivo==='fuera'&&c.id.startsWith('S')).map(orientar).filter(Boolean)
 const primero=resultado.findIndex(c=>c[0]==='S1089')

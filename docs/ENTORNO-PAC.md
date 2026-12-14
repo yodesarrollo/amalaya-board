@@ -62,3 +62,22 @@ El generador scripts/vistas-fachada-pac.mjs comprueba distancia a plantas y coli
 Los alzados se representan en el primer pase con materiales por vértice y colores en bytes. El núcleo se agrega sin duplicar el Mercado. Se agruparon dinteles y zócalos en paños continuos para conservar los límites de geometría y de peso de la revisión anterior. La capa de entorno pasa de 40,903 a 37,061 triángulos en la vista ligera, y de 177,355 a 189,283 en detalle. El archivo mapa-pac.js pasó de 693,189 a 716,506 bytes gzip en la compilación local. El binario móvil del levantamiento no se modifica.
 
 Los perfiles de Chromium local con renderizado por software sirven para comparar cargas en el mismo equipo. No son tiempos garantizados de red ni de un dispositivo físico. En C27 con ventana de 1050 × 800 se vio primero el entorno y después el núcleo. La fase completa siguió en torno a cinco segundos. Las referencias visuales individuales pendientes se mantienen abiertas.
+
+## Mercado, Jesús García y encuadres exteriores · 14 de diciembre de 2026
+
+Desde Leyenda se puede elegir Mercado Municipal o Jesús García y abrir la comparación de la fachada elegida. También se puede entrar con `?seccion=mapa&pac=todo&fachada=C41` o `?seccion=mapa&pac=todo&fachada=C47`. El [comparativo del modelo](evidencia/pac-antes-despues.jpg) recoge las dos vistas y el nuevo encuadre lateral de Catedral.
+
+### Referencias y límites
+
+- En S1089 se conserva la cámara de Plutarco Elías Calles a 347°, +10° y apertura de 88°. La anchura proyectada del acceso del Mercado pasa de 307 a 151 píxeles en una vista de 1042 × 787. Se corrigieron su eje, la reja, arquerías y capotas. La cota de las jambas en el edificio real, los extremos y la profundidad de los toldos siguen pendientes de medición.
+- Las cinco vistas S0008 a S0012 de Jesús García orientaron los alzados de C47-16 y C47-17, las cortinas metálicas, los vanos altos, el balcón y el paso de servicio. El arbolado, los apoyos y el tendido se sitúan aproximadamente. Los límites de las copas, los muebles, alturas y el frente norte de C47-18 requieren comprobación en campo. Se usó la referencia visual de Street View sin adjuntar imágenes de Google.
+- Se conserva la posición de las 408 estaciones de fachada. Se ajustó el encuadre de 123, entre ellas S0353 en Catedral, para ver la torre lateral. Las otras cámaras del recorrido se validan con la prueba de separación respecto de las huellas. Las 687 cámaras transitables conservan al menos 2 m de margen frente a los cuerpos del entorno. El mínimo local fue de 2.009 m.
+- Las vistas fijas reutilizan la cartografía local para 230 tramos de asfalto, 170 de sendero y 209 secciones de acera. Se descartan los cruces que invadirían construcciones o superficies ya modeladas. La sección vial y el tono de los acabados son estimaciones. Se conservan las 139 unidades inventariadas, los 390 cuerpos de contexto y el binario móvil.
+
+### Comprobaciones
+
+El barrido local de Chromium a 440 × 956 revisó los 408 identificadores en el visor 3D y en la mitad de modelo del comparador, sin cargar fotografías externas. Esta prueba detecta errores de dibujo y recortes. La concordancia fotográfica solo se revisó visualmente en los seis puntos citados.
+
+La maqueta prepara las texturas en segundo plano cuando es posible, conserva un modo de respaldo y distribuye la carga de edificios en varios turnos. En una prueba táctil simulada a 440 × 956, el detalle completo de C41 pasó de 4.83 a 3.74 s y el bloqueo más largo de 1.55 a 0.40 s. Se conservaron las 22,071 colisiones del núcleo. Los tiempos varían con el equipo, la red y la vista. Con gzip, el paquete medido del mapa creció 6,742 bytes y la entrada de calle ligera 12,739 bytes frente a la revisión 193.
+
+Para reproducir las comprobaciones de geometría y encuadre, ejecutar `npm run pruebas:pac`. Para comprobar el visor compilado, ejecutar `npm run build` y después `npm run pruebas:pac-ui` con Chromium disponible.

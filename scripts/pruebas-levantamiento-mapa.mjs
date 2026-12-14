@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { resolveObjectURL } from 'node:buffer'
+import { precalcular } from '../src/materiales-mapa.js'
 import { readFile } from 'node:fs/promises'
 import { importarMundoMapa, crearMundoMapa, leerContextoMapa, montarLevantamiento } from '../src/levantamiento-mapa.js'
 const tick=()=>new Promise(resolve=>setImmediate(resolve))
@@ -104,3 +106,52 @@ try {
   globalThis.fetch = original
 }
 console.log('Maqueta: reserva del mapa y los datos con 404, tres lotes de detalle sin duplicar.')
+
+// El primer canal recibido se conserva si el hilo se interrumpe. Salir
+// antes de completar no debe crear trabajo adicional ni dejar recursos.
+const workerOriginal = globalThis.Worker
+try {
+  for (const salida of ['normal', 'bloqueado', 'parcial', 'cancelado']) {
+    const abort = new AbortController()
+    const cache = new Map()
+    const textura = data => ({image:{data}})
+    let hilo, url, cierres = 0, respaldos = 0
+    globalThis.Worker = class {
+      constructor(ruta) {
+        url = ruta
+        if (salida === 'bloqueado') throw Error('Worker no permitido')
+        hilo = this
+      }
+      postMessage(pedidos) { this.pedidos = pedidos }
+      terminate() { cierres++ }
+    }
+    const sintetizar = (tipo, n) => {
+      respaldos++
+      const mapas = {albedo:textura(1), normal:textura(2), orm:textura(3)}
+      cache.set(tipo + ':' + n, mapas)
+      return mapas
+    }
+    const carga = precalcular('', cache, textura, sintetizar, abort.signal)
+    const cantidad = carga.enCurso.size
+    assert.equal(cantidad, 6)
+    if (salida === 'cancelado') abort.abort()
+    else if (hilo) {
+      for (const [tipo, n] of hilo.pedidos) {
+        hilo.onmessage({data:[tipo, n, {albedo:1, normal:2, orm:3}]})
+        if (salida === 'parcial') { hilo.onerror(); break }
+      }
+    }
+    await carga.completar()
+    assert.equal(cierres, hilo ? 1 : 0)
+    assert.equal(resolveObjectURL(url), undefined)
+    assert.equal(respaldos, salida === 'bloqueado' ? cantidad : salida === 'parcial' ? cantidad - 1 : 0)
+    assert.equal(cache.size, 0)
+    if (!abort.signal.aborted) for (const mapas of carga.enCurso.values()) {
+      assert.deepEqual(Object.values(mapas).map(m => m.image.data), [1,2,3])
+    }
+  }
+} finally {
+  if (workerOriginal) globalThis.Worker = workerOriginal
+  else delete globalThis.Worker
+}
+console.log('Materiales del mapa · cierre, cancelación y respaldo sin retener texturas.')
