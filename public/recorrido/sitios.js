@@ -1,4 +1,5 @@
 import {camino3D,distancia,posicion,rumbo} from './tramos-pac.js'
+import {vistasFachada} from './fachadas-pac.js'
 import {escenaPac} from './escena-pac.js'
 const ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(n=>[n.id,n]))
 const query=new URLSearchParams(location.search)
@@ -20,8 +21,10 @@ const pretty=r=>r.id==='R-000'?'Serdán':r.id==='R-001'?'Guerrero peatonal':r.no
 const original=()=>route.puntos[step]
 const actual=()=>kind==='anclas'?original():list[selected]
 const edificios=()=>kind==='edificios'
+const fijas=new Set(vistasFachada.map(v=>v[0]))
+const fija=(p=actual())=>kind==='sitios'&&fijas.has(p?.id)
 function fachada(vista){
- const params=new URLSearchParams({grupo:'edificios',id:actual().id,vista,version:'calle',volver:'mapa'})
+ const params=new URLSearchParams({grupo:fija()?'fachadas':'edificios',id:actual().id,vista,version:'calle',volver:ui.real.hidden?'mapa':'360'})
  location.assign('./comparar.html?'+params)
 }
 const rumboSitio=p=>encuadres[p.id]??p.heading
@@ -47,6 +50,7 @@ function estado3d(p){
  const q=ajuste(p)
  if(q)return 'Cámara a '+q[2]+' m del sitio'
  if(camara(p))return 'Acceso 3D'
+ if(fija(p))return 'Vista fija 3D · fuera de la caminata'
  if(!pasos)return '3D sin verificar'
  return pasos[kind][indice(p)]==='F'?'Fuera del modelo 3D':'Paso obstruido en 3D'
 }
@@ -84,8 +88,8 @@ function update(){
  if(!p)return
  const count=own?route.puntos.length:list.length,n=own?step:selected
  ui.ruta.hidden=!own;ui.busca.hidden=own
- ui.calle.disabled=!camara()
- ui.calle.textContent=edificios()?'Fachada 3D':'Caminar 3D'
+ ui.calle.disabled=!camara()&&!fija()
+ ui.calle.textContent=edificios()||fija()?'Fachada 3D':'Caminar 3D'
  ui.foto.disabled=edificios()&&!p.pano
  ui.tipoFiltro.textContent=edificios()?'Cuadra':'Calle o zona'
  ui.foto.title=edificios()?'Ver la referencia de la fachada':own||config.embed?'Ver esta estación en 360°':'Consultar esta ubicación en Google Maps'
@@ -128,7 +132,7 @@ function fillSteps(){
  options(ui.pasos,values.map((p,i)=>{
    if(kind==='anclas')return [i,p.clave+(p.clave.endsWith('a')?' · Intermedio':' · Estación')]
    if(edificios())return [i,p.id+' · '+p.edificio+' · '+p.cuadra]
-   return [i,p.id+' · '+p.name+(panoSitio(p)?' · 360°':'')+(camara(p)?' · 3D':'')]
+   return [i,p.id+' · '+p.name+(panoSitio(p)?' · 360°':'')+(fija(p)?' · Vista fija':camara(p)?' · 3D':'')]
  }))
 }
 function choose(r,i){
@@ -220,7 +224,7 @@ function irACercana(){
  fillSteps();showStreet()
 }
 function showStreet(){
- if(edificios()){fachada('modelo');return}
+ if(edificios()||fija()){fachada('modelo');return}
  if(!camara()){showMap();return}
  const abierta=!ui.escena.hidden&&escena.lista
  stop();finish();closeReal()
@@ -507,8 +511,8 @@ function renderSitio(){
  ui.entradas.value=selected
  ui.prev360.disabled=proximaToma(-1)<0
  ui.sig360.disabled=otra<0
- ui.calle.disabled=!camara()
- ui.comparar.textContent=camara()?'Ver en 3D':'Ver en mapa'
+ ui.calle.disabled=!camara()&&!fija()
+ ui.comparar.textContent=fija()?'Fachada 3D':camara()?'Ver en 3D':'Ver en mapa'
  ui.insercion.title='Street View de Google Maps'
  ui.externo.href=googleUrl(p,pano,p.heading)
  const disponible=kind!=='sitios'||!!pano||!Object.keys(panos).length
@@ -635,7 +639,7 @@ else showStreet()
 
 // Reutilizar el punto que se ve en pantalla y no el primer punto de la ruta.
 ui.cotejo.onclick=()=>{
- if(edificios()){fachada('doble');return}
+ if(edificios()||fija()){fachada('doble');return}
  const p=actual()
  if(!p)return
  const id=kind==='anclas'?route.id+'/'+p.clave:p.id

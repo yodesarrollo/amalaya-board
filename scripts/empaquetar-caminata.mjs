@@ -54,11 +54,44 @@ assert.equal(await readFile(join(out,'world.js'),'utf8'), originalMundo)
 const lector = /let i = async \(n\) => \{\s*let r = await fetch\(`\$\{e\}data\/\$\{n\}\.json`, \{ signal: t \}\);\s*if \(!r\.ok\) throw Error\([^\n]+\);\s*return r\.json\(\);\s*\}/g
 assert.equal(originalMundo.match(lector)?.length, 1, 'Revisar la carga de datos de createWorld')
 // Cada instancia obtiene su propia copia de los datos, igual que response.json().
-const entradaMapa = originalMundo.replace(lector, 'let i = leerDatoMapa') + `
+// Sólo la entrada territorial se prepara por partes. Conservar los mismos
+// materiales y detalle del mundo original, y ceder el hilo entre sus lotes.
+const partesMapa = [
+  ['let e = Ap(d);', 'await r.pausa?.(c); let e = Ap(d);'],
+  ['let p = Pp(d);', 'await r.pausa?.(c); let p = Pp(d);'],
+  ['applyIsc58Refinement(c,', 'await r.pausa?.(c), applyIsc58Refinement(c,'],
+  ['applySheetPlanRefinement(c,', 'await r.pausa?.(c), applySheetPlanRefinement(c,'],
+  // La ortofoto ya está gestionada por MapLibre. Marcarla antes de ceder
+  // el hilo o el visor a pie la solicitaría también en el siguiente turno.
+  ['Ip(c, n), r.overview', 'c.userData.groundReference && (c.userData.groundReference.mapOwnsGround = true), await r.pausa?.(c), Ip(c, n), r.overview'],
+  ['i.visible = e === "amalaya";', `i.visible = e === "amalaya";
+    if(s)s.shadowMap.needsUpdate=true
+    if(i.visible)t.userData.prepararPropuesta?.()
+    for(const objeto of t.children) if(objeto.userData.propuestaUrbana) objeto.visible = i.visible;`],
+  ['id: "amalaya-levantamiento",', `id: "amalaya-levantamiento",
+    actualizarSombras(){if(s)s.shadowMap.needsUpdate=true},`],
+]
+let originalMapa = originalMundo.replace(lector, 'let i = leerDatoMapa')
+for (const [antes, despues] of partesMapa) {
+  assert.equal(originalMapa.split(antes).length, 2, 'Revisar integración territorial de ' + antes)
+  originalMapa = originalMapa.replace(antes, despues)
+}
+const entradaMapa = originalMapa + `
 const datosMapa = ${JSON.stringify(datosMapa)}
 const leerDatoMapa = nombre => JSON.parse(datosMapa[nombre])
 export const contextoMapa = () => leerDatoMapa('osm-context')
 export { montarDetalleMapa } from './detalle-mapa-pac.js'
+import { montarAlzados } from './entorno-webgl.js'
+export function crearEntornoMapa(){
+  const grupo = new Ot()
+  const geometria = new An()
+  geometria.setAttribute('position', new J([], 3))
+  const plantilla = new Y(geometria, new Z({color:0xffffff, vertexColors:true, side:2, roughness:.95, metalness:0}))
+  const listo = montarAlzados(grupo, {incluirCatedral:true, plantilla})
+  plantilla.material.dispose()
+  geometria.dispose()
+  return listo ? grupo : null
+}
 `
 const paqueteMapa = await build({
   stdin: {contents: entradaMapa, resolveDir: source, sourcefile: 'mapa-pac.js'},
@@ -248,7 +281,7 @@ async function versionar(nombre, recursos, inicio = '', etiquetas = '') {
   await writeFile(join(recorrido, nombre), inicio + contenido)
 }
 await versionar('escena-pac.js', ['calle-ligera.js'])
-await versionar('sitios.js', ['escena-pac.js'])
+await versionar('sitios.js', ['escena-pac.js', 'fachadas-pac.js'])
 await versionar('sitios.html', ['sitios.css', 'sitios.js'])
 // El registro y la proyección sí se solicitan en todas las
 // aperturas. La configuración de Embed se mantiene fuera del código.
@@ -260,7 +293,7 @@ const etiquetas = [
   '<!-- PAC: fin de precarga -->'
 ].join('\n')
 const comunes = ['panorama-ligero.js', 'camaras-pac.json']
-await versionar('comparar.js', ['calle-ligera.js', ...comunes], precarga)
+await versionar('comparar.js', ['calle-ligera.js', 'fachadas-pac.js', ...comunes], precarga)
 await versionar('comparar.html', ['comparar.css', 'comparar.js', 'camara360.js', ...comunes], '', etiquetas)
 // Informe independiente de la carga inicial del recorrido.
 await versionar('informe-pac.js', ['camaras-pac.json','auditoria-pac.json'])

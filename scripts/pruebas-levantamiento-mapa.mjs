@@ -25,6 +25,51 @@ let resolve
 const pending={...api,createWorld:()=>new Promise(r=>resolve=r)}
 const cancel=montarLevantamiento({map,base:'/',onReady:()=>ready++,onError:()=>errors++,load:async()=>pending})
 await tick();cancel();resolve({});await tick();assert.equal(disposed,1);assert.equal(added,1);assert.equal(ready,1)
+
+// En la entrada compilada se puede salir mientras se arma el núcleo o
+// después de que ya pertenezca a la capa. No reactivar la ortofoto al salir.
+for (const salida of ['durante','pendiente','completo']) {
+  const suelo = {}, borrados = []
+  const puesto = {userData:{arquitecturaPAC:'C41'},geometry:{dispose(){}},material:{dispose(){}}}
+  const plaza = {userData:{lote50:'plaza'}}
+  const nucleo = {
+    userData:{groundReference:suelo}, children:[puesto,plaza], traverse(){},
+    remove(o){ this.children = this.children.filter(hijo => hijo !== o) }
+  }
+  const entorno = {
+    userData:{entornoPAC:true},children:[{userData:{alzadoPAC:'C41'}}],
+    add(o){ this.children.push(o) }
+  }
+  let inicio = false, detalle = false, parar
+  const modular = {
+    ...api, contextoMapa(){}, crearEntornoMapa:()=>entorno,
+    async createWorld(base,signal,modo,{pausa}){
+      assert(inicio)
+      if (salida !== 'completo') parar()
+      if (salida === 'durante') await pausa(nucleo)
+      return nucleo
+    },
+    montarDetalleMapa(o,{sinAlzados}){assert.equal(o,nucleo);assert(sinAlzados);detalle = true},
+  }
+  const progresivo = {...map,on:(evento,fn)=>setImmediate(fn),off(){},getSource:()=>false}
+  await new Promise((fin,fallo)=>{
+    modular.disposeWorld = o => {borrados.push(o);fin()}
+    parar = montarLevantamiento({
+      map:progresivo, base:'/', load:async()=>modular, onError:fallo,
+      onEntorno:activar=>{assert.equal(typeof activar,'function');inicio = true},
+      onReady:()=>{parar();fin()}
+    })
+  })
+  assert(inicio)
+  assert(suelo.disposed)
+  assert.equal(detalle,salida==='completo')
+  if (detalle) {
+    assert.equal(entorno.children[1],nucleo)
+    assert.deepEqual(nucleo.children,[plaza])
+    assert.equal(borrados.length,0)
+  } else assert.deepEqual(borrados,[nucleo])
+}
+assert.equal(listeners.size,0)
 delete globalThis.window
 console.log('Maqueta: capa nueva bajo las rutas, fallo conserva respaldo y carga cancelada libera recursos.')
 

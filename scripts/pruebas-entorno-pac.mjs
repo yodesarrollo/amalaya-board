@@ -5,14 +5,20 @@ import {cuerpos} from '../public/levantamiento/entorno-datos.js'
 import {emitirEntorno} from '../public/levantamiento/entorno-pac.js'
 
 const piezas=new Map(cuerpos.map(c=>[c[0],c]))
-assert.equal(piezas.size,346)
+const cantidad=390
+assert.equal(piezas.size,cantidad)
+assert.equal(cuerpos.length,cantidad)
 const nuevas=cuerpos.filter(c=>c[0].startsWith('PAC-C'))
-assert.equal(nuevas.length,32)
-const fuentes=['datos','hitos','pac','webgl']
+assert.equal(nuevas.length,76)
+const lote=nuevas.filter(c=>/-R\d+$/.test(c[0]))
+assert.equal(lote.length,44)
+assert.equal(new Set(lote.map(c=>c[0].slice(4,7))).size,13)
+assert(lote.every(c=>c.at(-1).includes('3')))
+const fuentes=['datos','hitos','pac','webgl','azoteas']
 const modulos=await Promise.all(fuentes.map(n=>readFile('public/levantamiento/entorno-'+n+'.js')))
 const peso=gzipSync(Buffer.concat(modulos)).length
 assert(peso<35000,'Revisar peso de los alzados')
-console.log('Entorno PAC ·',peso,'bytes gzip en los cuatro módulos fuente')
+console.log('Entorno PAC ·',peso,'bytes gzip en los cinco módulos fuente')
 
 function probar(opciones,esperados,max){
  const colores=new Map()
@@ -36,12 +42,12 @@ function probar(opciones,esperados,max){
  assert(total<max,'Revisar presupuesto de detalle')
  return total
 }
-const alta=probar({incluirHitos:true},346,195000)
-const ligera=probar({incluirHitos:true,ligero:true},346,46000)
+const alta=probar({incluirHitos:true},cantidad,195000)
+const ligera=probar({incluirHitos:true,ligero:true},cantidad,46000)
 assert(alta>ligera)
-probar({incluirCatedral:true},346,alta+1)
-probar({},342,alta) // En la caminata WebGL se conserva la Catedral propia.
-console.log('346 cuerpos ·',alta,'triángulos de detalle y',ligera,'en vista ligera')
+probar({incluirCatedral:true},cantidad,alta+1)
+probar({},cantidad-4,alta) // En la caminata WebGL se conserva la Catedral propia.
+console.log(cantidad,'cuerpos ·',alta,'triángulos de detalle y',ligera,'en vista ligera')
 
 // Distancia firmada a la arista más cercana para cada cámara visitable.
 function margen(x,z,xy){

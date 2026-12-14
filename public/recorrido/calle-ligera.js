@@ -45,7 +45,7 @@ function contacto(depth,k,p,inv){
   return unit((a+b)/(.22*escala))
 }
 
-function cielo(pixels,b,rx,vy,rz,base){
+function cielo(pixels,b,rx,vy,rz,base,actual){
   pixels[b+3]=255
   if(base){
     const azul=unit(vy*1.5)
@@ -55,15 +55,59 @@ function cielo(pixels,b,rx,vy,rz,base){
     return
   }
   const inv=1/Math.sqrt(rx*rx+vy*vy+rz*rz),up=Math.max(0,vy*inv)
-  const azul=1-1/(1+up*(3.1+up*5))
   const sol=unit((sx*rx+vy+sz*rz)*sl*inv)
   const s2=sol*sol,s4=s2*s2,halo=s4*s4*sol
   const u=rx*inv/(up+.18),v=rz*inv/(up+.18)
+  if(actual){
+    // Cielo seco, con luz cálida sólo en torno al vector solar. El campo
+    // de nubes depende del rayo de cámara, nunca de la posición en pantalla.
+    const h=1-1/(1+up*(4.7+up*5))
+    const s16=s4*s4*s4*s4,s64=s16*s16*s16*s16,s256=s64*s64*s64*s64
+    const luz=halo*59+s64*66+s256*102+unit((sol-.99988)*13000)*170
+    const velo=unit(.0036*noise(2*u,5*v)+.002*noise(8*u,19*v)+.00085*noise(37*u,60*v)-.09)*unit(up*6)
+    pixels[b]=228-208*h+luz+89*velo
+    pixels[b+1]=226-124*h+.91*luz+58*velo
+    pixels[b+2]=214-21*h+.63*luz+25*velo
+    return
+  }
+  const azul=1-1/(1+up*(3.1+up*5))
   const nube=unit(.003*noise(4*u,4*v)+.0019*noise(19*u,19*v)+.001*noise(58*u,58*v)-.05)*unit(up*6)
   pixels[b]=227-198*azul+125*halo+70*nube
   pixels[b+1]=223-107*azul+107*halo+45*nube
   pixels[b+2]=214-12*azul+70*halo+20*nube
 }
+
+// Oclusión en los encuentros con el suelo. Se hornean sólo los bordes de
+// apoyo de las caras, en la misma zona que la sombra solar. 256 KiB por visor.
+function apoyos(mapa,caras,cx,cz){
+  mapa.fill(0)
+  for(const t of caras){
+    const {a,b,d}=t
+    if(t.plano||Math.max(a[1],b[1],d[1])<.36)continue
+    const p=a[1]<.25?a:b,r=d[1]<.25?d:b
+    if(p===r||p[1]>=.25||r[1]>=.25)continue
+    const x=256+(p[0]-cx)*6,z=256+(p[2]-cz)*6
+    const u=(r[0]-p[0])*6,v=(r[2]-p[2])*6
+    const pasos=Math.max(1,Math.ceil(Math.max(Math.abs(u),Math.abs(v))))
+    for(let n=0;n<=pasos;n++){
+      const i=Math.round(x+u*n/pasos),j=Math.round(z+v*n/pasos)
+      if(i<2||j<2||i>509||j>509)continue
+      for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){
+        const k=(j+dz)*512+i+dx
+        mapa[k]=Math.max(mapa[k],255/(1+dx*dx+dz*dz)-20)
+      }
+    }
+  }
+}
+
+function apoyo(mapa,x,z){
+  if(x<0||z<0||x>=511||z>=511)return 0
+  const i=x|0,j=z|0,k=i+512*j,u=x-i,v=z-j
+  return (1-v)*((1-u)*mapa[k]+u*mapa[k+1])+v*((1-u)*mapa[k+512]+u*mapa[k+513])
+}
+
+// Conservar el relieve de los aplanados claros en las fachadas orientadas al sol.
+const exponer=v=>v<209?v:209+46*(v-209)/(v-163)
 
 // Asfalto del paño vial a y=.025 m, cuantizado a .05 m en el modelo móvil.
 // Los parches son una textura estimada en coordenadas de la calle. La misma
@@ -86,13 +130,14 @@ function calzada(x,z,q,moving,irregular){
   return 1+(desgaste+arido-parche)*unit(1.5-q/20)
 }
 
-function material(t,rgb,wx,y,wz,q,moving,previa){
+function material(t,rgb,wx,y,wz,q,moving,previa,actual){
   const plano=!t||t.plano
   const u=plano?wx:Math.abs(t.nx)>Math.abs(t.nz)?wz:wx,v=plano?wz:y
   const asfalto=plano&&rgb===0x636665&&Math.abs(y-.05)<.001
   const irregular=noise(u*1.1,v*1.1)+(moving?0:noise(u*4.9,v*4.9)*.7)
   const fino=grano[(Math.floor(u*87)&255)+((Math.floor(v*87)&255)<<8)]
-  const detalle=irregular*(asfalto ? .00059 : .00034)+fino*(asfalto ? (moving ? .0004 : .001) : .00042)*unit(1-q/14)
+  const terreno=actual&&!t
+  const detalle=irregular*(asfalto ? .00059 : terreno ? .00072 : .00034)+fino*(asfalto||terreno ? (moving ? .0004 : .001) : .00042)*unit(1-q/14)
   let grade=1+detalle*unit(2-q/22)
   if(!plano)grade*=.71+.29*unit((y-.09)/.8)
   if(asfalto)grade*=(.92+.18*unit((q-3)/27))*calzada(u,v,q,moving,irregular)
@@ -170,8 +215,9 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     if(edicion>=2)loteMovil(faces,cara,m,(...tramo)=>hilos.push(tramo))
     if(edicion>=3)cierreMovil(faces,cara,m,hilos)
     if(edicion>=4)completarMovil(faces,cara,m,hilos)
-    // Solo en la edición actual se sustituye la Catedral prismática.
-    if(edicion===5)faces=faces.filter(f=>f.arquitecturaPAC!=='C65')
+    // Las cubiertas nuevas de Catedral y Mercado sustituyen los prismas
+    // originales. Las ediciones de archivo siguen usando sus mallas.
+    if(edicion===5)faces=faces.filter(f=>f.arquitecturaPAC!=='C65'&&f.arquitecturaPAC!=='C41')
     grupos=null
     cantidadBase=finNucleo=faces.length
     centroPac=centro=tile=null
@@ -187,7 +233,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
       f.urbano=false
       f.arquitecturaPAC=id
       faces.push(f)
-    },{ligero:true,incluirCatedral:true,centro:centroPac,radio:horizonte+pasoEntorno})
+    },{ligero:true,incluirCatedral:true,incluirMercado:true,centro:centroPac,radio:horizonte+pasoEntorno})
     cantidadBase=faces.length
     centro=tile=grupos=null
   }
@@ -218,7 +264,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     }
     return bloques
   }
-  let origin,cam={yaw:0,pitch:-.04,apertura:82},pending=0,idle=0,frame,shadow,tile
+  let origin,cam={yaw:0,pitch:-.04,apertura:82},pending=0,idle=0,frame,shadow,tile,contactos
   function shadowPos(p){return [512+(p[0]-sx*p[1]-tile[0])*12,512+(p[2]-sz*p[1]-tile[1])*12,p[1]]}
   function draw(moving){
     if(!origin||!c.clientWidth||!c.clientHeight)return
@@ -226,12 +272,15 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     prepararModelo()
     actualizarEdificios(x,z)
     const alcance=mejorada===5?horizonte:185
-    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa||control.value==='v186'||control.value==='v188'||control.value==='v189'||control.value==='v191'
+    const actual=control.value==='calle',base=control.value==='base',previa=control.value==='previa'
+    const sun=actual||previa||control.value==='v186'||control.value==='v188'||control.value==='v189'||control.value==='v191'||control.value==='v192'
     actualizarEntorno(x,z,entorno&&!base&&!previa)
     if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>13)){
       tile=[Math.round(x),Math.round(z)]
       shadow??=createDepthFrame(1024,1024)
-      drawDepthFrame(shadow,faces.filter(f=>Math.max(Math.abs(f.x-x),Math.abs(f.z-z))<68+f.radio).map(f=>[f.a,f.b,f.d,0]),shadowPos)
+      const cerca=faces.filter(f=>Math.max(Math.abs(f.x-x),Math.abs(f.z-z))<68+f.radio)
+      drawDepthFrame(shadow,cerca.map(f=>[f.a,f.b,f.d,0]),shadowPos)
+      if(mejorada===5)apoyos(contactos??=new Uint8Array(512*512),cerca,tile[0],tile[1])
     }
     const scale=Math.min(devicePixelRatio,(moving?(mejorada>=3?384:448):1296)/Math.max(c.clientWidth,c.clientHeight))
     const W=Math.max(1,Math.round(c.clientWidth*scale)),H=Math.max(1,Math.round(c.clientHeight*scale))
@@ -277,31 +326,44 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
         const b=4*n,vx=(i+.5-W/2)/F,rx=vx*cs+vf*sn,rz=vx*sn-vf*cs
         const hit=depth[n]>0
         if(!hit&&vy>=-.0001){
-          cielo(pixels,b,rx,vy,rz,base)
+          cielo(pixels,b,rx,vy,rz,base,actual)
           continue
         }
         const q=hit?1/depth[n]:-eye/vy
         const t=hit?faces[pixels[b]*65536+pixels[b+1]*256+pixels[b+2]]:null
-        const rgb=hit?t.rgb:0x85847e
+        const rgb=hit?t.rgb:actual?0x8d887f:0x85847e
         // La distancia radial conserva la bruma y el grano al girar la cámara.
         const dist=base?q:q*Math.sqrt(1+vx*vx+dy*dy)
         const haze=base?Math.min(.94,Math.max(0,(q-10)*.0036)):t?.arquitecturaPAC==='cerro'?
           .11+.5*unit((dist-40)/680):mejorada===5&&dist>80?
           .3038+.6962*unit((dist-80)/(horizonte-80)):unit((dist-10)*(.0033+dist*.000013))
-        let lum=1-haze,r=1,g=1,blue=1
+        let lum=actual?1:1-haze,r=1,g=1,blue=1
         if(!base){
           const wx=x+rx*q,wz=z+rz*q,y=eye+vy*q
           const luz=hit?t.directa:sl
           let sol=luz
           if(sun&&luz>0){
-            sol*=1-oclusion(shadow.depth,511.5+(wx-sx*y-tile[0])*12,511.5+(wz-sz*y-tile[1])*12,y+.14)
+            const sesgo=actual&&(!t||t.plano) ? .065 : .14
+            sol*=1-oclusion(shadow.depth,511.5+(wx-sx*y-tile[0])*12,511.5+(wz-sz*y-tile[1])*12,y+sesgo)
           }
           lum/=hit?t.shade:1
-          r=.653+.704*sol
-          g=.686+.630*sol
-          blue=.748+.514*sol
+          if(actual){
+            // Luz difusa del cielo más fría, rebote cálido a pie de muro.
+            const rebote=t&&!t.plano ? .074*unit(1-y*.43) : 0
+            r=.578+.909*sol+rebote
+            g=.643+.745*sol+.61*rebote
+            blue=.748+.519*sol+.33*rebote
+          }else{
+            r=.653+.704*sol
+            g=.686+.630*sol
+            blue=.748+.514*sol
+          }
           if(dist<44){
-            if(!t?.urbano)lum*=material(t,rgb,wx,y,wz,dist,moving,previa)
+            if(!t?.urbano)lum*=material(t,rgb,wx,y,wz,dist,moving,previa,actual)
+            if(actual&&dist<30&&y<.32&&(!t||t.plano)){
+              const sombra=apoyo(contactos,256+(wx-tile[0])*6,256+(wz-tile[1])*6)
+              lum*=1-.0015*unit((30-dist)/6)*sombra
+            }
             if(hit&&!moving&&dist<34){
               // Tres radios intercalados para suavizar la penumbra al detenerse.
               const radio=Math.min(32,.16*F/q)/3
@@ -315,10 +377,17 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
             }
           }
         }
+        pixels[b+3]=255
+        if(actual){
+          // La bruma se aplica después de exponer para no quemar los muros lejanos.
+          pixels[b]=exponer((rgb>>16)*lum*r)*(1-haze)+haze*228
+          pixels[b+1]=exponer(((rgb>>8)&255)*lum*g)*(1-haze)+haze*226
+          pixels[b+2]=exponer((rgb&255)*lum*blue)*(1-haze)+haze*214
+          continue
+        }
         pixels[b]=(rgb>>16)*lum*r+haze*(base?218:227)
         pixels[b+1]=((rgb>>8)&255)*lum*g+haze*(base?221:223)
         pixels[b+2]=(rgb&255)*lum*blue+haze*(base?224:214)
-        pixels[b+3]=255
       }
     }
     if(hilos.length)dibujarHilos(hilos,view,project,F,frame)
@@ -370,7 +439,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     cancelAnimationFrame(pending)
     grupos=null
     faces.length=0
-    origin=frame=shadow=null
+    origin=frame=shadow=contactos=null
     c.width=c.height=1
   }
   signal?.addEventListener('abort',goTo.dispose,{once:true})
