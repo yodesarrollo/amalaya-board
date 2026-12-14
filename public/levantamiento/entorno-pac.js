@@ -2,6 +2,12 @@
 // de las fachadas son orientativos. No se alteran inventario ni navegación.
 import {detalleAzotea,matiz as modular} from './entorno-azoteas.js'
 import {frenteGarcia,pasajeGarcia} from './alzados-garcia.js'
+import {guerrero} from './guerrero.js'
+import {parque} from './parque.js'
+import {arista} from './arista.js'
+import {paliza} from './paliza.js'
+import {rosa} from './rosa.js'
+import {frenteAllende,emitirPatios} from './parqueo.js'
 import {escuela} from './escuela-leona-vicario.js'
 import {cubiertaCongreso,anexosCongreso} from './congreso-anexos.js'
 import {cuerpos} from './entorno-datos.js'
@@ -196,7 +202,8 @@ const zona=cuerpos.map(([id,nombre,base,alto,tono,xy,techo,frentes])=>{
 })
 
 const jambaGarcia=zona.find(f=>f.id==='C47-17').pts[4]
-export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,incluirMercado=false,incluirCatedral=false,centro,radio=Infinity}={}){
+export function emitirEntorno(tri,{ligero:reducir=false,incluirPatios=false,incluirHitos=false,incluirMercado=false,incluirCatedral=false,centro,radio=Infinity}={}){
+ if(incluirPatios)emitirPatios(tri,centro)
  for(const f of zona){
   const {id,nombre,base,alto:cota,tono,pts,techo,frentes}=f
   // La balaustrada de Yáñez ocupa el último tramo sobre la losa.
@@ -211,6 +218,7 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
   const nuevo=!mercado||incluirHitos||incluirMercado
   const semilla=Array.from(id).reduce((v,l)=>(Math.imul(v,31)+l.charCodeAt(0))>>>0,0)
   const emitir=(a,b,c,k)=>tri(a,b,c,k,id)
+  if(parque(f,emitir))continue
   if(cubiertaCongreso(f,emitir))continue
   if((id.startsWith('AER-')||id==='REV-C08-01')&&base>0){techumbre(f,emitir);continue}
   if(id==='C47-16')pasajeGarcia(plano(emitir,...pts[1],...jambaGarcia),ligero)
@@ -248,6 +256,9 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
     rect(0,alto-.46,w,alto,0,modular(tono,1.07))
     continue
    }
+   if(frenteAllende(fachada))continue
+   if(guerrero(fachada,pts,emitir)||arista(fachada,pts,emitir))continue
+   if(paliza(fachada,pts,emitir)||rosa(fachada,pts,emitir))continue
    if(escuela(fachada,pts,emitir))continue
    if(anexosCongreso(fachada,pts,emitir))continue
    if(frenteGarcia(fachada,pts,emitir))continue

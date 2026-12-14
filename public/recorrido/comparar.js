@@ -1,7 +1,7 @@
 // Dos paneles con una sola pose. Street View oficial recibe órdenes por URL.
 // La referencia del archivo utiliza el mismo proyector del recorrido existente.
 import {panoramaPixels} from './panorama-ligero.js'
-import {vistasFachada} from './fachadas-pac.js'
+import {vistasFachada,referenciasGuerrero} from './fachadas-pac.js'
 const el=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const frame=document.querySelector('iframe')
 const url=new URL(location.href), q=url.searchParams
@@ -51,6 +51,17 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
   // Un panorama puede mostrar dos frentes distintos. Estos encuadres
   // conservan por separado las direcciones del recorrido general.
   const sitios=new Map(grupos.get('sitios').map(c=>[c.id,c]))
+  // Fotografías de contraste del extremo norte, fuera de los 1,165 sitios.
+  for(const [id,lat,lng,pano] of referenciasGuerrero){
+    sitios.set(id,{id,lat,lng,pano,fachada:'Guerrero y Noriega',modelo:{lat,lng,fija:true,desvioM:0}})
+  }
+  // En Arista el centro del panorama difiere del ancla de ruta.
+  // Ajustar solo la toma fija del comparador, conservando el sitio registrado.
+  const arista=sitios.get('S0077')
+  if(arista?.pano==='nCm0675qqofY1QpWFKAxcw'&&arista.modelo?.fija){
+    const posicion={lat:29.0776558,lng:-110.9492855}
+    sitios.set('S0077',{...arista,...posicion,modelo:{...arista.modelo,...posicion}})
+  }
   const visitas=[
     ['S0427','C08','Esquina de Sufragio Efectivo',32],
     ['S0428','C08','Cubierta junto al portón',335],
@@ -62,10 +73,37 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     ['S0858','C76','Barda y techumbres',239],
     ['S0401','C76','Anexos de Allende',86],
     ['S0402','C76','Frente sur de Allende',72],
-  ].flatMap(([id,cuadra,frente,heading])=>{
+    ['G35-1','C35','Comercios de Guerrero',84,5],
+    ['G35-2','C35','Patio tras la barda',84,7],
+    ['G35-3','C35','Esquina de Noriega',35,5],
+    ['G35-4','C35','Frente de Noriega',355,13],
+    ['S0048','C44','Parque Leona Vicario',86,3],
+    ['S0050','C44','Cerchas del parque',115,3],
+    ['S0075','C45','Barda de Arista',8,5],
+    ['S0077','C45','Casa de dos plantas',7,11],
+    ['S0078','C45','Patio y portón',7,3],
+    ['S0079','C45','Casa 11',7,4],
+    ['S0082','C45','Cochera de Arista',7,5],
+    ['S0085','C45','Porche en esquina',311,5],
+    ['S0344','C68','Portada de Paliza',173,3],
+    ['S0914','C68','Arcos de Pedro Moreno',264,4],
+    ['S0237','C68','Acceso de Hoeffer',354,3],
+    ['S1018','C68','Rejas de Allende',85,3],
+    ['S0339','C69','Estacionamiento de Paliza',182,6],
+    ['S0340','C69','Acceso en chaflán',219,7],
+    ['S1017','C69','Reja de Allende',261,6],
+    ['S1019','C69','Café y recercos',265,7],
+    ['S1021','C69','Terraza de la esquina',265,10],
+    ['S0622','C69','Casa de Hoeffer',355,6],
+    ['S0303','C74','Balcones de Bavispe',209,10],
+    ['S0297','C74','Portada y balcones',98,14],
+    ['S0294','C74','Arcos de Pino Suárez',83,11],
+    ['S0293','C74','Esquina de Oposura',42,9],
+    ['S0266','C74','Rejas de Oposura',11,10],
+  ].flatMap(([id,cuadra,frente,heading,pitch=3])=>{
     const s=sitios.get(id)
     if(!s?.pano||!s.modelo)return []
-    return [{...s,cuadra,frente,heading,pitch:3,fov:85}]
+    return [{...s,cuadra,frente,heading,pitch,fov:85}]
   })
   if(visitas.length){
     opciones.push(['cuadras','Patios y cubiertas'])
@@ -99,6 +137,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
   }
   function enlazar(){
     const busqueda=new URLSearchParams({grupo:el.grupo.value,id:getId(c),h,pitch,fov,vista:modo,version:el.version.value,fuente:el.fuente.value})
+    el.informe.hidden=c.id.startsWith('G35-')
     el.informe.href='./informe-pac.html?camara='+encodeURIComponent(c.id)
     if(c.u)busqueda.set('toma',el.angulo.value)
     if(q.has('volver'))busqueda.set('volver',q.get('volver'))
