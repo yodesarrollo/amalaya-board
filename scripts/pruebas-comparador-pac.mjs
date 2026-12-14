@@ -119,7 +119,12 @@ try{
     assert.ok(await p.locator('option[value=verde]').evaluate(e=>e.disabled))
     await p.click('#cerrar')
     await Promise.all([p.waitForURL(u=>u.pathname.endsWith('/sitios.html')),p.click('#volver')])
+    // La URL cambia antes de que red.json restaure el punto. Navegar a P014
+    // en ese intervalo abortaba la petición e impedía comprobar el regreso.
+    await p.waitForFunction(()=>!!document.querySelector('#cotejo')?.onclick)
     assert.equal(url('p'),entrada.archivo)
+    assert.equal(url('r'),'R-001')
+    assert.equal(url('vista'),'3d')
     await abrir('id=P014')
     await p.waitForSelector('#sinFoto:visible')
     await p.click('#ficha')
