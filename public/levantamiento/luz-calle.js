@@ -1,4 +1,5 @@
 import {entorno,escucharEntorno} from './urbano-estado.js'
+import {cierreWebGL} from './lote100.js'
 import {loteWebGL} from './lote50.js'
 import {montarArquitectura} from './arquitectura-pac.js'
 import {cerrarBanquetasWebGL,ejeAndador,ejeLosa,losa,largo,ancho,tapaP14} from './suelo-pac.js'
@@ -30,7 +31,10 @@ export function iluminarCalle(scene, R, query) {
       if(!previa){
         montarArquitectura(scene,R)
         cerrarBanquetasWebGL(scene,R)
-        if(query.get('luz')!=='v186')loteWebGL(scene,R)
+        if(query.get('luz')!=='v186'){
+          loteWebGL(scene,R)
+          if(query.get('luz')!=='v188')cierreWebGL(scene,R)
+        }
       }
       const surfaces = new Map()
       scene.traverse(o => {
