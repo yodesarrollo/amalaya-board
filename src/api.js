@@ -15,9 +15,11 @@
 //   duplicaría filas o archivos.
 // ============================================================
 
-import { APPS_SCRIPT_URL, BACKEND_LISTO, TIMEOUT_MS, BASE } from './config.js'
+import { APPS_SCRIPT_URL, BACKEND_LISTO, TIMEOUT_MS, BASE, LLAVE_SESION, SESION_DIAS } from './config.js'
 
-const IDEMPOTENTES = new Set(['ping', 'login', 'getAll', 'guardar'])
+export { LLAVE_SESION }
+
+const IDEMPOTENTES = new Set(['ping', 'login', 'getAll', 'guardar', 'listarObservatorio'])
 
 async function llamada(action, payload) {
   const controlador = new AbortController()
@@ -105,4 +107,50 @@ export async function cargarDemo() {
   const j = await res.json()
   if (j.demo !== true) throw new Error('La maqueta de demostración no es válida.')
   return j
+}
+
+// --- Observatorio territorial --------------------------------
+function leerCodigoSesion() {
+  try {
+    if (typeof localStorage === 'undefined') return ''
+    const crudo = localStorage.getItem(LLAVE_SESION)
+    if (!crudo) return ''
+    const sesion = JSON.parse(crudo)
+    if (!sesion || typeof sesion !== 'object') return ''
+    if (typeof sesion.ts === 'number' && Number.isFinite(sesion.ts)) {
+      if (Date.now() - sesion.ts > SESION_DIAS * 24 * 3600 * 1000) return ''
+    }
+    return String(sesion.codigo || sesion.token || '').trim()
+  } catch {
+    return ''
+  }
+}
+
+export async function listarObservatorio(codigoOrOpts) {
+  const codigo = typeof codigoOrOpts === 'string'
+    ? codigoOrOpts.trim()
+    : String((codigoOrOpts && (codigoOrOpts.codigo || codigoOrOpts.token)) || leerCodigoSesion()).trim()
+  if (!codigo) throw new Error('Necesitas iniciar sesión para sincronizar el Observatorio.')
+  return apiCall('listarObservatorio', { codigo })
+}
+
+export async function guardarObservatorio(entrada, codigoOpcional) {
+  const esEnvoltorio = Boolean(
+    entrada && typeof entrada === 'object' && !Array.isArray(entrada) &&
+    (entrada.entrada || entrada.registro || entrada.publicacion) &&
+    !entrada.url && !entrada.title && !entrada.payload_json
+  )
+  const base = esEnvoltorio ? (entrada.entrada || entrada.registro || entrada.publicacion) : entrada
+  const codigo = typeof codigoOpcional === 'string' && codigoOpcional.trim()
+    ? codigoOpcional.trim()
+    : (esEnvoltorio && (entrada.codigo || entrada.token)
+      ? String(entrada.codigo || entrada.token).trim()
+      : (leerCodigoSesion() || String((entrada && typeof entrada === 'object' && (entrada.codigo || entrada.token)) || '').trim()))
+  if (!codigo) throw new Error('Necesitas iniciar sesión para guardar en el Observatorio.')
+  let registro = base
+  if (base && typeof base === 'object' && !Array.isArray(base)) {
+    const { codigo: _c, token: _t, ...limpio } = base
+    registro = limpio
+  }
+  return apiCall('guardarObservatorio', { codigo, entrada: registro })
 }

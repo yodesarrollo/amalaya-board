@@ -1,5 +1,6 @@
-import {THEMES,LAYERS,sequence,decode,encode,estimateCorridorCapex,estimateCorridorOperations,estimateSolarAutonomy,estimateComplementaryRevenues,OPERACION_DISTRITO_CHECKLIST,KPIS_DISTRITO_BASE} from './model.js?v=marca-6'
+import {THEMES,LAYERS,sequence,decode,encode,estimateCorridorCapex,estimateCorridorOperations,estimateSolarAutonomy,estimateComplementaryRevenues,FIDEICOMISO_BENEFICIOS,NADBANK_CRITERIA,OPERACION_DISTRITO_CHECKLIST,KPIS_DISTRITO_BASE} from './model.js?v=marca-6'
 import {scene} from './scene.js?v=marca-3'
+const PUENTE_CAPAS_KEY='amalaya_tramo_capas_v1'
 const $=s=>document.querySelector(s)
 const fmtMxn=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0})
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -243,7 +244,108 @@ if(agua10Input){
   renderBudget()
  })
 }
-const copyFinBtn=$('#copy-finanzas'),exportCsvBtn=$('#export-atributos-csv'),feedbackEl=$('#atributos-feedback')
+const sendFinBtn=$('#send-finanzas'),copyFinBtn=$('#copy-finanzas'),exportCsvBtn=$('#export-atributos-csv'),feedbackEl=$('#atributos-feedback'),puenteConfEl=$('#puente-confirmacion')
+function buildTramoCapasPayload(){
+ const ids=[...selected]
+ const est=estimateCorridorCapex(ids,{lengthMeters,totemSpacing})
+ const ops=estimateCorridorOperations(ids,{lengthMeters:est.lengthMeters,totemSpacing:est.totemSpacing,localesAdheridos,cuotaMensualCam})
+ const solar=estimateSolarAutonomy(ids,{lengthMeters:est.lengthMeters,totemSpacing:est.totemSpacing,coverageRatio:solarCoveragePct/100,autonomyHours:solarAutonomyHours})
+ const comp=estimateComplementaryRevenues(ids,{lengthMeters:est.lengthMeters,totemSpacing:est.totemSpacing,comisionGaleriaPct,obrasRotativas,precioPromedioObra,tasaVentaAnualPct,pautaMensualPantalla,habilitarAgua10})
+ const round2=n=>Math.round((Number(n)||0)*100)/100
+ const combinadoIngresosAnuales=round2(ops.ingresosTotalesAnuales+comp.totalComplementarioAnual)
+ const combinadoBalanceAnual=round2(combinadoIngresosAnuales-ops.opexAnual)
+ const combinadoCoberturaOpexPct=ops.opexAnual>0?Math.round((combinadoIngresosAnuales/ops.opexAnual)*1000)/10:(combinadoIngresosAnuales>0?100:0)
+ return {
+  v:1,
+  actualizadoEn:new Date().toISOString(),
+  tramo:{
+   longitudM:est.lengthMeters,
+   separacionTotemM:est.totemSpacing,
+   capas:est.items.map(it=>it.id),
+   capasDetalle:est.items.map(it=>({id:it.id,label:it.label,theme:it.theme})),
+   fondo:state.background,
+   tema:state.theme,
+   modo:state.mode,
+  },
+  parametros:{
+   localesAdheridos:ops.localesAdheridos,
+   cuotaMensualCam:ops.cuotaMensualCam,
+   solarCoveragePct,
+   solarAutonomyHours,
+   comisionGaleriaPct:comp.comisionGaleriaPct,
+   obrasRotativas:comp.obrasRotativas,
+   precioPromedioObra:comp.precioPromedioObra,
+   tasaVentaAnualPct:comp.tasaVentaAnualPct,
+   pautaMensualPantalla:comp.pautaMensualPantalla,
+   habilitarAgua10:comp.habilitarAgua10,
+  },
+  resumen:{
+   capexTotal:est.totalCapex,
+   capexPorMetro:round2(est.capexPerMeter),
+   capexPartidas:est.items.map(it=>({id:it.id,label:it.label,modo:it.modo,cantidad:it.quantity,costoUnitario:it.unitCost,subtotal:it.subtotal})),
+   camOpexAnual:ops.opexAnual,
+   camOpexMensual:round2(ops.opexAnual/12),
+   camIngresosPropiosAnuales:ops.ingresosPropiosAnuales,
+   camIngresosPropiosMensuales:round2(ops.ingresosPropiosAnuales/12),
+   camAportacionAnual:ops.aportacionCamAnual,
+   camAportacionMensual:round2(ops.aportacionCamAnual/12),
+   camIngresosTotalesAnuales:ops.ingresosTotalesAnuales,
+   camIngresosTotalesMensuales:round2(ops.ingresosTotalesAnuales/12),
+   camBalanceAnual:ops.balanceOperativoAnual,
+   camBalanceMensual:round2(ops.balanceOperativoAnual/12),
+   camCoberturaOpexPct:ops.coberturaOpexPct,
+   camCuotaEquilibrioMensual:ops.cuotaEquilibrioMensualPorLocal,
+   solarActivo:solar.solarActivo,
+   solarDemandaKwhDia:solar.kwhDiaDemanda,
+   solarGeneracionKwhDia:solar.kwhDiaGeneracion,
+   solarCoberturaPct:solar.coberturaSolarPct,
+   solarBancoBateriasKwh:solar.bancoBateriasKwh,
+   solarKwpInstalados:solar.kwpInstalados,
+   solarAreaM2:solar.areaSolarM2,
+   solarVeredicto:solar.veredicto,
+   complementariosGaleriaQrAnual:comp.galeriaQrAnual,
+   complementariosPantallasAnual:comp.publicidadPantallasAnual,
+   complementariosAgua10Anual:comp.agua10Anual,
+   complementariosTotalAnual:comp.totalComplementarioAnual,
+   complementariosTotalMensual:round2(comp.totalComplementarioAnual/12),
+   combinadoIngresosAnuales,
+   combinadoIngresosMensuales:round2(combinadoIngresosAnuales/12),
+   combinadoBalanceAnual,
+   combinadoBalanceMensual:round2(combinadoBalanceAnual/12),
+   combinadoCoberturaOpexPct,
+  },
+  fideicomiso:{
+   reglaActiva:ops.reglaFideicomiso||FIDEICOMISO_BENEFICIOS[0]?.regla||'',
+   beneficios:FIDEICOMISO_BENEFICIOS.map(b=>({id:b.id,titulo:b.titulo,regla:b.regla,impacto:b.impacto})),
+   criteriosBancables:{
+    cubiertos:est.nadbank.met,
+    total:est.nadbank.total||NADBANK_CRITERIA.length,
+    porcentaje:est.nadbank.percent,
+    criterios:est.nadbank.checks.map(c=>({id:c.id,label:c.label,detail:c.detail,met:c.met,matched:c.matched.map(labelForId)})),
+   },
+  },
+  notas:'Supuestos paramétricos de estudio desde Por Capas; independientes del modelo base de Finanzas_Lineas.',
+ }
+}
+if(sendFinBtn){
+ sendFinBtn.onclick=()=>{
+  const payload=buildTramoCapasPayload()
+  try{
+   localStorage.setItem(PUENTE_CAPAS_KEY,JSON.stringify(payload))
+   if(feedbackEl)feedbackEl.textContent='Tramo enviado a Financiero y Reporte.'
+   if(puenteConfEl){
+    puenteConfEl.hidden=false
+    puenteConfEl.innerHTML=`<span><strong>Tramo guardado</strong> (${esc(payload.tramo.capas.length)} capas · ${esc(payload.tramo.longitudM)} m · CAPEX ${esc(formatMxn(payload.resumen.capexTotal))}). Listo para consultar sin alterar el modelo base:</span> <a href="../?seccion=finanzas" target="_top">Abrir Financiero ↗</a> <a href="../?seccion=reporte" target="_top">Abrir Reporte ↗</a> <a href="../" target="_top">Ir al portal ↗</a>`
+   }
+  }catch{
+   if(feedbackEl)feedbackEl.textContent='No se pudo guardar en este navegador.'
+   if(puenteConfEl){
+    puenteConfEl.hidden=false
+    puenteConfEl.textContent='No se pudo escribir en localStorage (navegador en modo privado o almacenamiento bloqueado).'
+   }
+  }
+ }
+}
 if(copyFinBtn){
  copyFinBtn.onclick=async()=>{
   if(!lastBudgetEst||!lastOpsEst)return

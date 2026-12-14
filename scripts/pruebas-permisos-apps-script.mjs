@@ -392,6 +392,8 @@ test('Fail-closed en login, getAll, guardar, crear, borrar y acciones privilegia
     { action: 'generarLiga', usuario_id: 'U-004' },
     { action: 'revocarLiga', usuario_id: 'U-001' },
     { action: 'respaldoAhora' },
+    { action: 'listarObservatorio' },
+    { action: 'guardarObservatorio', url: 'https://ejemplo.local/nota', title: 'Intruso' },
   ]
   for (const invalido of ['', '   ', '123', 'CODIGO_INVALIDO_999', env.codes.apagado, env.codes.apagadoLiga]) {
     env.clearCache()
@@ -1379,6 +1381,154 @@ test('rutaPublicaSegura, sanitizarActivosVisuales, accCongelarReporte y leerVers
   assert.equal(invSoloMalo.ok, true)
   assert.equal(invSoloMalo.congelada.id, 'V-1000')
   assert.equal(invSoloMalo.congelada.activos_visuales, null)
+})
+
+// 7. M16-03: persistencia viva del Observatorio Territorial en AMALAYA - Control
+test('Observatorio: auto-creación, permisos por rol, bloqueo genérico, límites 32KB, anti-fórmula, upsert e Historial privado', () => {
+  const env = crearEntornoAppsScript()
+
+  // Estructura declarada en TABS y exclusión de PESTANAS_POR_ROL / ESCRITURA_POR_ROL
+  assert.deepEqual([...env.meta.TABS.Observatorio.headers], ['id', 'url_canonica', 'payload_json', 'actualizado_por', 'actualizado_en'])
+  assert.equal(env.meta.TABS.Observatorio.prefix, 'OB-')
+  for (const rol of ROLES) {
+    assert.equal(env.meta.PESTANAS_POR_ROL[rol].includes('Observatorio'), false, `${rol} no debe recibir Observatorio vía getAll`)
+    assert.equal(env.meta.ESCRITURA_POR_ROL[rol].includes('Observatorio'), false, `${rol} no debe escribir Observatorio vía rutas genéricas`)
+  }
+
+  // Bloqueo explícito de rutas genéricas guardar/crear/borrar sobre Observatorio (incluyendo admin)
+  for (const rol of ['admin', 'master', 'editor', 'visor', 'inversionista']) {
+    assert.equal(env.post({ action: 'guardar', codigo: env.codes[rol], tab: 'Observatorio', key: 'OB-001', patch: { url_canonica: 'https://ejemplo.local/x' } }).ok, false)
+    assert.equal(env.post({ action: 'crear', codigo: env.codes[rol], tab: 'Observatorio', fila: { url_canonica: 'https://ejemplo.local/x' } }).ok, false)
+    assert.equal(env.post({ action: 'borrar', codigo: env.codes[rol], tab: 'Observatorio', key: 'OB-001' }).ok, false)
+  }
+
+  // Tolerancia y auto-creación si la pestaña Observatorio todavía no existía en el Sheet
+  const hojaObsExistente = env.ss.getSheetByName('Observatorio')
+  if (hojaObsExistente) env.ss.deleteSheet(hojaObsExistente)
+  assert.equal(env.ss.getSheetByName('Observatorio'), null)
+
+  const listaVacia = env.post({ action: 'listarObservatorio', codigo: env.codes.visor })
+  assert.equal(listaVacia.ok, true)
+  assert.deepEqual(listaVacia.items, [])
+  assert.equal(listaVacia.total, 0)
+  const hojaObsCreada = env.ss.getSheetByName('Observatorio')
+  assert.ok(hojaObsCreada, 'listarObservatorio debe auto-crear la pestaña Observatorio si faltaba')
+  assert.deepEqual([...hojaObsCreada.getRange(1, 1, 1, 5).getValues()[0]], ['id', 'url_canonica', 'payload_json', 'actualizado_por', 'actualizado_en'])
+
+  // Inversionista rechazado tanto en lectura como en escritura; visor rechazado en escritura
+  assert.equal(env.post({ action: 'listarObservatorio', codigo: env.codes.inversionista }).ok, false)
+  assert.equal(env.post({ action: 'guardarObservatorio', codigo: env.codes.inversionista, entrada: { title: 'X', url: 'https://ejemplo.local/a' } }).ok, false)
+  assert.equal(env.post({ action: 'guardarObservatorio', codigo: env.codes.visor, entrada: { title: 'X', url: 'https://ejemplo.local/a' } }).ok, false)
+
+  // Validación estricta de URL http(s) obligatoria
+  for (const malaUrl of ['', '   ', '/ruta/relativa', 'javascript:alert(1)', 'ftp://ejemplo.local/a', 'data:text/html,hi', 'https://user:pass@ejemplo.local/a', 'http://sinpunto']) {
+    const r = env.post({ action: 'guardarObservatorio', codigo: env.codes.editor, entrada: { title: 'Mala URL', url: malaUrl } })
+    assert.equal(r.ok, false, `Debe rechazar URL inválida: ${malaUrl}`)
+  }
+
+  // Validación de payload_json: JSON inválido, no-objeto, prototype pollution y límite 32768 bytes
+  assert.equal(env.post({ action: 'guardarObservatorio', codigo: env.codes.editor, entrada: { url_canonica: 'https://ejemplo.local/j', payload_json: '{roto' } }).ok, false)
+  assert.equal(env.post({ action: 'guardarObservatorio', codigo: env.codes.editor, entrada: { url_canonica: 'https://ejemplo.local/j', payload_json: '[1,2,3]' } }).ok, false)
+  assert.equal(env.post({ action: 'guardarObservatorio', codigo: env.codes.editor, entrada: { url_canonica: 'https://ejemplo.local/j', payload_json: '{"__proto__":{"polluted":true},"title":"Mal"}' } }).ok, false)
+  assert.equal(({}).polluted, undefined)
+
+  // Límite exacto <= 32768 bytes vs > 32768 bytes (ASCII y multi-byte UTF-8)
+  const plantilla32k = { id: 'OB-LIM', title: 'Límite', url: 'https://ejemplo.local/limite', summary: '' }
+  const overhead = Buffer.byteLength(JSON.stringify(plantilla32k), 'utf8')
+  const exacto32k = { ...plantilla32k, summary: 'a'.repeat(32768 - overhead) }
+  assert.equal(Buffer.byteLength(JSON.stringify(exacto32k), 'utf8'), 32768)
+  assert.equal(env.post({ action: 'guardarObservatorio', codigo: env.codes.editor, entrada: exacto32k }).ok, true)
+
+  const excede32k = { ...plantilla32k, url: 'https://ejemplo.local/excede', summary: 'a'.repeat(32769 - overhead) }
+  assert.equal(env.post({ action: 'guardarObservatorio', codigo: env.codes.editor, entrada: excede32k }).ok, false)
+  const excedeUtf8 = { ...plantilla32k, url: 'https://ejemplo.local/utf8', summary: 'á'.repeat(17000) }
+  assert.equal(env.post({ action: 'guardarObservatorio', codigo: env.codes.editor, entrada: excedeUtf8 }).ok, false)
+
+  // Neutralización anti-fórmula (=, +, -, @, \t, \r) al inicio de campos de texto guardados
+  const conFormulas = env.post({
+    action: 'guardarObservatorio',
+    codigo: env.codes.editor,
+    entrada: {
+      title: '=SUM(1,2)',
+      url: 'HTTPS://Ejemplo.Local/Nota-1/?utm_source=ig&fbclid=xyz#sec',
+      medium: '+cmd|calc',
+      summary: '-2+3',
+      account: '@medio_prueba',
+      author: '\t=HYPERLINK("http://x")',
+      speaker: '\r+1',
+      actors: ['@actor_formula', 'Actor Normal'],
+      relations: [{ actor: '=Actor', role: '-Rol' }],
+    },
+  })
+  assert.equal(conFormulas.ok, true)
+  assert.equal(conFormulas.id, 'OB-002')
+  assert.equal(conFormulas.url_canonica, 'https://ejemplo.local/Nota-1')
+  assert.equal(conFormulas.item.payload.title, "'=SUM(1,2)")
+  assert.equal(conFormulas.item.payload.medium, "'+cmd|calc")
+  assert.equal(conFormulas.item.payload.summary, "'-2+3")
+  assert.equal(conFormulas.item.payload.account, "'@medio_prueba")
+  assert.equal(conFormulas.item.payload.author, "'\t=HYPERLINK(\"http://x\")")
+  assert.equal(conFormulas.item.payload.speaker, "'\r+1")
+  assert.equal(conFormulas.item.payload.actors[0], "'@actor_formula")
+  assert.equal(conFormulas.item.payload.relations[0].actor, "'=Actor")
+  assert.equal(conFormulas.item.payload.relations[0].role, "'-Rol")
+  assert.equal(conFormulas.item.actualizado_por, 'Editor Prueba')
+  assert.ok(conFormulas.item.actualizado_en.length >= 20)
+
+  // Verificar celda real guardada en la hoja Observatorio (sin fórmulas activas y con id/url_canonica)
+  const filasSheetObs = env.context.leerHoja('Observatorio')
+  const filaFormula = filasSheetObs.find((r) => r.id === 'OB-002')
+  assert.ok(filaFormula)
+  assert.equal(filaFormula.payload_json.includes('"=SUM(1,2)"'), false)
+  assert.equal(JSON.parse(filaFormula.payload_json).title, "'=SUM(1,2)")
+
+  // Upsert idempotente por url_canonica (desde admin) sin duplicar fila ni doble-prefijo
+  const totalAntesUpsert = env.post({ action: 'listarObservatorio', codigo: env.codes.visor }).total
+  const upsertAdmin = env.post({
+    action: 'guardarObservatorio',
+    codigo: env.codes.admin,
+    entrada: {
+      ...conFormulas.item.payload,
+      url: 'https://ejemplo.local/Nota-1/?outputType=amp',
+      summary: 'Resumen actualizado por admin',
+    },
+  })
+  assert.equal(upsertAdmin.ok, true)
+  assert.equal(upsertAdmin.creado, false)
+  assert.equal(upsertAdmin.id, 'OB-002')
+  assert.equal(upsertAdmin.item.payload.title, "'=SUM(1,2)")
+  assert.equal(upsertAdmin.item.payload.summary, 'Resumen actualizado por admin')
+  assert.equal(upsertAdmin.item.actualizado_por, 'Admin Maestra')
+
+  const listaVisor = env.post({ action: 'listarObservatorio', codigo: env.codes.visor })
+  assert.equal(listaVisor.ok, true)
+  assert.equal(listaVisor.total, totalAntesUpsert)
+  const itemVisor = listaVisor.items.find((x) => x.id === 'OB-002')
+  assert.equal(itemVisor.payload.summary, 'Resumen actualizado por admin')
+
+  // Upsert por id explícito cambiando URL canónica mantiene la misma fila
+  const upsertPorId = env.post({
+    action: 'guardarObservatorio',
+    codigo: env.codes.master,
+    entrada: {
+      id: 'OB-002',
+      title: 'Título actualizado por máster',
+      url: 'https://ejemplo.local/nota-1-canonica/',
+    },
+  })
+  assert.equal(upsertPorId.ok, true)
+  assert.equal(upsertPorId.creado, false)
+  assert.equal(upsertPorId.id, 'OB-002')
+  assert.equal(upsertPorId.url_canonica, 'https://ejemplo.local/nota-1-canonica')
+  assert.equal(env.post({ action: 'listarObservatorio', codigo: env.codes.editor }).total, totalAntesUpsert)
+
+  // Traza registrada en Historial y oculta por completo para visor
+  assert.equal(env.context.esHistorialVisibleParaVisor({ tab: 'Observatorio' }), false)
+  const histAdmin = env.post({ action: 'getAll', codigo: env.codes.admin }).datos.Historial
+  assert.ok(histAdmin.some((h) => h.tab === 'Observatorio' && h.llave === 'OB-002'))
+  const histVisor = env.post({ action: 'getAll', codigo: env.codes.visor }).datos.Historial
+  assert.equal(histVisor.some((h) => String(h.tab || '').toLowerCase() === 'observatorio'), false)
+  assert.equal(JSON.stringify(histVisor).includes('Resumen actualizado por admin'), false)
 })
 
 let fallos = 0

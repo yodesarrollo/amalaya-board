@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Target, Flag, CircleAlert, Check, Pencil, Trash2, Compass, Copy, Calendar, RotateCcw, CheckSquare } from 'lucide-react'
+import { Plus, Target, Flag, CircleAlert, Check, Pencil, Trash2, Compass, Copy, Calendar, RotateCcw, CheckSquare, Download, ChevronDown, ChevronUp } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { leerElementos } from './Rutas.jsx'
@@ -9,7 +9,11 @@ import {
   CLAVE_BORRADOR_PILOTO_60,
   FASES_PILOTO_60_DIAS,
   NODOS_CANDIDATOS_PILOTO,
+  MATRIZ_ATRIBUTOS_LAMINA_14,
+  KPIS_PILOTO_60_DIAS,
   generarActaArranquePiloto,
+  resumirMatrizPiloto,
+  exportarMatrizPilotoCsv,
 } from '../piloto-nodo.js'
 
 // ============================================================
@@ -395,6 +399,8 @@ export default function PlanAccion({ contextoInicial = null }) {
       )}
 
       <Piloto60Panel />
+
+      <MatrizPilotoPanel />
 
       {metas.length === 0 && (
         <div className="tarjeta p-5 space-y-3">
@@ -1277,6 +1283,194 @@ function Piloto60Panel() {
           </button>
         )}
       </div>
+    </section>
+  )
+}
+
+function MatrizPilotoPanel() {
+  const [desplegada, setDesplegada] = useState(false)
+  const [estadoCsv, setEstadoCsv] = useState('')
+
+  const matrizAtributos = Array.isArray(MATRIZ_ATRIBUTOS_LAMINA_14) ? MATRIZ_ATRIBUTOS_LAMINA_14 : []
+  const kpisPiloto = Array.isArray(KPIS_PILOTO_60_DIAS) ? KPIS_PILOTO_60_DIAS : []
+
+  const resumen = useMemo(() => {
+    if (typeof resumirMatrizPiloto === 'function') {
+      return resumirMatrizPiloto(matrizAtributos, kpisPiloto)
+    }
+    return {
+      totalAtributos: matrizAtributos.length,
+      totalKpis: kpisPiloto.length,
+      totalFases: Array.isArray(FASES_PILOTO_60_DIAS) ? FASES_PILOTO_60_DIAS.length : 0,
+      totalHitos: 0,
+      horizonteDias: 60,
+      categorias: [],
+      vistasPortal: [],
+      resumenTexto: '',
+    }
+  }, [matrizAtributos, kpisPiloto])
+
+  function descargarMatrizCsv() {
+    if (typeof exportarMatrizPilotoCsv !== 'function' || matrizAtributos.length === 0) return
+    const csv = exportarMatrizPilotoCsv(matrizAtributos)
+    try {
+      if (
+        typeof Blob !== 'undefined' &&
+        typeof URL !== 'undefined' &&
+        typeof URL.createObjectURL === 'function' &&
+        typeof document !== 'undefined'
+      ) {
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+        const url = URL.createObjectURL(blob)
+        const enlace = document.createElement('a')
+        enlace.href = url
+        enlace.download = 'amalaya-matriz-14-atributos-piloto60.csv'
+        enlace.click()
+        if (typeof URL.revokeObjectURL === 'function') {
+          setTimeout(() => URL.revokeObjectURL(url), 1000)
+        }
+        setEstadoCsv(`CSV descargado (${matrizAtributos.length} atributos).`)
+        return
+      }
+    } catch {
+      // Fallback seguro si el entorno restringe descargas de archivo
+    }
+    setEstadoCsv('Descarga CSV disponible únicamente en navegador.')
+  }
+
+  return (
+    <section
+      className="tarjeta p-4 sm:p-5 space-y-3 border-linea"
+      aria-label="Matriz de 14 atributos y Piloto 60 días"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1 flex-1 min-w-[220px]">
+          <div className="text-xs uppercase tracking-wider text-oro">
+            Lámina 14 · Control semanal en junta
+          </div>
+          <h3 className="font-titulo text-xl text-marfil">
+            Matriz de 14 atributos y Piloto 60 días
+          </h3>
+          <p className="text-xs text-arena">
+            {resumen.resumenTexto || 'Cruce operativo de atributos del corredor, metas a 60 días y KPIs de seguimiento.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="boton-secundario !py-1.5 !px-3 text-xs inline-flex items-center gap-1.5"
+            onClick={descargarMatrizCsv}
+            disabled={matrizAtributos.length === 0}
+            aria-label="Descargar matriz de 14 atributos en CSV"
+          >
+            <Download size={13} aria-hidden="true" />
+            <span>Descargar CSV</span>
+          </button>
+          <button
+            type="button"
+            className="boton-primario !py-1.5 !px-3 text-xs inline-flex items-center gap-1.5"
+            aria-expanded={desplegada}
+            aria-controls="panel-matriz-piloto"
+            onClick={() => setDesplegada((abierta) => !abierta)}
+          >
+            {desplegada ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}
+            <span>{desplegada ? 'Ocultar matriz y KPIs' : 'Ver matriz y KPIs'}</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="border border-linea rounded-full px-2.5 py-0.5 text-marfil cifra">
+          {resumen.totalAtributos} atributos
+        </span>
+        <span className="border border-linea rounded-full px-2.5 py-0.5 text-marfil cifra">
+          {resumen.totalKpis} KPIs piloto 60 días
+        </span>
+        {resumen.categorias.map((cat) => (
+          <span
+            key={cat.categoria}
+            className="border border-linea/70 bg-noche/50 rounded-full px-2.5 py-0.5 text-arena"
+          >
+            {cat.categoria}: <strong className="cifra text-marfil">{cat.cantidad}</strong>
+          </span>
+        ))}
+      </div>
+
+      {estadoCsv && (
+        <p role="status" aria-live="polite" className="text-xs text-salvia">
+          {estadoCsv}
+        </p>
+      )}
+
+      {desplegada && (
+        <div id="panel-matriz-piloto" className="space-y-5 pt-3 border-t border-linea/60">
+          <div className="space-y-2">
+            <h4 className="text-xs uppercase tracking-wider text-oro font-semibold">
+              Matriz de 14 atributos del corredor y nodo piloto
+            </h4>
+            <div className="overflow-x-auto rounded-lg border border-linea/70">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-noche/70 text-oro">
+                  <tr>
+                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">#</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">Categoría</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70">Atributo</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70">Línea base</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70">Meta 60 días</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70">Métrica</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">Vista</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-linea/50">
+                  {matrizAtributos.map((item) => (
+                    <tr key={item.id} className="align-top hover:bg-noche/40">
+                      <td className="py-2 px-2.5 text-oro cifra whitespace-nowrap">{item.numero}</td>
+                      <td className="py-2 px-2.5 text-arena whitespace-nowrap">{item.categoria}</td>
+                      <td className="py-2 px-2.5 text-marfil font-medium">{item.atributo}</td>
+                      <td className="py-2 px-2.5 text-terciario">{item.lineaBase}</td>
+                      <td className="py-2 px-2.5 text-arena">{item.meta60d}</td>
+                      <td className="py-2 px-2.5 text-arena">{item.metrica}</td>
+                      <td className="py-2 px-2.5 text-marfil whitespace-nowrap">{item.vistaPortal}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h4 className="text-xs uppercase tracking-wider text-oro font-semibold">
+              KPIs del Piloto 60 días
+            </h4>
+            <div className="overflow-x-auto rounded-lg border border-linea/70">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-noche/70 text-oro">
+                  <tr>
+                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">ID</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70">Indicador</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70">Línea base</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70">Meta 60 días</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">Frecuencia</th>
+                    <th className="py-2 px-2.5 border-b border-linea/70">Responsable</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-linea/50">
+                  {kpisPiloto.map((kpi) => (
+                    <tr key={kpi.id} className="align-top hover:bg-noche/40">
+                      <td className="py-2 px-2.5 text-oro cifra whitespace-nowrap">{kpi.id}</td>
+                      <td className="py-2 px-2.5 text-marfil font-medium">{kpi.indicador}</td>
+                      <td className="py-2 px-2.5 text-terciario">{kpi.lineaBase}</td>
+                      <td className="py-2 px-2.5 text-arena">{kpi.meta60d}</td>
+                      <td className="py-2 px-2.5 text-marfil whitespace-nowrap">{kpi.frecuencia}</td>
+                      <td className="py-2 px-2.5 text-arena">{kpi.responsable}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

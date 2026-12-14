@@ -311,3 +311,316 @@ export function generarActaArranquePiloto({
     `Regla Fideicomiso PAC: ${PAQUETE_ADHESION_FIDEICOMISO.reglaMadre}`,
   ].join('\n')
 }
+
+/**
+ * Matriz de 14 atributos concretos del corredor y primer nodo piloto
+ * (Lámina 14 · cada atributo con línea base, meta 60 días, métrica y vista).
+ * Careta pública estricta: cero datos privados de predios o credenciales.
+ */
+export const MATRIZ_ATRIBUTOS_LAMINA_14 = Object.freeze([
+  Object.freeze({
+    id: 'ATR-01',
+    numero: 1,
+    categoria: 'Espacio y sombra',
+    atributo: 'Piso peatonal continuo y accesible',
+    lineaBase: 'Banquetas irregulares con escalones y desniveles entre frentes.',
+    meta60d: 'Trazo nivelado del tramo piloto (≥ 1.5 m libres) con paso de emergencia y dictamen de accesibilidad.',
+    metrica: 'Metros lineales continuos sin resaltos y ancho libre (≥ 1.5 m)',
+    vistaPortal: 'Amalaya por capas',
+  }),
+  Object.freeze({
+    id: 'ATR-02',
+    numero: 2,
+    categoria: 'Espacio y sombra',
+    atributo: 'Arbolado en zigzag y mitigación de calor',
+    lineaBase: 'Exposición solar directa sin cobertura vegetal continua ni riego común.',
+    meta60d: 'Paleta vegetal municipal validada, patrón alternado por acera y red de riego definida para el nodo.',
+    metrica: '% de sombra peatonal proyectada y reducción de temperatura superficial (°C)',
+    vistaPortal: 'Amalaya por capas',
+  }),
+  Object.freeze({
+    id: 'ATR-03',
+    numero: 3,
+    categoria: 'Espacio y sombra',
+    atributo: 'Captación pluvial e infiltración',
+    lineaBase: 'Escurrimiento superficial sin retención y encharcamientos en lluvia de temporada.',
+    meta60d: 'Evaluación preliminar de cuenca, pendientes y puntos de captación elegibles a deuda verde BDAN.',
+    metrica: 'Criterios ambientales cubiertos (4/4) y puntos de captación sin encharcamiento',
+    vistaPortal: 'Amalaya por capas',
+  }),
+  Object.freeze({
+    id: 'ATR-04',
+    numero: 4,
+    categoria: 'Espacio y sombra',
+    atributo: 'Cubierta solar y balance energético',
+    lineaBase: 'Sin sombreado estructural ni generación limpia en el tramo piloto.',
+    meta60d: 'Balance kWh/día (cargas nocturnas vs. cubierta solar a 5.5 HSP) y predimensionamiento de respaldo.',
+    metrica: '% de cobertura solar sobre cargas del tramo y respaldo en baterías (kWh)',
+    vistaPortal: 'Amalaya por capas',
+  }),
+  Object.freeze({
+    id: 'ATR-05',
+    numero: 5,
+    categoria: 'Arte y ambiente',
+    atributo: 'Murales, esculturas y galería abierta QR',
+    lineaBase: 'Pasajes sin curaduría unificada ni canal comercial trazable para artistas locales.',
+    meta60d: 'Catálogo piloto de creadores sonorenses con contrato de custodia, seguro y venta QR (10–15%).',
+    metrica: 'Obras instaladas pagadas, escaneos QR y ventas locales registradas',
+    vistaPortal: 'Amalaya por capas',
+  }),
+  Object.freeze({
+    id: 'ATR-06',
+    numero: 6,
+    categoria: 'Arte y ambiente',
+    atributo: 'Recorrido de botas al ras e iluminación ambiental',
+    lineaBase: 'Alumbrado heterogéneo por fachada y ausencia de placas identitarias al nivel del piso.',
+    meta60d: 'Detalle constructivo al ras sin tropiezos y esquema fotométrico nocturno acordado para el tramo.',
+    metrica: 'Uniformidad lumínica nocturna y recorridos completados sin tropiezos',
+    vistaPortal: 'Territorio',
+  }),
+  Object.freeze({
+    id: 'ATR-07',
+    numero: 7,
+    categoria: 'Tecnología y operación',
+    atributo: 'Pantallas, audio zonificado y directorio QR',
+    lineaBase: 'Señalética aislada sin agenda cultural común ni inventario de pauta.',
+    meta60d: 'Reglas de decibeles/brillo acordadas y directorio QR activo con reserva gratuita a adherentes.',
+    metrica: '% de ocupación de pauta comercial y consultas al directorio QR',
+    vistaPortal: 'Amalaya por capas',
+  }),
+  Object.freeze({
+    id: 'ATR-08',
+    numero: 8,
+    categoria: 'Tecnología y operación',
+    atributo: 'Wi-Fi público, sensores y centro de fallas',
+    lineaBase: 'Sin conectividad común ni bitácora única de mantenimiento con cierre fotográfico.',
+    meta60d: 'Mesa de fallas con folio y evidencia de cierre operando junto con línea base térmica, hídrica y eléctrica.',
+    metrica: 'Horas promedio de cierre de fallas con evidencia y disponibilidad de red (%)',
+    vistaPortal: 'Plan de acción',
+  }),
+  Object.freeze({
+    id: 'ATR-09',
+    numero: 9,
+    categoria: 'Tecnología y operación',
+    atributo: 'Seguridad de proximidad y enlace C5',
+    lineaBase: 'Vigilancia fragmentada por comercio sin botones de auxilio ni protocolo común.',
+    meta60d: 'Rol de personal de seguridad (incluyendo mujeres) y expediente de enlace C5 y privacidad integrado.',
+    metrica: 'Tiempo de atención ante incidentes (min) y cobertura operativa de turnos',
+    vistaPortal: 'Plan de acción',
+  }),
+  Object.freeze({
+    id: 'ATR-10',
+    numero: 10,
+    categoria: 'Comercio y economía',
+    atributo: 'Logística de abasto, residuos y baños públicos',
+    lineaBase: 'Carga/descarga en horario pico sin separación de residuos ni sanitarios señalizados.',
+    meta60d: 'Ventanas horarias valle de abasto, puntos de residuos y convenio de sanitarios públicos para el nodo.',
+    metrica: '% de cumplimiento horario de carga/descarga y disponibilidad sanitaria',
+    vistaPortal: 'Recintos y negocios',
+  }),
+  Object.freeze({
+    id: 'ATR-11',
+    numero: 11,
+    categoria: 'Comercio y economía',
+    atributo: 'Mezcla comercial y agenda diurna (7 días)',
+    lineaBase: 'Actividad concentrada en fines de semana nocturnos con baja tracción matutina.',
+    meta60d: 'Calendario piloto diurno (4–5 puestos con retiro antes de 11:00 AM) y programación multiuso del Foro.',
+    metrica: 'Afluencia peatonal por franja (visitas/día) y tiempo promedio de estancia',
+    vistaPortal: 'Recintos y negocios',
+  }),
+  Object.freeze({
+    id: 'ATR-12',
+    numero: 12,
+    categoria: 'Comercio y economía',
+    atributo: 'Presupuesto común CAM y marcas propias',
+    lineaBase: 'Sin fondo operativo común que cubra limpieza, riego, seguridad y programación.',
+    meta60d: 'Balance anual CAM cerrado combinando cuotas, pauta, galería QR, terrazas y coleccionables.',
+    metrica: '% de cobertura de OPEX CAM y cuota de equilibrio mensual por local',
+    vistaPortal: 'Finanzas',
+  }),
+  Object.freeze({
+    id: 'ATR-13',
+    numero: 13,
+    categoria: 'Gobernanza y suelo',
+    atributo: 'Adhesión al Fideicomiso PAC por ruta activa',
+    lineaBase: 'Predios dentro del polígono sin reglamento firmado de beneficios y contraprestaciones.',
+    meta60d: 'Regla de ruta activa aplicada (+35% franja de mesas, 1–2 vendedores y pauta contra cuota CAM).',
+    metrica: 'Comercios adheridos en ruta activa al corriente en cuota CAM',
+    vistaPortal: 'Predios y suelo',
+  }),
+  Object.freeze({
+    id: 'ATR-14',
+    numero: 14,
+    categoria: 'Gobernanza y suelo',
+    atributo: 'Candado anti-especulación y techo de renta creativa',
+    lineaBase: 'Riesgo de alza especulativa de rentas que desplace comercios locales y creadores.',
+    meta60d: 'Filtro residual objetivo (13.5% TIR) y cláusula de renta accesible (≤ 35%) validados para el nodo.',
+    metrica: '% de retención de creadores/locales y relación renta sobre ventas (≤ 35%)',
+    vistaPortal: 'Predios y suelo',
+  }),
+])
+
+/**
+ * KPIs cuantificables del piloto de 60 días para revisión semanal en junta.
+ */
+export const KPIS_PILOTO_60_DIAS = Object.freeze([
+  Object.freeze({
+    id: 'KPI-01',
+    indicador: 'Nodo seleccionado, interlocutor único y línea base de datos críticos',
+    lineaBase: '3 nodos candidatos definidos; fuentes dispersas',
+    meta60d: '1 nodo elegido, 1 interlocutor designado y 100% de datos críticos con fuente y fecha (Día 10)',
+    frecuencia: 'Hito Día 10',
+    responsable: 'Dirección y Coordinación Amalaya',
+  }),
+  Object.freeze({
+    id: 'KPI-02',
+    indicador: 'Afluencia y permanencia peatonal en franjas diurna y nocturna',
+    lineaBase: 'Sin conteo continuo por horario en el tramo piloto',
+    meta60d: 'Conteo base en 4 franjas horarias y ≥ +20% en estancia promedio hacia la semana 8',
+    frecuencia: 'Semanal',
+    responsable: 'Operación de Campo y Recintos',
+  }),
+  Object.freeze({
+    id: 'KPI-03',
+    indicador: 'Comercios en ruta activa con adhesión preliminar al Fideicomiso PAC',
+    lineaBase: '0 comercios adheridos con paquete mesas +35% / vendedores',
+    meta60d: '≥ 8 comercios del tramo con carta de adhesión y reglas de banqueta/CAM aceptadas',
+    frecuencia: 'Quincenal',
+    responsable: 'Estructuración y Enlace Comercial',
+  }),
+  Object.freeze({
+    id: 'KPI-04',
+    indicador: 'Cobertura operativa CAM del tramo (ingresos propios + cuotas)',
+    lineaBase: '0% de OPEX común fondeado en el corredor',
+    meta60d: 'Modelo CAM con ≥ 100% de cobertura sobre OPEX proyectado y cuota de equilibrio validada (Día 45)',
+    frecuencia: 'Semanal',
+    responsable: 'Finanzas y Fideicomiso PAC',
+  }),
+  Object.freeze({
+    id: 'KPI-05',
+    indicador: 'Elegibilidad verde BDAN / EDGE y balance energético del tramo',
+    lineaBase: 'Diagnóstico preliminar por integrar por cuadra',
+    meta60d: '4 / 4 criterios ambientales documentados y balance solar diario (kWh/día) verificado',
+    frecuencia: 'Quincenal',
+    responsable: 'Arquitectura e Ingeniería Urbana',
+  }),
+  Object.freeze({
+    id: 'KPI-06',
+    indicador: 'Cierre de fallas operativas con evidencia y protocolo C5 / seguridad',
+    lineaBase: 'Sin bitácora única ni tiempo promedio de resolución medido',
+    meta60d: '100% de incidentes con folio y foto cerrados en < 24 h; expediente C5 y turnos listos',
+    frecuencia: 'Semanal',
+    responsable: 'Coordinación Operativa CAM',
+  }),
+  Object.freeze({
+    id: 'KPI-07',
+    indicador: 'Creadores pagados y retención local bajo tope de renta accesible',
+    lineaBase: 'Activaciones aisladas sin cláusula anti-especulación activa',
+    meta60d: '≥ 4 activaciones con artistas pagados (QR 10–15%) y 100% de locales piloto bajo tope ≤ 35%',
+    frecuencia: 'Mensual / Día 60',
+    responsable: 'Curaduría Cultural y Comité PAC',
+  }),
+  Object.freeze({
+    id: 'KPI-08',
+    indicador: 'Cierre de expediente integrado y resolución de escalamiento',
+    lineaBase: 'Pendiente validación completa de los 7 rubros de la Fase 2',
+    meta60d: '7/7 rubros documentados y acta firmada al Día 60 (avanzar, ajustar o pausar nodo)',
+    frecuencia: 'Hito Día 60',
+    responsable: 'Comité de Socios Amalaya',
+  }),
+])
+
+/**
+ * Resume la matriz de 14 atributos, los KPIs del piloto y las fases de 60 días.
+ */
+export function resumirMatrizPiloto(
+  listaAtributos = MATRIZ_ATRIBUTOS_LAMINA_14,
+  listaKpis = KPIS_PILOTO_60_DIAS,
+) {
+  const atributos = Array.isArray(listaAtributos)
+    ? listaAtributos.filter((item) => item && typeof item === 'object')
+    : []
+  const kpis = Array.isArray(listaKpis)
+    ? listaKpis.filter((item) => item && typeof item === 'object')
+    : []
+
+  const conteoCategorias = new Map()
+  const vistasSet = new Set()
+  for (const attr of atributos) {
+    const cat = String(attr.categoria || 'Sin categoría').trim() || 'Sin categoría'
+    conteoCategorias.set(cat, (conteoCategorias.get(cat) || 0) + 1)
+    const vista = String(attr.vistaPortal || '').trim()
+    if (vista) vistasSet.add(vista)
+  }
+
+  const categorias = Array.from(conteoCategorias, ([categoria, cantidad]) => ({
+    categoria,
+    cantidad,
+  }))
+  const vistasPortal = [...vistasSet]
+  const totalFases = FASES_PILOTO_60_DIAS.length
+  const totalHitos = FASES_PILOTO_60_DIAS.reduce(
+    (acc, fase) => acc + (Array.isArray(fase.entregables) ? fase.entregables.length : 0),
+    0,
+  )
+
+  return {
+    totalAtributos: atributos.length,
+    totalKpis: kpis.length,
+    totalFases,
+    totalHitos,
+    horizonteDias: 60,
+    categorias,
+    vistasPortal,
+    resumenTexto: `${atributos.length} atributos en ${categorias.length} categorías · ${kpis.length} KPIs del piloto a 60 días · ${totalFases} fases (${totalHitos} hitos)`,
+  }
+}
+
+function neutralizarCeldaCsv(valor) {
+  const texto = valor == null ? '' : String(valor)
+  return /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto
+}
+
+function escaparCeldaRfc4180(valor) {
+  const segura = neutralizarCeldaCsv(valor)
+  return `"${segura.replace(/"/g, '""')}"`
+}
+
+/**
+ * Exporta la matriz de atributos a CSV compatible con RFC-4180 y
+ * neutralización estricta anti-inyección de fórmulas (`^[=+\-@\t\r]` → `'`).
+ */
+export function exportarMatrizPilotoCsv(lista = MATRIZ_ATRIBUTOS_LAMINA_14) {
+  const fuente = lista === undefined || lista === null
+    ? MATRIZ_ATRIBUTOS_LAMINA_14
+    : (Array.isArray(lista) ? lista : [])
+
+  const encabezados = [
+    'ID',
+    'Número',
+    'Categoría',
+    'Atributo',
+    'Línea base',
+    'Meta 60 días',
+    'Métrica',
+    'Vista en portal',
+  ]
+
+  const filas = fuente.map((item) => {
+    const fila = item && typeof item === 'object' ? item : {}
+    return [
+      fila.id ?? '',
+      fila.numero ?? '',
+      fila.categoria ?? '',
+      fila.atributo ?? '',
+      fila.lineaBase ?? fila.linea_base ?? '',
+      fila.meta60d ?? fila.meta_60d ?? '',
+      fila.metrica ?? '',
+      fila.vistaPortal ?? fila.vista_portal ?? '',
+    ]
+  })
+
+  return [encabezados, ...filas]
+    .map((fila) => fila.map(escaparCeldaRfc4180).join(','))
+    .join('\r\n')
+}

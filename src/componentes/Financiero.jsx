@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Plus, X, ChevronDown, ChevronUp, Columns2, SlidersHorizontal, RotateCcw } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
@@ -15,6 +15,12 @@ import {
   formatoValorM2,
   formatoDeltaTexto,
 } from '../impacto-suelo.js'
+import * as puenteCapas from '../puente-capas-cam.js'
+
+const leerTramoPuente = () =>
+  typeof puenteCapas.leerTramoCapas === 'function' ? puenteCapas.leerTramoCapas() : null
+const limpiarTramoPuente = () =>
+  typeof puenteCapas.limpiarTramoCapas === 'function' ? puenteCapas.limpiarTramoCapas() : false
 
 // ============================================================
 // El motor financiero — la vista donde el modelo de negocio se
@@ -603,6 +609,223 @@ function BannerEscenarioUX21({ gBase, gSim, ajuste, simulacionActiva, onRestable
   )
 }
 
+// --- Puente Por Capas ↔ Financiero (aislado de calc.js) -----
+function TarjetaCorredorCapas() {
+  const [abierto, setAbierto] = useState(false)
+  const [tramo, setTramo] = useState(() => leerTramoPuente())
+  const [aviso, setAviso] = useState('')
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
+    const clave = puenteCapas.PUENTE_CAPAS_KEY || 'amalaya_tramo_capas_v1'
+    const onStorage = (ev) => {
+      if (ev && ev.key && ev.key !== clave) return
+      setTramo(leerTramoPuente())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  function recargar() {
+    const nuevo = leerTramoPuente()
+    setTramo(nuevo)
+    setAviso(nuevo ? 'Tramo recargado desde el navegador.' : 'No hay tramo guardado en este navegador.')
+  }
+
+  function limpiar() {
+    limpiarTramoPuente()
+    setTramo(null)
+    setAviso('Tramo importado limpiado.')
+  }
+
+  const fmtPct = (v, dec = 1) =>
+    typeof puenteCapas.formatoPorcentajePuente === 'function'
+      ? puenteCapas.formatoPorcentajePuente(v, dec)
+      : porcentaje(v, dec)
+  const fmtDec = (v) =>
+    typeof puenteCapas.formatoDecimalPuente === 'function'
+      ? puenteCapas.formatoDecimalPuente(v)
+      : String(v ?? '0')
+  const fmtFecha = (iso) =>
+    typeof puenteCapas.formatoFechaPuente === 'function'
+      ? puenteCapas.formatoFechaPuente(iso)
+      : String(iso || '—')
+
+  const resumenLinea = tramo
+    ? `Tramo ${tramo.tramo.longitudM} m · ${tramo.tramo.capas.length} capas · CAM ${moneda(tramo.resumen.camOpexMensual)}/mes · ${tramo.fideicomiso.criteriosBancables.cubiertos}/${tramo.fideicomiso.criteriosBancables.total} criterios bancables`
+    : 'Sin tramo enviado desde Por Capas · referencia opcional 100% aislada de Finanzas_Lineas'
+
+  return (
+    <section className="tarjeta overflow-hidden" data-puente="capas-cam" aria-label="Corredor importado desde Por Capas">
+      <button
+        type="button"
+        className="w-full p-4 flex items-center gap-3 text-left"
+        onClick={() => setAbierto(!abierto)}
+        aria-expanded={abierto}
+      >
+        <div className="flex-1 min-w-0">
+          <div className="font-titulo text-lg text-marfil">
+            Corredor operativo, CAM y Fideicomiso (Por Capas)
+          </div>
+          <div className="text-xs text-terciario mt-0.5 truncate">
+            {resumenLinea}
+          </div>
+        </div>
+        {abierto ? <ChevronUp size={16} className="text-terciario shrink-0" /> : <ChevronDown size={16} className="text-terciario shrink-0" />}
+      </button>
+
+      {abierto && (
+        <div className="px-4 pb-4 space-y-3 border-t border-linea pt-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-linea p-2.5">
+            <p className="text-arena leading-relaxed flex-1 min-w-[14rem]">
+              Referencia paramétrica local (<span className="cifra">amalaya_tramo_capas_v1</span>). 100% aislada: no suma ni modifica <span className="cifra">Finanzas_Lineas</span>, <span className="cifra">resumenGlobal()</span> ni el valor por acción.
+            </p>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs flex items-center gap-1.5" onClick={recargar}>
+                <RotateCcw size={12} /> Recargar
+              </button>
+              {tramo && (
+                <button type="button" className="boton-secundario !px-3 !py-1.5 text-xs flex items-center gap-1.5" onClick={limpiar}>
+                  <X size={12} /> Limpiar
+                </button>
+              )}
+              <a href="./capas/index.html" className="boton-secundario !px-3 !py-1.5 text-xs">
+                Abrir Por Capas ↗
+              </a>
+            </div>
+          </div>
+
+          {aviso && (
+            <p className="text-oro text-xs" role="status">{aviso}</p>
+          )}
+
+          {!tramo ? (
+            <div className="rounded-xl border border-dashed border-linea p-4 text-arena space-y-1">
+              <p className="text-marfil font-medium">Aún no hay un tramo enviado desde Amalaya por capas.</p>
+              <p className="text-terciario">
+                Abre la herramienta Por Capas, ajusta longitud, capas, locales adheridos y pulsa «Enviar a Financiero y Reporte» para comparar su CAM y ficha Fideicomiso aquí.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-terciario">
+                <span>
+                  Tramo <b className="cifra text-marfil">{tramo.tramo.longitudM} m</b> · tótems c/<b className="cifra text-marfil">{tramo.tramo.separacionTotemM} m</b> · <b className="cifra text-marfil">{tramo.parametros.localesAdheridos}</b> locales adheridos (cuota {moneda(tramo.parametros.cuotaMensualCam)}/mes)
+                </span>
+                <span className="cifra">Actualizado: {fmtFecha(tramo.actualizadoEn)}</span>
+              </div>
+
+              {tramo.tramo.capasDetalle.length > 0 && (
+                <div className="flex flex-wrap gap-1.5" aria-label="Capas activas del tramo">
+                  {tramo.tramo.capasDetalle.map((c) => (
+                    <span key={c.id} className="text-[11px] rounded-full border border-linea px-2.5 py-0.5 text-arena">
+                      {c.label}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div className="rounded-xl border border-linea p-2.5">
+                  <div className="text-terciario uppercase tracking-wide text-[10px]">CAPEX del tramo</div>
+                  <div className="cifra text-sm text-marfil font-medium mt-0.5">{moneda(tramo.resumen.capexTotal)}</div>
+                  <div className="text-terciario text-[11px] mt-0.5 cifra">{moneda(tramo.resumen.capexPorMetro)}/m lineal</div>
+                </div>
+
+                <div className="rounded-xl border border-linea p-2.5">
+                  <div className="text-terciario uppercase tracking-wide text-[10px]">OPEX CAM (mensual / anual)</div>
+                  <div className="cifra text-sm text-marfil font-medium mt-0.5">{moneda(tramo.resumen.camOpexMensual)} / mes</div>
+                  <div className="text-terciario text-[11px] mt-0.5 cifra">{moneda(tramo.resumen.camOpexAnual)} / año</div>
+                </div>
+
+                <div className="rounded-xl border border-linea p-2.5">
+                  <div className="text-terciario uppercase tracking-wide text-[10px]">Ingresos + cuotas CAM</div>
+                  <div className="cifra text-sm text-marfil font-medium mt-0.5">{moneda(tramo.resumen.camIngresosTotalesMensuales)} / mes</div>
+                  <div className="text-terciario text-[11px] mt-0.5 cifra">
+                    {moneda(tramo.resumen.camIngresosTotalesAnuales)} / año (propios {moneda(tramo.resumen.camIngresosPropiosAnuales)})
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-linea p-2.5">
+                  <div className="text-terciario uppercase tracking-wide text-[10px]">Balance CAM</div>
+                  <div className={`cifra text-sm font-medium mt-0.5 ${tramo.resumen.camBalanceAnual >= 0 ? 'text-salvia' : 'text-ladrillo'}`}>
+                    {moneda(tramo.resumen.camBalanceMensual)} / mes
+                  </div>
+                  <div className="text-terciario text-[11px] mt-0.5 cifra">
+                    {moneda(tramo.resumen.camBalanceAnual)} / año · cobertura {fmtPct(tramo.resumen.camCoberturaOpexPct)} · eq. {moneda(tramo.resumen.camCuotaEquilibrioMensual)}/mes
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-linea p-2.5">
+                  <div className="text-terciario uppercase tracking-wide text-[10px]">Autonomía solar</div>
+                  <div className="cifra text-sm text-oro font-medium mt-0.5">{fmtPct(tramo.resumen.solarCoberturaPct)}</div>
+                  <div className="text-terciario text-[11px] mt-0.5">
+                    {fmtDec(tramo.resumen.solarGeneracionKwhDia)} / {fmtDec(tramo.resumen.solarDemandaKwhDia)} kWh/d · baterías {fmtDec(tramo.resumen.solarBancoBateriasKwh)} kWh · {tramo.resumen.solarVeredicto}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-linea p-2.5">
+                  <div className="text-terciario uppercase tracking-wide text-[10px]">Ingresos complementarios</div>
+                  <div className="cifra text-sm text-salvia font-medium mt-0.5">{moneda(tramo.resumen.complementariosTotalMensual)} / mes</div>
+                  <div className="text-terciario text-[11px] mt-0.5 cifra">
+                    {moneda(tramo.resumen.complementariosTotalAnual)} / año · combinado CAM {fmtPct(tramo.resumen.combinadoCoberturaOpexPct)} ({moneda(tramo.resumen.combinadoBalanceMensual)}/mes)
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="rounded-xl border border-linea p-3 space-y-1.5">
+                  <div className="text-terciario uppercase tracking-wide text-[10px]">Fideicomiso PAC</div>
+                  <p className="text-marfil leading-relaxed">{tramo.fideicomiso.reglaActiva}</p>
+                  {tramo.fideicomiso.beneficios.length > 0 && (
+                    <ul className="space-y-1 text-arena pt-1 border-t border-linea">
+                      {tramo.fideicomiso.beneficios.map((b) => (
+                        <li key={b.id}>
+                          <b className="text-marfil">{b.titulo}:</b> {b.regla}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-linea p-3 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-terciario uppercase tracking-wide text-[10px]">Criterios bancables (NADBank / EDGE)</span>
+                    <span className="cifra text-salvia font-medium">
+                      {tramo.fideicomiso.criteriosBancables.cubiertos} / {tramo.fideicomiso.criteriosBancables.total} ({fmtPct(tramo.fideicomiso.criteriosBancables.porcentaje, 0)})
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full overflow-hidden bg-linea">
+                    <div
+                      className="h-full bg-salvia"
+                      style={{ width: `${Math.max(0, Math.min(100, Number(tramo.fideicomiso.criteriosBancables.porcentaje) || 0))}%` }}
+                    />
+                  </div>
+                  {tramo.fideicomiso.criteriosBancables.criterios.length > 0 && (
+                    <ul className="space-y-1 text-arena pt-1">
+                      {tramo.fideicomiso.criteriosBancables.criterios.map((c) => (
+                        <li key={c.id} className="flex items-start gap-1.5">
+                          <span className={c.met ? 'text-salvia font-bold' : 'text-terciario'}>{c.met ? '✓' : '○'}</span>
+                          <span>
+                            <b className="text-marfil">{c.label}:</b>{' '}
+                            {c.met
+                              ? (c.matched.length ? `Cubierto (${c.matched.join(', ')})` : 'Cubierto')
+                              : (c.detail || 'Pendiente de activar capa')}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
 // --- Referencia agregada de suelo por corredor (careta-safe) --
 function ReferenciaSueloCorredores() {
   return (
@@ -859,6 +1082,7 @@ export default function Financiero() {
 
         <Parametros esAdmin={esAdmin} />
         <ReferenciaSueloCorredores />
+        <TarjetaCorredorCapas />
       </div>
 
       {/* Panel lateral siempre visible en pantalla ancha */}
