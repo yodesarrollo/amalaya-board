@@ -100,6 +100,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     else if(fuentes())partes.push('Arrastra cualquiera de las vistas · Archivo de Google Street View'+(c.fecha?' · '+c.fecha:''))
     else partes.push('Gira desde el modelo o los controles. Si mueves Google por separado, pulsa Centrar.')
     if(c.id===piloto&&el.version.value!=='previa')partes.push('Esquina C22 estimada')
+    if(c.modelo && modo!=='foto' && ['calle','propuesta'].includes(el.version.value))partes.push('Fachadas del entorno estimadas')
     if(el.version.value==='propuesta')partes.push('Mobiliario propuesto')
     el.aviso.textContent=partes.join(' · ')
   }
@@ -207,7 +208,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     el.fuente.options[0].disabled=!c.archivo
     el.fuente.value=c.archivo?fuente:'google'
     el.fuente.disabled=!c.archivo
-    if(inicial&&['calle','v189','v188','v186','previa','propuesta'].includes(q.get('version')))el.version.value=q.get('version')
+    if(inicial&&['calle','v191','v189','v188','v186','previa','propuesta'].includes(q.get('version')))el.version.value=q.get('version')
     centrar(inicial)
     ++turno;foto=null;frame.hidden=true;frame.removeAttribute('src')
     aviso()

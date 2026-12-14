@@ -45,3 +45,9 @@
   .mapa3d .pac-edificio > span { grid-column: span 2; }
   .mapa3d .pac-edificio button { padding-inline: 5px; min-height: 44px; white-space: normal; }
 }
+.mapa3d .pac-fachadas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.mapa3d .pac-fachadas button {
+  min-height: 42px; padding: 5px 6px; font-weight: 600; line-height: 1.2;
+  border-radius: 7px; border: 1px solid #a5775059; background: #ae6b3010;
+}
+.mapa3d .pac-fachadas button:hover { background: #ae6b3029; }

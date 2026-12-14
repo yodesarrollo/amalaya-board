@@ -1,3 +1,4 @@
+import {montarAlzados} from './entorno-webgl.js'
 // La vista aérea y la caminata usan el mismo mundo optimizado. Reproducir
 // las correcciones de calle antes de que MapLibre cree la capa de propuesta.
 import { montarArquitectura } from './arquitectura-pac.js'
@@ -24,5 +25,7 @@ export function montarDetalleMapa(world) {
   loteWebGL(world, R)
   cierreWebGL(world, R)
   completarWebGL(world, R)
+  // La caminata incluye Catedral en su escena nativa. El mapa carece de ella.
+  montarAlzados(world,{incluirCatedral:true})
   preparados.add(world)
 }

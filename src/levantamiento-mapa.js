@@ -104,7 +104,11 @@ export function montarLevantamiento({ map, mercator, base, onReady, onError, loa
       layer.setScenario(scenario)
       map.addLayer(layer, 'rutas-halo')
       attached = true
-      onReady()
+      const alzados = world.userData?.entornoPAC && world.children.filter(o => o.userData.alzadoPAC || o.userData.arquitecturaPAC === 'C41')
+      onReady(alzados?.length ? visible => {
+        for (const o of alzados) o.visible = visible
+        map.triggerRepaint()
+      } : null)
       map.triggerRepaint()
     } catch (error) {
       if (!attached && world && active) api.disposeWorld(world)
