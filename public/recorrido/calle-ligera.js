@@ -1,5 +1,6 @@
 // Cámara en primera persona sin WebGL. Reutiliza las caras del LOD móvil.
 // Coordenadas en metros. Misma dirección de luz que en luz-calle.js.
+import {loteMovil} from '../levantamiento/lote50.js'
 import {mejorarFachadas} from '../levantamiento/arquitectura-pac.js'
 import {acabadoSuelo,cerrarBanquetas} from '../levantamiento/suelo-pac.js'
 import {dibujarEntorno} from '../levantamiento/urbano.js'
@@ -146,11 +147,13 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
   const [m,data]=await Promise.all([req('modelo-ligero.json','json'),req('modelo-ligero-movil.bin','arrayBuffer')])
   if(signal?.aborted)throw signal.reason??new DOMException('Carga cancelada','AbortError')
   const ctx=c.getContext('2d',{alpha:false})
+  const hilos=[]
   let faces=[],cantidadBase=0,mejorada,entorno=false,centro=null
   function prepararModelo(){
     const aplicar=control.value!=='base'&&control.value!=='previa'
-    if(aplicar===mejorada)return
-    mejorada=aplicar
+    const edicion=aplicar?control.value==='v186'?1:2:0
+    if(edicion===mejorada)return
+    mejorada=edicion
     faces=caras(m,data)
     if(aplicar){
       mejorarFachadas(faces,cara,m)
@@ -158,6 +161,8 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
       // índices comprobados para su mismo binario versionado.
       cerrarBanquetas(faces,cara,typeof __CANTOS_PAC__==='undefined'?null:__CANTOS_PAC__)
     }
+    hilos.length=0
+    if(edicion===2)loteMovil(faces,cara,m,(...tramo)=>hilos.push(tramo))
     cantidadBase=faces.length
     centro=tile=null
   }
@@ -175,7 +180,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     if(!origin||!c.clientWidth||!c.clientHeight)return
     const x=(origin.lng+110.9547151)*97200,z=(29.076115-origin.lat)*110950
     prepararModelo()
-    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa
+    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa||control.value==='v186'
     actualizarEntorno(x,z,entorno&&!base&&!previa)
     if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>13)){
       tile=[Math.round(x),Math.round(z)]
@@ -262,6 +267,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
         pixels[b+3]=255
       }
     }
+    if(hilos.length)dibujarHilos(hilos,view,project,F,frame)
     ctx.putImageData(new ImageData(pixels,W,H),0,0)
   }
   function queue(){
@@ -314,4 +320,36 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
   }
   signal?.addEventListener('abort',goTo.dispose,{once:true})
   return goTo
+}
+
+// Los hilos son más finos que un texel de sombra (8.3 cm). Trazarlos por
+// cobertura después de iluminar evita las filas de puntos sobre la calle.
+// La profundidad inversa permite que los tapen postes, árboles y fachadas.
+function dibujarHilos(hilos,view,project,F,{width:W,height:H,depth,pixels}){
+ const cerca=.14
+ const corte=(a,b)=>a.map((v,j)=>v+(b[j]-v)*(cerca-a[2])/(b[2]-a[2]))
+ for(const [u,v,ancho,color] of hilos){
+  let a=view(u),b=view(v)
+  if(a[2]<=cerca&&b[2]<=cerca)continue
+  if(a[2]<cerca)a=corte(a,b)
+  if(b[2]<cerca)b=corte(b,a)
+  let [x,y,z]=project(a),[X,Y,Z]=project(b)
+  const vertical=Math.abs(Y-y)>Math.abs(X-x)
+  if(vertical){[x,y]=[y,x];[X,Y]=[Y,X]}
+  if(X<x){[x,X]=[X,x];[y,Y]=[Y,y];[z,Z]=[Z,z]}
+  const desde=Math.max(0,Math.floor(x)),fin=Math.min(vertical?H:W,Math.ceil(X))
+  const largo=Math.max(1e-5,X-x),factor=Math.hypot(1,(Y-y)/largo)
+  for(let i=desde;i<fin;i++){
+   const t=unit((i+.5-x)/largo),q=z+t*(Z-z),centro=y+t*(Y-y)
+   const diam=F*q*ancho,radio=Math.max(.49,diam*factor*.5)
+   const opacidad=Math.min(1,diam+.21)*Math.min(1,q*90)
+   const lo=Math.max(0,Math.floor(centro-radio)),hi=Math.min(vertical?W:H,Math.ceil(centro+radio))
+   for(let j=lo;j<hi;j++){
+    const n=vertical?i*W+j:j*W+i
+    if(q<depth[n])continue
+    const k=opacidad*unit(Math.min(j+1,centro+radio)-Math.max(j,centro-radio))
+    for(let c=0;c<3;c++)pixels[4*n+c]=pixels[4*n+c]*(1-k)+((color>>(16-8*c))&255)*k
+   }
+  }
+ }
 }

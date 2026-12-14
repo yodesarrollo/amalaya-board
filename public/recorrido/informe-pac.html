@@ -9,40 +9,47 @@
 <body>
 <header><div class="fila"><a id="marca" href="./sitios.html">‹ Amalaya</a><span>Hermosillo · PAC</span><a id="abrir" href="./comparar.html">Comparar en 360° ↗</a></div></header>
 <main>
-<div class="inicio"><div><b class="sobre">AUDITORÍA VISUAL &nbsp; / &nbsp; 13 DIC 2026</b><h1>El recorrido, punto por punto</h1></div><p id="corte" role="status">Abriendo el informe…</p></div>
+<div class="inicio"><div><b class="sobre">AUDITORÍA VISUAL &nbsp; / &nbsp; RECORRIDO 360°</b><h1>El recorrido, punto por punto</h1></div><p id="corte" role="status">Abriendo el informe…</p></div>
 <div class="cuentas" id="cuentas"></div>
-<article id="piloto">
-  <div class="fila"><h2 id="frente">La casa azul de Obregón</h2><select id="muestra" aria-label="Encuadre del modelo"></select></div>
-  <div class="par">
-    <figure><img alt="Modelo anterior desde la cámara elegida" id="antes" width="960" height="540"><figcaption>Anterior · #185</figcaption></figure>
-    <figure><img alt="Modelo revisado desde la misma cámara" id="despues" width="960" height="540"><figcaption>Mejorado · sin propuesta</figcaption></figure>
-  </div>
-  <div class="fila pie"><div><small id="pose"></small><p id="lectura"></p></div><div class="acciones"><a id="referencia" target="_blank" rel="noreferrer">Street View ↗</a><a id="doble">Ver comparación ↗</a></div></div>
-</article>
-<section>
+
+<section id="revision">
   <div class="fila"><h2>Resultados por toma</h2><input id="buscar" type="search" placeholder="Buscar cámara, calle o detalle" aria-label="Buscar cámara, calle o detalle"></div>
-  <div id="filtros"></div>
+  <div id="alcance" role="group" aria-label="Grupo de tomas" hidden>
+    <button id="primero"></button>
+    <button id="todas"></button>
+  </div>
+  <div id="balance" hidden></div>
+  <div id="filtros" role="group" aria-label="Filtrar por dictamen"></div>
   <p id="metodo"></p>
   <div id="resultados" aria-live="polite"></div>
   <div class="fila paginas"><button id="prev">‹ Anteriores</button><span id="pagina"></span><button id="next">Siguientes ›</button></div>
 </section>
+<article id="piloto">
+  <b class="sobre">ARCHIVO · 13 DIC 2026 · #185 → #186</b>
+  <div class="fila"><h2 id="frente">La casa azul de Obregón</h2><select id="muestra" aria-label="Encuadre del modelo"></select></div>
+  <div class="par">
+    <figure><img alt="Modelo anterior desde la cámara elegida" id="antes" width="960" height="540"><figcaption>Anterior · #185</figcaption></figure>
+    <figure><img alt="Modelo revisado desde la misma cámara" id="despues" width="960" height="540"><figcaption>Revisión #186 · sin propuesta</figcaption></figure>
+  </div>
+  <div class="fila pie"><div><small id="pose"></small><p id="lectura"></p></div><div class="acciones"><a id="referencia" target="_blank" rel="noreferrer">Street View ↗</a><a id="doble">Abrir #186 ↗</a></div></div>
+</article>
 <section id="inventario">
   <div class="fila"><h2>Las 33 cuadras</h2><select id="cuadra" aria-label="Cuadra"></select></div>
   <p>El número del tablero y la clave catastral del proyecto son distintos. La cuadra 18 del tablero es C24. C18 ocupa el lugar 33. Las cámaras por unidad son candidatas geométricas y requieren comprobación fotográfica.</p>
   <div id="unidades"></div>
 </section>
 <section>
- <h2>Rendimiento en 440 × 956</h2><p id="rendimiento"></p><div id="metricas"></div>
+ <b class="sobre">ARCHIVO · #185 → #186</b><h2>Rendimiento en 440 × 956</h2><p id="rendimiento"></p><div id="metricas"></div>
 </section>
 <section>
- <h2>Seguimiento de producción</h2>
+ <b class="sobre">ARCHIVO · #186</b><h2>Seguimiento de producción</h2>
  <p id="horas"></p>
  <div id="equipo"></div>
 </section>
 <section><h2>Cómo interpretar la revisión</h2>
  <p id="cobertura"></p>
  <p>Las coordenadas identifican un punto del proyecto. La altura del ojo de 1.74 m es estimada. El centro de captura de Google puede variar. La fotografía del archivo y el modelo admiten giros enlazados. Con Street View en línea usa los controles comunes o gira el modelo. Si giras dentro de Google, pulsa «Centrar» para recuperar la toma.</p>
- <p>La propuesta distingue arbolado y mobiliario de diseño de los elementos observados. La vista anterior reproduce el modelo ligero de #185. Las imágenes de esta página corresponden únicamente al modelo. La consulta de Street View abre Google Maps y conserva su atribución.</p>
+ <p>La propuesta distingue arbolado y mobiliario de diseño de los elementos observados. Las parejas de imágenes del archivo comparan #185 con #186. Las tomas del primer lote permiten comparar #186 con el modelo actual. Las imágenes de esta página corresponden únicamente al modelo. La consulta de Street View abre Google Maps y conserva su atribución.</p>
  <p>Para repetir una comprobación, abre «Revisar» en el comparador. Guarda la evidencia del mismo punto, rumbo, inclinación y apertura. El archivo exportado queda en tu equipo. Solo una nueva revisión independiente puede cerrar un hallazgo.</p>
 </section>
 </main><footer>Amalaya &nbsp; / &nbsp; Polígono PAC &nbsp; · &nbsp; Hermosillo, Sonora</footer>

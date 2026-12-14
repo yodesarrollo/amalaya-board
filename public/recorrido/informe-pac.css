@@ -65,3 +65,38 @@ section{padding:24px 0;border-top:1px solid var(--raya)}
  #filtros{gap:5px}button,#filtros button{padding:7px 9px}
 }
 @media print{button,select,input,.paginas{display:none}.registro,article,section{break-inside:avoid}}
+
+#revision{margin-top:22px}
+#alcance,#balance{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#balance{font-size:.92rem;gap:6px 15px}
+#balance span{font-variant-numeric:tabular-nums;color:var(--tenue)}
+#balance b{font-weight:660}
+#filtros{scroll-margin-top:14px}
+#piloto>.sobre,section>.sobre{display:block;margin-bottom:10px}
+.contraste{padding:18px;margin:12px 0;overflow-wrap:anywhere}
+.contraste small{display:block;margin-top:3px}
+.mejora{font-size:.83rem;font-weight:670;color:#204c46;background:#edf3ed;padding:5px 10px;border-radius:6px}
+.dictamenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--raya);margin-top:14px}
+.dictamenes>div{display:flex;align-items:center;flex-wrap:wrap;gap:2px 15px;padding:10px 18px 13px 0;align-content:start}
+.dictamenes>div+div{padding:10px 0 13px 18px;border-left:1px solid var(--raya)}
+.dictamenes p{flex-basis:100%;margin:0;font-size:.96rem}
+.dictamenes>div+div p{color:var(--tinta)}
+.dictamenes a{padding:8px 0}
+.contraste summary{padding:12px 0 0;cursor:pointer;font-size:.93rem;font-weight:620;color:#08645b}
+.contraste details p{font-size:.92rem;max-width:100ch}
+@media(max-width:650px){
+  #revision{margin-top:12px}
+  #alcance{display:grid;grid-template-columns:1fr 1fr}
+  #alcance button{font-size:.86rem;padding:8px 6px}
+  #balance b{flex-basis:100%}
+  #metodo{font-size:.9rem}
+  .contraste{padding:13px;margin-inline:0}
+  .dictamenes{grid-template-columns:1fr}
+  .dictamenes>div,.dictamenes>div+div{padding:4px 0 11px;border-left:none}
+  .dictamenes>div+div{border-top:1px solid var(--raya)}
+  .dictamenes a{padding:11px 0}
+}
+@media(min-width:420px) and (max-width:650px){
+  #revision.lote #filtros{display:grid;grid-template-columns:auto auto auto auto auto}
+  #revision.lote #filtros button{font-size:.84rem;padding:7px 3px}
+}

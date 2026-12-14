@@ -104,7 +104,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     if(!c.modelo){mostrar(el.sinModelo,c.motivo==='fuera'?'Fuera de la extensión del modelo':'Sin cámara 3D despejada en este punto');return}
     if(!motor){mostrar(el.sinModelo,'Preparando el modelo…');solicitarMotor();return}
     mostrar(el.sinModelo,'')
-    control.value=el.version.value==='previa'?'previa':'calle'
+    control.value=el.version.value==='propuesta'?'calle':el.version.value
     motor.ambiente(el.version.value==='propuesta')
     motor(c.modelo,h,pose())
   }
@@ -199,7 +199,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     el.fuente.options[0].disabled=!c.archivo
     el.fuente.value=c.archivo?fuente:'google'
     el.fuente.disabled=!c.archivo
-    if(inicial&&['calle','previa','propuesta'].includes(q.get('version')))el.version.value=q.get('version')
+    if(inicial&&['calle','v186','previa','propuesta'].includes(q.get('version')))el.version.value=q.get('version')
     centrar(inicial)
     ++turno;foto=null;frame.hidden=true;frame.removeAttribute('src')
     aviso()
