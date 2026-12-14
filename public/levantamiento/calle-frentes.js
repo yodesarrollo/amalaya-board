@@ -1,4 +1,4 @@
-// Acabados de dos frentes exteriores. S1089, S0008–10 y ejes de sitios.json.
+// Acabados de calle. S0427, S0428, S1089, S0008–10 y ejes de sitios.json.
 // Posiciones y dimensiones estimadas. No son parte de la red transitable.
 import {verde} from './urbano-verde.js'
 import {mueble,tendido} from './urbano-muebles.js'
@@ -38,6 +38,39 @@ export function emitirFrentes(tri,centro,hilo){
   },true)
   else mueble(tipo,semilla,dibujar,true)
   return [tipo,x,.1,z,giro,semilla]
+ }
+ if(cerca(-87,91)){
+  id='C08-calle'
+  // Sufragio, c08-sw-foto.jpg. Portón cerrado sobre el primer paño ciego.
+  // Se mantiene la esquina ortogonal. Relieve estimado, sin abrir el muro.
+  const L=Math.hypot(57.8,15.8)
+  const p=(s,y,d)=>[-88.8+(57.8*s+15.8*d)/L,y,91+(57.8*d-15.8*s)/L]
+  const tramo=(x,d,X,D,b,h,k)=>plano(p(x,b,d),p(X,b,D),p(X,h,D),p(x,h,d),k)
+  const marco=0xb9bdb3,sombra=0x797f7c
+  for(const [b,h,d] of [[.11,1.6,.05],[1.6,4.4,0]]){
+   tramo(.12,d,.12,.14,b,h,sombra)
+   tramo(2.9,.14,2.9,d,b,h,sombra)
+  }
+  for(const [x,X] of [[.12,.39],[2.63,2.9]]){
+   tramo(x,.14,X,.14,.11,1.6,0x919b98)
+   tramo(x,.14,X,.14,1.6,4.4,marco)
+  }
+  const canto=(x,X,y,d,D)=>plano(p(x,y,D),p(x,y,d),p(X,y,d),p(X,y,D),sombra)
+  canto(.12,2.9,4.4,.14,0)
+  for(const [b,h,d] of [[.11,2.66,.09],[3.06,4.03,.06]]){
+   tramo(.39,.14,.39,d,b,h,sombra)
+   tramo(2.63,d,2.63,.14,b,h,sombra)
+   canto(.39,2.63,h,d,.14)
+  }
+  tramo(.39,.14,2.63,.14,2.66,3.06,marco)
+  tramo(.39,.14,2.63,.14,4.03,4.4,marco)
+  tramo(.39,.06,2.63,.06,3.06,4.03,0xd4d6cb)
+  canto(.39,2.63,3.06,.14,.06)
+  for(let i=0;i<14;i++){
+   const x=.39+.16*i
+   tramo(x,.09,x+.035,.11,.11,2.66,0x656c68)
+   tramo(x+.035,.11,x+.16,.09,.11,2.66,0x929992)
+  }
  }
  if(cerca(190,-220)){
   id='C41-calle'

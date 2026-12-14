@@ -48,13 +48,36 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     const fijas=new Map(fachadas.map(c=>[c.id,c]))
     grupos.set('sitios',grupos.get('sitios').map(c=>fijas.get(c.id)||c))
   }
+  // Un panorama puede mostrar dos frentes distintos. Estos encuadres
+  // conservan por separado las direcciones del recorrido general.
+  const sitios=new Map(grupos.get('sitios').map(c=>[c.id,c]))
+  const visitas=[
+    ['S0427','C08','Esquina de Sufragio Efectivo',32],
+    ['S0428','C08','Cubierta junto al portón',335],
+    ['S0481','C08','Costado poniente',126],
+    ['S0031','C42','Leona Vicario · Yáñez',83],
+    ['S0061','C42','Plutarco Elías Calles',355],
+    ['S0054','C42','Anexo de García Morales',266],
+    ['S0859','C76','Cubiertas de Pedro Moreno',264],
+    ['S0858','C76','Barda y techumbres',239],
+    ['S0401','C76','Anexos de Allende',86],
+    ['S0402','C76','Frente sur de Allende',72],
+  ].flatMap(([id,cuadra,frente,heading])=>{
+    const s=sitios.get(id)
+    if(!s?.pano||!s.modelo)return []
+    return [{...s,cuadra,frente,heading,pitch:3,fov:85}]
+  })
+  if(visitas.length){
+    opciones.push(['cuadras','Patios y cubiertas'])
+    grupos.set('cuadras',visitas)
+  }
   grupos.set('pilotos',[index.get(piloto),index.get(pilotoOrdinal)])
   for(const u of unidades){
     const cam=index.get(u.camara)
     grupos.get('edificios').push({...cam,id:u.camara||'sin-camara',u,heading:u.heading??cam?.heading??0,pitch:u.pitch??0})
   }
   const getId=c=>c.u?'U'+c.u.numero:c.id
-  const etiqueta=c=>c.u?c.u.cuadra+' · '+c.u.numero+' / '+c.u.edificio:c.id===piloto?'C18 · R-001 / P14':c.id===pilotoOrdinal?'C24 · P014 · Cuadra 18':c.id+' · '+(c.fachada||c.calle||nombres[c.id.split('/')[0]]||'Mirada')
+  const etiqueta=c=>c.frente?c.cuadra+' · '+c.frente:c.u?c.u.cuadra+' · '+c.u.numero+' / '+c.u.edificio:c.id===piloto?'C18 · R-001 / P14':c.id===pilotoOrdinal?'C24 · P014 · Cuadra 18':c.id+' · '+(c.fachada||c.calle||nombres[c.id.split('/')[0]]||'Mirada')
   options(el.grupo,opciones)
   const primera=grupos.get(q.get('grupo'))?.[0]
   const id=q.get('id')||(primera?getId(primera):piloto)
@@ -99,13 +122,14 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     if(c.u){
       salida.search = new URLSearchParams({mapa:'todo',p:getId(c)})
     }
-    el.volver.href=salida.href
+    el.volver.href=c.frente?'../?seccion=mapa&pac=todo&cuadra='+c.cuadra:salida.href
+    el.volver.setAttribute('aria-label',c.frente?'Volver a '+c.cuadra+' en el mapa':'Volver al recorrido')
   }
   function aviso(){
     const partes=[]
     if(c.u)partes.push(c.id+' · Dirección estimada')
     if(el.grupo.value==='pilotos')partes.push('Pilotos distintos · 102 m entre puntos')
-    if(['pares','sitios','edificios','miradas'].includes(el.grupo.value)&&i>0){
+    if(['pares','sitios','edificios','miradas','cuadras'].includes(el.grupo.value)&&i>0){
       const a=lista[i-1]
       const d=Math.hypot((a.lat-c.lat)*110950,(a.lng-c.lng)*97200)
       if(d>25)partes.push('Salto de '+Math.round(d)+' m desde el anterior')

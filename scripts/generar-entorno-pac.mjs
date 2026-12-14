@@ -12,8 +12,8 @@ const registros=[]
 // Aplicar los cambios como un lote para que sigan disponibles las fuentes originales.
 const ajuste=await leer('expansion-pac/cubiertas-aereas.geojson')
 const retirar=new Set(ajuste.retirar)
-assert.equal(retirar.size,56)
-assert.equal(ajuste.features.length,63)
+assert.equal(retirar.size,75)
+assert.equal(ajuste.features.length,78)
 const fuentes=['ola-a-mercado','ola-a-norte','ola-b-oriente','ola-c-poniente','cubiertas-estimadas','cubiertas-contexto']
 for(const archivo of [...fuentes,null]){
  const datos=archivo?await leer('expansion-pac/'+archivo+'.geojson'):ajuste

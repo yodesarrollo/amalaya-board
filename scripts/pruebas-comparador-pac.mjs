@@ -161,8 +161,36 @@ try{
     assert.equal(url('id'),'S1089')
     assert.equal(await p.locator('#punto option').count(),1165)
     await cabe()
+    await abrir('grupo=cuadras&id=S0031&vista=doble&fuente=google')
+    await listo()
+    assert.equal(await p.locator('#punto option').count(),10)
+    assert.equal(url('id'),'S0031')
+    for(const [i,[id,h,cuadra]] of [
+      ['S0427',32,'C08'],['S0428',335,'C08'],['S0481',126,'C08'],
+      ['S0031',83,'C42'],['S0061',355,'C42'],['S0054',266,'C42'],
+      ['S0859',264,'C76'],['S0858',239,'C76'],['S0401',86,'C76'],['S0402',72,'C76'],
+    ].entries()){
+      await p.selectOption('#punto',String(i))
+      await listo()
+      assert.equal(url('id'),id)
+      const mapa=new URL(await p.locator('#maps').getAttribute('href'))
+      const fuente=new URL(await p.locator('iframe').getAttribute('src'))
+      for(const vista of [mapa,fuente]){
+        assert.equal(vista.searchParams.get('pano'),camaras.find(c=>c.id===id).pano)
+        assert.equal(vista.searchParams.get('heading'),String(h))
+        assert.equal(vista.searchParams.get('pitch'),'3')
+        assert.equal(vista.searchParams.get('fov'),'85')
+      }
+      assert.equal(url('h'),String(h))
+      assert.equal(new URL(await p.locator('#volver').getAttribute('href'),p.url()).searchParams.get('cuadra'),cuadra)
+      await cabe()
+    }
+    await p.reload()
+    await listo()
+    assert.equal(url('grupo'),'cuadras')
+    assert.equal(url('id'),'S0402')
     assert.deepEqual(errores,[])
     await p.close()
-    console.log(width+'×'+height+' OK · entrada, proyección, arrastres, versiones, retorno, exportación, URL Embed simulada, P014 sin foto, 139 unidades, 512 pares y 422 vistas fijas.')
+    console.log(width+'×'+height+' OK · entrada, proyección, arrastres, versiones, retorno, exportación, URL Embed simulada, P014 sin foto, 139 unidades, 512 pares, 422 vistas fijas y 10 cotejos de calle.')
   }
 }finally{await b?.close();await server.close()}
