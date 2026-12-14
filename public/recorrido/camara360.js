@@ -23,7 +23,7 @@ globalThis.Camara360 = (() => {
     return {ruta:ruta.id, i, igual, cambioRuta,
       rumbo:Number.isFinite(heading) ? heading*rad : cambioRuta ? rumbo(ruta.puntos,i) : null}
   }
-  function gestos(canvas, leer, mover, tocar) {
+  function gestos(canvas, leer, mover, tocar, horizontal=false) {
     const dedos = new Map()
     let inicial, base, arrastre
     function medir() {
@@ -50,15 +50,15 @@ globalThis.Camara360 = (() => {
       const pos = medir(), dx = pos.x-inicial.x, dy = pos.y-inicial.y
       if (!arrastre && Math.hypot(dx,dy)<4) return
       arrastre = true
-      const {foco} = proyeccion(canvas.clientWidth,canvas.clientHeight,base.apertura)
+      const {foco} = proyeccion(canvas.clientWidth,horizontal?0:canvas.clientHeight,base.apertura)
       const apertura = 2*Math.atan(Math.tan(base.apertura*rad/2)*inicial.distancia/pos.distancia)/rad
-      mover({yaw:base.yaw-dx/foco, pitch:limite(base.pitch+dy/foco,-1.25,1.25), apertura:limite(apertura,42,105)})
+      mover({yaw:base.yaw-dx/foco, pitch:limite(base.pitch+dy/foco,-1.25,1.25), apertura:horizontal?limite(apertura,30,100):limite(apertura,42,105)})
     }
     canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = terminar
     canvas.addEventListener('wheel', e => {
       e.preventDefault()
       const v = leer()
-      mover({...v, apertura:limite(v.apertura+e.deltaY*(e.deltaMode===1?1:.04),42,105)})
+      mover({...v, apertura:limite(v.apertura+e.deltaY*(e.deltaMode===1?1:.04),horizontal?30:42,horizontal?100:105)})
     }, {passive:false})
   }
   async function cargarRutas() {

@@ -1,6 +1,9 @@
 // Vite copia public/ tal cual. Compactar sólo la entrada que sirve el visor
 // de calle, sin tocar el modelo, las fuentes auditadas ni el editor del mapa.
 import { build } from 'esbuild'
+import { cara, caras } from '../public/recorrido/calle-ligera.js'
+import { mejorarFachadas } from '../public/levantamiento/arquitectura-pac.js'
+import { cerrarBanquetas } from '../public/levantamiento/suelo-pac.js'
 import { createHash } from 'node:crypto'
 import { readFile, realpath, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
@@ -93,32 +96,121 @@ await writeFile(join(out, '../recorrido/embed-web.json'), JSON.stringify({embed}
 
 // En móvil el usuario descarga una sola entrada con los dos niveles de
 // detalle del paisaje. La geometría se genera únicamente cerca de la cámara.
-const movil = join(out, '../recorrido/calle-ligera.js')
-const ligera = await build({
-  entryPoints:[join(source,'../recorrido/calle-ligera.js')],platform:'browser',format:'esm',
-  bundle:true,minify:true,legalComments:'inline',write:false
-})
-assert.equal(ligera.outputFiles.length,1)
-const codigo = ligera.outputFiles[0].contents
-await writeFile(movil,codigo)
-const controlador = join(out,'../recorrido/escena-pac.js')
-const jsPac=await readFile(join(source,'../recorrido/escena-pac.js'),'utf8')
-assert(jsPac.includes("import('./calle-ligera.js')"))
-await writeFile(controlador,jsPac.replace("import('./calle-ligera.js')","import('./calle-ligera.js?v="+digest(codigo)+"')"))
-console.log('Calle móvil · %d bytes en una entrada',codigo.length)
-
-// Un visitante que ya tenía el visor abierto debe recibir los controles y
-// el motor de la misma entrega después de recargar la página.
-const recorrido=join(out,'../recorrido')
-const original=nombre=>readFile(join(source,'../recorrido',nombre),'utf8')
-async function versionar(nombre,recursos){
-  let contenido=await original(nombre)
-  for(const recurso of recursos){
-    const hash=digest(await readFile(join(recorrido,recurso)))
-    assert(contenido.includes('./'+recurso))
-    contenido=contenido.replace('./'+recurso,'./'+recurso+'?v='+hash)
-  }
-  await writeFile(join(recorrido,nombre),contenido)
+const recorrido = join(out, '../recorrido')
+const origenRecorrido = join(source, '../recorrido')
+const original = nombre => readFile(join(origenRecorrido, nombre), 'utf8')
+const datosMoviles = []
+let entrada = await original('calle-ligera.js')
+for (const archivo of ['modelo-ligero.json', 'modelo-ligero-movil.bin']) {
+  const ruta = archivo + '?v=' + digest(await readFile(join(out, archivo)))
+  assert(entrada.includes(archivo), 'No se encontró el recurso móvil ' + archivo)
+  entrada = entrada.replaceAll(archivo, ruta)
+  datosMoviles.push('../levantamiento/' + ruta)
 }
-await versionar('sitios.js',['escena-pac.js'])
-await versionar('sitios.html',['sitios.css','sitios.js'])
+// Guardar dos referencias de vértice por canto en vez de repetir la búsqueda
+// espacial de todos los apoyos en cada teléfono. Comparar el resultado entero
+// contra la construcción directa antes de incluirlo en el paquete.
+function precalcularCantos(modelo, binario) {
+  const faces = caras(modelo, binario)
+  mejorarFachadas(faces, cara, modelo)
+  const vertices = new Map()
+  for (const [i, t] of faces.entries()) {
+    vertices.set(t.a, i*3)
+    vertices.set(t.b, i*3+1)
+    vertices.set(t.d, i*3+2)
+  }
+  const inicio = faces.length
+  const n = cerrarBanquetas(faces, cara)
+  const agregadas = faces.splice(inicio)
+  const indices = []
+  for (let i = 0; i < n; i++) {
+    const { a, b } = agregadas[2*i]
+    assert(vertices.has(a) && vertices.has(b), 'Canto sin vértices del modelo')
+    indices.push(vertices.get(a), vertices.get(b))
+  }
+  const datos = { indices, poste: agregadas.some(t => t.posteP14) }
+  cerrarBanquetas(faces, cara, datos)
+  assert.deepEqual(faces.slice(inicio), agregadas, 'El precálculo cambió la malla')
+  console.log('Cantos móviles · %d tramos comprobados', n)
+  return datos
+}
+const cantos = precalcularCantos(JSON.parse(await readFile(join(out, 'modelo-ligero.json'))),
+  await readFile(join(out, 'modelo-ligero-movil.bin')))
+const ligera = await build({
+  define: { __CANTOS_PAC__: JSON.stringify(cantos) },
+  stdin: { contents: entrada, sourcefile: 'calle-ligera.js', resolveDir: origenRecorrido },
+  platform: 'browser', format: 'esm', bundle: true, minify: true, legalComments: 'inline', metafile: true, write: false
+})
+assert.equal(ligera.outputFiles.length, 1)
+// Una importación eliminada por esbuild no es una pieza disponible en el
+// recorrido. Verificar las contribuciones finales de ambas entradas.
+const entradas = [output, Object.values(ligera.metafile.outputs)[0]]
+const componentes = ['arquitectura-pac.js', 'arquitectura-pac-datos.js', 'arquitectura-pac-hitos.js',
+  'arquitectura-pac-c24.js', 'arquitectura-pac-c24-datos.js',
+  'suelo-pac.js', 'poste-p14.js', 'urbano-muebles.js', 'urbano-verde.js', 'arquitectura-pac-relieve.js']
+for (const nombre of componentes) {
+  const pesos = entradas.map(({ inputs }) => Object.entries(inputs)
+    .filter(([ruta]) => basename(ruta) === nombre)
+    .reduce((suma, [, dato]) => suma + dato.bytesInOutput, 0))
+  // El visor WebGL usa las cotas y la fachada C24 nativas. Las mallas
+  // reducidas se necesitan únicamente en el motor móvil.
+  const soloMovil = ['arquitectura-pac-relieve.js', 'arquitectura-pac-c24-datos.js'].includes(nombre)
+  assert(pesos[1] > 0 && (soloMovil || pesos[0] > 0),
+    'Falta el componente ' + nombre + ' en un motor')
+  console.log('%s · WebGL %d B · móvil %d B', nombre, ...pesos)
+}
+const codigo = ligera.outputFiles[0].contents
+await writeFile(join(recorrido, 'calle-ligera.js'), codigo)
+console.log('Calle móvil · %d bytes en una entrada', codigo.length)
+
+// En la apertura sin filtros se conoce de antemano que habrá una escena.
+// Adelantar los dos fetch a la selección de cámara y al import dinámico.
+// Las rutas filtradas, el mapa y el ahorro de datos conservan su carga bajo demanda.
+const precarga = `// PAC: inicio de precarga
+if (!location.search && !navigator.connection?.saveData) {
+  const motor = document.createElement('link')
+  Object.assign(motor, {rel:'modulepreload', crossOrigin:'anonymous', href:'./calle-ligera.js?v=${digest(codigo)}'})
+  document.head.append(motor)
+  for (const href of ${JSON.stringify(datosMoviles)}) {
+    const link = document.createElement('link')
+    Object.assign(link, {rel:'preload', as:'fetch', crossOrigin:'anonymous', href})
+    document.head.append(link)
+  }
+}
+// PAC: fin de precarga
+`
+
+// Los dos controladores comparten una única URL versionada. Generar desde los
+// originales evita encadenar sufijos si se repite el postbuild.
+async function versionar(nombre, recursos, inicio = '', etiquetas = '') {
+  let contenido = await original(nombre)
+  if (etiquetas) {
+    assert(contenido.includes('</title>'))
+    contenido = contenido.replace('</title>', '</title>\n' + etiquetas)
+  }
+  for (const recurso of recursos) {
+    const hash = digest(await readFile(join(recorrido, recurso)))
+    const ruta = './' + recurso
+    assert(contenido.includes(ruta), 'Falta ' + ruta + ' en ' + nombre)
+    contenido = contenido.replaceAll(ruta, ruta + '?v=' + hash)
+  }
+  await writeFile(join(recorrido, nombre), inicio + contenido)
+}
+await versionar('escena-pac.js', ['calle-ligera.js'])
+await versionar('sitios.js', ['escena-pac.js'])
+await versionar('sitios.html', ['sitios.css', 'sitios.js'])
+// El registro y la proyección sí se solicitan en todas las
+// aperturas. La configuración de Embed se mantiene fuera del código.
+const etiquetas = [
+  '<!-- PAC: inicio de precarga -->',
+  '<link rel="modulepreload" crossorigin href="./panorama-ligero.js">',
+  '<link rel="preload" as="fetch" crossorigin href="./camaras-pac.json">',
+  '<link rel="preload" as="fetch" crossorigin href="./embed-web.json">',
+  '<!-- PAC: fin de precarga -->'
+].join('\n')
+const comunes = ['panorama-ligero.js', 'camaras-pac.json']
+await versionar('comparar.js', ['calle-ligera.js', ...comunes], precarga)
+await versionar('comparar.html', ['comparar.css', 'comparar.js', 'camara360.js', ...comunes], '', etiquetas)
+// Informe independiente de la carga inicial del recorrido.
+await versionar('informe-pac.js', ['camaras-pac.json','auditoria-pac.json'])
+await versionar('informe-pac.html', ['informe-pac.css','informe-pac.js'])

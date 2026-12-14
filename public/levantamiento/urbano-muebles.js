@@ -54,15 +54,16 @@ function pieza(tri, color, x, y0, y1, z, w, d, dz = 0, tapas = 3) {
 
 function farola(tri, leve, acero) {
   const perfil = leve ? [
-    [.37,.107,acero], [.46,.082,0x82674c], [4.73,.057,acero],
+    [.46,.082,0x52615f], [4.73,.057,acero],
   ] : [
     [.082,.173,0x36403e], [.155,.118,acero], [.365,.11,acero],
     [.408,.112,0x997754], [.466,.079,acero], [4.73,.052,acero],
   ]
   perfil.push([5.01,.055,acero,.045,.37], [5.245,.05,acero,.24,1.02],
     [5.36,.046,acero,.535,1.4], [5.4,.042,acero,1.02,1.57])
+  if (leve) perfil.splice(-2,1) // La curva del brazo pierde un anillo en móvil.
   fuste(tri, leve ? 4 : 6, .175, perfil)
-  const n = leve ? 6 : 8
+  const n = leve ? 5 : 7
   const lente = aro(n,5.327,1.21,.128,.241)
   const borde = aro(n,5.384,1.21,.178,.35)
   const techo = aro(n,5.463,1.21,.114,.228)
@@ -118,7 +119,52 @@ function canastilla(tri, leve, s, acero) {
   }
 }
 
+// Placa peatonal de información sobre el mismo apoyo, sin imponer destinos,
+// sentidos de circulación ni nombres de calle inexistentes en el inventario.
+function placa(tri, leve) {
+  pieza(tri,0x355052,0,2.38,2.87,.072,.39,.068)
+  const panel=(l,r,b,t,z,color)=>{
+    const a=[l,b,z], c=[r,t,z]
+    tri(a,[r,b,z],c,color)
+    tri(a,c,[l,t,z],color)
+  }
+  panel(-.178,.178,2.398,2.852,.108,0x196578)
+  panel(-.024,.024,2.506,2.659,.111,0xfff7d9)
+  panel(-.028,.028,2.699,2.755,.111,0xfff7d9)
+  if (!leve) {
+    panel(-.072,.072,2.482,2.51,.113,0xfff7d9)
+    panel(-.058,-.024,2.63,2.659,.111,0xfff7d9)
+    panel(-.178,.178,2.398,2.433,.111,0xe5ac4e)
+  }
+}
+
+// Transformador de propuesta con ménsula orientada a calzada. Todo el
+// conjunto queda entre el poste y la vertical de la punta de la cruceta.
+function transformador(tri, leve) {
+  const n=leve?5:8, z=.402
+  pieza(tri,0x59635f,0,5.46,5.56,.285,.22,.54)
+  if (!leve) pieza(tri,0x495454,0,5.14,5.47,.09,.074,.075,.32,0)
+  const fondo=aro(n,5.552,z,.233), cuerpo=aro(n,6.2,z,.233)
+  tapa(tri,fondo,0x616b68,false)
+  unir(tri,fondo,cuerpo,0xaeb7ac)
+  const tapaAlta=aro(n,6.264,z,.26)
+  unir(tri,cuerpo,tapaAlta,0x737f78)
+  tapa(tri,tapaAlta,0x75817d)
+  if (!leve) {
+    pieza(tri,0x47544f,0,5.82,5.917,z+.217,.135,.018)
+  }
+  for(const lado of [-1,1]) {
+    const apoyo=z+lado*.126
+    unir(tri,aro(4,6.26,apoyo,.06),aro(4,6.43,apoyo,.041),0x374c48)
+    const punta=lado<0 ? .18 : brazo
+    // La bajada se limita a la misma cara del poste.
+    pieza(tri,0x363e3c,.016,6.41,6.68,apoyo,.031,.03,.035*lado,0)
+    pieza(tri,0x363e3c,.016,6.68,7.65,apoyo+.035*lado,.031,.03,punta-apoyo-.035*lado,0)
+  }
+}
+
 function poste(tri, leve, semilla) {
+  if (semilla%5===0) transformador(tri,leve)
   const hormigon = [0xb1aa99,0xb4aea2,0xaaa59a][semilla%3]
   fuste(tri,leve ? 5 : 8,.2,[[.43,.191,0x847f73],[8.18,.095,hormigon]],0x9c9a92)
   pieza(tri,0x736256,0,7.63,7.77,0,.143,1.79)
@@ -157,6 +203,7 @@ function banca(tri, leve, semilla, acero) {
     if (leve) {
       pieza(tri,acero,x,0,.407,.211,.063,.058,-.036,0)
       pieza(tri,acero,x,0,.809,-.084,.058,.046,-.172,2)
+      pieza(tri,acero,x,.354,.404,.023,.064,.457,0,0)
       continue
     }
     pieza(tri,acero,x,0,.353,.211,.063,.058,-.036,0)
@@ -165,14 +212,16 @@ function banca(tri, leve, semilla, acero) {
     pieza(tri,acero,x,.38,.809,-.160,.058,.046,-.096,2)
     pieza(tri,acero,x,.424,.63,.167,.038,.04,-.014,0)
     pieza(tri,acero,x,.616,.649,-.016,.052,.395)
+    pieza(tri,madera(1),x,.645,.673,-.016,.066,.398,0,2)
   }
 }
 
 function bolardo(tri, leve, acero) {
-  const perfil = leve ? [[.65,.078,acero],[.712,.078,0xe7bd63],[.784,.065,acero]] :
-    [[.057,.099,acero],[.09,.078,0x515d5a],[.65,.075,acero],
-     [.712,.076,0xe7bd63],[.763,.076,acero],[.79,.054,0x4f5b59]]
-  fuste(tri, leve ? 5 : 8, .1, perfil, 0x56605d)
+  const perfil = leve ? [[.65,.078,acero],[.712,.074,0xffcd65],[.784,.065,acero]] :
+    [[.09,.078,0x515d5a],[.65,.075,acero],
+     [.712,.071,0xffcd65],[.763,.076,acero],[.79,.054,0x4f5b59]]
+  // La banda retrorreflectante queda remetida entre dos aros oscuros.
+  fuste(tri, leve ? 5 : 7, .1, perfil, 0x56605d)
 }
 
 function rejilla(tri, leve) {
@@ -195,6 +244,7 @@ export function mueble(tipo, semilla, tri, ligero = false) {
     case 'farola':
       farola(tri,ligero,acero)
       if (s%3===0) canastilla(tri,ligero,s,acero)
+      else if (s%5===0) placa(tri,ligero)
       return
     case 'poste': return poste(tri,ligero,s)
     case 'banca': return banca(tri,ligero,s,acero)

@@ -96,7 +96,11 @@ export function verde(tipo, semilla, tri, ligero=false) {
   // Ramificación alta de porte abierto, con un fuste levemente sinuoso.
   const h = 4.78+azar()*1.49, fase = giro*azar(), vigor = .83+azar()*.27
   const base = [0,.005,0], cruz = radial(base,fase,.07,2.31)
-  const corteza = azar()<.6 ? 0x786450 : 0x716e48
+  // Dos portes propuestos, inspirados en mezquite y palo verde. La semilla
+  // controla la bifurcación y la floración sin cambiar entre visores.
+  const verdeClaro = azar()>=.6
+  const corteza = verdeClaro ? 0x79814f : 0x705a48
+  const enFlor = verdeClaro && semilla%3!==1
   const anillo = (p,r,n) => Array.from({length:n},(_,i)=>radial(p,fase+giro*i/n,r,0))
   const n = ligero ? 4 : 7
   const vetas = i=>tono(corteza,[.83,1.1,.91,1,.97,.83,1.07][i])
@@ -108,8 +112,8 @@ export function verde(tipo, semilla, tri, ligero=false) {
     unir(bajo,codo,vetas)
     unir(codo,alto,vetas)
   } else unir(bajo,alto,vetas)
-  const hojas = [0x778c4d,0x83924a,0x688758,0x62814b][Math.floor(azar()*4)]
-  const paso = (a,r,y) => [Math.cos(a)*r,y,.8*Math.sin(a)*r+.23]
+  const hojas = (verdeClaro ? [0x8a9e55,0x899950] : [0x5d8050,0x6b8559])[Math.floor(azar()*2)]
+  const paso = (a,r,y) => [Math.cos(a)*r,verdeClaro ? y : y-.13*Math.max(0,y-3),.8*Math.sin(a)*r+.23]
   const origen = anillo([cruz[0],2.256,cruz[2]],.07*vigor,3)
   const brotes = []
   for (let i=0;i<5;i++) {
@@ -133,7 +137,12 @@ export function verde(tipo, semilla, tri, ligero=false) {
         tri(radial(nudo,b+1.57,.051,0),salir,radial(nudo,b-1.57,.051,0),corteza)
       } else for (let j=0;j<3;j++) tri(medio[j],salir,medio[(j+1)%3],vetas(j))
       brotes.push([punta,.51+.21*azar(),.4])
-      brotes.push([paso(b,r*.73,Math.min(h-.4,y+.21-azar()*.44)),.49+.17*azar(),.39])
+      const alto = paso(b,r*.73,Math.min(h-.4,y+.21-azar()*.44))
+      // Unir el brote al eje que se dibuja en cada nivel de detalle.
+      const eje=ligero ? cruz : codo
+      const axila=extremo.map((v,j)=>.64*v+.36*eje[j])
+      tri(radial(axila,b+1.57,.036,0),alto,radial(axila,b-1.57,.036,0),corteza)
+      brotes.push([alto,.49+.17*azar(),.39])
     }
   }
   // Manchas de follaje plegadas y ramillas periféricas. Las puntas traseras
@@ -145,12 +154,12 @@ export function verde(tipo, semilla, tri, ligero=false) {
   for (const [p,r,d] of brotes) {
     const a = giro*azar(), color = tono(hojas,.83+.22*azar()+.055*(p[1]-3))
     const extremo = (b,f,y)=>podar(radial(p,a+b,r*f,d*y))
-    const centro = extremo(.15,.2,1)
+    const centro = extremo(.15,.2,verdeClaro ? .91 : .67)
     const puntas = []
     for (let i=0;i<4;i++) {
       const b = i*giro/4
-      const alto = (i%2===0 ? .3 : -.44) + .9*azar()-.54
-      const largo = .82+.31*azar()
+      const alto = (i%2===0 ? .18 : -.48) + .72*azar()-.39
+      const largo = (verdeClaro ? .62 : .78)+.36*azar()
       puntas.push(extremo(b,largo,alto))
     }
     for (let i=0;i<4;i++) {
@@ -158,11 +167,27 @@ export function verde(tipo, semilla, tri, ligero=false) {
       const k = i*giro/4
       const c = tono(color,[1.05,.89,.97,1.13][i])
       tri(q,centro,t,c)
-      if (!ligero) {
-        const punta = extremo(k+.82,1.14,-.61)
-        const pliegue = extremo(k+1.04,.44,-.96)
-        tri(q,t,punta,tono(c,.97))
-        tri(punta,pliegue,q,tono(c,.84))
+      const flores = enFlor && i===0 && p[1]>3.3
+      if (ligero) {
+        if (!(i%2)) {
+          const punta=extremo(k+.58,1.07,-.74)
+          tri(q,t,punta,tono(c,.84))
+          if (flores) tri(punta,extremo(k+.39,.96,-.39),extremo(k+.8,1,-.45),0xe7bb4c)
+        }
+        continue
+      }
+      // Cada borde termina en dos lóbulos de distinto largo. El entrante
+      // deja pasar luz entre ramas y evita dibujar la copa como una esfera.
+      const punta = extremo(k+.42,i%2 ? 1.17 : 1.04,-.63)
+      const pliegue = extremo(k+.84,.63,-.48)
+      const punta2 = extremo(k+1.14,i%2 ? .92 : 1.09,-.84)
+      tri(q,t,pliegue,tono(c,.81))
+      tri(q,pliegue,punta,tono(c,.96))
+      tri(pliegue,t,punta2,tono(c,.88))
+      if (flores) {
+        const cima = extremo(k+.41,1.06,-.18)
+        tri(punta,cima,extremo(k+.62,1.01,-.48),0xe9b638)
+        tri(cima,punta,extremo(k+.25,.93,-.55),0xf5d267)
       }
     }
   }

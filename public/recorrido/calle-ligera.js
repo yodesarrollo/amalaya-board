@@ -1,5 +1,7 @@
 // Cámara en primera persona sin WebGL. Reutiliza las caras del LOD móvil.
 // Coordenadas en metros. Misma dirección de luz que en luz-calle.js.
+import {mejorarFachadas} from '../levantamiento/arquitectura-pac.js'
+import {acabadoSuelo,cerrarBanquetas} from '../levantamiento/suelo-pac.js'
 import {dibujarEntorno} from '../levantamiento/urbano.js'
 import {expandFacePages} from '../levantamiento/delta-caras-v1.js'
 import {createDepthFrame,drawDepthFrame} from '../levantamiento/depth-raster.js'
@@ -80,7 +82,7 @@ function calzada(x,z,q,moving,irregular){
   return 1+(desgaste+arido-parche)*unit(1.5-q/20)
 }
 
-function material(t,rgb,wx,y,wz,q,moving){
+function material(t,rgb,wx,y,wz,q,moving,previa){
   const plano=!t||t.plano
   const u=plano?wx:Math.abs(t.nx)>Math.abs(t.nz)?wz:wx,v=plano?wz:y
   const asfalto=plano&&rgb===0x636665&&Math.abs(y-.05)<.001
@@ -91,7 +93,8 @@ function material(t,rgb,wx,y,wz,q,moving){
   if(!plano)grade*=.71+.29*unit((y-.09)/.8)
   if(asfalto)grade*=(.92+.18*unit((q-3)/27))*calzada(u,v,q,moving,irregular)
   // Sólo el material de banqueta del LOD recibe juntas de dilatación.
-  if(plano&&rgb===0xc7bfaa){
+  if(!previa&&plano)grade*=acabadoSuelo(rgb,wx,y,wz,q,moving,irregular)
+  else if(plano&&rgb===0xc7bfaa){
     const a=(wx-.106*wz)/1.25,d=(wz+.106*wx)/1.25
     const borde=Math.min(Math.abs(a-Math.round(a)),Math.abs(d-Math.round(d)))
     grade*=1-.20*unit(1-borde*72)*unit(1-q/16)
@@ -99,7 +102,7 @@ function material(t,rgb,wx,y,wz,q,moving){
   return grade
 }
 
-function cara(a,b,d,rgb,urbano){
+export function cara(a,b,d,rgb,urbano){
   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=d[0]-a[0],wy=d[1]-a[1],wz=d[2]-a[2]
   const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx
   const nn=Math.sqrt(nx*nx+ny*ny+nz*nz)||1
@@ -112,13 +115,14 @@ function cara(a,b,d,rgb,urbano){
     luz:(sx*nx+ny+sz*nz)*sl/nn,directa:0}
 }
 
-function caras(m,data){
+export function caras(m,data){
   const bytes=expandFacePages(new Uint8Array(data),m.triangles,m.mobile.pages)
   const v=new DataView(bytes.buffer),faces=[]
+  const paleta=m.palette.map(hex=>parseInt(hex.slice(1),16))
   const punto=i=>[v.getInt16(i,true)*m.scale,v.getInt16(i+2,true)*m.scale,v.getInt16(i+4,true)*m.scale]
   for(let i=0;i<m.actualTriangles*20;i+=20){
     const a=punto(i),b=punto(i+6),d=punto(i+12)
-    const rgb=parseInt(m.palette[v.getUint16(i+18,true)].slice(1),16)
+    const rgb=paleta[v.getUint16(i+18,true)]
     faces.push(cara(a,b,d,rgb,false))
   }
   return faces
@@ -133,7 +137,7 @@ function oclusion(depth,x,z,y){
   return (a+v*(b-a))*unit(Math.min(x,1023-x,z,1023-z)/80)
 }
 
-export async function iniciarLigera(c,control,parar,signal){
+export async function iniciarLigera(c,control,parar,signal,compartida=false){
   const req=async(url,type)=>{
     const res=await fetch(new URL('../levantamiento/'+url,import.meta.url),{signal})
     if(!res.ok)throw Error('No se pudo abrir el modelo ligero')
@@ -141,9 +145,22 @@ export async function iniciarLigera(c,control,parar,signal){
   }
   const [m,data]=await Promise.all([req('modelo-ligero.json','json'),req('modelo-ligero-movil.bin','arrayBuffer')])
   if(signal?.aborted)throw signal.reason??new DOMException('Carga cancelada','AbortError')
-  const faces=caras(m,data),ctx=c.getContext('2d',{alpha:false})
-  const cantidadBase=faces.length
-  let entorno=false,centro=null
+  const ctx=c.getContext('2d',{alpha:false})
+  let faces=[],cantidadBase=0,mejorada,entorno=false,centro=null
+  function prepararModelo(){
+    const aplicar=control.value!=='base'&&control.value!=='previa'
+    if(aplicar===mejorada)return
+    mejorada=aplicar
+    faces=caras(m,data)
+    if(aplicar){
+      mejorarFachadas(faces,cara,m)
+      // El desarrollo calcula los cantos y la entrada empaquetada recibe
+      // índices comprobados para su mismo binario versionado.
+      cerrarBanquetas(faces,cara,typeof __CANTOS_PAC__==='undefined'?null:__CANTOS_PAC__)
+    }
+    cantidadBase=faces.length
+    centro=tile=null
+  }
   function actualizarEntorno(x,z,visible){
     if(!visible&&!centro)return
     if(visible&&centro&&Math.hypot(x-centro[0],z-centro[1])<28)return
@@ -157,8 +174,9 @@ export async function iniciarLigera(c,control,parar,signal){
   function draw(moving){
     if(!origin||!c.clientWidth||!c.clientHeight)return
     const x=(origin.lng+110.9547151)*97200,z=(29.076115-origin.lat)*110950
-    const base=control.value==='base',sun=control.value==='calle'
-    actualizarEntorno(x,z,entorno&&!base)
+    prepararModelo()
+    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa
+    actualizarEntorno(x,z,entorno&&!base&&!previa)
     if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>13)){
       tile=[Math.round(x),Math.round(z)]
       shadow??=createDepthFrame(1024,1024)
@@ -167,7 +185,8 @@ export async function iniciarLigera(c,control,parar,signal){
     const scale=Math.min(devicePixelRatio,(moving?448:1296)/Math.max(c.clientWidth,c.clientHeight))
     const W=Math.max(1,Math.round(c.clientWidth*scale)),H=Math.max(1,Math.round(c.clientHeight*scale))
     if(!frame||W!==frame.width||H!==frame.height){c.width=W;c.height=H;frame=createDepthFrame(W,H)}
-    const F=Math.max(W,H)/2/Math.tan(cam.apertura*rad/2)
+    // En doble vista la apertura horizontal es idéntica en ambos paneles.
+    const F=(compartida?W:Math.max(W,H))/2/Math.tan(cam.apertura*rad/2)
     const cs=Math.cos(cam.yaw),sn=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch)
     function view(p){
       const dx=p[0]-x,dy=p[1]-eye,dz=p[2]-z,fw=dx*sn-dz*cs
@@ -177,7 +196,7 @@ export async function iniciarLigera(c,control,parar,signal){
     const tris=[],tan=W/(2*F),slope=Math.abs(sp)
     for(let index=0;index<faces.length;index++){
       const t=faces[index],dx=t.x-x,dz=t.z-z
-      if(Math.max(Math.abs(dx),Math.abs(dz))>185+t.radio)continue
+      if(Math.max(Math.abs(dx),Math.abs(dz))>185+t.radio&&t.arquitecturaPAC!=='cerro')continue
       // Descartar sólo si el volumen completo queda fuera del cono de visión.
       const margin=1.42*t.radio,limit=(dx*sn-dz*cs+margin)*cp+slope*t.alto
       if(limit<=.14||Math.abs(dx*cs+dz*sn)>margin+limit*tan)continue
@@ -208,7 +227,8 @@ export async function iniciarLigera(c,control,parar,signal){
         const rgb=hit?t.rgb:0x85847e
         // La distancia radial conserva la bruma y el grano al girar la cámara.
         const dist=base?q:q*Math.sqrt(1+vx*vx+dy*dy)
-        const haze=base?Math.min(.94,Math.max(0,(q-10)*.0036)):unit((dist-10)*(.0033+dist*.000013))
+        const haze=base?Math.min(.94,Math.max(0,(q-10)*.0036)):t?.arquitecturaPAC==='cerro'?
+          .11+.5*unit((dist-40)/680):unit((dist-10)*(.0033+dist*.000013))
         let lum=1-haze,r=1,g=1,blue=1
         if(!base){
           const wx=x+rx*q,wz=z+rz*q,y=eye+vy*q
@@ -222,7 +242,7 @@ export async function iniciarLigera(c,control,parar,signal){
           g=.686+.630*sol
           blue=.748+.514*sol
           if(dist<44){
-            if(!t?.urbano)lum*=material(t,rgb,wx,y,wz,dist,moving)
+            if(!t?.urbano)lum*=material(t,rgb,wx,y,wz,dist,moving,previa)
             if(hit&&!moving&&dist<34){
               // Tres radios intercalados para suavizar la penumbra al detenerse.
               const radio=Math.min(32,.16*F/q)/3
@@ -248,13 +268,16 @@ export async function iniciarLigera(c,control,parar,signal){
     clearTimeout(idle)
     if(!pending)pending=requestAnimationFrame(()=>{
       pending=0
-      idle=setTimeout(()=>draw(false),140)
       draw(true)
+      // Contar el reposo tras entregar el primer cuadro. Si crear sombras
+      // tarda 140 ms, un temporizador previo bloquea el siguiente gesto.
+      idle=setTimeout(()=>draw(false),140)
     })
   }
   // Camara360 combina propiedades onpointer* y wheel. Agrupar sus escuchas
   // permite retirar sólo las del visor cuando se recupera WebGL.
   const life=new AbortController(),options={signal:life.signal}
+  if(!compartida){
   const surface={
     get clientWidth(){return c.clientWidth},get clientHeight(){return c.clientHeight},
     setPointerCapture:id=>c.setPointerCapture(id),
@@ -265,11 +288,13 @@ export async function iniciarLigera(c,control,parar,signal){
   for(const name of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']){
     c.addEventListener(name,surface['on'+name],options)
   }
+  }
   addEventListener('resize',queue,options)
-  const goTo=(p,h)=>{
+  const goTo=(p,h,pose)=>{
     if(life.signal.aborted)return
     origin=p
     if(Number.isFinite(h))cam.yaw=h*rad
+    if(compartida&&pose){cam.pitch=pose.pitch*rad;cam.apertura=pose.fov}
     queue()
   }
   goTo.ambiente=activo=>{
