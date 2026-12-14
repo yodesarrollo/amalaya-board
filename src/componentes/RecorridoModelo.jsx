@@ -264,7 +264,10 @@ export default function RecorridoModelo() {
       setModo(modoNuevo)
       setVistaMapa(modoNuevo)
       window.dispatchEvent(new CustomEvent('amalaya:map-view', {
-        detail: { view: modoNuevo, heading: rumbo, ...(punto ? { lat: punto.lat, lng: punto.lng } : {}) },
+        // Conservar la cuadra al alternar Planta y 3D. Sólo regresar a la
+        // estación al salir del recorrido a pie o de la fotografía.
+        detail: { view: modoNuevo, ...(punto && (modo === 'caminar' || modo === 'streetview')
+          ? { lat: punto.lat, lng: punto.lng, heading: rumbo } : {}) },
       }))
       window.dispatchEvent(new CustomEvent('amalaya:recorrido-mode', { detail: { mode: modoNuevo } }))
       return

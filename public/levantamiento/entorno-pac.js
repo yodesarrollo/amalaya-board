@@ -160,6 +160,32 @@ function alzado(p,clase,semilla){
  }
 }
 
+// Tejabanes y pasos cubiertos. El canto y los apoyos son estimados.
+// Conservar abierto el nivel peatonal, incluido el piso de las plazas.
+function techumbre({pts,techo,base,alto,tono},emitir){
+ const superior=pts.map(([x,z])=>[x,alto,z])
+ const inferior=pts.map(([x,z])=>[x,base,z])
+ for(let i=0;i<techo.length;i+=3){
+  const a=techo[i],b=techo[i+1],c=techo[i+2]
+  emitir(superior[c],superior[b],superior[a],tono)
+  emitir(inferior[a],inferior[b],inferior[c],modular(tono,.68))
+ }
+ for(let i=0;i<pts.length;i++){
+  const p=plano(emitir,...pts[i],...pts[(i+1)%pts.length])
+  const L=p.ancho
+  p.rect(0,base,L,alto-.09,0,modular(tono,.75))
+  p.rect(0,alto-.09,L,alto,0,modular(tono,1.06))
+  // Las caras largas reciben apoyos interiores intermedios. Cada
+  // esquina corresponde sólo al comienzo de uno de los tramos.
+  const n=Math.max(1,Math.ceil(L/8))
+  for(let j=0;j<n;j++){
+   const s=.22+j*(L-.44)/n
+   p.caja(s-.074,0,s+.074,base,-.30,-.15,0x585b56)
+   p.rect(s-.074,0,s+.074,base,-.30,0x484d48)
+  }
+ }
+}
+
 const zona=cuerpos.map(([id,nombre,base,alto,tono,xy,techo,frentes])=>{
  const pts=[]
  for(let i=0;i<xy.length;i+=2)pts.push([xy[i]/100,xy[i+1]/100])
@@ -181,6 +207,7 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
   const nuevo=!mercado||incluirHitos||incluirMercado
   const semilla=Array.from(id).reduce((v,l)=>(Math.imul(v,31)+l.charCodeAt(0))>>>0,0)
   const emitir=(a,b,c,k)=>tri(a,b,c,k,id)
+  if(id.startsWith('AER-')&&base>0){techumbre(f,emitir);continue}
   if(id==='C47-16')pasajeGarcia(plano(emitir,...pts[1],...jambaGarcia),ligero)
   if(catedral&&volumenCatedral({id,pts,base,alto,tono,ligero,emitir}))continue
   // Bajar la losa y cerrar el pretil hacia el interior para que la cubierta
@@ -208,6 +235,14 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
    }
    if(kiosco)rect(0,0,w,base,0,0x957455)
    const fachada={...p,indice:i,clase,id,nombre,base,alto,nuevo,ligero,tono:acabado,techoPropio,frente:clase>=2}
+   // Fachada cilíndrica en Comonfort. Evita una puerta en cada tramo.
+   if(id.startsWith('AER-C54-')&&pts.length===24){
+    rect(0,0,w,.58,0,modular(tono,.62))
+    rect(0,.58,w,alto-1.04,0,tono)
+    rect(0,alto-1.04,w,alto-.46,0,modular(tono,.53))
+    rect(0,alto-.46,w,alto,0,modular(tono,1.07))
+    continue
+   }
    if(frenteGarcia(fachada,pts,emitir))continue
    if(frenteHito(fachada)){
     if(nuevo&&!kiosco&&!fachada.muroPropio)rect(0,base,w,alto,0,tono)

@@ -1,5 +1,6 @@
 import { cargarRed } from '../red-recorrido.js'
 import { montarConjuntoPac, encuadrarPac, puntoCercanoPac, montarExpansionPac } from '../mapa-conjunto-pac.js'
+import { IDS_CUADRAS, encuadrarCuadra, enlaceEarth } from '../encuadres-cuadras.js'
 import '../mapa-conjunto-pac.css'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import maplibregl from 'maplibre-gl'
@@ -393,6 +394,12 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     return VISTAS_FACHADA.find(v => v.id === id)
   }, [abrirTodo])
   const [frenteComparado, setFrenteComparado] = useState(fachadaInicial)
+  const cuadraInicial = useMemo(() => {
+    if (!abrirTodo || fachadaInicial) return ''
+    const id = new URLSearchParams(window.location?.search).get('cuadra')?.toUpperCase()
+    return IDS_CUADRAS.includes(id) ? id : ''
+  }, [abrirTodo, fachadaInicial])
+  const [cuadraElegida, setCuadraElegida] = useState(cuadraInicial)
   const guardadoEntradaInicial = useMemo(() => preferenciaEntradaAnimada(), [])
   const entradaVistaPreviaLocal = useMemo(() => { try { return localStorage.getItem(CLAVE_ENTRADA_VISTA) === 'si' } catch { return false } }, [])
   const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>
@@ -842,6 +849,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           return
         }
         if (fachadaInicial) verFachada(m, fachadaInicial, 0)
+        else if (cuadraInicial) encuadrarCuadra(m, cuadraInicial, 0, false)
         else volar(m, 0)
         return
       }
@@ -1223,6 +1231,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   function centrar() {
     const m = mapa.current
     if (!m) return
+    setCuadraElegida('')
     const bearing = inclinado ? cara * 90 : 0
     const lateral = Math.min(ENCUADRE.left, m.getContainer().clientWidth * .09)
     const cam = m.cameraForBounds(bboxDe(geo), { padding: { ...ENCUADRE, left: lateral, right: lateral }, bearing }) || {}
@@ -1231,6 +1240,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   function verFachada(m, vista, duracion) {
     if (!m) return
     const { center, zoom, bearing } = vista
+    setCuadraElegida('')
     setFrenteComparado(vista)
     const ancho = m.getContainer().clientWidth
     setCapas(c => ({ ...c, modelos: true, expansionPac: true }))
@@ -1239,7 +1249,28 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     setCara((Math.round(bearing / 90) + 4) % 4)
     m.easeTo({ center, zoom: zoom + Math.min(0, Math.log2(ancho / 700)), bearing, pitch: 56, duration: duracion })
   }
+  function verCuadra(id) {
+    const m = mapa.current
+    if (!m || !listo || etapa < 4) return
+    setCuadraElegida(id)
+    setFrenteComparado(null)
+    const conservarLeyenda = Boolean(id) && m.getContainer().clientWidth >= 1100
+    if (!conservarLeyenda) setLeyendaAbierta(false)
+    const duracion = reducido ? 0 : 550
+    if (id) {
+      setInclinado(true)
+      setCara(0)
+      encuadrarCuadra(m, id, duracion, conservarLeyenda)
+    } else volar(m, duracion)
+    window.dispatchEvent(new CustomEvent('amalaya:map-view-changed', { detail: { view: 'modelo' } }))
+  }
+  function avanzarCuadra(paso) {
+    const n = IDS_CUADRAS.length
+    const i = cuadraElegida ? IDS_CUADRAS.indexOf(cuadraElegida) : (paso > 0 ? -1 : 0)
+    verCuadra(IDS_CUADRAS[(i + paso + n) % n])
+  }
   function verPacCompleto() {
+    setCuadraElegida('')
     setFrenteComparado(null)
     const m = mapa.current
     if (!m) return
@@ -1418,6 +1449,22 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 <X size={14} />
               </button>
             </div>
+            <fieldset className="pac-cuadras" disabled={!listo || etapa < 4}>
+              <legend className="etiqueta-legible font-semibold">Recorrer por cuadra</legend>
+              <div>
+                <button type="button" onClick={() => avanzarCuadra(-1)}>Anterior</button>
+                <select aria-label="Cuadra del mapa" value={cuadraElegida} onChange={e => verCuadra(e.target.value)}>
+                  <option value="">Todas</option>
+                  {IDS_CUADRAS.map(id => <option key={id} value={id}>{id}</option>)}
+                </select>
+                <button type="button" onClick={() => avanzarCuadra(1)}>Siguiente</button>
+              </div>
+              {cuadraElegida && (
+                <a className="pac-cotejar" href={enlaceEarth(cuadraElegida)} target="_blank" rel="noopener noreferrer">
+                  Ver {cuadraElegida} desde arriba en Google Earth ↗
+                </a>
+              )}
+            </fieldset>
             {indicePac && !indicePac.error && (
               <div className="pac-leyenda">
                 <span><i style={{background:'#C44D1B'}} />{indicePac.edificios} edificios 3D</span>

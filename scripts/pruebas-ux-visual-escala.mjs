@@ -29,6 +29,7 @@ import {
 } from '../src/CapaModelos3D.js'
 import { filasModelos } from '../src/territorio.js'
 import * as conjuntoPac from '../src/mapa-conjunto-pac.js'
+import * as encuadresCuadras from '../src/encuadres-cuadras.js'
 import { PRESETS_MAPA_3D, CAPAS_MAPA_DEF, aplicarPresetMapa, leerCamaraGuardada, guardarCamara } from '../src/ux-p1.js'
 import { ETAPAS_DESARROLLO, nivelAvance, rayitasHtml } from '../src/avance.js'
 import { COLOR_TIPO, TIPOS, claveTipo } from '../src/tipos.js'
@@ -745,6 +746,7 @@ test('ux-visual memoria de guía y Mapa3D.jsx cumplen Moderados #6, #8, #9 y #10
         __Frag: mr.Fragment,
         react: mr.api,
         '../mapa-conjunto-pac.js': conjuntoPac,
+        '../encuadres-cuadras.js': encuadresCuadras,
         '../red-recorrido.js': { cargarRed: async () => ({ rutas: [] }) },
         'maplibre-gl': {
           Map: MapMock,
