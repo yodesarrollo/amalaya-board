@@ -37,9 +37,10 @@
     <iframe id="insercion" title="Street View de Google Maps" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </section>
   <section id="mapa" aria-label="Mapa de los sitios del PAC" hidden>
-    <div id="capas"><select id="capa" aria-label="Mostrar puntos del mapa"><option value="anclas">Rutas 360</option><option value="sitios">Sitios por calle</option><option value="miradas">Miradas del proyecto</option></select><div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="todo">Todo</button></div></div>
+    <div id="capas"><select id="capa" aria-label="Mostrar puntos del mapa"><option value="todo">Todo el PAC</option><option value="anclas">Rutas 360°</option><option value="sitios">Sitios por calle</option><option value="miradas">Miradas del proyecto</option><option value="edificios">Edificios 3D</option></select><div id="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="todo">Ver todo</button></div></div>
+    <div id="leyenda" aria-label="Puntos en el plano"></div>
     <svg id="dibujo" role="img" aria-label="Calles dentro del polígono PAC, con selección por toque"></svg>
-    <div id="aviso"></div>
+    <div id="aviso" role="status"></div>
     <small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap · ODbL</a> · INEGI 2025 · PAC de referencia</small>
   </section>
 </main>
@@ -58,7 +59,7 @@
 <footer id="principal">
  <div class="ficha">
   <div id="ruta"><label for="rutas">Recorrido</label><select id="rutas"></select></div>
-  <div id="busca" hidden><label for="filtro">Calle o zona</label><select id="filtro"></select></div>
+  <div id="busca" hidden><label id="tipoFiltro" for="filtro">Calle o zona</label><select id="filtro"></select></div>
   <div class="paso"><span id="conteo"></span><select id="pasos" aria-label="Seleccionar ubicación"></select></div>
   <a id="google" href="https://www.google.com/maps/" rel="noreferrer" target="_blank">Street View</a>
  </div>

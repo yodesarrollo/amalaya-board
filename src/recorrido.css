@@ -18,3 +18,47 @@
 .tour-pac { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; padding-top:8px; }
 .tour .tour-pac :is(a,button) { color:var(--gold); display:inline-flex; align-items:center; min-height:44px; font-weight:650; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
 .tour .tour-pac button { background:transparent; border:none; cursor:pointer; }
+
+/* En el encuadre general se conservan los puntos y se retiran los números
+   que se taparían unos a otros. Al acercarse vuelven las etiquetas. */
+.tour-map.tour-general .tour-pin:not(:focus-visible) {
+  width: 9px; height: 9px; font-size: 0 !important; padding: 0; opacity: 1;
+  box-shadow: 0 1px 2px #0004;
+}
+.tour-map.tour-general .tour-pin.is-active { width: 12px; height: 12px; }
+.tour .tour-reset {
+  min-height: 38px; padding: 0 10px; font-size: 11px; font-weight: 600;
+  border: 1px solid #d9d1c5; border-radius: 5px; background: #fdfaf6; color: #983b1c;
+}
+.tour .tour-claves button {
+  min-height: 44px; padding: 0 12px; font-size: 12px;
+  border: 1px solid #67594a; border-radius: 5px; color: #fff9ec; background: #273630;
+}
+.tour-claves {
+  display: flex; flex-wrap: wrap; gap: 0 10px; align-items: center;
+  position: absolute; bottom: 32px; left: 12px; max-width: calc(100% - 70px);
+  color: #251f19; padding-right: 10px; background: #fffcf6f5; border-radius: 5px;
+  font: 500 11px/1.4 system-ui,sans-serif;
+}
+.tour-claves span { white-space: nowrap; }
+.tour-claves span::before {
+  content: ""; display: inline-block; width: 9px; height: 9px;
+  border-radius: 50%; margin-right: 4px; background: #c44d1b;
+}
+.tour-claves span:nth-of-type(2)::before { background: #006a6c; }
+.tour-claves span:nth-of-type(3)::before { background: #626869; }
+@media(max-width: 470px) {
+  .tour-claves { gap: 0 7px; left: 6px; padding-right: 5px; font-size: 10px; }
+  .tour .tour-claves button { font-size: 10px; padding: 0 6px; }
+  .tour-claves span::before { width: 7px; height: 7px; margin-right: 2px; }
+}
+@media(max-width: 355px) {
+  .tour .tour-claves { padding: 0 4px 0 0; gap: 5px; bottom: 28px; }
+  .tour .tour-claves button { font-size: 9px; padding-inline: 4px; }
+  .tour .tour-claves span { font-size: 9px; }
+}
+@media(max-width: 760px) {
+  body.recorrido-integrado .tour .tour-toolbar { gap: 6px; }
+  body.recorrido-integrado .tour .tour-toolbar>.tour-avance { display: none; }
+  body.recorrido-integrado .tour .tour-toolbar>.tour-outline { padding-inline: 9px; font-size: 11px; }
+}

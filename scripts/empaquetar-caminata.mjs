@@ -1,5 +1,5 @@
-// Vite copia public/ tal cual. Compactar sólo la entrada que sirve el visor
-// de calle, sin tocar el modelo, las fuentes auditadas ni el editor del mapa.
+// Vite copia public/ tal cual. Compactar las entradas de calle y el detalle
+// del mapa sin alterar el modelo, las fuentes auditadas ni el editor.
 import { build } from 'esbuild'
 import { cara, caras } from '../public/recorrido/calle-ligera.js'
 import { mejorarFachadas } from '../public/levantamiento/arquitectura-pac.js'
@@ -35,6 +35,55 @@ for (const name of ['osm-plaza-hidalgo', 'osm-context', 'cerro-elevation', 'amal
   JSON.parse(bytes.toString('utf8'))
   data.set(file, file + '?v=' + digest(bytes))
 }
+
+// El mapa del portal y Explorar comparten una sola entrada. Las importaciones
+// encadenadas y las tres descargas de JSON eran puntos de fallo independientes
+// en Pages. Conservar también el módulo original y ambas copias de los datos.
+assert.notEqual(out, await realpath(source), 'La salida del mapa debe ser un build independiente')
+const datosMapa = {}
+for (const nombre of ['osm-plaza-hidalgo', 'osm-context', 'amalaya-routes']) {
+  const ruta = join('data', nombre + '.json')
+  const original = await readFile(join(source, ruta))
+  assert((await readFile(join(out, ruta))).equals(original), 'Falta el dato de mapa ' + ruta)
+  assert((await readFile(join(out, 'visor', ruta))).equals(original), 'El respaldo del mapa difiere en ' + ruta)
+  datosMapa[nombre] = original.toString('utf8')
+}
+const archivoMundo = join(source, 'world.js')
+const originalMundo = await readFile(archivoMundo, 'utf8')
+assert.equal(await readFile(join(out,'world.js'),'utf8'), originalMundo)
+const lector = /let i = async \(n\) => \{\s*let r = await fetch\(`\$\{e\}data\/\$\{n\}\.json`, \{ signal: t \}\);\s*if \(!r\.ok\) throw Error\([^\n]+\);\s*return r\.json\(\);\s*\}/g
+assert.equal(originalMundo.match(lector)?.length, 1, 'Revisar la carga de datos de createWorld')
+// Cada instancia obtiene su propia copia de los datos, igual que response.json().
+const entradaMapa = originalMundo.replace(lector, 'let i = leerDatoMapa') + `
+const datosMapa = ${JSON.stringify(datosMapa)}
+const leerDatoMapa = nombre => JSON.parse(datosMapa[nombre])
+export const contextoMapa = () => leerDatoMapa('osm-context')
+export { montarDetalleMapa } from './detalle-mapa-pac.js'
+`
+const paqueteMapa = await build({
+  stdin: {contents: entradaMapa, resolveDir: source, sourcefile: 'mapa-pac.js'},
+  platform: 'browser', format: 'esm', bundle: true, minify: true,
+  legalComments: 'inline', metafile: true, write: false,
+  plugins: [{
+    name: 'modulos-de-mapa',
+    setup(b) {
+      b.onResolve({ filter: /^\.{1,2}\/[^?#]+\.js\?v=[a-f0-9]+$/ }, ({path, resolveDir}) =>
+        ({ path: resolve(resolveDir, path.split('?')[0]) }))
+    }
+  }]
+})
+const [moduloMapa] = Object.values(paqueteMapa.metafile.outputs)
+assert.equal(paqueteMapa.outputFiles.length, 1)
+assert.equal(moduloMapa.imports.length, 0)
+for (const nombre of ['createWorld', 'createMapLayer', 'disposeWorld', 'montarDetalleMapa', 'contextoMapa']) {
+  assert(moduloMapa.exports.includes(nombre), 'Falta la función ' + nombre)
+}
+for (const lote of ['lote50.js', 'lote100.js', 'lote253.js', 'ground-reference-refinement.js']) {
+  assert(Object.entries(moduloMapa.inputs).some(([ruta, dato]) => basename(ruta) === lote && dato.bytesInOutput > 0), 'Falta en el mapa ' + lote)
+}
+// Conservar este nivel de directorio para la ortofoto relativa a import.meta.url.
+await writeFile(join(out, 'mapa-pac.js'), paqueteMapa.outputFiles[0].contents)
+console.log('Mapa 3D · %d bytes en una entrada, incluidas fachadas y contexto', moduloMapa.bytes)
 
 const result = await build({
   entryPoints: [entrySource], platform: 'browser', format: 'esm', bundle: true,

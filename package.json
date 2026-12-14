@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "node scripts/generar-seguimiento-3d.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/generar-red-pac.mjs && node scripts/generar-seguimiento-3d.mjs && node scripts/generar-vista-ligera.mjs",
+    "prebuild": "node scripts/generar-red-pac.mjs && node scripts/indice-pac.mjs && node scripts/generar-seguimiento-3d.mjs && node scripts/generar-vista-ligera.mjs",
     "build": "vite build",
     "postbuild": "node scripts/empaquetar-caminata.mjs",
     "preview": "vite preview",

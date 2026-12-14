@@ -41,7 +41,7 @@ async function prueba(visor) {
     assert.equal(url.pathname, base + 'recorrido/sitios.html')
     assert.equal(url.searchParams.get('r'), ruta)
     assert.equal(url.searchParams.get('p'), punto)
-    assert.equal(url.searchParams.get('mapa'), 'anclas')
+    assert.equal(url.searchParams.get('mapa'), 'todo')
   }
   const comprobarCierre = async () => {
     await pagina.locator('.pac-dialogo iframe').waitFor({ state: 'detached' })
@@ -54,6 +54,10 @@ async function prueba(visor) {
   await visorActivo.waitFor()
   await abrir.click()
   await pac.locator('#dibujo polygon').first().waitFor({ state: 'attached' })
+  assert.equal(await pac.locator('#capa').inputValue(), 'todo')
+  for (const [capa, total] of Object.entries({ anclas:66, sitios:1165, miradas:127, edificios:139 })) {
+    assert.equal(await pac.locator('#dibujo [data-capa="'+capa+'"]').count(), total, capa+' debe estar visible desde la entrada')
+  }
   assert.equal(await visorActivo.count(), 0, 'Se liberó el visor anterior')
   assert.equal(await pac.locator('#visor').getAttribute('src'), null, 'El plano no arranca el modelo 3D')
   assert.equal(await pac.locator('#rutas').inputValue(), 'R-001')
@@ -96,7 +100,8 @@ async function prueba(visor) {
     const observaciones = pagina.locator('.tour-controls select').last()
     await observaciones.selectOption('P001')
     await abrir.click()
-    await pac.locator('#capa option[value="miradas"]:checked').waitFor({ state: 'attached' })
+    await pac.locator('#dibujo [data-capa="miradas"][data-id="P001"]').waitFor({ state: 'attached' })
+    await pac.locator('#capa option[value="todo"]:checked').waitFor({ state: 'attached' })
     assert.match(await pac.locator('#pasos option:checked').innerText(), /^P001 /)
     await cerrar.click()
     await comprobarCierre()

@@ -40,13 +40,9 @@ label,#conteo{display:block;color:var(--sub);font-weight:550;font-size:.82rem}
 #progreso{position:absolute;width:100%;top:0;height:3px;background:var(--line)}
 #progreso i{display:block;height:100%;background:var(--gold);transition:width .3s}
 #mapa{background:#f5f4ee;color:var(--ink);overflow:hidden}
-#capas,#aviso,#mapa small{position:absolute;left:clamp(12px,3vw,52px);right:clamp(12px,3vw,52px);z-index:2}
-#capas{top:12px;pointer-events:none}
-#capas>*{pointer-events:auto}
 #capas select,#capas button{background-color:var(--ink);color:white;border:0}
-#capas button{min-width:44px;padding:0 11px}
-#aviso{bottom:31px;margin:auto;max-width:560px;background:#fffef9f7;box-shadow:0 2px 14px #14221b18;padding:10px 14px;border-radius:8px;line-height:1.32;pointer-events:none}
-#mapa small{bottom:7px;text-align:center;font-size:.78rem}
+#capas button{min-width:44px;padding-block:0}
+#mapa small{text-align:center;font-size:.78rem}
 small a{color:inherit}
 #dibujo{width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
 @media(max-width:900px){
@@ -71,7 +67,7 @@ small a{color:inherit}
   #pie{min-height:30px}
   #zoom{gap:4px}
   #salida{font-size:.84rem}
-  #capas select{width:calc(100% - 154px);font-size:.87rem}
+  #capas select{font-size:.87rem}
 }
 @media(max-height:540px) {
   header,footer{padding:4px 10px}
@@ -79,7 +75,6 @@ small a{color:inherit}
   #ubicacion,#pie,h1 span{display:none}
   .avance{gap:4px}
   button,#google,#play{padding:0 8px;min-width:0}
-  #aviso{font-size:.78rem;bottom:22px;padding:4px}
 }
 #compatible{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #pieReal{display:block}
@@ -105,7 +100,6 @@ nav button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
  #externo{grid-column:2;grid-row:1;font-size:.88rem}
  #avisoReal{font-size:.79rem;padding:3px}
  #mapa small{font-size:.7rem}
- #aviso{bottom:36px}
 }
 @media(max-height:540px){
  #pieReal .ficha{display:flex}
@@ -116,13 +110,11 @@ nav button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
 #espera{z-index:2;justify-items:center}
 #espera button,#detalle3d{background:var(--gold);color:var(--ink);margin-top:8px}
 #detalle3d{position:absolute;right:clamp(14px,3vw,52px);top:16px;margin:0}
-#capas select{max-width:calc(100% - 148px)}
 #itinerario{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(max-width:370px){
  #play{min-width:0;padding:0 6px}
  header{gap:3px}
  nav button{padding:0 4px}
- #aviso{font-size:.77rem}
 }
 #sinToma{display:grid;height:100%;padding:16px;align-content:center;justify-items:center;gap:15px;text-align:center;background:#203532;overflow:auto}
 #sinToma strong{font:1.4rem Georgia,serif}
@@ -152,3 +144,43 @@ nav button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
  header nav button{padding-inline:clamp(4px,1.5vw,10px);white-space:nowrap}
 }
 @media(max-width:365px){header nav button{font-size:.78rem;padding-inline:4px}}
+
+/* El plano ocupa solo el espacio libre. Los controles no ocultan los puntos
+   cercanos al borde al usar el teléfono o al ampliar la imagen. */
+#mapa{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:6px;padding:10px clamp(10px,3vw,52px) 7px}
+#capas{gap:6px}
+#capas select{max-width:100%;min-width:0;width:auto;flex:0 1 245px}
+#capas button{padding-inline:10px;white-space:nowrap}
+#capas #todo{color:var(--gold)}
+#capas #todo:hover,#capas button:hover{background:var(--sea)}
+#dibujo{grid-row:3;min-height:0;min-width:0;background:#fcfbf6;border:1px solid #dce2d9;border-radius:10px;user-select:none}
+#dibujo use{pointer-events:none}
+#aviso{text-align:center;line-height:1.3;min-height:1.3em}
+#leyenda{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 18px;line-height:1.2;font-size:.84rem;margin-block:3px}
+#leyenda span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#leyenda span:before{display:inline-block;width:9px;height:9px;background:var(--marca);border-radius:50%;box-sizing:border-box;content:''}
+#leyenda .anclas:before{border:1px solid #522e07}
+#leyenda .miradas:before{transform:rotate(45deg);border-radius:0}
+#leyenda .sin:before{background:white;border:2px solid var(--marca)}
+#leyenda .edificios:before{border-radius:1px}
+.foto{--marca:#03695b}.sin{--marca:#a14423}.anclas{--marca:#efab30}.miradas{--marca:#944b8a}.edificios{--marca:#184eb2}
+#marcas defs g{fill:var(--marca)}
+@media(max-width:640px){
+ #mapa{gap:5px;padding:8px 8px 5px}
+ #leyenda{font-size:.78rem;column-gap:12px}
+ #aviso{font-size:.8rem}
+ #capas select{padding-right:25px}
+ #capas button{padding-inline:8px}
+}
+@media(max-width:365px){
+ #capas button{font-size:.82rem;padding-inline:6px}
+ #capas select{font-size:.8rem}
+ #leyenda{font-size:.74rem;column-gap:9px}
+ #google{font-size:.79rem;padding-inline:7px}
+}
+@media(max-height:540px){
+ #mapa{gap:2px;padding-block:2px}
+ #leyenda{margin-block:0;font-size:.72rem}
+ #mapa small{font-size:.68rem}
+ #aviso{font-size:.72rem}
+}
