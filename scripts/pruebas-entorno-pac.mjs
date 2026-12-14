@@ -8,10 +8,10 @@ import {vistasFachada} from '../public/recorrido/fachadas-pac.js'
 
 const piezas=new Map(cuerpos.map(c=>[c[0],c]))
 const cambios=JSON.parse(await readFile('public/expansion-pac/cubiertas-aereas.geojson','utf8'))
-const cantidad=397
-assert.equal(cambios.features.length,63)
-assert.equal(cambios.retirar.length,56)
-assert.equal(new Set(cambios.retirar).size,56)
+const cantidad=393
+assert.equal(cambios.features.length,78)
+assert.equal(cambios.retirar.length,75)
+assert.equal(new Set(cambios.retirar).size,75)
 for(const id of cambios.retirar)assert(!piezas.has(id),id)
 const abiertas=new Set()
 // Cotejar por identificador. El orden de las sustituciones en el informe
@@ -34,7 +34,7 @@ for(const {properties:p,geometry:g} of cambios.features){
  const area=Math.abs(dobleArea)/20000 // coordenadas del modelo en cm
  assert.equal(p.superficieEstimadaM2,Math.round(Math.abs(dobleArea)/200)/100,p.id+' área de la cubierta')
  const resumen=cuadras.get(p.cuadra)
- const sustituye=resumen[2]>0&&p.id!=='AER-C54-A01' // el retorno de C54 es nuevo
+ const sustituye=resumen[2]>0&&!['AER-C54-A01','AER-C42-A01'].includes(p.id) // retorno y anexo previos
  assert.equal(p.ajuste,sustituye?'sustitución':'alta',p.id)
  resumen[sustituye?1:0]++
  resumen[3]+=area
@@ -50,7 +50,7 @@ for(const linea of filas){
  cuadras.delete(id)
 }
 assert.equal(cuadras.size,0)
-assert.equal(abiertas.size,7)
+assert.equal(abiertas.size,11)
 assert(piezas.has('ola_c-C80-osm-1-1'))
 assert.equal(cuerpos.filter(([k])=>k.includes('-C71-')).length,1)
 assert.equal(piezas.size,cantidad)
@@ -67,7 +67,10 @@ const modulos=await Promise.all(fuentes.map(n=>readFile('public/levantamiento/'+
 const peso=gzipSync(Buffer.concat(modulos)).length
 // #194 daba 40,586 bytes. Incluir las nuevas huellas y sus apoyos.
 assert(peso<42000,'Revisar peso de los alzados')
-console.log('Entorno PAC ·',peso,'bytes gzip en siete módulos fuente')
+const hitos=await Promise.all(['escuela-leona-vicario','congreso-anexos'].map(n=>readFile('public/levantamiento/'+n+'.js')))
+const conHitos=gzipSync(Buffer.concat([...modulos,...hitos])).length
+assert(conHitos-peso<3800,'Revisar peso de las dos fachadas específicas')
+console.log('Entorno PAC ·',peso,'bytes gzip en siete módulos fuente y',conHitos,'con escuela y Congreso')
 
 function probar(opciones,esperados,max){
  const colores=new Map()
@@ -110,6 +113,23 @@ function margen(x,z,xy){
  }
  return dentro?-d:d
 }
+// Mantener las cuatro aperturas de la escuela y los dos pasos del estacionamiento.
+const escuela=cuerpos.filter(c=>c[0].includes('-C42-'))
+assert.equal(escuela.length,9)
+for(const [x,z] of [[-86.5,-226.8],[-68,-230.4],[-66.8,-215.1],[-84,-213.7]]){
+ for(const [id,,,,,xy] of escuela)assert(margen(x,z,xy)>1.75,'Patio tapado por '+id)
+}
+const {vias}=JSON.parse(await readFile('public/recorrido/sitios.json','utf8'))
+const paso=vias.find(v=>v.osm===953702941).trazo.map(([lng,lat])=>[(lng+110.9547151)*97200,(29.076115-lat)*110950])
+const congreso=cuerpos.filter(c=>c[0].includes('-C76-'))
+assert.equal(congreso.length,7)
+for(let i=1;i<paso.length;i++){
+ const [a,b]=paso[i-1],[c,d]=paso[i]
+ const n=Math.ceil(Math.hypot(c-a,d-b)*10)
+ for(let j=0;j<=n;j++)for(const [id,,,,,xy] of congreso){
+  assert(margen(a+(c-a)*j/n,b+(d-b)*j/n,xy)>1.94,'Paso de servicio ocupado por '+id)
+ }
+}
 const {camaras}=JSON.parse(await readFile('public/recorrido/camaras-pac.json','utf8'))
 const ubicaciones=camaras.filter(c=>c.modelo)
 let minimo=Infinity
@@ -146,6 +166,7 @@ for(const cables of [false,true]){
   assert(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-7,'Cara degenerada '+id)
   calles.set(id,(calles.get(id)||0)+1)
  },null,cables?(a,b,r)=>{assert([...a,...b,r].every(Number.isFinite)&&r>0);hilos++}:undefined)
+ assert(calles.get('C08-calle')>=90)
  assert(calles.get('C41-calle')>100&&calles.get('C47-calle')>1000)
  assert.equal(hilos>0,cables)
  assert([...calles.values()].reduce((a,b)=>a+b,0)<6000)
@@ -190,4 +211,4 @@ for(const ligero of [false,true]){
  },{incluirHitos:true,ligero})
  assert.deepEqual(apoyos,abiertas)
 }
-console.log('80 encuadres · siete techumbres abiertas y respaldo sin duplicar plantas')
+console.log('80 encuadres · once techumbres abiertas y respaldo sin duplicar plantas')

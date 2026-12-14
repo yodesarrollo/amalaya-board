@@ -400,6 +400,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     return IDS_CUADRAS.includes(id) ? id : ''
   }, [abrirTodo, fachadaInicial])
   const [cuadraElegida, setCuadraElegida] = useState(cuadraInicial)
+  const tomaDeCuadra = { C08: 'S0427', C42: 'S0031', C76: 'S0859' }[cuadraElegida]
   const guardadoEntradaInicial = useMemo(() => preferenciaEntradaAnimada(), [])
   const entradaVistaPreviaLocal = useMemo(() => { try { return localStorage.getItem(CLAVE_ENTRADA_VISTA) === 'si' } catch { return false } }, [])
   const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>
@@ -1463,6 +1464,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
               {cuadraElegida && (
                 <a className="pac-cotejar" href={enlaceEarth(cuadraElegida)} target="_blank" rel="noopener noreferrer">
                   Ver {cuadraElegida} desde arriba en Google Earth ↗
+                </a>
+              )}
+              {tomaDeCuadra && (
+                <a className="pac-cotejar" href={`${BASE}recorrido/comparar.html?grupo=cuadras&id=${tomaDeCuadra}&vista=doble&fuente=google`} target="_blank" rel="noopener noreferrer">
+                  Comparar {cuadraElegida} con Street View ↗
                 </a>
               )}
             </fieldset>

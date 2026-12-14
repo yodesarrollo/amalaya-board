@@ -2,6 +2,8 @@
 // de las fachadas son orientativos. No se alteran inventario ni navegación.
 import {detalleAzotea,matiz as modular} from './entorno-azoteas.js'
 import {frenteGarcia,pasajeGarcia} from './alzados-garcia.js'
+import {escuela} from './escuela-leona-vicario.js'
+import {cubiertaCongreso,anexosCongreso} from './congreso-anexos.js'
 import {cuerpos} from './entorno-datos.js'
 import {azoteaHito,frenteHito,catedral as volumenCatedral} from './entorno-hitos.js'
 
@@ -196,7 +198,9 @@ const zona=cuerpos.map(([id,nombre,base,alto,tono,xy,techo,frentes])=>{
 const jambaGarcia=zona.find(f=>f.id==='C47-17').pts[4]
 export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,incluirMercado=false,incluirCatedral=false,centro,radio=Infinity}={}){
  for(const f of zona){
-  const {id,nombre,base,alto,tono,pts,techo,frentes}=f
+  const {id,nombre,base,alto:cota,tono,pts,techo,frentes}=f
+  // La balaustrada de Yáñez ocupa el último tramo sobre la losa.
+  const alto=id==='REV-C42-03'?cota-1.12:cota
   if(centro&&(f.x0>centro[0]+radio||f.x1<centro[0]-radio||f.z0>centro[1]+radio||f.z1<centro[1]-radio))continue
   // Distinguir jambas y persianas a pie de calle, conservando el perfil
   // ligero para el horizonte y la vista general del polígono.
@@ -207,7 +211,8 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
   const nuevo=!mercado||incluirHitos||incluirMercado
   const semilla=Array.from(id).reduce((v,l)=>(Math.imul(v,31)+l.charCodeAt(0))>>>0,0)
   const emitir=(a,b,c,k)=>tri(a,b,c,k,id)
-  if(id.startsWith('AER-')&&base>0){techumbre(f,emitir);continue}
+  if(cubiertaCongreso(f,emitir))continue
+  if((id.startsWith('AER-')||id==='REV-C08-01')&&base>0){techumbre(f,emitir);continue}
   if(id==='C47-16')pasajeGarcia(plano(emitir,...pts[1],...jambaGarcia),ligero)
   if(catedral&&volumenCatedral({id,pts,base,alto,tono,ligero,emitir}))continue
   // Bajar la losa y cerrar el pretil hacia el interior para que la cubierta
@@ -243,6 +248,8 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirHitos=false,inclu
     rect(0,alto-.46,w,alto,0,modular(tono,1.07))
     continue
    }
+   if(escuela(fachada,pts,emitir))continue
+   if(anexosCongreso(fachada,pts,emitir))continue
    if(frenteGarcia(fachada,pts,emitir))continue
    if(frenteHito(fachada)){
     if(nuevo&&!kiosco&&!fachada.muroPropio)rect(0,base,w,alto,0,tono)
