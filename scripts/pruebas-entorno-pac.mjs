@@ -14,12 +14,42 @@ assert.equal(cambios.retirar.length,56)
 assert.equal(new Set(cambios.retirar).size,56)
 for(const id of cambios.retirar)assert(!piezas.has(id),id)
 const abiertas=new Set()
+// Cotejar por identificador. El orden de las sustituciones en el informe
+// de trabajo puede variar al integrar otra tanda de cubiertas.
+const registro=await readFile('docs/REVISION-CENITAL-PAC.md','utf8')
+const filas=registro.split('\n').filter(l=>l.startsWith('| [C'))
+const cuadras=new Map(Array.from({length:80},(_,i)=>['C'+String(i+1).padStart(2,'0'),[0,0,0,0]]))
+for(const id of cambios.retirar)cuadras.get(id.match(/-C\d\d-/)[0].slice(1,-1))[2]++
 for(const {properties:p,geometry:g} of cambios.features){
  const fila=piezas.get(p.id)
  assert(fila&&fila[1]===p.nombre&&fila[2]===p.base&&fila[3]===p.altura,p.id)
  assert(cambios.fuentes[p.fuente]&&p.nota&&g.type==='Polygon'&&p.superficieEstimadaM2>0,p.id)
+ assert.equal(p.id.split('-')[1],p.cuadra,p.id)
+ const puntos=fila[5]
+ let dobleArea=0
+ for(let i=0;i<puntos.length;i+=2){
+  const j=(i+2)%puntos.length
+  dobleArea+=puntos[i]*puntos[j+1]-puntos[i+1]*puntos[j]
+ }
+ const area=Math.abs(dobleArea)/20000 // coordenadas del modelo en cm
+ assert.equal(p.superficieEstimadaM2,Math.round(Math.abs(dobleArea)/200)/100,p.id+' área de la cubierta')
+ const resumen=cuadras.get(p.cuadra)
+ const sustituye=resumen[2]>0&&p.id!=='AER-C54-A01' // el retorno de C54 es nuevo
+ assert.equal(p.ajuste,sustituye?'sustitución':'alta',p.id)
+ resumen[sustituye?1:0]++
+ resumen[3]+=area
  if(p.estructura==='marquesina')abiertas.add(p.id)
 }
+assert.equal(filas.length,cuadras.size)
+for(const linea of filas){
+ const [,enlace,...datos]=linea.split('|').map(x=>x.trim())
+ const id=enlace.slice(1,4)
+ assert(enlace.endsWith('&cuadra='+id+')')&&cuadras.has(id),id)
+ const [altas,sustituciones,retiros,area]=cuadras.get(id)
+ assert.deepEqual(datos.slice(0,4).map(Number),[altas,sustituciones,retiros,Math.round(area)],id)
+ cuadras.delete(id)
+}
+assert.equal(cuadras.size,0)
 assert.equal(abiertas.size,7)
 assert(piezas.has('ola_c-C80-osm-1-1'))
 assert.equal(cuerpos.filter(([k])=>k.includes('-C71-')).length,1)
