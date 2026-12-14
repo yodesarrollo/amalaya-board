@@ -1,3 +1,4 @@
+import {colorFollaje} from './follaje.js'
 // Vegetación propuesta para el recorrido. Metros locales, +Z hacia la calle.
 // La estructura y los colores son estables al cambiar de nivel de detalle.
 const giro = 2 * Math.PI
@@ -5,6 +6,11 @@ const aureo = 2.399963
 const radial = ([x,y,z], a, r, h) => [x + Math.cos(a)*r, y+h, z + Math.sin(a)*r]
 const tono = (rgb, k) => (Math.round((rgb>>16)*k)<<16) |
   (Math.round((rgb>>8&255)*k)<<8) | Math.round((rgb&255)*k)
+
+const estrias=[.83,1.1,.91,1,.97,.83,1.07]
+const troncos=[0x706641,0x695442]
+const vetasTronco=new Set(troncos.flatMap(rgb=>estrias.map(k=>tono(rgb,k))))
+export const esTronco=rgb=>vetasTronco.has(rgb)||rgb===0x80694d
 
 export function verde(tipo, semilla, tri, ligero=false) {
   // Dispersar semillas contiguas para no repetir la inclinación de toda la fila.
@@ -48,13 +54,13 @@ export function verde(tipo, semilla, tri, ligero=false) {
       const pie = [x,.412,z], fase = giro * azar()
       for (let i=0;i<n;i++) {
         const t = i/n, a = fase + i*aureo
-        const largo = r*(1-.88*t)*(.84+.16*azar())
-        const h = r*(.36+1.57*t+.2*azar())
-        const medio = radial(pie,a,largo*.56,h*.57)
+        const largo = r*(1-.80*t)*(.91+.19*azar())
+        const h = r*(.23+1.64*t+.2*azar())
+        const medio = radial(pie,a,largo*.49,h*.68)
         const punta = radial(pie,a,largo,h)
         const izq = radial(medio,a-1.57,.175*r,0), der = radial(medio,a+1.57,.175*r,0)
         const c = tono(color,.77+.22*t+.19*azar())
-        if (ligero) {
+        if (ligero && i%3) {
           tri(izq,der,punta,c)
           tri(izq,pie,der,c)
         } else {
@@ -66,8 +72,16 @@ export function verde(tipo, semilla, tri, ligero=false) {
         }
       }
     }
-    agave(-lado*.273,-.01,.32,19,0x63907b)
-    agave(lado*.36,.082,.189,11,0x819949)
+    agave(-lado*.273,-.01,.32,19,0x659582)
+    agave(lado*.36,.082,.189,11,0x829547)
+    // Tapizante alrededor de la mata, sin modificar la huella del tiesto.
+    for(let i=0;i<18;i++){
+      const a=i*aureo,f=.16+.085*Math.sin(i*17)
+      const x=lado*.14+.22*Math.cos(a),z=-.06+.16*Math.sin(a)
+      const alto=[x,.59+f*.92,z]
+      tri(radial(alto,a-.98,.119,f*.22),radial(alto,a+.95,.12,-f*.29),
+        [lado*.123,.448,-.05],colorFollaje(i%2?2:0,.86+f))
+    }
     const flor = azar()<.52 ? 0xda633b : 0xe6ac36
     const pie = [lado*.129,.415,-.09]
     for (let i=0;i<24;i++) {
@@ -99,20 +113,18 @@ export function verde(tipo, semilla, tri, ligero=false) {
   // Dos portes propuestos, inspirados en mezquite y palo verde. La semilla
   // controla la bifurcación y la floración sin cambiar entre visores.
   const verdeClaro = azar()>=.6
-  const corteza = verdeClaro ? 0x79814f : 0x705a48
+  const corteza = troncos[verdeClaro?0:1]
   const enFlor = verdeClaro && semilla%3!==1
   const anillo = (p,r,n) => Array.from({length:n},(_,i)=>radial(p,fase+giro*i/n,r,0))
   const n = ligero ? 4 : 7
-  const vetas = i=>tono(corteza,[.83,1.1,.91,1,.97,.83,1.07][i])
-  const bajo = anillo(radial(base,fase-.74,.036,.29),.102*vigor,n)
+  const vetas = i=>tono(corteza,estrias[i])
+  const bajo = anillo(radial(base,fase-1.46,.06,.49),.102*vigor,n)
   const alto = anillo(cruz,.082*vigor,n)
   unir(anillo(base,.148*vigor,n),bajo,vetas)
-  if (!ligero) {
-    const codo = anillo(radial(base,fase+.72,.067,1.19),.09*vigor,n)
-    unir(bajo,codo,vetas)
-    unir(codo,alto,vetas)
-  } else unir(bajo,alto,vetas)
-  const hojas = (verdeClaro ? [0x8a9e55,0x899950] : [0x5d8050,0x6b8559])[Math.floor(azar()*2)]
+  const codoBajo = anillo(radial(base,fase+.83,.087,1.41),.09*vigor,n)
+  unir(bajo,codoBajo,vetas)
+  unir(codoBajo,alto,vetas)
+  const variante=azar()>.48
   const paso = (a,r,y) => [Math.cos(a)*r,verdeClaro ? y : y-.13*Math.max(0,y-3),.8*Math.sin(a)*r+.23]
   const origen = anillo([cruz[0],2.256,cruz[2]],.07*vigor,3)
   const brotes = []
@@ -145,50 +157,34 @@ export function verde(tipo, semilla, tri, ligero=false) {
       brotes.push([alto,.49+.17*azar(),.39])
     }
   }
-  // Manchas de follaje plegadas y ramillas periféricas. Las puntas traseras
-  // se acortan junto a la fachada. Se mantiene libre el paso bajo la copa.
-  const podar = ([x,y,z]) => {
-    const m = Math.max(1,Math.hypot(x,z)/1.899,-z/1.149)
+  // Cinco abanicos por brote, de frente, de costado y vistos desde arriba.
+  // Las frondas nacen en una ramilla real. Sus extremos siguen el gálibo
+  // de la copa original, también en las calles estrechas.
+  const podar=([x,y,z])=>{
+    const m=Math.max(1,Math.hypot(x,z)/1.899,-z/1.149)
     return [x/m,Math.max(2.26,y),z/m]
   }
-  for (const [p,r,d] of brotes) {
-    const a = giro*azar(), color = tono(hojas,.83+.22*azar()+.055*(p[1]-3))
-    const extremo = (b,f,y)=>podar(radial(p,a+b,r*f,d*y))
-    const centro = extremo(.15,.2,verdeClaro ? .91 : .67)
-    const puntas = []
-    for (let i=0;i<4;i++) {
-      const b = i*giro/4
-      const alto = (i%2===0 ? .18 : -.48) + .72*azar()-.39
-      const largo = (verdeClaro ? .62 : .78)+.36*azar()
-      puntas.push(extremo(b,largo,alto))
+  const familia=verdeClaro ? (variante?1:2) : (variante?0:3)
+  for(const [p,r,d] of brotes){
+    const a=giro*azar(),k=.91+azar()*.2+.106*(p[1]-4)
+    const origen=podar(radial(p,a,.07*r,-.14*d))
+    // La horquilla sigue el brote, también cuando la copa se ve a contraluz.
+    const axila=p.map((n,i)=>n*.65+.35*cruz[i])
+    tri(radial(axila,a+1.57,.023,0),origen,radial(axila,a-1.57,.023,0),tono(corteza,.77))
+    for(let j=0;j<(ligero?5:8);j++){
+      const ang=a+j*aureo+azar()*.39
+      const y=(j%3===0?-1.04:j%3===1?1.07:.16)+.53*(azar()-.5)
+      const largo=r*(.57+.37*azar()),ancho=r*(.79+azar()*.29)
+      const l=radial(p,ang,largo,d*y)
+      const sesgo=(j%2?1:-1)*(.21+azar()*.5)
+      const punta=signo=>podar(radial(l,ang+signo*1.57,ancho,signo*sesgo*d))
+      const raiz=podar(radial(origen,ang,-.40*r,-d*y*.42))
+      const brillo=k*(.91+.16*y+.16*azar())
+      tri(punta(1),punta(-1),raiz,colorFollaje(familia,brillo))
     }
-    for (let i=0;i<4;i++) {
-      const q = puntas[i], t = puntas[(i+1)%4]
-      const k = i*giro/4
-      const c = tono(color,[1.05,.89,.97,1.13][i])
-      tri(q,centro,t,c)
-      const flores = enFlor && i===0 && p[1]>3.3
-      if (ligero) {
-        if (!(i%2)) {
-          const punta=extremo(k+.58,1.07,-.74)
-          tri(q,t,punta,tono(c,.84))
-          if (flores) tri(punta,extremo(k+.39,.96,-.39),extremo(k+.8,1,-.45),0xe7bb4c)
-        }
-        continue
-      }
-      // Cada borde termina en dos lóbulos de distinto largo. El entrante
-      // deja pasar luz entre ramas y evita dibujar la copa como una esfera.
-      const punta = extremo(k+.42,i%2 ? 1.17 : 1.04,-.63)
-      const pliegue = extremo(k+.84,.63,-.48)
-      const punta2 = extremo(k+1.14,i%2 ? .92 : 1.09,-.84)
-      tri(q,t,pliegue,tono(c,.81))
-      tri(q,pliegue,punta,tono(c,.96))
-      tri(pliegue,t,punta2,tono(c,.88))
-      if (flores) {
-        const cima = extremo(k+.41,1.06,-.18)
-        tri(punta,cima,extremo(k+.62,1.01,-.48),0xe9b638)
-        tri(cima,punta,extremo(k+.25,.93,-.55),0xf5d267)
-      }
+    if(enFlor&&p[1]>3.3){
+      const flor=podar(radial(p,a,.74*r,.87*d))
+      tri(podar(radial(flor,a-.69,.066,-.108)),flor,podar(radial(flor,a+1.22,.074,-.067)),ligero?0xe7bb4c:0xe9b638)
     }
   }
 }

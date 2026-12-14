@@ -1,5 +1,7 @@
 // Obregón y Abasolo, cámaras P13 y P14. Ejes y tamaños de los vanos de
 // B3-05 y C3-10 en las fichas de C28/C29. Acabados y especies estimados.
+import {colorFollaje} from './follaje.js'
+
 function panel(g, p) {
  return (x,y,w,h,k,d=0)=>g.quad(p(x,y,d),p(x+w,y,d),p(x+w,y+h,d),p(x,y+h,d),k)
 }
@@ -95,7 +97,7 @@ function isla(g,movil){
  rama(p(0,.098,0),horqueta,.174)
  let semilla=30387
  const azar=()=>((semilla=semilla*16807%2147483647)/2147483647)
- const tonos=[0x37513c,0x566b44,0x637947,0x455e3f,0x59794e,0x627952]
+ const tonos=[.78,.91,1.18,.87,1.1,1.24].map(luz=>colorFollaje(0,luz))
  for(let i=0;i<6;i++){
   const a=i*2.4,r=1.1+azar()*.7,y=3.12+azar()*.9
   const punta=p(Math.sin(a)*r,y,Math.cos(a)*r)
@@ -109,7 +111,7 @@ function isla(g,movil){
    g.elipse([ax,ay,az],.71+azar()*.54,.54+azar()*.38,.76+azar()*.49,tonos[(j+2*i)%6],movil?5:7,movil?3:4)
   }
  }
- g.elipse(p(0,4.48,0),1.6,.98,1.52,0x536e45,7,3)
+ g.elipse(p(0,4.48,0),1.6,.98,1.52,colorFollaje(0,1.13),7,3)
  // Palma al fondo, separada del volumen de esquina.
  const cima=[200.28,7.86,23.5]
  g.tubo([199.83,.09,23.6],cima,.196,0x735b43,6,.112)
@@ -117,13 +119,12 @@ function isla(g,movil){
   const a=j*2.4,h=.2+.79*azar(),l=1.2+azar()*1.08
   const u=(r,y,d)=>[cima[0]+Math.cos(a)*r-Math.sin(a)*d,cima[1]+y,cima[2]+Math.sin(a)*r+Math.cos(a)*d]
   const punta=u(l,h-1.23,0),iz=u(l*.54,h,.24),de=u(l*.54,h,-.24)
-  g.tri(cima,iz,de,tonos[j%6])
-  g.tri(iz,de,punta,tonos[(j+2)%6])
+  g.tri(iz,de,cima,tonos[j%6])
+  g.tri(de,punta,iz,tonos[(j+2)%6])
  }
- // Pequeños ramillos y planos inclinados rompen el perfil de la copa
- // sin añadir una textura ni transparencias.
+ // Las tres frondas nacen en el extremo del ramillo.
  for(let i=0;i<(movil?73:112);i++){
-  const a=i*2.4,r=1.22+azar()*1.925,h=3.62+azar()*1.94-.1*r
+  const a=i*2.4,r=1.22+azar()*1.64,h=3.59+azar()*1.47-.1*r
   const dir=Math.sin(a),cz=Math.cos(a)
   const q=(x,y,d)=>p(dir*(r+x)+cz*d,h+y,cz*(r+x)-dir*d)
   const hoja=tonos[i%6]
@@ -132,9 +133,9 @@ function isla(g,movil){
   for(let j=0;j<3;j++){
    const b=.23*azar()-.115,dx=.35-.065*j,dy=.33*azar()
    const centro=q(-.048*j,b,0),u=q(dx,dy,-.12+j*.13)
-   g.tri(centro,q(.24,b+dy+.093,-.198),u,hoja)
-   g.tri(centro,u,q(.18,b+dy+.065,.22),tonos[(i+j)%6])
-   g.tri(centro,q(.15,b-.148,.12),u,tonos[(i+1)%6])
+   g.tri(q(.24,b+dy+.093,-.198),u,centro,hoja)
+   g.tri(u,q(.18,b+dy+.065,.22),centro,tonos[(i+j)%6])
+   g.tri(q(.15,b-.148,.12),u,centro,tonos[(i+1)%6])
   }
  }
  for(const [x,z] of [[-.77,.29],[.86,-.31],[1.36,2.49]]){

@@ -1,5 +1,7 @@
 // Garmendia · Serdán, P01–P03a. Estudio de fachadas, sin modificar plantas.
 // Paños en el sentido de lectura de la calle. d positivo hacia la cámara.
+import {colorFollaje} from './follaje.js'
+
 const cal=0xece5d7,arena=0xc19a68,ocre=0x967147,tinta=0x292a2b,marfil=0xf6f3ec
 function frente(g,x,z,X,Z,vuelo=()=>0){
  const l=Math.hypot(X-x,Z-z),u=(X-x)/l,v=(Z-z)/l
@@ -377,13 +379,13 @@ function palma(g,movil,x,z,h){
   const a=i*2.39,dx=Math.cos(a),dz=Math.sin(a)
   const p=(s,y,w=0)=>[x+dx*s-dz*w,h+y,z+dz*s+dx*w]
   const k=i%4,r=[.88,1.96,1.77,1.23][k],y=[-1.43,-.68,.32,1.23][k]+.36*Math.cos(i)
-  const c=[0x615637,0x465735,0x61713d,0x7b8345][k]
+  const c=k?colorFollaje(2,.75+.16*k):0x615637
   const pie=p(.03,0),a1=p(r*.74,y*.62+.52,-.26),a2=p(r*.74,y*.66+.46,.31)
-  g.tri(pie,a1,a2,c)
+  g.tri(a1,a2,pie,c)
   for(let j=0;j<(movil?3:6);j++){
    const t=(j+.5)/(movil?3:6)
    const nodo=s=>a1.map((v,i)=>v+(a2[i]-v)*s)
-   g.tri(nodo(t-.5/(movil?3:6)),nodo(t+.5/(movil?3:6)),p(r+.233*Math.sin(i+j),y,.99*(t-.5)),c)
+   g.tri(nodo(t+.5/(movil?3:6)),p(r+.233*Math.sin(i+j),y,.99*(t-.5)),nodo(t-.5/(movil?3:6)),c)
   }
  }
 }

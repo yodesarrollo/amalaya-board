@@ -1,5 +1,6 @@
 // Ajustes visuales del primer lote. No modifican huellas ni colisionadores.
 // Los dibujos comunes alimentan el rasterizador móvil y el recorrido WebGL.
+import {esFollaje,materialConHojas} from './follaje-webgl.js'
 import {recorrer} from './lote50-geometria.js'
 import {altura,estacionamiento,mural} from './lote50-obregon.js'
 import {dibujar as vias} from './lote50-vias.js'
@@ -87,10 +88,12 @@ export function loteWebGL(scene,R){
  const M=R?.MeshStandardMaterial||sample.material.constructor,Mesh=R?.Mesh||sample.constructor
  const mat=new M({color:0xffffff,vertexColors:true,side:2,roughness:.95,metalness:0})
  const rgb=sample.material.color.clone()
+ const aplicar=materialConHojas(scene,mat,R?.DataTexture)
  for(const [grupo,dibujar] of Object.entries(zonas)){
   if(dibujar===estacionamiento&&!abrir||dibujar===mural&&!torre)continue
-  const pos=[],col=[]
+  const pos=[],col=[],hojas=[]
   recorrer(dibujar,(a,b,c,k)=>{
+   if(esFollaje(k))hojas.push(pos.length/3)
    pos.push(...a,...b,...c)
    rgb.setHex(k)
    for(let i=0;i<3;i++)col.push(rgb.r,rgb.g,rgb.b)
@@ -100,7 +103,7 @@ export function loteWebGL(scene,R){
   g.setAttribute('color',new A(new Float32Array(col),3))
   g.computeVertexNormals()
   g.computeBoundingSphere()
-  const o=new Mesh(g,mat)
+  const o=new Mesh(g,aplicar(g,hojas))
   o.name='PAC · 01–50 · '+grupo
   o.userData.lote50=grupo
   o.castShadow=o.receiveShadow=true

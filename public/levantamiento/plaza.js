@@ -1,5 +1,6 @@
 // Parque Leona Vicario. S0046, S0050, S0970, S0973, S0029 y S0031.
 // Ejes INEGI y cubiertas locales. Acabados, árboles, cotas y trazado estimados.
+import {colorFollaje} from './follaje.js'
 import {verde} from './urbano-verde.js'
 export function plaza(emitir){
  const p=(x,z,y)=>[-171+.995*x-.123*z,y,-180-.098*x-.993*z]
@@ -118,21 +119,28 @@ export function plaza(emitir){
  // Palmas y macizos bajos, sin cerrar la vista hacia la cancha.
  const radial=(x,z,t,r,h)=>p(x+Math.cos(t)*r,z+Math.sin(t)*r,h)
  for(const [x,z,h]of [[39.3,10.2,6.4],[47,48.1,7.2]]){
-  poste(x,z,h,0x80694d,.185)
+  for(let j=0;j<7;j++){
+   const a=j*2*Math.PI/7,b=(j+1)*2*Math.PI/7
+   cara(radial(x,z,a,.204,.06),radial(x,z,b,.204,.06),
+        radial(x,z,b,.148,h),radial(x,z,a,.148,h),0x80694d)
+  }
   for(let i=0;i<17;i++){
-   const t=i*2.4,m=i%3,r=1.26-.19*m,y=h+.46+.31*m
-   const a=radial(x,z,t-.24,r,y),b=radial(x,z,t+.24,r,y)
-   emitir(p(x,z,h-.15),a,b,0x526849)
-   emitir(a,b,radial(x,z,t,1.82*r,y+m*.55-1.09),[0x657348,0x799153,0x94a560][m])
+   const t=i*2.4,m=i%3,r=1.32-.17*m,y=h+.4+.35*m
+   const a=radial(x,z,t-.34,r,y),b=radial(x,z,t+.34,r,y+.09)
+   const base=p(x,z,h-.14),fin=radial(x,z,t+.10,1.83*r,y+m*.55-1.15)
+   emitir(a,b,base,colorFollaje(3,.83+.14*m))
+   emitir(b,a,fin,colorFollaje(2,.92+.11*m))
+   emitir(radial(x,z,t-.085,r,y),radial(x,z,t+.085,r,y),base,0x656043)
+   emitir(radial(x,z,t-.085,r,y),fin,radial(x,z,t+.085,r,y),0x67743b)
   }
  }
+ // Brotes bajos que dejan entrever el suelo y la reja.
  for(const [x,z,r]of [[36.5,5.3,1.31],[43.2,6.7,.91],[50.3,8.4,1.32]]){
-  const punto=(i,a,h)=>radial(x,z,i*Math.PI/4,a*r,.06+h*r)
-  for(let i=0;i<8;i++){
-   const a=punto(i,1,.61),b=punto(i+1,1,.61),c=punto(i,.73,1.1),d=punto(i+1,.73,1.1)
-   cara(punto(i,.74,0),punto(i+1,.74,0),b,a,0x496039)
-   cara(a,b,d,c,i%2?0x617d47:0x6e834d)
-   emitir(c,d,punto(0,0,1.3),0x839956)
+  for(let i=0;i<36;i++){
+   const t=i*2.4,f=(i+.5)/36,u=r*(.96-.85*f)
+   const y=.06+(.48+.74*f+.14*Math.cos(i*5))*r
+   const a=radial(x,z,t-.58,u,y+.15*r),b=radial(x,z,t+.58,u+.28*r,y-.14*r)
+   emitir(a,b,radial(x,z,t+1,.32*r,.07),colorFollaje(i%3?0:2,.72+.53*f))
   }
  }
 

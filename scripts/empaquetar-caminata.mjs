@@ -98,7 +98,7 @@ export function crearEntornoMapa(){
   const geometria = new An()
   geometria.setAttribute('position', new J([], 3))
   const plantilla = new Y(geometria, new Z({color:0xffffff, vertexColors:true, side:2, roughness:.95, metalness:0}))
-  const listo = montarAlzados(grupo, {incluirCatedral:true, plantilla})
+  const listo = montarAlzados(grupo, {incluirCatedral:true, plantilla, DataTexture:nr})
   plantilla.material.dispose()
   geometria.dispose()
   return listo ? grupo : null
@@ -149,6 +149,12 @@ const result = await build({
             assert(contents.includes(file), 'Precarga sin petición correspondiente: ' + file)
             contents = contents.replaceAll(file, url)
           }
+        } else if (path === join(source,'luz-calle.js')) {
+          // El mapa de hojas es blanco sobre los muros del mismo lote.
+          // Mantener allí el grano de calle sin tocar las texturas de otros paños.
+          const opaco='const matte = !mat.map &&'
+          assert.equal(contents.split(opaco).length,2,'Revisar material mate de calle')
+          contents=contents.replace(opaco,'const matte = (!mat.map || mat.map.userData?.follajePAC) &&')
         } else if (contents.includes('import.meta.url')) {
           // La ortofoto y los enlaces de fachada nacen en levantamiento/,
           // dos directorios por encima del nuevo módulo agrupado.

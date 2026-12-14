@@ -1,6 +1,8 @@
 // Plaza Hidalgo · R-001. Las cotas y los ejes pertenecen al modelo.
 // Posiciones del mobiliario y secciones de la carpintería interpretadas
 // con las estaciones contiguas. Sólo detalle visual de la escena actual.
+import {colorFollaje} from './follaje.js'
+
 const p=(x,v,h)=>[x,h,v-.08*x]
 const forja=0x313638,cal=0xf3ead4,caoba=0x644838
 function trazo(g,a,b,w,c){
@@ -139,17 +141,15 @@ function cafe(g,movil){
 function paseo(g,movil){
  const corteza=0x59483b
  let semilla=0
- function copa(x,v,h,r,alto){
+ function copa(x,v,h,r,alto,familia=0){
   const i=++semilla,n=movil?7:12
-  const aro=Array.from({length:n},(_,j)=>{
-   const t=j*2*Math.PI/n+1.75*i,d=r*(1+.15*Math.sin(i+j*4.5))
-   return p(x+d*Math.cos(t),v+.8*d*Math.sin(t),h+.38*Math.cos(i*.8+j*5))
-  })
-  const base=p(x-.18,v,h-alto*.7),cima=p(x+.26,v,h+alto)
+  const centro=p(x,v,h)
   for(let j=0;j<n;j++){
-   const a=aro[j],b=aro[(j+1)%n]
-   g.tri(a,b,base,[0x375341,0x424f32,0x42593d][(i+j)%3])
-   g.tri(b,a,cima,[0x608147,0x526b3d,0x566e49,0x4c6540][(3*i+j)%4])
+   const t=j*2*Math.PI/n+1.75*i,d=r*(1+.15*Math.sin(i+j*4.5))
+   const punta=(a,y)=>p(x+d*Math.cos(t+a),v+.8*d*Math.sin(t+a),h+y*alto+.28*Math.cos(i*.8+j*5))
+   const luz=1.15+.11*Math.sin(i+j*2.4)
+   g.tri(punta(-.57,-.65),punta(.6,.89),centro,colorFollaje(familia,luz-.33))
+   g.tri(punta(-.62,.94),punta(.53,-.53),centro,colorFollaje(familia,luz))
   }
  }
  function rama(a,b,r){
@@ -186,7 +186,7 @@ function paseo(g,movil){
   const c=[x+(X-x)*.42,z+(V-z)*.42,3.42]
   rama([x,z,h],c,.125)
   rama(c,[X,V,H],.092)
-  copa(X,V,H,r,1.61)
+  copa(X,V,H,r,1.61,indice<0?0:[0,2,0,3,0,2][indice%6])
  }
  // Dos vuelos menores sobre la cornisa y la salida del paseo,
  // sin llevar las ramas al claro de la estatua.
