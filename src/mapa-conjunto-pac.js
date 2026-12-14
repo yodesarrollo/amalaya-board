@@ -142,8 +142,16 @@ export async function montarExpansionPac({ map, base, signal }) {
   // Si falla el ajuste, conservar los originales completos en el respaldo de MapLibre.
   const ajustes = lotes.at(-1)
   const retirar = new Set(ajustes.status === 'fulfilled' ? ajustes.value.retirar : [])
+  // La terraza y las oficinas conservan su identificador al separarse
+  // de la calle. Reutilizar en la vista de respaldo los dos recortes de C69.
+  const recortes = ajustes.status === 'fulfilled' ? ajustes.value.recortes : null
   const features = lotes.flatMap(l => l.status === 'fulfilled' ? l.value.features : [])
     .filter(f => !retirar.has(f.properties.id))
+    .map(f => {
+      const contorno = recortes?.[f.properties.id]
+      if (!Array.isArray(contorno) || contorno.length < 4) return f
+      return { ...f, geometry: { type: 'Polygon', coordinates: [contorno] } }
+    })
   map.getSource(source).setData({ type: 'FeatureCollection', features })
   return { total: features.length, faltantes: lotes.filter(l => l.status === 'rejected').length }
 }

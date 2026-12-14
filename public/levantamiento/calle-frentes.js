@@ -1,5 +1,6 @@
 // Acabados de calle. S0427, S0428, S1089, S0008–10 y ejes de sitios.json.
 // Posiciones y dimensiones estimadas. No son parte de la red transitable.
+import {emitirPatios} from './parqueo.js'
 import {verde} from './urbano-verde.js'
 import {mueble,tendido} from './urbano-muebles.js'
 
@@ -39,6 +40,7 @@ export function emitirFrentes(tri,centro,hilo){
   else mueble(tipo,semilla,dibujar,true)
   return [tipo,x,.1,z,giro,semilla]
  }
+ emitirPatios(tri,centro)
  if(cerca(-87,91)){
   id='C08-calle'
   // Sufragio, c08-sw-foto.jpg. Portón cerrado sobre el primer paño ciego.

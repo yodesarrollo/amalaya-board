@@ -9,6 +9,10 @@ const { chromium } = require('playwright')
 const outDir = resolve(process.argv[2] || 'dist')
 const base='/amalaya-board/'
 const {camaras,unidades,piloto}=JSON.parse(readFileSync(resolve(outDir,'recorrido/camaras-pac.json')))
+const norte=new Map([
+  ['G35-1','sKR9Q0jid_XKpbOKJuGXqg'],['G35-2','jo3ul4W3tW__RHPf9mK7PA'],
+  ['G35-3','--e58zPqv6jkX0m_FTvzpg'],['G35-4','CSy69vcS4d-7VLAL2pZf9A']
+])
 const entrada=camaras.find(c=>c.id===piloto)
 const server=await preview({configFile:false,base,build:{outDir},preview:{host:'127.0.0.1',port:0,open:false}})
 const origen='http://127.0.0.1:'+server.httpServer.address().port
@@ -152,7 +156,7 @@ try{
     assert.equal(url('id'),'S1089')
     assert.equal(url('vista'),'modelo')
     assert.equal(url('h'),'347')
-    assert.equal(await p.locator('#punto option').count(),422)
+    assert.equal(await p.locator('#punto option').count(),425)
     assert.match(await p.locator('#aviso').innerText(),/Vista fija/)
     await p.click('#doble')
     await listo()
@@ -163,12 +167,21 @@ try{
     await cabe()
     await abrir('grupo=cuadras&id=S0031&vista=doble&fuente=google')
     await listo()
-    assert.equal(await p.locator('#punto option').count(),10)
+    assert.equal(await p.locator('#punto option').count(),37)
     assert.equal(url('id'),'S0031')
-    for(const [i,[id,h,cuadra]] of [
+    for(const [i,[id,h,cuadra,pitch=3]] of [
       ['S0427',32,'C08'],['S0428',335,'C08'],['S0481',126,'C08'],
       ['S0031',83,'C42'],['S0061',355,'C42'],['S0054',266,'C42'],
       ['S0859',264,'C76'],['S0858',239,'C76'],['S0401',86,'C76'],['S0402',72,'C76'],
+      ['G35-1',84,'C35',5],['G35-2',84,'C35',7],['G35-3',35,'C35',5],
+      ['G35-4',355,'C35',13],['S0048',86,'C44',3],['S0050',115,'C44',3],
+      ['S0075',8,'C45',5],['S0077',7,'C45',11],['S0078',7,'C45',3],
+      ['S0079',7,'C45',4],['S0082',7,'C45',5],['S0085',311,'C45',5],
+      ['S0344',173,'C68',3],['S0914',264,'C68',4],['S0237',354,'C68',3],
+      ['S1018',85,'C68',3],['S0339',182,'C69',6],['S0340',219,'C69',7],
+      ['S1017',261,'C69',6],['S1019',265,'C69',7],['S1021',265,'C69',10],
+      ['S0622',355,'C69',6],['S0303',209,'C74',10],['S0297',98,'C74',14],
+      ['S0294',83,'C74',11],['S0293',42,'C74',9],['S0266',11,'C74',10],
     ].entries()){
       await p.selectOption('#punto',String(i))
       await listo()
@@ -176,9 +189,9 @@ try{
       const mapa=new URL(await p.locator('#maps').getAttribute('href'))
       const fuente=new URL(await p.locator('iframe').getAttribute('src'))
       for(const vista of [mapa,fuente]){
-        assert.equal(vista.searchParams.get('pano'),camaras.find(c=>c.id===id).pano)
+        assert.equal(vista.searchParams.get('pano'),norte.get(id)||camaras.find(c=>c.id===id).pano)
         assert.equal(vista.searchParams.get('heading'),String(h))
-        assert.equal(vista.searchParams.get('pitch'),'3')
+        assert.equal(vista.searchParams.get('pitch'),String(pitch))
         assert.equal(vista.searchParams.get('fov'),'85')
       }
       assert.equal(url('h'),String(h))
@@ -188,9 +201,9 @@ try{
     await p.reload()
     await listo()
     assert.equal(url('grupo'),'cuadras')
-    assert.equal(url('id'),'S0402')
+    assert.equal(url('id'),'S0266')
     assert.deepEqual(errores,[])
     await p.close()
-    console.log(width+'×'+height+' OK · entrada, proyección, arrastres, versiones, retorno, exportación, URL Embed simulada, P014 sin foto, 139 unidades, 512 pares, 422 vistas fijas y 10 cotejos de calle.')
+    console.log(width+'×'+height+' OK · entrada, proyección, arrastres, versiones, retorno, exportación, URL Embed simulada, P014 sin foto, 139 unidades, 512 pares, 425 vistas fijas, 4 referencias al norte y 37 cotejos de calle.')
   }
 }finally{await b?.close();await server.close()}

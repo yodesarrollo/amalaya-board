@@ -4,14 +4,14 @@ import {gzipSync} from 'node:zlib'
 import {cuerpos} from '../public/levantamiento/entorno-datos.js'
 import {emitirEntorno} from '../public/levantamiento/entorno-pac.js'
 import {emitirFrentes} from '../public/levantamiento/calle-frentes.js'
-import {vistasFachada} from '../public/recorrido/fachadas-pac.js'
+import {vistasFachada,referenciasGuerrero} from '../public/recorrido/fachadas-pac.js'
 
 const piezas=new Map(cuerpos.map(c=>[c[0],c]))
 const cambios=JSON.parse(await readFile('public/expansion-pac/cubiertas-aereas.geojson','utf8'))
-const cantidad=393
-assert.equal(cambios.features.length,78)
-assert.equal(cambios.retirar.length,75)
-assert.equal(new Set(cambios.retirar).size,75)
+const cantidad=389
+assert.equal(cambios.features.length,110)
+assert.equal(cambios.retirar.length,111)
+assert.equal(new Set(cambios.retirar).size,111)
 for(const id of cambios.retirar)assert(!piezas.has(id),id)
 const abiertas=new Set()
 // Cotejar por identificador. El orden de las sustituciones en el informe
@@ -19,7 +19,7 @@ const abiertas=new Set()
 const registro=await readFile('docs/REVISION-CENITAL-PAC.md','utf8')
 const filas=registro.split('\n').filter(l=>l.startsWith('| [C'))
 const cuadras=new Map(Array.from({length:80},(_,i)=>['C'+String(i+1).padStart(2,'0'),[0,0,0,0]]))
-for(const id of cambios.retirar)cuadras.get(id.match(/-C\d\d-/)[0].slice(1,-1))[2]++
+for(const id of cambios.retirar)cuadras.get(id.match(/(?:^|-)(C\d\d)-/)[1])[2]++
 for(const {properties:p,geometry:g} of cambios.features){
  const fila=piezas.get(p.id)
  assert(fila&&fila[1]===p.nombre&&fila[2]===p.base&&fila[3]===p.altura,p.id)
@@ -65,14 +65,19 @@ const fuentes=['datos','hitos','pac','webgl','azoteas'].map(n=>'entorno-'+n)
 fuentes.push('alzados-garcia','calle-frentes')
 const modulos=await Promise.all(fuentes.map(n=>readFile('public/levantamiento/'+n+'.js')))
 const peso=gzipSync(Buffer.concat(modulos)).length
-// #194 daba 40,586 bytes. Incluir las nuevas huellas y sus apoyos.
-assert(peso<42000,'Revisar peso de los alzados')
+// #199 daba 41,848 bytes. Reservar hasta 1.2 kB para los nuevos
+// perímetros, y medir por separado los seis módulos y el conjunto.
+assert(peso<43000,'Revisar peso de los alzados')
 const hitos=await Promise.all(['escuela-leona-vicario','congreso-anexos'].map(n=>readFile('public/levantamiento/'+n+'.js')))
 const conHitos=gzipSync(Buffer.concat([...modulos,...hitos])).length
 assert(conHitos-peso<3800,'Revisar peso de las dos fachadas específicas')
 const acceso=await readFile('public/levantamiento/acceso-leona.js')
 const conjunto=gzipSync(Buffer.concat([...modulos,...hitos,acceso])).length
 assert(gzipSync(acceso).length<1500,'Revisar peso de la portada de Yáñez')
+const frentes=await Promise.all(['guerrero','parque','arista','paliza','parqueo','rosa'].map(n=>readFile('public/levantamiento/'+n+'.js')))
+const actualizado=gzipSync(Buffer.concat([...modulos,...hitos,acceso,...frentes])).length
+assert(actualizado-conjunto<8500&&actualizado<57000,'Revisar presupuesto de los seis frentes')
+console.log('Seis frentes ·',actualizado-conjunto,'bytes gzip adicionales y',actualizado,'en conjunto')
 console.log('Entorno PAC ·',peso,'bytes gzip en siete módulos fuente y',conjunto,'con escuela, acceso y Congreso')
 
 function probar(opciones,esperados,max){
@@ -115,6 +120,28 @@ function margen(x,z,xy){
   d=Math.min(d,Math.hypot(x-a-dx*t,z-b-dz*t))
  }
  return dentro?-d:d
+}
+// Patios y pasos de servicio contrastados en ortofoto y desde la calle.
+// Guardar además el espacio libre delante de la reja y al pie del árbol.
+for(const [cuadra,centros] of [
+ ['C35',[[131.35,-473.4]]],
+ ['C45',[[514,-183],[534,-182]]],
+ ['C68',[[-278.88,175.12],[-260.13,176.75],[-282.3,199.7],[-290.99,178.71]]],
+ ['C69',[[-318,173],[-314,168]]],
+ ['C74',[[-96.2,274.3],[-100.5,260.2]]]
+]){
+ const manzana=cuerpos.filter(c=>c[0].split('-').includes(cuadra))
+ assert(manzana.length>0)
+ for(const [x,z] of centros)for(const [id,,,,,xy] of manzana)assert(margen(x,z,xy)>1,'Patio tapado por '+id)
+}
+assert.equal(referenciasGuerrero.length,4)
+for(const [id,lat,lng,pano] of referenciasGuerrero){
+ assert.match(pano,/^[a-zA-Z0-9_-]{22}$/)
+ for(const [nombre,,,,,xy] of cuerpos)assert(margen((lng+110.9547151)*97200,(29.076115-lat)*110950,xy)>=2,id+' frente a '+nombre)
+}
+for(const [id,poligono] of Object.entries(cambios.recortes)){
+ const cm=poligono.slice(0,-1).flatMap(([x,y])=>[Math.round((x+110.9547151)*9720000),Math.round((29.076115-y)*11095000)])
+ assert.deepEqual(cm,piezas.get(id)[5],id+' debe coincidir en MapLibre y 3D')
 }
 // Mantener las cuatro aperturas de la escuela y los dos pasos del estacionamiento.
 const escuela=cuerpos.filter(c=>c[0].includes('-C42-'))
@@ -168,8 +195,9 @@ assert.equal(ubicaciones.length,687)
 console.log(ubicaciones.length,'cámaras despejadas · distancia mínima a las plantas del entorno',minimo.toFixed(3),'m')
 
 const vistas=new Map(vistasFachada.map(([id,,...angulos])=>[id,angulos]))
-assert.equal(vistas.size,422)
+assert.equal(vistas.size,425)
 assert.equal(vistas.size,vistasFachada.length)
+for(const id of ['S0048','S0050','S0078','S0235','S0622'])assert(vistas.has(id),id)
 for(const [id,[rumbo,inclinacion,apertura]] of vistas){
  assert(rumbo>=0&&rumbo<360&&inclinacion>=0&&inclinacion<=18&&apertura>=40&&apertura<=96,id)
 }
@@ -191,6 +219,17 @@ for(const cables of [false,true]){
  assert(calles.get('C08-calle')>=90)
  assert(calles.get('C41-calle')>100&&calles.get('C47-calle')>1000)
  assert.equal(hilos>0,cables)
+ const patios=new Map()
+ emitirEntorno((a,b,c,k,id)=>{
+  if(id.endsWith('-calle'))patios.set(id,(patios.get(id)||0)+1)
+ },{ligero:true,incluirPatios:true})
+ assert.equal(patios.size,2)
+ for(const id of ['C35-calle','C69-calle']){
+  assert(patios.get(id)>200)
+  assert.equal(patios.get(id),calles.get(id))
+  calles.delete(id)
+ }
+ assert([...patios.values()].reduce((a,b)=>a+b,0)<1100)
  assert([...calles.values()].reduce((a,b)=>a+b,0)<6000)
 }
 console.log(vistas.size,'vistas fijas · Mercado, Jesús García y Catedral verificados en el modelo')
@@ -219,7 +258,11 @@ try{
   assert.equal(ids.length,new Set(ids).size)
   assert.equal(capa.filter(f=>f.properties.tipo==='plaza').length,9)
   for(const id of cambios.retirar)assert.equal(ids.includes(id),parcial,id)
-  if(!parcial)for(const id of piezas.keys())assert(ids.includes(id),id)
+  if(!parcial){
+   for(const id of piezas.keys())assert(ids.includes(id),id)
+   for(const [id,contorno] of Object.entries(cambios.recortes))
+    assert.deepEqual(capa[ids.indexOf(id)].geometry.coordinates,[contorno])
+  }
  }
 }finally{globalThis.fetch=fetchOriginal}
 for(const ligero of [false,true]){

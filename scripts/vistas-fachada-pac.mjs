@@ -41,13 +41,16 @@ function libre(X,Z){
 // Conservar estaciones del recorrido anterior que ahora miran una
 // explanada despejada o un frente curvo. Comprobar el paso y la línea
 // de vista hacia la nueva envolvente aunque sea más corta u oblicua.
-const conservar=new Set('S0054 S0322 S0389 S0394 S0396 S0405 S0408 S0416 S0707 S0862 S0920 S0933 S0028 S0057 S0861 S0921 S0922'.split(' '))
+const conservar=new Set('S0054 S0322 S0389 S0394 S0396 S0405 S0408 S0416 S0707 S0862 S0920 S0933 S0028 S0057 S0861 S0921 S0922 S0235 S0622'.split(' '))
 function orientar(c){
  // El punto interior S0792 comparte la panorámica de S0858 tomada en
  // Pedro Moreno. Conservar el punto del mapa, sin ofrecer un falso frente.
  if(c.id==='S0792')return
  const X=(c.lng+110.9547151)*97200,Z=(29.076115-c.lat)*110950
  if(!libre(X,Z))return
+ // La cubierta abierta del parque no tiene muros a nivel de la mirada.
+ // Las dos vistas de Pino Suárez apuntan a las cerchas bajo la bóveda.
+ if(c.id==='S0048'||c.id==='S0050')return [c.id,'C44 · Parque Leona Vicario',c.id==='S0048'?86:115,3,85]
  const cerca=aristas.filter(e=>Math.abs(e.x-X)<e.l+42&&Math.abs(e.z-Z)<e.l+42)
  function visible(dx,dz){
   for(const {x,z,u,v} of cerca){
@@ -102,8 +105,18 @@ for(const id of conservar)assert(resultado.some(c=>c[0]===id),'Recuperar el encu
 const primero=resultado.findIndex(c=>c[0]==='S1089')
 assert(primero>=0)
 resultado.unshift(...resultado.splice(primero,1))
+// Puntos de observación independientes al norte del trazado de sitios.
+// Se conservan fuera de la caminata y del listado de pares certificados.
+const guerrero=[
+ ['G35-1',29.0805322,-110.9535017,'sKR9Q0jid_XKpbOKJuGXqg'],
+ ['G35-2',29.0803501,-110.9534814,'jo3ul4W3tW__RHPf9mK7PA'],
+ ['G35-3',29.0801226,-110.9534982,'--e58zPqv6jkX0m_FTvzpg'],
+ ['G35-4',29.080143,-110.9531921,'CSy69vcS4d-7VLAL2pZf9A']
+]
+for(const [id,lat,lng] of guerrero)assert(libre((lng+110.9547151)*97200,(29.076115-lat)*110950),id)
 const archivo='public/recorrido/fachadas-pac.js'
 const texto='// Generado por scripts/vistas-fachada-pac.mjs. Vistas fijas de referencia, fuera de la caminata.\nexport const vistasFachada=[\n'+resultado.map(a=>JSON.stringify(a)).join(',\n')+'\n]\n'
+ + 'export const referenciasGuerrero=[\n'+guerrero.map(a=>JSON.stringify(a)).join(',\n')+'\n]\n'
 if(process.argv.includes('--escribir'))await writeFile(archivo,texto)
 else assert.equal(texto,await readFile(archivo,'utf8'),'Regenerar vistas fijas del entorno')
 console.log(resultado.length,'vistas con ángulo estimado. Primera vista',resultado[0])

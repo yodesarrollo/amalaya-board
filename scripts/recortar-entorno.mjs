@@ -31,7 +31,12 @@ const oeste=borde(patio,4),sur=borde(patio,2),norte=borde(patio,7)
 const este=borde([...patio,...entrada])
 const pasaje=eje(953626555),acceso=eje(953269111)
 const andador=borde(eje(499754582,'footway'),0,1,175)
+// C69. Reserva de Paliza al sur de su eje y del lindero oriental de
+// INEGI en Allende. Se conservan las otras aristas y las claves originales.
+const paliza=borde(eje(258733178,'tertiary').slice(0,2),0,-1,528)
+const allende=borde([[-30733.668,19904.43],[-30607.308,21135.975]],0,-1,78)
 const cortes=new Map([
+ ['ola_c-C69-osm-2-1',[allende]],['ola_c-C69-osm-3-1',[paliza]],
  ['ola_c-C53-ed-07',[oeste,sur]],['ola_c-C53-ed-08',[oeste,norte]],
  ['ola_c-C53-ed-15',[este,sur]],['ola_c-C53-ed-16',[este]],
  ['ola_c-C55-ed-09',[borde(pasaje,0,-1),cabecera(pasaje)]],

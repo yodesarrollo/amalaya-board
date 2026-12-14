@@ -400,7 +400,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     return IDS_CUADRAS.includes(id) ? id : ''
   }, [abrirTodo, fachadaInicial])
   const [cuadraElegida, setCuadraElegida] = useState(cuadraInicial)
-  const tomaDeCuadra = { C08: 'S0427', C42: 'S0031', C76: 'S0859' }[cuadraElegida]
+  const tomaDeCuadra = {
+    C08: 'S0427', C35: 'G35-3', C42: 'S0031', C44: 'S0048', C45: 'S0078',
+    C68: 'S0914', C69: 'S0340', C74: 'S0293', C76: 'S0859',
+  }[cuadraElegida]
   const guardadoEntradaInicial = useMemo(() => preferenciaEntradaAnimada(), [])
   const entradaVistaPreviaLocal = useMemo(() => { try { return localStorage.getItem(CLAVE_ENTRADA_VISTA) === 'si' } catch { return false } }, [])
   const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>

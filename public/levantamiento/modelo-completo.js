@@ -36,7 +36,7 @@ function prepararAmpliacion(emitirEntorno){
   const tono=canal=>Math.round((canal&255)*luz);
   grupo.caras.push([a,b,c,(tono(hex>>16)<<16)|(tono(hex>>8)<<8)|tono(hex)]);
   total++;
- },{ligero:true,incluirHitos:true});
+ },{ligero:true,incluirHitos:true,incluirPatios:true});
  sectoresPac=Array.from(grupos.values());
  for(const grupo of sectoresPac){
   grupo.centro=grupo.min.map((v,i)=>(v+grupo.max[i])/2);
