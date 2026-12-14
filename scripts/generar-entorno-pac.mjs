@@ -9,9 +9,16 @@ const local=([lon,lat])=>[Math.round((lon+110.9547151)*9720000),Math.round((29.0
 const lineas=pts=>pts.slice(1).map((b,i)=>[pts[i],b])
 const calles=(await leer('recorrido/sitios.json')).vias.flatMap(v=>lineas(v.trazo.map(local)))
 const registros=[]
+// Aplicar los cambios como un lote para que sigan disponibles las fuentes originales.
+const ajuste=await leer('expansion-pac/cubiertas-aereas.geojson')
+const retirar=new Set(ajuste.retirar)
+assert.equal(retirar.size,56)
+assert.equal(ajuste.features.length,63)
 const fuentes=['ola-a-mercado','ola-a-norte','ola-b-oriente','ola-c-poniente','cubiertas-estimadas','cubiertas-contexto']
-for(const archivo of fuentes){
- for(const {properties:p,geometry:g} of (await leer('expansion-pac/'+archivo+'.geojson')).features){
+for(const archivo of [...fuentes,null]){
+ const datos=archivo?await leer('expansion-pac/'+archivo+'.geojson'):ajuste
+ for(const {properties:p,geometry:g} of datos.features){
+  if(archivo&&retirar.delete(p.id))continue
   if(!['edificio','hito'].includes(p.tipo))continue
   assert.equal(g.type,'Polygon')
   assert.equal(g.coordinates.length,1)
@@ -65,7 +72,8 @@ for(const {p,puntos,techo,bordes} of registros){
  const clase=frentes.map(f=>f===principal?3:f.otro<=85?0:f.l>=270&&(f.visible||f.otro>800)?2:1)
  filas.push([p.id,p.nombre,p.base||0,p.altura,parseInt(p.color.slice(1),16),puntos.flat(),techo.flat(),clase.join('')])
 }
-assert.equal(filas.length,390)
+assert.equal(retirar.size,0,'Retiro sin correspondencia en el modelo original')
+assert.equal(filas.length,390-ajuste.retirar.length+ajuste.features.length)
 assert.equal(new Set(filas.map(f=>f[0])).size,filas.length)
 const archivo='public/levantamiento/entorno-datos.js'
 const texto='// Generado por scripts/generar-entorno-pac.mjs. Coordenadas locales en cm. Alturas y frentes estimados.\nexport const cuerpos=[\n'+filas.map(f=>JSON.stringify(f)).join(',\n')+'\n]\n'

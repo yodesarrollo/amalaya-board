@@ -38,6 +38,10 @@ function libre(X,Z){
 }
 // Desde el ancla exigir un paño legible y que no lo tape otra envolvente.
 // Muestrear también las dos jambas del encuadre, evitando mirar de canto.
+// Conservar estaciones del recorrido anterior que ahora miran una
+// explanada despejada o un frente curvo. Comprobar el paso y la línea
+// de vista hacia la nueva envolvente aunque sea más corta u oblicua.
+const conservar=new Set('S0054 S0322 S0389 S0394 S0396 S0405 S0408 S0416 S0707 S0862 S0920 S0933'.split(' '))
 function orientar(c){
  const X=(c.lng+110.9547151)*97200,Z=(29.076115-c.lat)*110950
  if(!libre(X,Z))return
@@ -56,13 +60,15 @@ function orientar(c){
  const validos=[]
  for(const e of cerca){
   const {x,z,u,v,l,frente}=e
-  if(frente<2||l<4)continue
+  const lateral=frente<2||l<4
+  if(lateral&&(!conservar.has(c.id)||l<1.9))continue
   const t=Math.min(.72,Math.max(.28,((X-x)*u+(Z-z)*v)/(l*l)))
   const dx=x+t*u-X,dz=z+t*v-Z,d=Math.hypot(dx,dz),cos=(v*dx-u*dz)/(d*l)
-  if(d<5||d>37||cos<.65||l/d<.45)continue
+  const abierto=lateral||d<5||d>37||cos<.65||l/d<.45
+  if(abierto&&(!conservar.has(c.id)||d<2.8||d>62||cos<.36))continue
   const r=Math.min(.21,3/l)
   if(![0,-r,r].every(f=>visible(dx+f*u,dz+f*v)))continue
-  validos.push({...e,d,dx,dz,puntos:cos*4+Math.min(1.8,l/d)+frente*.4-Math.abs(d-13)/19})
+  validos.push({...e,d,dx,dz,puntos:(abierto?-100:0)+cos*4+Math.min(1.8,l/d)+frente*.4-Math.abs(d-13)/19})
  }
  const f=validos.sort((a,b)=>b.puntos-a.puntos)[0]
  if(!f)return
@@ -89,6 +95,7 @@ function orientar(c){
  return [c.id,nombre,dir,Math.max(2,Math.min(18,pitch)),fov]
 }
 const resultado=camaras.filter(c=>c.pano&&c.motivo==='fuera'&&c.id.startsWith('S')).map(orientar).filter(Boolean)
+for(const id of conservar)assert(resultado.some(c=>c[0]===id),'Recuperar el encuadre de '+id)
 const primero=resultado.findIndex(c=>c[0]==='S1089')
 assert(primero>=0)
 resultado.unshift(...resultado.splice(primero,1))

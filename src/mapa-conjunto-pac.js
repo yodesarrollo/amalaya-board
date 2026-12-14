@@ -129,16 +129,21 @@ export async function montarExpansionPac({ map, base, signal }) {
     id: 'expansion-pac-borde', type: 'line', source, filter: volumen,
     paint: { 'line-color': '#5C5043', 'line-width': .8, 'line-opacity': .45 },
   })
-  const archivos = ['ola-a-mercado.geojson', 'ola-a-norte.geojson', 'ola-b-oriente.geojson', 'ola-c-poniente.geojson']
+  const archivos = ['ola-a-mercado.geojson', 'ola-a-norte.geojson', 'ola-b-oriente.geojson', 'ola-c-poniente.geojson',
+    'cubiertas-estimadas.geojson', 'cubiertas-contexto.geojson', 'cubiertas-aereas.geojson']
   const lotes = await Promise.allSettled(archivos.map(async f => {
     const res = await fetch(base + 'expansion-pac/' + f, { signal })
     if (!res.ok) throw Error('No se pudo cargar ' + f)
     const datos = await res.json()
     if (!Array.isArray(datos.features) || !datos.features.length) throw Error('Sin datos en ' + f)
-    return datos.features
+    return datos
   }))
   if (signal?.aborted || !map.getSource(source)) return
-  const features = lotes.flatMap(l => l.status === 'fulfilled' ? l.value : [])
+  // Si falla el ajuste, conservar los originales completos en el respaldo de MapLibre.
+  const ajustes = lotes.at(-1)
+  const retirar = new Set(ajustes.status === 'fulfilled' ? ajustes.value.retirar : [])
+  const features = lotes.flatMap(l => l.status === 'fulfilled' ? l.value.features : [])
+    .filter(f => !retirar.has(f.properties.id))
   map.getSource(source).setData({ type: 'FeatureCollection', features })
   return { total: features.length, faltantes: lotes.filter(l => l.status === 'rejected').length }
 }

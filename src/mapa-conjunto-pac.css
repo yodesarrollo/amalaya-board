@@ -57,3 +57,13 @@
   font-weight: 600; background: #006a6c; color: white; text-align: center;
 }
 .mapa3d .pac-cotejar:hover { background: #00585a; }
+.mapa3d .pac-cuadras { display: grid; gap: 5px; font-size: 12px; }
+.mapa3d .pac-cuadras > div {
+  display: grid; grid-template-columns: 1fr minmax(80px, 1fr) 1fr; gap: 4px;
+}
+.mapa3d .pac-cuadras :is(button, select) {
+  min-width: 0; min-height: 42px; padding: 4px; border: 1px solid #a577506b;
+  border-radius: 7px; font-weight: 600; text-align: center; cursor: pointer;
+}
+.mapa3d .pac-cuadras button:hover { background: #ae6b3029; }
+.mapa3d .pac-cuadras select { background: #fffdf8; color: #352820; }

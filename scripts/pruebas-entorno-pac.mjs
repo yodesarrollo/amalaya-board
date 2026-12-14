@@ -7,7 +7,22 @@ import {emitirFrentes} from '../public/levantamiento/calle-frentes.js'
 import {vistasFachada} from '../public/recorrido/fachadas-pac.js'
 
 const piezas=new Map(cuerpos.map(c=>[c[0],c]))
-const cantidad=390
+const cambios=JSON.parse(await readFile('public/expansion-pac/cubiertas-aereas.geojson','utf8'))
+const cantidad=397
+assert.equal(cambios.features.length,63)
+assert.equal(cambios.retirar.length,56)
+assert.equal(new Set(cambios.retirar).size,56)
+for(const id of cambios.retirar)assert(!piezas.has(id),id)
+const abiertas=new Set()
+for(const {properties:p,geometry:g} of cambios.features){
+ const fila=piezas.get(p.id)
+ assert(fila&&fila[1]===p.nombre&&fila[2]===p.base&&fila[3]===p.altura,p.id)
+ assert(cambios.fuentes[p.fuente]&&p.nota&&g.type==='Polygon'&&p.superficieEstimadaM2>0,p.id)
+ if(p.estructura==='marquesina')abiertas.add(p.id)
+}
+assert.equal(abiertas.size,7)
+assert(piezas.has('ola_c-C80-osm-1-1'))
+assert.equal(cuerpos.filter(([k])=>k.includes('-C71-')).length,1)
 assert.equal(piezas.size,cantidad)
 assert.equal(cuerpos.length,cantidad)
 const nuevas=cuerpos.filter(c=>c[0].startsWith('PAC-C'))
@@ -20,9 +35,8 @@ const fuentes=['datos','hitos','pac','webgl','azoteas'].map(n=>'entorno-'+n)
 fuentes.push('alzados-garcia','calle-frentes')
 const modulos=await Promise.all(fuentes.map(n=>readFile('public/levantamiento/'+n+'.js')))
 const peso=gzipSync(Buffer.concat(modulos)).length
-// #193 dio 34,865 B en cinco módulos. El nuevo límite incluye ambos
-// alzados, las aceras, el mobiliario y la vegetación de los dos frentes.
-assert(peso<41000,'Revisar peso de los alzados')
+// #194 daba 40,586 bytes. Incluir las nuevas huellas y sus apoyos.
+assert(peso<42000,'Revisar peso de los alzados')
 console.log('Entorno PAC ·',peso,'bytes gzip en siete módulos fuente')
 
 function probar(opciones,esperados,max){
@@ -31,7 +45,7 @@ function probar(opciones,esperados,max){
  emitirEntorno((a,b,c,color,id)=>{
   total++
   const [,,base,h]=piezas.get(id)
-  const piso=id.endsWith('-kiosco')?0:base
+  const piso=id.endsWith('-kiosco')||abiertas.has(id)?0:base
   assert(Number.isInteger(color)&&color>=0&&color<=0xffffff,id)
   for(const p of [a,b,c]){
    assert(p.every(Number.isFinite),id)
@@ -82,7 +96,7 @@ assert.equal(ubicaciones.length,687)
 console.log(ubicaciones.length,'cámaras despejadas · distancia mínima a las plantas del entorno',minimo.toFixed(3),'m')
 
 const vistas=new Map(vistasFachada.map(([id,,...angulos])=>[id,angulos]))
-assert.equal(vistas.size,408)
+assert.equal(vistas.size,422)
 assert.equal(vistas.size,vistasFachada.length)
 for(const [id,[rumbo,inclinacion,apertura]] of vistas){
  assert(rumbo>=0&&rumbo<360&&inclinacion>=0&&inclinacion<=18&&apertura>=40&&apertura<=96,id)
@@ -107,3 +121,43 @@ for(const cables of [false,true]){
  assert([...calles.values()].reduce((a,b)=>a+b,0)<6000)
 }
 console.log(vistas.size,'vistas fijas · Mercado, Jesús García y Catedral verificados en el modelo')
+
+// La geometría de respaldo también debe sustituir los cuerpos anteriores.
+const {montarExpansionPac}=await import('../src/mapa-conjunto-pac.js')
+const {IDS_CUADRAS,enlaceEarth}=await import('../src/encuadres-cuadras.js')
+assert.equal(new Set(IDS_CUADRAS).size,80)
+for(const id of IDS_CUADRAS){
+ const url=new URL(enlaceEarth(id))
+ assert.equal(url.hostname,'earth.google.com')
+ assert.match(url.pathname,/^\/web\/@29\.07\d+,-110\.9\d+,207a,\d+d,35y,0h,0t,0r$|^\/web\/@29\.08\d+,-110\.9\d+,207a,\d+d,35y,0h,0t,0r$/)
+}
+const fetchOriginal=globalThis.fetch
+try{
+ for(const parcial of [false,true]){
+  let capa
+  const map={addSource(){},addLayer(){},getSource(){return {setData:datos=>{capa=datos.features}}}}
+  globalThis.fetch=async ruta=>{
+   if(parcial&&ruta.endsWith('cubiertas-aereas.geojson'))return {ok:false}
+   return {ok:true,json:async()=>JSON.parse(await readFile(ruta,'utf8'))}
+  }
+  const res=await montarExpansionPac({map,base:'public/'})
+  assert.equal(res.faltantes,parcial?1:0)
+  const ids=capa.map(f=>f.properties.id)
+  assert.equal(ids.length,new Set(ids).size)
+  assert.equal(capa.filter(f=>f.properties.tipo==='plaza').length,9)
+  for(const id of cambios.retirar)assert.equal(ids.includes(id),parcial,id)
+  if(!parcial)for(const id of piezas.keys())assert(ids.includes(id),id)
+ }
+}finally{globalThis.fetch=fetchOriginal}
+for(const ligero of [false,true]){
+ const apoyos=new Set()
+ emitirEntorno((a,b,c,k,id)=>{
+  if(!abiertas.has(id))return
+  const base=piezas.get(id)[2]
+  if(Math.min(a[1],b[1],c[1])>=base)return
+  assert(Math.hypot(a[0]-c[0],a[2]-c[2])<.25,'Cierre lateral en '+id)
+  apoyos.add(id)
+ },{incluirHitos:true,ligero})
+ assert.deepEqual(apoyos,abiertas)
+}
+console.log('80 encuadres · siete techumbres abiertas y respaldo sin duplicar plantas')

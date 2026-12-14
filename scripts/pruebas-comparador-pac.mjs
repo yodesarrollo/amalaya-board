@@ -152,7 +152,7 @@ try{
     assert.equal(url('id'),'S1089')
     assert.equal(url('vista'),'modelo')
     assert.equal(url('h'),'347')
-    assert.equal(await p.locator('#punto option').count(),408)
+    assert.equal(await p.locator('#punto option').count(),422)
     assert.match(await p.locator('#aviso').innerText(),/Vista fija/)
     await p.click('#doble')
     await listo()
@@ -163,6 +163,6 @@ try{
     await cabe()
     assert.deepEqual(errores,[])
     await p.close()
-    console.log(width+'×'+height+' OK · entrada, proyección, arrastres, versiones, retorno, exportación, URL Embed simulada, P014 sin foto, 139 unidades, 512 pares y 408 vistas fijas.')
+    console.log(width+'×'+height+' OK · entrada, proyección, arrastres, versiones, retorno, exportación, URL Embed simulada, P014 sin foto, 139 unidades, 512 pares y 422 vistas fijas.')
   }
 }finally{await b?.close();await server.close()}
