@@ -199,7 +199,7 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
     el.fuente.options[0].disabled=!c.archivo
     el.fuente.value=c.archivo?fuente:'google'
     el.fuente.disabled=!c.archivo
-    if(inicial&&['calle','v188','v186','previa','propuesta'].includes(q.get('version')))el.version.value=q.get('version')
+    if(inicial&&['calle','v189','v188','v186','previa','propuesta'].includes(q.get('version')))el.version.value=q.get('version')
     centrar(inicial)
     ++turno;foto=null;frame.hidden=true;frame.removeAttribute('src')
     aviso()
