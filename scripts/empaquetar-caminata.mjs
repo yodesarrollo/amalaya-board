@@ -242,7 +242,8 @@ assert.equal(ligera.outputFiles.length, 1)
 // Una importación eliminada por esbuild no es una pieza disponible en el
 // recorrido. Verificar las contribuciones finales de ambas entradas.
 const entradas = [output, Object.values(ligera.metafile.outputs)[0]]
-const componentes = ['guerrero.js', 'parque.js', 'arista.js', 'paliza.js', 'parqueo.js', 'rosa.js',
+const componentes = ['poniente.js', 'tehuantepec.js', 'plaza.js', 'suelo.js',
+  'guerrero.js', 'parque.js', 'arista.js', 'paliza.js', 'parqueo.js', 'rosa.js',
   'calle-frentes.js', 'alzados-garcia.js', 'escuela-leona-vicario.js', 'acceso-leona.js', 'congreso-anexos.js', 'entorno-pac.js', 'entorno-hitos.js', 'entorno-datos.js', 'arquitectura-pac.js', 'arquitectura-pac-datos.js', 'arquitectura-pac-hitos.js',
   'arquitectura-pac-c24.js', 'arquitectura-pac-c24-datos.js',
   'suelo-pac.js', 'poste-p14.js', 'urbano-muebles.js', 'urbano-verde.js', 'arquitectura-pac-relieve.js',

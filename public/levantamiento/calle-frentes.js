@@ -104,11 +104,16 @@ export function emitirFrentes(tri,centro,hilo){
  if(!cerca(620,-124))return
  id='C47-calle'
  // Izquierda y derecha de la calle, desde la bifurcación hacia Arista.
- const calzada=[[617.6,-89,626,-89],[616.3,-102,626.7,-102],
-  [615.3,-112.34,625.5,-112.34],[609.5,-142.18,620,-142.18],[606,-159.7,616.4,-159.7]]
- // El eje OSM prosigue al norte del cruce con Arista. Rematar el
- // horizonte de la vista de calle, sin prolongar la zona transitable.
- if(centro)calzada.push([603.2,-178.4,612.8,-178.4],[594.5,-227,603.5,-227])
+ // Ajustar el borde oeste al pie de la guarnición ya existente.
+ const calzada=[[617.8,-89,626,-89],[617.75,-90.15,626.06,-90.15],
+  [617.55,-100,626.59,-100],[617.25,-105.5,626.29,-105.5],
+  [616.94,-109.55,625.82,-109.55],[616.85,-110.15,625.75,-110.15],
+  [616.54,-112.34,625.5,-112.34],[615.93,-116.5,624.74,-116.5],
+  [614.76,-124.33,623.29,-124.33],[614.62,-124.93,623.18,-124.93],
+  [611.55,-140.68,620.28,-140.68],[611.28,-142.02,620.03,-142.02],
+  [611.25,-142.18,620,-142.18],[610.5,-146.01,619.21,-146.01],
+  [608.95,-153.89,617.59,-153.89],[608.36,-156.5,617.05,-156.5],[607.6,-159.7,616.4,-159.7]]
+ // El piso de Arista retoma el cruce en la última sección.
  for(let i=1;i<calzada.length;i++)franja(calzada[i-1],calzada[i],centro ? .05 : .037,asfalto)
  suelo([[616,-90.15,617.75,-90.15],[616,-100,617.55,-100],
   [616,-105.5,617.25,-105.5],[616,-109.55,616.94,-109.55]])

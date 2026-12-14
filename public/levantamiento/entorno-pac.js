@@ -2,6 +2,8 @@
 // de las fachadas son orientativos. No se alteran inventario ni navegación.
 import {detalleAzotea,matiz as modular} from './entorno-azoteas.js'
 import {frenteGarcia,pasajeGarcia} from './alzados-garcia.js'
+import {poniente} from './poniente.js'
+import {tehuantepec} from './tehuantepec.js'
 import {guerrero} from './guerrero.js'
 import {parque} from './parque.js'
 import {arista} from './arista.js'
@@ -257,6 +259,7 @@ export function emitirEntorno(tri,{ligero:reducir=false,incluirPatios=false,incl
     continue
    }
    if(frenteAllende(fachada))continue
+   if(poniente(fachada,pts,emitir)||tehuantepec(fachada,pts,emitir))continue
    if(guerrero(fachada,pts,emitir)||arista(fachada,pts,emitir))continue
    if(paliza(fachada,pts,emitir)||rosa(fachada,pts,emitir))continue
    if(escuela(fachada,pts,emitir))continue
