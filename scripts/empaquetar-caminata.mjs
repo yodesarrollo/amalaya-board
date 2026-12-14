@@ -148,6 +148,7 @@ const entradas = [output, Object.values(ligera.metafile.outputs)[0]]
 const componentes = ['arquitectura-pac.js', 'arquitectura-pac-datos.js', 'arquitectura-pac-hitos.js',
   'arquitectura-pac-c24.js', 'arquitectura-pac-c24-datos.js',
   'suelo-pac.js', 'poste-p14.js', 'urbano-muebles.js', 'urbano-verde.js', 'arquitectura-pac-relieve.js',
+  'lote253.js', ...['oeste', 'oriente', 'plaza', 'cafe', 'merceria', 'super', 'cruce'].map(x=>'lote253-'+x+'.js'),
   'lote100.js', ...['acceso','azul','rey','mural','obra','plaza','sur'].map(x=>'lote100-'+x+'.js')]
 for (const nombre of componentes) {
   const pesos = entradas.map(({ inputs }) => Object.entries(inputs)

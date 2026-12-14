@@ -1,3 +1,4 @@
+import {completarWebGL} from './lote253.js'
 import {entorno,escucharEntorno} from './urbano-estado.js'
 import {cierreWebGL} from './lote100.js'
 import {loteWebGL} from './lote50.js'
@@ -33,7 +34,10 @@ export function iluminarCalle(scene, R, query) {
         cerrarBanquetasWebGL(scene,R)
         if(query.get('luz')!=='v186'){
           loteWebGL(scene,R)
-          if(query.get('luz')!=='v188')cierreWebGL(scene,R)
+          if(query.get('luz')!=='v188'){
+            cierreWebGL(scene,R)
+            if(query.get('luz')!=='v189')completarWebGL(scene,R)
+          }
         }
       }
       const surfaces = new Map()

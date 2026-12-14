@@ -10,6 +10,7 @@ import {caras as abrir,cara} from '../public/recorrido/calle-ligera.js'
 import {mejorarFachadas} from '../public/levantamiento/arquitectura-pac.js'
 import {cerrarBanquetas} from '../public/levantamiento/suelo-pac.js'
 import {loteMovil,loteWebGL} from '../public/levantamiento/lote50.js'
+import {completarMovil,completarWebGL} from '../public/levantamiento/lote253.js'
 import {cierreMovil,cierreWebGL} from "../public/levantamiento/lote100.js"
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const hash=s=>createHash('sha256').update(s).digest('hex')
@@ -145,4 +146,34 @@ for(const t of movil)if(t.lote100){
 check(grupos100.every(g=>presentes.has(g))&&presentes.size===7,'Grupos del lote 100 en móvil')
 check(hilos.every(([a,b,d,k])=>d>0&&[...a,...b,d,k].every(Number.isFinite)),'Trazos no válidos en el lote 100')
 console.log('PAC 100',JSON.stringify({grupos:grupos100.map(g=>[g,caras['100-'+g].n]),antes100,movil:movil.length,hilos:hilos.length,colisionadores:referencias.length,sha:colliders(),fails}))
+if(fails.length)throw Error(fails.slice(0,6).join(', '))
+
+// Ampliación desde la toma 101. Comprobar ambos motores y las colisiones heredadas.
+const grupos253=['cafe','cruce','merceria','oeste','oriente','plaza','super']
+completarWebGL(world,R)
+visibles.clear()
+world.traverseVisible(o=>visibles.add(o))
+const nuevos=objetos().filter(o=>o.userData.lote253)
+check(JSON.stringify(nuevos.map(o=>o.userData.lote253).sort())===JSON.stringify(grupos253),'Grupos del lote 253 en WebGL')
+for(const o of nuevos)validar(o,'253-'+o.userData.lote253)
+check(colliders()===inicial&&referencias.every((r,i)=>r===world.userData.navigationColliders[i]),'Cambios de colisión en la extensión hasta 253')
+// El patio es visible al retirar 22 triángulos y volver a cerrar su perímetro.
+// La malla de planta de A3-08 sólo conserva 10 caras nativas en el visor.
+const patio=world.getObjectByName('Planta física · A3-08')
+check(patio?.geometry?.index?.count===30,'El patio de A3-08 no se abrió en la caminata')
+const antes253=movil.length
+completarMovil(movil,cara,modelo,hilos)
+// De los 368 triángulos del alzado repuesto, los 20 de la primera cortina
+// quedan en sus coordenadas. Los otros 348 se sustituyen junto con la esquina.
+const cortina=movil.filter(t=>t.arquitecturaPAC==='A3-08')
+check(cortina.length===20&&cortina.every(t=>[0x95816b,0xaaa08f].includes(t.rgb)),
+ 'La fachada de A3-08 sigue atravesando el patio en móvil o se perdió su primera cortina')
+const sectores=new Set()
+for(const t of movil)if(t.lote253){
+ sectores.add(t.lote253)
+ check([...t.a,...t.b,...t.d,t.rgb].every(Number.isFinite)&&Math.hypot(t.nx,t.ny,t.nz)>1e-10,'Cara móvil no válida en '+t.lote253)
+}
+check(grupos253.every(g=>sectores.has(g))&&sectores.size===7,'Grupos del lote 253 en móvil')
+check(hilos.every(([a,b,d,k])=>d>0&&[...a,...b,d,k].every(Number.isFinite)),'Trazos no válidos en el lote 253')
+console.log('PAC 253',JSON.stringify({grupos:grupos253.map(g=>[g,caras['253-'+g]?.n]),antes253,movil:movil.length,hilos:hilos.length,colisionadores:referencias.length,sha:colliders(),fails}))
 if(fails.length)throw Error(fails.slice(0,6).join(', '))

@@ -1,3 +1,4 @@
+import {completarMovil} from '../levantamiento/lote253.js'
 // Cámara en primera persona sin WebGL. Reutiliza las caras del LOD móvil.
 // Coordenadas en metros. Misma dirección de luz que en luz-calle.js.
 import {cierreMovil} from '../levantamiento/lote100.js'
@@ -152,7 +153,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
   let grupos=null,faces=[],cantidadBase=0,mejorada,entorno=false,centro=null
   function prepararModelo(){
     const aplicar=control.value!=='base'&&control.value!=='previa'
-    const edicion=aplicar?control.value==='v186'?1:control.value==='v188'?2:3:0
+    const edicion=aplicar?control.value==='v186'?1:control.value==='v188'?2:control.value==='v189'?3:4:0
     if(edicion===mejorada)return
     mejorada=edicion
     faces=caras(m,data)
@@ -164,7 +165,8 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     }
     hilos.length=0
     if(edicion>=2)loteMovil(faces,cara,m,(...tramo)=>hilos.push(tramo))
-    if(edicion===3)cierreMovil(faces,cara,m,hilos)
+    if(edicion>=3)cierreMovil(faces,cara,m,hilos)
+    if(edicion===4)completarMovil(faces,cara,m,hilos)
     grupos=null
     cantidadBase=faces.length
     centro=tile=null
@@ -202,14 +204,14 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     if(!origin||!c.clientWidth||!c.clientHeight)return
     const x=(origin.lng+110.9547151)*97200,z=(29.076115-origin.lat)*110950
     prepararModelo()
-    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa||control.value==='v186'||control.value==='v188'
+    const base=control.value==='base',previa=control.value==='previa',sun=control.value==='calle'||previa||control.value==='v186'||control.value==='v188'||control.value==='v189'
     actualizarEntorno(x,z,entorno&&!base&&!previa)
     if(sun&&(!tile||Math.hypot(tile[0]-x,tile[1]-z)>13)){
       tile=[Math.round(x),Math.round(z)]
       shadow??=createDepthFrame(1024,1024)
       drawDepthFrame(shadow,faces.filter(f=>Math.max(Math.abs(f.x-x),Math.abs(f.z-z))<68+f.radio).map(f=>[f.a,f.b,f.d,0]),shadowPos)
     }
-    const scale=Math.min(devicePixelRatio,(moving?(mejorada===3?384:448):1296)/Math.max(c.clientWidth,c.clientHeight))
+    const scale=Math.min(devicePixelRatio,(moving?(mejorada>=3?384:448):1296)/Math.max(c.clientWidth,c.clientHeight))
     const W=Math.max(1,Math.round(c.clientWidth*scale)),H=Math.max(1,Math.round(c.clientHeight*scale))
     if(!frame||W!==frame.width||H!==frame.height){c.width=W;c.height=H;frame=createDepthFrame(W,H)}
     // En doble vista la apertura horizontal es idéntica en ambos paneles.

@@ -116,3 +116,10 @@ section{padding:24px 0;border-top:1px solid var(--raya)}
   #revision.lote #filtros{display:grid;grid-template-columns:auto auto auto auto auto}
   #revision.lote #filtros button{font-size:.84rem;padding:7px 3px}
 }
+
+.fechas{margin:10px 0 0;padding:9px 12px;background:#edf4ef;border-left:3px solid #08645b;font-size:.92rem}
+.fechas a{display:inline-block;padding:4px 0}
+@media(max-width:650px){
+  #revision #filtros:has([data-tipo="fechas"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #filtros [data-tipo="cola"]{grid-column:1/-1}
+}

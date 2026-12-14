@@ -66,11 +66,16 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
   const estado={ambas:'Falta comparación fotográfica directa',soloPanorama:'Sin cámara 3D despejada',soloModelo:'Sin panorama registrado',sinPar:'Sin panorama ni cámara 3D'}
   const cola=otras.map(c=>({camara:c.id,heading:c.heading,estado:'gris',responsable:c.modelo?'A1':'A2',evidencia:estado[c.cobertura],tarea:c.modelo?'Confirmar el encuadre y solicitar revisión.':'Verificar la cobertura del modelo y el acceso a pie.',repetir:'./comparar.html?id='+encodeURIComponent(c.id)}))
   const nuevas=aud.tomas.filter(t=>t.revision100)
+  const ampliacion=aud.tomas.filter(t=>t.revision253)
   const lote1=nuevas.length?nuevas.filter(t=>t.revision100.n<=50):aud.tomas.filter(t=>t.lote)
   const grupos=new Map([
-    ['',aud.tomas],['100',nuevas],['1',lote1],['2',nuevas.filter(t=>t.revision100.n>50)]
+    ['',aud.tomas],['253',ampliacion],
+    ['3',ampliacion.filter(t=>t.revision253.n<=150)],
+    ['4',ampliacion.filter(t=>t.revision253.n>150&&t.revision253.n<=200)],
+    ['5',ampliacion.filter(t=>t.revision253.n>200)],['100',nuevas],['1',lote1],['2',nuevas.filter(t=>t.revision100.n>50)]
   ])
-  const revision=t=>t.revision100||t.lote
+  const revision=t=>t.revision253||t.revision100||t.lote
+  const conFechas=t=>!!t.revision253?.historicas?.length
   const rotulo=s=>s.charAt(0).toUpperCase()+s.slice(1)
   const actualizadas=nuevas.length||lote1.length
   if(actualizadas){
@@ -80,6 +85,9 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     const resto=aud.tomas.length-actualizadas
     if(resto)el.corte.append(' Las otras '+resto+' conservan el dictamen de #186.')
   }
+  if(ampliacion.length){
+    el.corte.textContent='En 1–100 se compara el modelo de #188 con el actual. En 101–253 se comparan #189 y el actual para revisar los hallazgos de #186.'
+  }
   function resumenGrupo(lista){
     const verdes=lista.filter(t=>t.estado==='verde').length
     el.revisadas.textContent=numero(lista.length)
@@ -87,7 +95,7 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     el.pendientes.textContent=numero(lista.length-verdes)
     el.balance.hidden=!grupo
     if(!grupo)return
-    el.balance.replaceChildren(crear('b','Cambio respecto a '+(nuevas.length?'#188':'#186')))
+    el.balance.replaceChildren(crear('b',lista[0]?.revision253?'Resultado de la revisión':'Cambio respecto a '+(nuevas.length?'#188':'#186')))
     for(const [clave,nombre,singular] of [['resuelta','resueltas','resuelta'],['conservada','conservadas','conservada'],['parcial','parciales','parcial'],['sin cambio','sin cambio'],['regresión','con regresión'],['sin evidencia','sin evidencia']]){
       const n=lista.filter(t=>revision(t).mejora===clave).length
       if(n)el.balance.append(crear('span',n+' '+(n===1&&singular?singular:nombre)))
@@ -97,6 +105,7 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     const u=new URL(t.repetir,base)
     u.searchParams.set('version',version)
     if(pose){
+      if(pose.camara)u.searchParams.set('id',pose.camara)
       u.searchParams.set('h',pose.heading)
       u.searchParams.set('pitch',pose.pitch)
       u.searchParams.set('fov',pose.fov)
@@ -113,30 +122,46 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     const cambio=l.mejora==='parcial'?'Mejora parcial':rotulo(l.mejora)
     cabecera.append(id,crear('span',cambio,'mejora'))
     const par=crear('div',null,'dictamenes')
-    const anterior=t.revision100?'188':'186'
+    const anterior=t.revision253?'189':t.revision100?'188':'186'
     for(const [version,label,estado,texto] of [
       ['v'+anterior,'Antes · #'+anterior,l.estadoAntes,l.evidenciaAntes],
       ['calle','Después · actual',t.estado,t.evidencia]
     ]){
       const item=crear('div'),a=enlace(repetir(t,version),label+' ↗')
       a.setAttribute('aria-label',label+' · Toma '+l.n+' · '+t.camara+' · '+t.heading+'°')
-      item.append(a,crear('span',rotulo(estado),'etiqueta '+estado),crear('p',texto))
+      item.append(a,crear('span',rotulo(estado)+(t.revision253&&version==='v189'?' en #186':''),'etiqueta '+estado),crear('p',texto))
       par.append(item)
     }
     registro.append(cabecera,par)
     if(l.complemento){
       const c=l.complemento
       const extra=crear('p',null,'complemento')
-      extra.append(enlace(repetir(t,'calle',c),'Repetir vista complementaria ↗'),' · '+c.motivo)
+      const otra=c.camara&&c.camara!==t.camara
+      const titulo=otra?'Ver desde '+c.camara+' ↗':'Repetir vista complementaria ↗'
+      extra.append(enlace(repetir(t,'calle',c),titulo),' · '+c.motivo)
       registro.append(extra)
+    }
+    if(l.historicas?.length){
+      const fotos=crear('p','Sin el camión en Street View · ','fechas')
+      for(const [i,f] of l.historicas.entries()){
+        if(i)fotos.append(' · ')
+        const params=new URLSearchParams({api:1,map_action:'pano',pano:f.pano,viewpoint:[f.lat,f.lng],heading:335,pitch:-1,fov:75})
+        fotos.append(enlace('https://www.google.com/maps/@?'+params,f.fecha+' ↗'))
+      }
+      registro.append(fotos)
     }
     const detalle=crear('details')
     detalle.append(crear('summary','Cambio, referencia y límites'))
-    for(const [titulo,texto] of [['Tarea en #'+anterior,l.tareaAntes],['Intervención',l.cambio],['Referencia',l.ancla],['Límites',l.incertidumbre],[t.responsable,t.tarea]]){
+    for(const [titulo,texto] of [['Tarea en #'+(t.revision253?'186':anterior),l.tareaAntes],['Intervención',l.cambio],['Referencia',l.ancla],['Límites',l.incertidumbre],[t.responsable,t.tarea]]){
       if(!texto)continue
       const p=crear('p')
       p.append(crear('b',titulo+' · '),texto)
       detalle.append(p)
+    }
+    if(t.revision100&&ampliacion.length){
+      const referencia=crear('p')
+      referencia.append(enlace(repetir(t,'v189'),'Archivo · #189 ↗'),' · Corte de las primeras 100 tomas.')
+      detalle.append(referencia)
     }
     if(t.revision100&&t.lote){
       const archivo=crear('p')
@@ -177,7 +202,7 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     for(const e of el.filtros.children)e.setAttribute('aria-pressed',String(tipo===e.dataset.tipo))
     const fuente=tipo==='cola'?cola:grupos.get(grupo)
     const filtradas=fuente.filter(t=>{
-      if(!['todas','cola',t.estado].includes(tipo))return false
+      if(tipo==='fechas' ? !conFechas(t) : !['todas','cola',t.estado].includes(tipo))return false
       const l=revision(t)
       if(toma)return l?.n===Number(toma)
       const c=indice.get(t.camara)
@@ -205,8 +230,9 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     el.prev.disabled=!pagina
     el.next.disabled=inicio+tam>=filtradas.length
     el.metodo.textContent=tipo==='cola'?'Estas ubicaciones y miradas se cuentan aparte. Siguen en gris hasta revisar sus imágenes.':
-      grupo?'El verde indica que el rasgo señalado coincide con la foto. Los demás colores señalan pendientes.':
-      r.archivos+' panorámicas distintas en '+r.estaciones+' estaciones. Se revisaron cuatro sectores de 90° por panorama y una toma adicional de P14. Cada dictamen describe la diferencia principal del encuadre.'
+      tipo==='fechas'?'En estas tres tomas el camión oculta el frente. Los enlaces de julio de 2022 y enero de 2026 muestran las fachadas despejadas.':
+      grupo?'El verde se limita al detalle señalado. Si la referencia lo oculta, abre la vista de apoyo. El gris indica que falta evidencia.':
+      r.archivos+' panorámicas en '+r.estaciones+' estaciones. Se revisaron cuatro sectores de 90° por panorama y una toma adicional de P14. El verde se limita al rasgo revisado. Los sitios sin archivo se cuentan aparte.'
   }
   function filtros(){
     const lista=grupos.get(grupo)
@@ -214,9 +240,9 @@ function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
     el.revision.classList.toggle('lote',!!grupo)
     for(const btn of el.alcance.children)btn.setAttribute('aria-pressed',String(btn.dataset.lote===grupo))
     el.filtros.replaceChildren()
-    for(const [id,label] of [['todas',grupo?'Todas':'Revisadas'],['rojo','Rojo'],['amarillo','Amarillo'],['verde','Verde'],['gris','Gris'],['cola','Puntos sin archivo']]){
-      if(grupo&&id==='cola')continue
-      const n=id==='cola'?cola.length:id==='todas'?lista.length:lista.filter(t=>t.estado===id).length
+    for(const [id,label] of [['todas',grupo?'Todas':'Revisadas'],['rojo','Rojo'],['amarillo','Amarillo'],['verde','Verde'],['gris','Gris'],['fechas','Otras fechas'],['cola','Puntos sin archivo']]){
+      if(grupo&&id==='cola'||id==='fechas'&&!lista.some(conFechas))continue
+      const n=id==='cola'?cola.length:id==='todas'?lista.length:lista.filter(id==='fechas'?conFechas:t=>t.estado===id).length
       const btn=crear('button',label+' · '+numero(n))
       btn.dataset.tipo=id
       btn.onclick=()=>{pagina=0;tipo=id;el.buscar.value='';listar()}
