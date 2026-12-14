@@ -40,7 +40,8 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
   const getId=c=>c.u?'U'+c.u.numero:c.id
   const etiqueta=c=>c.u?c.u.cuadra+' · '+c.u.numero+' / '+c.u.edificio:c.id===piloto?'C18 · R-001 / P14':c.id===pilotoOrdinal?'C24 · P014 · Cuadra 18':c.id+' · '+(c.calle||nombres[c.id.split('/')[0]]||'Mirada')
   options(el.grupo,opciones)
-  const id=q.get('id')||piloto
+  const primera=grupos.get(q.get('grupo'))?.[0]
+  const id=q.get('id')||(primera?getId(primera):piloto)
   const grupo=opciones.map(o=>o[0]).find(g=>g===q.get('grupo')&&grupos.get(g).some(c=>getId(c)===id))
     ||(index.get(id)?.archivo?id.split('/')[0]:index.has(id)?id[0]==='S'?'sitios':'miradas':null)
     ||opciones.map(o=>o[0]).find(g=>grupos.get(g).some(c=>getId(c)===id))||'pilotos'
@@ -74,6 +75,13 @@ function iniciar({camaras,unidades,piloto,pilotoOrdinal}){
       if(c.archivo)salida.searchParams.set('r',c.id.split('/')[0])
       if(q.get('volver')==='mapa'||!c.modelo&&!c.pano)salida.searchParams.set('mapa',c.archivo?'anclas':c.id[0]==='P'?'miradas':'sitios')
       else salida.searchParams.set('vista',q.get('volver')==='360'&&c.pano||!c.modelo?'360':'3d')
+    }
+    if(!q.has('volver') || q.get('volver')==='mapa'){
+      salida.searchParams.delete('vista')
+      salida.searchParams.set('mapa','todo')
+    }
+    if(c.u){
+      salida.search = new URLSearchParams({mapa:'todo',p:getId(c)})
     }
     el.volver.href=salida.href
   }

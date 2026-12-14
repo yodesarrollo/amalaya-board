@@ -19,12 +19,18 @@ let selected=-1,list=[],kind='anclas',mapSetup=false
 const pretty=r=>r.id==='R-000'?'Serdán':r.id==='R-001'?'Guerrero peatonal':r.nombre
 const original=()=>route.puntos[step]
 const actual=()=>kind==='anclas'?original():list[selected]
+const edificios=()=>kind==='edificios'
+function fachada(vista){
+ const params=new URLSearchParams({grupo:'edificios',id:actual().id,vista,version:'calle',volver:'mapa'})
+ location.assign('./comparar.html?'+params)
+}
 const rumboSitio=p=>encuadres[p.id]??p.heading
 const angulo=()=>kind==='anclas'?heading:rumboSitio(actual())
 const indice=p=>Number(p.id.slice(1))-1
 const ajuste=p=>pasos?.alternativas[p.id]
 function camara(p=actual()){
  if(!p)return null
+ if(edificios())return p.modelo?p:null
  if(kind==='anclas'||pasos?.[kind][indice(p)]==='L')return p
  const q=ajuste(p)
  return q?{lng:q[0],lat:q[1]}:null
@@ -66,7 +72,7 @@ function guardarVista(vista){
  const url=new URL(location.href)
  const params=url.searchParams
  params.set('r',route.id);params.set('p',actual().id)
- if(vista==='mapa'){params.delete('vista');params.set('mapa',kind)}
+ if(vista==='mapa'){params.delete('vista');params.set('mapa',ui.capa.value)}
  else {params.delete('mapa');params.set('vista',vista)}
  if(kind!=='anclas'&&ui.filtro.value)params.set('calle',ui.filtro.value)
  else params.delete('calle')
@@ -79,19 +85,32 @@ function update(){
  const count=own?route.puntos.length:list.length,n=own?step:selected
  ui.ruta.hidden=!own;ui.busca.hidden=own
  ui.calle.disabled=!camara()
- ui.foto.title=own||config.embed?'Ver esta estación en 360°':'Consultar esta ubicación en Google Maps'
+ ui.calle.textContent=edificios()?'Fachada 3D':'Caminar 3D'
+ ui.foto.disabled=edificios()&&!p.pano
+ ui.tipoFiltro.textContent=edificios()?'Cuadra':'Calle o zona'
+ ui.foto.title=edificios()?'Ver la referencia de la fachada':own||config.embed?'Ver esta estación en 360°':'Consultar esta ubicación en Google Maps'
  boton()
  ui.rutas.value=route.id
  ui.pasos.value=n
- ui.conteo.textContent=(own?'Paso ':kind==='sitios'?'Sitio ':'Vista ')+(n+1)+' de '+count
+ ui.conteo.textContent=(own?'Paso ':kind==='sitios'?'Sitio ':edificios()?'Edificio ':'Vista ')+(n+1)+' de '+count
  ui.prev.disabled=n===0;ui.sig.disabled=n===count-1
  ui.progreso.firstElementChild.style.width=(n+1)*100/count+'%'
+ if(edificios()){
+   ui.google.href='../modelo-completo.html?'+new URLSearchParams({edificio:p.edificio,cuadra:p.cuadra,identificar:1})
+   ui.google.textContent='Conjunto 3D'
+   ui.google.title='Ubicar este edificio en el modelo completo'
+   ui.google.onclick=null
+   ui.salida.hidden=true
+   ui.detalle.textContent='Unidad '+p.numero+' · '+p.edificio+' · '+p.cuadra
+   draw();guardarVista('mapa')
+   return
+ }
  const h=angulo()
  ui.google.href=googleUrl(p,own?p.id:panoSitio(p),own?h:p.heading)
  const integrado=!own&&/^AIza[\w-]{35}$/.test(config.embed||'')
- ui.google.textContent=integrado?'Ver 360°':'Street View'
+ ui.google.textContent=integrado?'Ver 360°':!own&&panoSitio(p)?'Ver 360° ↗':'Street View'
  ui.google.onclick=integrado?e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();showReal()}}:null
- ui.google.title=integrado?'Abrir la vista de Google dentro del portal':own?'Abrir la estación en Google Maps':'Buscar la foto más cercana en Google Maps'
+ ui.google.title=integrado?'Abrir la vista de Google dentro del portal':own||panoSitio(p)?'Abrir la estación en Google Maps':'Buscar la foto más cercana en Google Maps'
  ui.itinerario.textContent=own?pretty(route)+' · '+p.clave:p.name+' · '+p.id
  const tramo=puedeSeguir()?'Siguiente paso a '+Math.round(distancia(camara(),camara(siguiente())))+' m':own?'Fin del recorrido':'Vista puntual'
  ui.indicacion.textContent=tramo+' · '+(escena.ligera?'Modelo ligero':ui.luz.value==='base'?'Luz original':'Modelo 3D')
@@ -106,7 +125,11 @@ function update(){
 }
 function fillSteps(){
  const values=kind==='anclas'?route.puntos:list
- options(ui.pasos,values.map((p,i)=>[i,kind==='anclas'?p.clave+(p.clave.endsWith('a')?' · Intermedio':' · Estación'):p.id+' · '+p.name+(camara(p)?' · 3D':'')]))
+ options(ui.pasos,values.map((p,i)=>{
+   if(kind==='anclas')return [i,p.clave+(p.clave.endsWith('a')?' · Intermedio':' · Estación')]
+   if(edificios())return [i,p.id+' · '+p.edificio+' · '+p.cuadra]
+   return [i,p.id+' · '+p.name+(panoSitio(p)?' · 360°':'')+(camara(p)?' · 3D':'')]
+ }))
 }
 function choose(r,i){
  stop();finish()
@@ -192,9 +215,12 @@ function irACercana(){
  if(!p)return
  const ref=all.reduce((a,b)=>distancia(p,a)<=distancia(p,b)?a:b)
  route=ref.r;step=ref.i;heading=rumbo(route,step)
- kind='anclas';ui.capa.value=kind;fillSteps();showStreet()
+ kind='anclas'
+ if(!todo())ui.capa.value=kind
+ fillSteps();showStreet()
 }
 function showStreet(){
+ if(edificios()){fachada('modelo');return}
  if(!camara()){showMap();return}
  const abierta=!ui.escena.hidden&&escena.lista
  stop();finish();closeReal()
@@ -206,57 +232,138 @@ function showStreet(){
 ui.calle.onclick=showStreet
 const project=([x,y])=>[(x+110.95413)*97200,(29.07673-y)*110950]
 const coords=p=>project([p.lng,p.lat])
+const coincide=(p,q)=>p.lng===q.lng&&p.lat===q.lat
 const line=points=>points.map(p=>project(p).map(n=>+n.toFixed(1)).join(',')).join(' ')
-const dot=(p,r,col)=>{const [x,y]=coords(p);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/>'}
-function draw(){
- if(!map||ui.mapa.hidden)return
- const own=kind==='anclas'
- target=own?original():list[selected]
- if(!target)return
- const u=ui.dibujo,scale=Math.min(u.clientWidth/1260,Math.max(110,u.clientHeight-174)/900)*zoom
- const w=u.clientWidth/scale,h=u.clientHeight/scale
- u.setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '))
- const radius=Math.min(5,2.8/scale)
- let s='<polygon fill="#dfe8e0" stroke="#67867c" stroke-width="2" points="'+line(map.borde)+'"/>'
- s+='<defs><clipPath id="borde"><polygon points="'+line(map.borde)+'"/></clipPath></defs><g clip-path="url(#borde)">'
- for(const m of map.manzanas)s+='<polygon points="'+line(m)+'" fill="#c1d0c7" stroke="#a1b4ab" stroke-width=".8"/>'
+const puntos={}
+const formato=n=>n.toLocaleString('es-MX')
+const todo=()=>ui.capa.value==='todo'
+const rangos={sitios:'Sitios por calle',miradas:'Miradas',anclas:'Rutas 360°',edificios:'Edificios 3D'}
+function prepararMapa(unidades){
+ puntos.anclas=all
+ for(const k of ['sitios','miradas']){
+   puntos[k]=map[k].map(([lng,lat,heading,v,title],i)=>({lng,lat,heading,id:title?v:'S'+String(i+1).padStart(4,'0'),name:title||map.vias[v].calle}))
+ }
+ puntos.edificios=unidades.map(p=>({...p,name:p.cuadra})).sort((a,b)=>a.numero-b.numero)
+ for(const [capa,grupo] of Object.entries(puntos)){
+   const op=ui.capa.querySelector('[value="'+capa+'"]')
+   op.disabled=!grupo.length
+   op.textContent=rangos[capa]+' · '+formato(grupo.length)
+   for(const p of grupo){
+     p.capa=capa
+     p.xy=coords(p)
+     p.marca=capa==='sitios'?(panos[p.id]?'foto':'sin'):capa
+   }
+ }
+ // Las capas que se superponen siguen siendo accesibles por separado.
+ puntos.todo=[...puntos.sitios,...puntos.miradas,...puntos.edificios,...all]
+ const f=line(map.borde)
+ let s='<polygon fill="#e7ede6" stroke="#67867c" stroke-width="2" points="'+f+'"/>'
+ s+='<defs><clipPath id="borde"><polygon points="'+f+'"/></clipPath></defs><g clip-path="url(#borde)">'
+ for(const m of map.manzanas)s+='<polygon points="'+line(m)+'" fill="#d1dcd2" stroke="#b6c7bf" stroke-width=".8"/>'
  s+='</g>'
  for(const v of map.vias)s+='<polyline points="'+line(v.trazo)+'" fill="none" stroke="white" stroke-linecap="round" stroke-width="5"/>'
- if(own)for(const r of rutas)s+='<polyline points="'+line(r.puntos.map(p=>[p.lng,p.lat]))+'" fill="none" stroke="'+(r===route?'#12625a':'#578a81')+'" stroke-width="'+(4/scale)+'"/>'
- visible=own?all:list
- if(own)for(const p of all)s+=dot(p,radius,p.r===route?'#064640':'#478779')
- else {
-   for(let i=1;i<list.length;i++)if(unido(list[i-1],list[i]))
-     s+='<polyline points="'+line([list[i-1],list[i]].map(p=>[p.lng,p.lat]))+'" stroke="#11655d" stroke-width="'+(3/scale)+'"/>'
-   for(const p of list)s+=dot(p,radius,camara(p)?'#00524c':'#ad5318')
+ ui.dibujo.innerHTML=s+'<g id="marcas"></g><g id="cursor" fill="#172624"><circle r="11" stroke="white" stroke-width="2"/><circle r="8" fill="#f7c46c"/><circle r="3"/></g>'
+}
+let trazo,escala
+function marcas(grupo){
+ const leyenda={foto:'con 360°',sin:Object.keys(panos).length?'sin foto':'por verificar',anclas:'en rutas',miradas:'miradas',edificios:'edificios 3D'}
+ const glifos={foto:'<circle r="1"/>',sin:'<circle r=".89" fill="white" stroke="#a14423" stroke-width=".53"/>',
+   anclas:'<circle r="1.15" stroke="#522e07" stroke-width=".3"/>',miradas:'<path d="M0 -1.5 1.5 0 0 1.5 -1.5 0Z"/>',
+   edificios:'<rect x="-1.2" y="-1.2" width="2.4" height="2.4" rx=".2" stroke="white" stroke-width=".29"/>'}
+ let s='<defs>'+Object.entries(glifos).map(([k,forma])=>'<g id="marca-'+k+'" class="'+k+'">'+forma+'</g>').join('')+'</defs>'
+ if(grupo===puntos.todo||grupo===all){
+   for(const r of rutas)s+='<polyline points="'+line(r.puntos.map(p=>[p.lng,p.lat]))+'" fill="none" stroke="'+(r===route?'#98611c':'#e29c3d')+'" vector-effect="non-scaling-stroke" stroke-width="2.3"/>'
+ }else if(kind==='sitios'){
+   for(let i=1;i<grupo.length;i++)if(unido(grupo[i-1],grupo[i]))
+     s+='<polyline points="'+line([grupo[i-1],grupo[i]].map(p=>[p.lng,p.lat]))+'" stroke="#7aa69a" stroke-width="2" vector-effect="non-scaling-stroke"/>'
  }
- s+=dot(target,12/scale,'#162e2b')+dot(target,9/scale,'#f7c46c')+dot(target,4/scale,'#172624')
- u.innerHTML=s
- ui.aviso.textContent=own?'Toca una ruta o elige «Sitios por calle» para consultar 1,165 ubicaciones. Las cuatro rutas incluyen 61 panorámicas dentro del PAC y 2 al exterior.':
-   target.name+' · '+target.id+'. '+(pasos?'En verde hay acceso al 3D. En naranja solo hay consulta de calle.':'Consulta Street View para ver si hay una foto cercana.')
+ const counts={}
+ for(const p of grupo){
+   counts[p.marca]=(counts[p.marca]||0)+1
+   s+='<use href="#marca-'+p.marca+'" data-capa="'+p.capa+'" data-id="'+p.id+'" x="'+p.xy[0]+'" y="'+p.xy[1]+'"/>'
+ }
+ ui.dibujo.querySelector('#marcas').innerHTML=s
+ ui.leyenda.replaceChildren()
+ for(const [id,etiqueta] of Object.entries(leyenda)){
+   if(!counts[id])continue
+   const a=document.createElement('span')
+   a.className=id
+   a.textContent=formato(counts[id])+' '+etiqueta
+   ui.leyenda.append(a)
+ }
+ trazo=route
+ visible=grupo
+ escala=null
+}
+function ajustarPlano(){
+ const u=ui.dibujo
+ if(ui.mapa.hidden||!u.clientWidth||!u.clientHeight||!target)return
+ const scale=Math.min(u.clientWidth/1260,u.clientHeight/960)*zoom
+ const w=u.clientWidth/scale,h=u.clientHeight/scale
+ u.setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '))
+ if(scale!==escala){
+   const radio=Math.max(1.1,Math.min(4.6,3.9*scale))/scale
+   for(const m of u.querySelectorAll('#marcas defs g'))m.setAttribute('transform','scale('+radio+')')
+   escala=scale
+ }
+ u.querySelector('#cursor').setAttribute('transform','translate('+coords(target).join(' ')+')scale('+1/scale+')')
+}
+function draw(){
+ if(!map||ui.mapa.hidden)return
+ target=actual()
+ if(!target)return
+ const grupo=todo()?puntos.todo:kind==='anclas'?all:list
+ if(grupo!==visible||trazo!==route)marcas(grupo)
+ const many=visible.filter(p=>coincide(p,target)).length
+ const nombre=kind==='anclas'?pretty(route)+' · '+target.clave:kind==='edificios'?target.cuadra+' · '+target.edificio+' · '+target.id:target.name+' · '+target.id
+ const foto=kind==='anclas'||target.pano||panos[target.id]?'360°':'Sin foto confirmada'
+ const info=many>1?many+' aquí · toca para alternar':zoom===1?'Toca para acercar':'Arrastra el plano'
+ const cobertura=[!puntos.edificios.length&&'edificios',!pasos&&'pasos 3D',!Object.keys(panos).length&&'fotos'].filter(Boolean)
+ const aviso=cobertura.length?'Recarga para ver '+cobertura.join(', '):info
+ ui.aviso.textContent=nombre+' · '+foto+(camara()?' · 3D':'')+' · '+aviso
+ ajustarPlano()
 }
 function focusSelected(){
- if(zoom>1)center=coords(kind==='anclas'?original():list[selected])
+ if(zoom>1&&actual())center=coords(actual())
 }
 function filterList(id){
  stop();finish()
- list=visibleList().filter(p=>!ui.filtro.value || p.name===ui.filtro.value)
+ list=puntos[kind].filter(p=>!ui.filtro.value || p.name===ui.filtro.value)
  selected=Math.max(0,list.findIndex(p=>p.id===id))
  fillSteps();elegirSitio(selected)
 }
-function visibleList(){
- return (kind==='sitios'?map.sitios:map.miradas).map(([lng,lat,heading,k,title],i)=>({lng,lat,heading,id:title?k:'S'+String(i+1).padStart(4,'0'),name:title||map.vias[k].calle}))
-}
-function layer(name,id,filtro){
- stop();kind=name;ui.capa.value=name;zoom=1;center=[0,0]
- if(kind==='anclas'){fillSteps();update();return}
- const names=[...new Set(visibleList().map(p=>p.name))].sort((a,b)=>a.localeCompare(b,'es'))
+function layer(name,id,filtro,conservar=false){
+ stop();finish();mapSetup=true
+ if(!conservar){zoom=1;center=[0,0]}
+ if(!Array.isArray(puntos[name])||!puntos[name].length)name='todo'
+ ui.capa.value=name
+ kind=name==='todo'?puntos.todo.find(p=>p.id===id)?.capa||'anclas':name
+ if(kind==='anclas'){focusSelected();fillSteps();update();return}
+ const names=[...new Set(puntos[kind].map(p=>p.name))].sort((a,b)=>a.localeCompare(b,'es'))
  options(ui.filtro,[['','Todo el PAC'],...names.map(n=>[n,n])])
- if(names.includes(filtro)&&visibleList().some(p=>p.id===id&&p.name===filtro)){ui.filtro.value=filtro;zoom=2}
+ if(!todo()&&names.includes(filtro)&&puntos[kind].some(p=>p.id===id&&p.name===filtro)){ui.filtro.value=filtro;zoom=2}
  filterList(id)
 }
-ui.capa.onchange=()=>layer(ui.capa.value)
-ui.filtro.onchange=()=>{zoom=ui.filtro.value?2:1;center=[0,0];filterList()}
+ui.capa.onchange=()=>layer(ui.capa.value,actual()?.id)
+ui.filtro.onchange=()=>{
+ if(ui.filtro.value)ui.capa.value=kind
+ zoom=ui.filtro.value?2:1;center=[0,0];filterList()
+}
+let cargaMapa
+async function cargarPlano(){
+ if(map)return
+ cargaMapa??=Promise.all([
+   read('./sitios.json'),read('./pasos-pac.json').catch(()=>null),read('./encuadres-pac.json').catch(()=>({})),
+   read('./embed-web.json').catch(()=>({})),read('./panoramas-pac.json').catch(()=>({})),read('./indice-pac.json').catch(()=>({edificios:[]}))
+ ])
+ try{
+   const datos=await cargaMapa
+   if(!map){
+     ;[map,pasos,encuadres,config,panos]=datos
+     prepararMapa(datos[5].edificios)
+   }
+ }catch(error){cargaMapa=null;map=null;throw error}
+}
 async function showMap(){
  stop();finish();closeReal();escena.cerrar()
  ui.mapa.hidden=false;ui.escena.hidden=true
@@ -264,43 +371,81 @@ async function showMap(){
  if(!map){
    ui.aviso.textContent='Cargando el polígono…'
    ui.capa.disabled=true
-   try{
-     ;[map,pasos,encuadres,config,panos]=await Promise.all([
-       read('./sitios.json'),read('./pasos-pac.json').catch(()=>null),read('./encuadres-pac.json').catch(()=>({})),
-       read('./embed-web.json').catch(()=>({})),read('./panoramas-pac.json').catch(()=>({}))
-     ])
-     ui.capa.disabled=false
-   }catch{ui.aviso.textContent='No se pudo abrir el mapa. Vuelve a pulsar Mapa PAC.';return}
+   try{await cargarPlano()}
+   catch{ui.aviso.textContent='No se pudo abrir el mapa. Vuelve a pulsar Mapa PAC.';return}
+   ui.capa.disabled=false
  }
  if(ui.mapa.hidden)return
- if(mapSetup){focusSelected();update();return}
+ if(mapSetup){focusSelected();fillSteps();update();return}
  const q=query.get('p')||''
- const capa=/^P\d{3}$/.test(q)?'miradas':/^S\d{4}$/.test(q)?'sitios':['sitios','miradas'].includes(query.get('mapa'))?query.get('mapa'):'anclas'
- mapSetup=true;layer(capa,q,query.get('calle'))
+ const tipo=/^P\d{3}$/.test(q)?'miradas':/^S\d{4}$/.test(q)?'sitios':/^U\d+$/.test(q)?'edificios':null
+ const capa=query.get('mapa')==='todo'?'todo':tipo||query.get('mapa')||'todo'
+ layer(capa,q,query.get('calle'))
 }
 ui.plano.onclick=showMap
-ui.mas.onclick=()=>{zoom=Math.min(10,zoom*1.75);focusSelected();draw()}
-ui.menos.onclick=()=>{zoom=Math.max(1,zoom/1.75);if(zoom===1)center=[0,0];draw()}
-ui.todo.onclick=()=>{zoom=1;center=[0,0];draw()}
-let drag=null
-function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(ui.dibujo.getScreenCTM().inverse())}
-ui.dibujo.onpointerdown=e=>{ui.dibujo.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,p:point(e)}}
-ui.dibujo.onpointermove=e=>{
- if(!drag || zoom===1)return
- const a=point(e)
- center=[Math.max(-608,Math.min(608,center[0]+drag.p.x-a.x)),Math.max(-445,Math.min(445,center[1]+drag.p.y-a.y))]
- draw()
+ui.mas.onclick=()=>{zoom=Math.min(28,zoom*1.85);focusSelected();ajustarPlano()}
+ui.menos.onclick=()=>{zoom=Math.max(1,zoom/1.85);if(zoom===1)center=[0,0];ajustarPlano()}
+ui.todo.onclick=()=>{if(map)layer('todo',actual()?.id)}
+const dedos=new Map()
+const plano=ui.dibujo
+const limites=([x,y])=>[Math.max(-608,Math.min(608,x)),Math.max(-445,Math.min(445,y))]
+let tocar
+function puntoPantalla(x,y){return new DOMPoint(x,y).matrixTransform(plano.getScreenCTM().inverse())}
+function acercar(x,y,proporcion,dx=0,dy=0){
+ const p=puntoPantalla(x,y)
+ const nuevo=Math.min(28,Math.max(1,zoom*proporcion))
+ const siguiente=escala*nuevo/zoom
+ center=nuevo===1?[0,0]:limites([p.x-(p.x-center[0])*zoom/nuevo-dx/siguiente,p.y-(p.y-center[1])*zoom/nuevo-dy/siguiente])
+ zoom=nuevo;ajustarPlano()
 }
-ui.dibujo.onpointercancel=()=>drag=null
-ui.dibujo.onpointerup=e=>{
- if(!drag)return
- const d=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);drag=null
- if(d>7||!visible.length)return
- const {x,y}=point(e)
- const dif=p=>{const [a,b]=coords(p);return Math.hypot(x-a,y-b)}
- const nearest=visible.reduce((p,q)=>dif(p)<=dif(q)?p:q)
- if(kind==='anclas')choose(nearest.r,nearest.i)
- else{selected=list.indexOf(nearest);update()}
+plano.onwheel=e=>{
+ if(!escala||e.ctrlKey)return
+ e.preventDefault()
+ acercar(e.clientX,e.clientY,Math.exp(Math.max(-.55,Math.min(.55,-e.deltaY*.002))))
+}
+plano.onpointerdown=e=>{
+ if(!escala||e.button!==0)return
+ plano.setPointerCapture(e.pointerId)
+ dedos.set(e.pointerId,e)
+ tocar=dedos.size===1?e:null
+}
+plano.onpointermove=e=>{
+ const anterior=dedos.get(e.pointerId)
+ if(!anterior)return
+ const dx=e.clientX-anterior.clientX,dy=e.clientY-anterior.clientY
+ dedos.set(e.pointerId,e)
+ if(tocar&&Math.hypot(e.clientX-tocar.clientX,e.clientY-tocar.clientY)>7)tocar=null
+ if(dedos.size===2){
+   const otro=[...dedos.values()].find(a=>a.pointerId!==e.pointerId)
+   const x=anterior.clientX-otro.clientX,y=anterior.clientY-otro.clientY
+   const k=Math.hypot(x+dx,y+dy)/Math.max(1,Math.hypot(x,y))
+   acercar(otro.clientX+x/2,otro.clientY+y/2,k,dx/2,dy/2)
+ }else if(zoom>1){
+   center=limites([center[0]-dx/escala,center[1]-dy/escala])
+   ajustarPlano()
+ }
+}
+plano.onpointercancel=e=>{dedos.delete(e.pointerId);tocar=null}
+plano.onpointerup=e=>{
+ dedos.delete(e.pointerId)
+ const inicio=tocar
+ tocar=null
+ if(!inicio||Math.hypot(e.clientX-inicio.clientX,e.clientY-inicio.clientY)>7||!visible.length)return
+ const {x,y}=puntoPantalla(e.clientX,e.clientY)
+ const dif=p=>Math.hypot(x-p.xy[0],y-p.xy[1])
+ let p=visible.reduce((p,q)=>dif(p)<=dif(q)?p:q)
+ if(dif(p)*escala>28){acercar(e.clientX,e.clientY,2);return}
+ // Varias miradas comparten posición y hay estaciones comunes a dos rutas.
+ const coinciden=visible.filter(q=>coincide(p,q))
+ if(coinciden.length>1){
+   const i=coinciden.findIndex(q=>q.capa===kind&&q.id===target.id&&(kind!=='anclas'||q.r===route))
+   p=coinciden[(i+1)%coinciden.length]
+ }
+ zoom=Math.min(28,Math.max(zoom,1.55/(escala/zoom)))
+ if(p.r){
+   kind='anclas';choose(p.r,p.i)
+ }else if(kind!==p.capa)layer('todo',p.id,null,true)
+ else elegirSitio(list.indexOf(p))
 }
 addEventListener('resize',draw)
 fillSteps()
@@ -317,7 +462,7 @@ for(const p of all){
 }
 // La inserción oficial carga una sola vista cuando el visitante la pide.
 // Los puntos del modelo conservan las coordenadas y el rumbo del proyecto.
-const panoSitio=p=>kind==='sitios'?panos[p.id]:null
+const panoSitio=p=>p.capa==='sitios'?panos[p.id]:null
 function vistaSitio(p){
  const location=[p.lat,p.lng], heading=Math.round(p.heading+360)%360
  const q=new URLSearchParams({key:config.embed,location,heading,pitch:0,fov:80,radius:12,source:'outdoor'})
@@ -325,13 +470,23 @@ function vistaSitio(p){
  return 'https://www.google.com/maps/embed/v1/streetview?'+q
 }
 function prepararEntradas(){
- if(kind==='anclas'){
-   options(ui.entradas,all.map(p=>{
-     const key=key360(p),entrada=fuentes.get(key)
-     return [key,pretty(p.r)+' · '+p.clave+(!entrada?' · Archivo':entrada.idCercano?' · Cercana':'')]
-   }))
- }else{
-   options(ui.entradas,list.map((p,i)=>[i,p.id+' · '+p.name+(panoSitio(p)?' · 360°':'')]))
+ const rutas360=all.map(p=>{
+   const key=key360(p),entrada=fuentes.get(key)
+   return [key,pretty(p.r)+' · '+p.clave+(!entrada?' · Archivo':entrada.idCercano?' · Cercana':'')]
+ })
+ const agrupar=(etiqueta,opciones)=>{
+   if(!opciones.length)return
+   const grupo=document.createElement('optgroup')
+   grupo.label=etiqueta+' · '+formato(opciones.length)
+   options(grupo,opciones)
+   ui.entradas.append(grupo)
+ }
+ ui.entradas.replaceChildren()
+ if(kind!=='anclas')agrupar(rangos[kind],list.map((p,i)=>[i,p.id+' · '+p.name+(panoSitio(p)?' · 360°':'')]))
+ agrupar(rangos.anclas,rutas360)
+ if(puntos.sitios&&kind!=='sitios'){
+   const fotos=puntos.sitios.filter(panoSitio)
+   agrupar('Sitios con 360°',fotos.map(p=>[p.id,p.id+' · '+p.name]))
  }
  ui.etiqueta360.textContent=kind==='anclas'?'Estación 360°':kind==='sitios'?'Sitios por calle':'Miradas del proyecto'
 }
@@ -409,6 +564,7 @@ function render360(deVisor=false){
  archivo=!url
 }
 function showReal(){
+ if(edificios()){fachada('foto');return}
  if(kind!=='anclas'&&!/^AIza[\w-]{35}$/.test(config.embed||'')){ui.google.click();return}
  prepararEntradas()
  stop();finish()
@@ -417,6 +573,13 @@ function showReal(){
  escena.cerrar();ui.escena.hidden=true;ui.mapa.hidden=true;ui.principal.hidden=true
  ui.real.hidden=false;ui.pieReal.hidden=false
  render360()
+ // La estación se abre de inmediato. El listado de calles se incorpora
+ // cuando está disponible, sin volver a cargar la panorámica activa.
+ if(!map)cargarPlano().then(()=>{
+   if(ui.real.hidden||kind!=='anclas')return
+   prepararEntradas()
+   ui.entradas.value=route.id+'/'+original().id
+ }).catch(()=>{})
 }
 function select360(r,i,deVisor=false){
  if(!r?.puntos[i]||(r===route&&step===i))return
@@ -433,9 +596,21 @@ ui.sig360.onclick=()=>move360(1)
 ui.comparar.onclick=showStreet
 ui.foto.onclick=()=>{if(ui.real.hidden)showReal()}
 ui.entradas.onchange=()=>{
- if(kind!=='anclas'){selected=+ui.entradas.value;render360();return}
- const p=all.find(a=>key360(a)===ui.entradas.value)
- if(p)select360(p.r,p.i)
+ const key=ui.entradas.value
+ if(/^\d+$/.test(key)){selected=+key;render360();return}
+ const p=all.find(a=>key360(a)===key)
+ if(p&&kind==='anclas'){select360(p.r,p.i);return}
+ // El selector permite pasar de la ruta a cualquier sitio con panorámica
+ // y regresar sin limitar el próximo plano a la última capa consultada.
+ if(p){route=p.r;step=p.i;heading=rumbo(route,step)}
+ if(p||panos[key]){
+   closeReal()
+   ui.mapa.hidden=false
+   ui.plano.setAttribute('aria-pressed','true')
+   layer('todo',p?.id||key)
+   if(p||config.embed)showReal()
+   else ui.google.click()
+ }
 }
 addEventListener('message',e=>{
  if(!archivo||ui.real.hidden||e.origin!==location.origin||e.source!==ui.insercion.contentWindow)return
@@ -449,7 +624,7 @@ addEventListener('message',e=>{
    if(p)select360(p.r,p.i,true)
  }
 })
-if(query.has('mapa')||/^[PS]\d{3,4}$/.test(query.get('p'))){
+if(query.has('mapa')||/^(?:[PS]\d{3,4}|U\d+)$/.test(query.get('p'))||!query.has('p')&&!query.has('vista')&&!query.has('r')){
  await showMap()
  if(!ui.mapa.hidden&&actual()?.id===query.get('p')&&!query.has('mapa')){
    if(query.get('vista')==='3d'&&camara())showStreet()
@@ -460,6 +635,7 @@ else showStreet()
 
 // Reutilizar el punto que se ve en pantalla y no el primer punto de la ruta.
 ui.cotejo.onclick=()=>{
+ if(edificios()){fachada('doble');return}
  const p=actual()
  if(!p)return
  const id=kind==='anclas'?route.id+'/'+p.clave:p.id

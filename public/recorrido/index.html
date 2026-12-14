@@ -51,7 +51,7 @@ button,select.b,a.b{min-height:44px;box-sizing:border-box}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Vista panorámica. Arrastra para mirar y usa las flechas para cambiar de paso."></canvas>
 <div class="top"><div class="t" id="titulo">Recorrido 360<small id="sub">cargando…</small></div></div>
-<div class="btns"><a class="b fantasma ocultar-embed" href="../" target="_top">← Tablero</a><select id="selRuta" aria-label="Elegir recorrido" class="b"></select><button id="bAuto">Girar</button><button id="bAccion" title="Marcar acción" aria-label="Marcar acción">Marcar</button><button id="bExportar" title="Copiar acciones marcadas" aria-label="Copiar acciones marcadas">Copiar</button></div>
+<div class="btns"><a class="b ocultar-embed" id="todoPac" href="./sitios.html?mapa=todo">Ver todo</a><a class="b fantasma ocultar-embed" href="../" target="_top">← Tablero</a><select id="selRuta" aria-label="Elegir recorrido" class="b"></select><button id="bAuto">Girar</button><button id="bAccion" title="Marcar acción" aria-label="Marcar acción">Marcar</button><button id="bExportar" title="Copiar acciones marcadas" aria-label="Copiar acciones marcadas">Copiar</button></div>
 <div id="formAccion" class="form" style="display:none"><b>Nueva acción en este punto</b><input id="txtAccion" placeholder="Ej. Ampliar banqueta a 3 m · sombra con mezquites · mural de Ortiz Tirado"><div class="fila"><select id="tipoAccion"><option>banqueta</option><option>arbolado</option><option>alumbrado</option><option>mural</option><option>mobiliario</option><option>fachada</option><option>cruce</option><option>otro</option></select><button id="okAccion">Guardar</button><button id="noAccion">Cancelar</button></div></div>
 <div class="rumbo" role="group" aria-label="Cambiar de paso"><button id="previo" disabled aria-label="Anterior">←</button><span id="pasos"></span><button id="proximo" disabled aria-label="Siguiente">→</button></div>
 <div class="slider apagado"><b>Antes</b><input id="mezcla" aria-label="Comparar la vista actual con la propuesta" type="range" min="0" max="100" value="0"><b>Después</b><span class="est" id="estado" role="status">Abriendo panorama…</span><button id="reintentar" hidden>Reintentar</button></div>
@@ -133,6 +133,7 @@ function navegar(i,heading,repetir=false){
   if(siguiente.cambioRuta)encuadrar(p.id);
   posicion=siguiente; listo=false; secuenciaRender++;
   reintentar.hidden=true; actualizarPasos(i,DATA.puntos.length);
+  document.getElementById('todoPac').href='./sitios.html?'+new URLSearchParams({mapa:'todo',r:DATA.id,p:p.id})
   document.getElementById('titulo').firstChild.textContent=p.nombre;
   document.getElementById('sub').textContent=DATA.nombre+' · paso '+(i+1)+' de '+DATA.puntos.length;
   limpiarUI();

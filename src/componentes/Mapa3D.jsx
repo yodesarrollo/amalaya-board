@@ -1,4 +1,6 @@
 import { cargarRed } from '../red-recorrido.js'
+import { montarConjuntoPac, encuadrarPac, puntoCercanoPac, montarExpansionPac } from '../mapa-conjunto-pac.js'
+import '../mapa-conjunto-pac.css'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -16,7 +18,7 @@ import { m2Construidos } from '../calc.js'
 import { recuperarCartografia } from '../mapa-recuperacion.js'
 import referenciaSuelo from '../../public/levantamiento/ground-reference.json'
 import { montarLevantamiento } from '../levantamiento-mapa.js'
-import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, bboxDeAnillo, clasificarCuadraEnPac } from '../territorio.js'
+import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, clasificarCuadraEnPac } from '../territorio.js'
 import { TOTALES_PAC } from '../cuadras-pac.js'
 import { pixelToGeo } from '../calco2d-model.js'
 import { registrarContextoChinche, describirToqueMapa } from '../chinche-contexto.js'
@@ -72,11 +74,12 @@ const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n :
 const ENTRADA_BASE = { lamina: 600, rutas: 1500, trazo: 1300, puntos: 2900, vuelo: 3400, vueloDur: 2400 }
 const ENTRADA_MS = new Proxy(ENTRADA_BASE, { get: (o, k) => o[k] * ((typeof window !== 'undefined' && window.__amalayaEntradaX) || 1) })
 const CLAVE_ENTRADA_VISTA = 'amalaya_entrada_vista_v1'
+const VERSION_ENTRADA = 'pac-2'
 const GUIA_LLAVE = 'amalaya_guia_mapa_v1'
 const GUIA = [
   'Gira la maqueta: arrastra con clic derecho (o con dos dedos) o usa ↺ ↻.',
   'Acerca y aleja con la rueda, pellizcando o con + y −.',
-  'Toca un espacio para abrir su ficha.',
+  'Toca los puntos verdes para ver la calle en 360° o los naranjas para ver un edificio. Encuadrar PAC recupera el conjunto.',
 ]
 const leerGuiaVista = () => {
   if (fueGuiaVistaMemoria()) return true
@@ -123,8 +126,6 @@ export function geoAPct(geo, lng, lat) {
 }
 
 // Caja que envuelve las 4 esquinas del plano, para encuadrar siempre el polígono.
-const BBOX_LAMINA = (() => { const p = Object.values(ZONAS).flatMap((z) => z.anillo); const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]); return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] })()
-const BBOX_PAC = bboxDeAnillo(CONTORNO_PAC.anillo)
 const ENCUADRE = { top: 70, bottom: 96, left: 120, right: 120 }
 export function bboxDe(geo) {
   const xs = geo.map((p) => p[0]); const ys = geo.map((p) => p[1])
@@ -336,6 +337,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const z = m.getZoom()
     const esc = Math.max(0.74, Math.min(1.1, 0.74 + (z - 14.4) * 0.1))
     const min = z < 15.3
+    cont.current?.classList.toggle('pac-panorama', z < 16)
     const puestos = []
     const lista = marcadores.current
       .map((mk) => ({ mk, p: m.project(mk.getLngLat()) }))
@@ -360,20 +362,27 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const esquinas = useRef([])
   const [listo, setListo] = useState(false)
   const [identificarCuadras, setIdentificarCuadras] = useState(false)
+  const [indicePac, setIndicePac] = useState(null)
   const [respaldoMapa, setRespaldoMapa] = useState(false)
   // Entrada por capas: 0 satélite · 1 lámina · 2 rutas · 3 puntos · 4 fin
   const reducido = useMemo(() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }, [])
-  const entradaPrevia = useMemo(() => { try { return sessionStorage.getItem('amalaya_entrada') === '1' } catch { return false } }, [])
+  const entradaPrevia = useMemo(() => { try { return sessionStorage.getItem('amalaya_entrada') === VERSION_ENTRADA } catch { return false } }, [])
+  // La cámara anterior al PAC completo sólo abarcaba el núcleo. El enlace
+  // público permite volver al conjunto sin interferir con una ficha compartida.
+  const abrirTodo = useMemo(() => {
+    const params = new URLSearchParams(window.location?.search)
+    return !enfocado && !params.has('espacio') && params.get('pac') === 'todo'
+  }, [])
   const guardadoEntradaInicial = useMemo(() => preferenciaEntradaAnimada(), [])
   const entradaVistaPreviaLocal = useMemo(() => { try { return localStorage.getItem(CLAVE_ENTRADA_VISTA) === 'si' } catch { return false } }, [])
   const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>
     debeAnimarEntrada({ reducido: false, guardado: guardadoEntradaInicial, primeraVez: !entradaVistaPreviaLocal }),
   )
-  const camGuardadaRef = useRef(entradaPrevia ? leerCamaraGuardada() : null)
+  const camGuardadaRef = useRef(entradaPrevia && !abrirTodo ? leerCamaraGuardada() : null)
   const enfocadoRef = useRef(enfocado)
   useEffect(() => { enfocadoRef.current = enfocado }, [enfocado])
   // Recuperar el vuelo de entrada al abrir el mapa; respetar movimiento reducido, preferencia y regreso de sección.
-  const animarEntradaInicial = !entradaPrevia && debeAnimarEntrada({
+  const animarEntradaInicial = !abrirTodo && !entradaPrevia && debeAnimarEntrada({
     reducido,
     guardado: guardadoEntradaInicial,
     primeraVez: !entradaVistaPreviaLocal,
@@ -381,7 +390,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [etapa, setEtapa] = useState(animarEntradaInicial ? 0 : 4)
   useEffect(() => {
     if (etapa >= 4) {
-      try { sessionStorage.setItem('amalaya_entrada', '1') } catch { /* sin almacenamiento */ }
+      try { sessionStorage.setItem('amalaya_entrada', VERSION_ENTRADA) } catch { /* sin almacenamiento */ }
       try { localStorage.setItem(CLAVE_ENTRADA_VISTA, 'si') } catch { /* sin almacenamiento */ }
     }
   }, [etapa])
@@ -414,6 +423,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   useEffect(() => { setMasAbierto(false) }, [enfocado, colapsarSecundarias])
   const [cartelaAbierta, setCartelaAbierta] = useState(() => { try { return localStorage.getItem('amalaya_cartela') === '1' } catch { return false } })
   const [modelosListos, setModelosListos] = useState(false)
+  const [errorModelo, setErrorModelo] = useState(false)
+  const [expansionIncompleta, setExpansionIncompleta] = useState(false)
   // Leyenda clicable (chinche #17): tipos apagados y cuántos hay de cada uno.
   const [tiposOcultos, setTiposOcultos] = useState([])
   const conteoTipos = useMemo(() => {
@@ -508,6 +519,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     let m
     let desmontarLevantamiento = () => {}
     let pinesModelo = []
+    const carga = new AbortController()
     const alCambiarVistaMapa = (event) => {
       const view = event.detail?.view
       if (!m || (view !== 'planta' && view !== 'modelo')) return
@@ -566,7 +578,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       onFailure: () => setFalla3d('No fue posible iniciar la cartografía de respaldo.'),
     })
     m.once('remove', () => recuperacion.dispose())
-    m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left')
+    m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Esri World Imagery' }), 'bottom-left')
     window.__amalayaMapa = m
     m.on('error', (e) => console.warn('mapa3d', e?.error?.message || e))
     // Si el navegador tiene la pestaña dormida, MapLibre no emite ni 'load'
@@ -601,7 +613,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
       }
       const [west, south, east, north] = referenciaSuelo.bounds
-      m.addSource('suelo-respaldo', { type:'image', url:`${BASE}levantamiento/${referenciaSuelo.image}?v=${referenciaSuelo.imageSha256.slice(0,12)}`, coordinates:[[west,north],[east,north],[east,south],[west,south]], attribution:'Esri World Imagery' })
+      m.addSource('suelo-respaldo', { type:'image', url:`${BASE}levantamiento/${referenciaSuelo.image}?v=${referenciaSuelo.imageSha256.slice(0,12)}`, coordinates:[[west,north],[east,north],[east,south],[west,south]] })
       m.addLayer({id:'suelo-respaldo',type:'raster',source:'suelo-respaldo',layout:{visibility:'none'},paint:{'raster-opacity':1,'raster-fade-duration':0}},primeraEtiqueta)
 
       // Calco del plano (la imagen del tablero, georreferenciada)
@@ -612,15 +624,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addSource('pac-contorno', { type: 'geojson', data: geojsonContorno(CONTORNO_PAC) })
       m.addSource('nucleo-contorno', { type: 'geojson', data: geojsonContorno(CONTORNO_ZONA_NUCLEO) })
       m.addSource('auditoria-pac', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-      m.addSource('expansion-pac', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addSource('catalogo-pac', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'pac-relleno', type: 'fill', source: 'pac-contorno', paint: { 'fill-color': '#E2B24A', 'fill-opacity': 0.08 } })
       m.addLayer({ id: 'nucleo-relleno', type: 'fill', source: 'nucleo-contorno', paint: { 'fill-color': '#D44D2A', 'fill-opacity': 0.11 } })
       m.addLayer({ id: 'catalogo-pac-relleno', type: 'fill', source: 'catalogo-pac', filter: ['!=', '$type', 'Point'], layout: { visibility: 'none' }, paint: { 'fill-color': ['match', ['get', 'ola'], 'ola_a', '#10B981', 'ola_b', '#0EA5E9', '#A855F7'], 'fill-opacity': 0.28 } })
       m.addLayer({ id: 'catalogo-pac-borde', type: 'line', source: 'catalogo-pac', filter: ['!=', '$type', 'Point'], layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'ola'], 'ola_a', '#047857', 'ola_b', '#0369A1', '#7E22CE'], 'line-width': 1.8, 'line-opacity': 0.9 } })
-      m.addLayer({ id: 'expansion-pac-plazas', type: 'fill', source: 'expansion-pac', filter: ['==', ['get', 'tipo'], 'plaza'], paint: { 'fill-color': ['coalesce', ['get', 'color'], '#8FB084'], 'fill-opacity': 0.72 } })
-      m.addLayer({ id: 'expansion-pac-3d', type: 'fill-extrusion', source: 'expansion-pac', filter: ['in', ['get', 'tipo'], ['literal', ['edificio', 'hito']]], paint: { 'fill-extrusion-color': ['coalesce', ['get', 'color'], '#D7CBB8'], 'fill-extrusion-height': ['coalesce', ['get', 'altura'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'base'], 0], 'fill-extrusion-opacity': 0.94, 'fill-extrusion-vertical-gradient': true } })
-      m.addLayer({ id: 'expansion-pac-borde', type: 'line', source: 'expansion-pac', filter: ['in', ['get', 'tipo'], ['literal', ['edificio', 'hito']]], paint: { 'line-color': '#5C5043', 'line-width': 0.8, 'line-opacity': 0.45 } })
+      montarExpansionPac({ map: m, base: BASE, signal: carga.signal })
+        .then(res => { if (res?.faltantes && !carga.signal.aborted) setExpansionIncompleta(true) })
+        .catch(() => { if (!carga.signal.aborted) setExpansionIncompleta(true) })
       m.addLayer({ id: 'auditoria-pac-relleno', type: 'fill', source: 'auditoria-pac', filter: ['!=', '$type', 'Point'], layout: { visibility: 'none' }, paint: { 'fill-color': ['match', ['get', 'estado'], 'dentro_nucleo', '#22A85A', 'parcial_nucleo', '#EAB308', 'dentro_pac', '#3B82F6', 'parcial_pac', '#F97316', '#E11D48'], 'fill-opacity': 0.34 } })
       m.addLayer({ id: 'auditoria-pac-borde', type: 'line', source: 'auditoria-pac', filter: ['!=', '$type', 'Point'], layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'estado'], 'dentro_nucleo', '#15803D', 'parcial_nucleo', '#B45309', 'dentro_pac', '#1D4ED8', 'parcial_pac', '#C2410C', '#BE123C'], 'line-width': 2, 'line-opacity': 0.9 } })
 
@@ -653,10 +664,13 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addLayer({ id: 'pac-linea', type: 'line', source: 'pac-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#F2C14E', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 2.2, 16, 3.2, 18, 4.2], 'line-opacity': 0.96 } })
       m.addLayer({ id: 'nucleo-halo', type: 'line', source: 'nucleo-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFDF8', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 4, 16, 5.2, 18, 6.4], 'line-opacity': 0.8 } })
       m.addLayer({ id: 'nucleo-linea', type: 'line', source: 'nucleo-contorno', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#D6482A', 'line-width': ['interpolate', ['linear'], ['zoom'], 13.5, 2, 16, 2.8, 18, 3.6], 'line-dasharray': [3.5, 1.8], 'line-opacity': 0.95 } })
-      const fuenteTxt = m.getStyle().layers.find((l) => l.layout?.['text-font'])?.layout['text-font'] || ['Noto Sans Regular']
-      m.addLayer({ id: 'expansion-pac-hitos', type: 'symbol', source: 'expansion-pac', filter: ['==', ['get', 'tipo'], 'etiqueta_hito'], minzoom: 14.5, layout: { 'text-field': ['get', 'nombre'], 'text-font': fuenteTxt, 'text-size': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#2C231C', 'text-halo-color': '#FFFDF8', 'text-halo-width': 1.8 } })
-      m.addLayer({ id: 'catalogo-pac-etiqueta', type: 'symbol', source: 'catalogo-pac', filter: ['==', '$type', 'Point'], layout: { visibility: 'none', 'text-field': ['get', 'etiqueta'], 'text-font': fuenteTxt, 'text-size': 10.5, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#1F1812', 'text-halo-width': 1.5 } })
-      m.addLayer({ id: 'auditoria-pac-etiqueta', type: 'symbol', source: 'auditoria-pac', filter: ['==', '$type', 'Point'], layout: { visibility: 'none', 'text-field': ['get', 'etiqueta'], 'text-font': fuenteTxt, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#1F1812', 'text-halo-width': 1.6 } })
+      // El estilo local de emergencia funciona sin servidor de tipografías.
+      if (m.getStyle().glyphs) {
+        const fuenteTxt = m.getStyle().layers.find((l) => l.layout?.['text-font'])?.layout['text-font'] || ['Noto Sans Regular']
+        m.addLayer({ id: 'expansion-pac-hitos', type: 'symbol', source: 'expansion-pac', filter: ['==', ['get', 'tipo'], 'etiqueta_hito'], minzoom: 14.5, layout: { 'text-field': ['get', 'nombre'], 'text-font': fuenteTxt, 'text-size': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#2C231C', 'text-halo-color': '#FFFDF8', 'text-halo-width': 1.8 } })
+        m.addLayer({ id: 'catalogo-pac-etiqueta', type: 'symbol', source: 'catalogo-pac', filter: ['==', '$type', 'Point'], layout: { visibility: 'none', 'text-field': ['get', 'etiqueta'], 'text-font': fuenteTxt, 'text-size': 10.5, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#1F1812', 'text-halo-width': 1.5 } })
+        m.addLayer({ id: 'auditoria-pac-etiqueta', type: 'symbol', source: 'auditoria-pac', filter: ['==', '$type', 'Point'], layout: { visibility: 'none', 'text-field': ['get', 'etiqueta'], 'text-font': fuenteTxt, 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': '#FFFFFF', 'text-halo-color': '#1F1812', 'text-halo-width': 1.6 } })
+      }
       m.addSource('paradas', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'paradas', type: 'circle', source: 'paradas', paint: { 'circle-radius': 5, 'circle-color': '#141010', 'circle-stroke-color': '#C9A45C', 'circle-stroke-width': 2 } })
 
@@ -667,8 +681,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addLayer({ id: 'recorrido-toque', type: 'circle', source: 'recorrido', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': 16, 'circle-color': '#000000', 'circle-opacity': 0 } })
       m.addLayer({ id: 'recorrido-puntos', type: 'circle', source: 'recorrido', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 2.5, 17, 4.5, 19, 7], 'circle-color': ['coalesce', ['get', 'color'], '#FFB84D'], 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 1, 'circle-opacity': 0.9 } })
       m.addSource('recorrido-activo', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-      m.addLayer({ id: 'recorrido-activo', type: 'circle', source: 'recorrido-activo', paint: { 'circle-radius': 11, 'circle-color': '#FFB84D', 'circle-opacity': 0.35, 'circle-stroke-color': '#FFB84D', 'circle-stroke-width': 3 } })
-      cargarRed(BASE).then((d) => {
+      m.addLayer({ id: 'recorrido-activo', type: 'circle', source: 'recorrido-activo', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 4, 18, 11], 'circle-color': '#FFB84D', 'circle-opacity': 0.35, 'circle-stroke-color': '#FFB84D', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 1.5, 18, 3] } })
+      montarConjuntoPac({ map: m, base: BASE, signal: carga.signal, antesDe: 'recorrido-puntos' })
+        .then(indice => {
+          if (carga.signal.aborted) return
+          setIndicePac({ edificios: indice.edificios.length, fotos: indice.sitios.filter(p => p.pano).length })
+        })
+        .catch(() => { if (!carga.signal.aborted) setIndicePac({ error: true }) })
+      cargarRed(BASE, carga.signal).then((d) => {
         const feats = []
         const marcados = new Set()
         for (const R of d.rutas || []) {
@@ -682,12 +702,21 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         }
         m.getSource('recorrido')?.setData({ type: 'FeatureCollection', features: feats })
       }).catch(() => {})
-      // Un círculo del recorrido abre su Street View (RecorridoModelo escucha):
-      // la misma pantalla del modo «Street View», ya en ese punto.
-      m.on('click', 'recorrido-toque', (ev) => {
-        if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos) return
-        const f = ev.features?.[0]?.properties || {}
-        if (f.id) window.dispatchEvent(new CustomEvent('amalaya:recorrido-abrir', { detail: { ruta: f.ruta || '', punto: f.id } }))
+      // Las estaciones y los puntos de calle se superponen en algunos tramos.
+      // Un solo receptor elige el más próximo y conserva el acceso a las fichas.
+      const puntoPac = ev => puntoCercanoPac(m, ev.point, ['recorrido-puntos'])
+      m.on('click', ev => {
+        if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos || etapaRef.current < 3) return
+        if (m.queryRenderedFeatures(ev.point, { layers: ['paradas'] }).length) return
+        const p = puntoPac(ev)
+        if (!p) return
+        if (p.ruta) {
+          window.dispatchEvent(new CustomEvent('amalaya:recorrido-abrir', { detail: { ruta: p.ruta, punto: p.id } }))
+        } else if (p.edificio) {
+          setIdentificarCuadras(p)
+        } else {
+          window.dispatchEvent(new CustomEvent('amalaya:abrir-pac', { detail: { id: p.id, vista: p.pano ? '360' : 'mapa' } }))
+        }
       })
       m.on('mouseenter', 'recorrido-toque', () => { m.getCanvas().style.cursor = 'pointer' })
       m.on('mouseleave', 'recorrido-toque', () => { m.getCanvas().style.cursor = '' })
@@ -711,14 +740,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.on('mouseenter', 'paradas', () => { m.getCanvas().style.cursor = 'pointer' })
       m.on('mouseleave', 'paradas', () => { m.getCanvas().style.cursor = '' })
       m.on('click', 'espacios-3d', (ev) => {
-        if (monitoActivo.current) return
+        if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos || puntoPac(ev)) return
         const id = ev.features?.[0]?.properties?.id
         if (id) onAbrir?.(id)
       })
       m.addLayer({ id: 'espacios-toque', type: 'fill', source: 'espacios', layout: { visibility: 'none' }, paint: { 'fill-color': '#000000', 'fill-opacity': 0 } }, 'rutas-halo')
       m.on('click', 'espacios-toque', ev => {
         if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos) return
-        if (m.queryRenderedFeatures(ev.point, { layers: ['recorrido-toque', 'paradas'] }).length) return
+        if (puntoPac(ev) || m.queryRenderedFeatures(ev.point, { layers: ['paradas'] }).length) return
         const id = ev.features?.[0]?.properties?.id
         if (id) onAbrir?.(id)
       })
@@ -773,10 +802,13 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       desmontarLevantamiento = montarLevantamiento({
         map: m, mercator: maplibregl.MercatorCoordinate, base: `${BASE}levantamiento/`,
         onReady: () => setModelosListos(true),
-        onError: err => console.warn('Levantamiento 3D: se conserva la maqueta de respaldo.', err),
+        onError: err => {
+          setErrorModelo(true)
+          console.warn('Levantamiento 3D: se conserva la maqueta de respaldo.', err)
+        },
       })
       setListo(true)
-      // Nace en 2D: vista cenital del polígono sobre satélite (o restaura cámara en regreso).
+      // Primera visita de conjunto, cámara personal al volver de otra sección.
       if (etapaRef.current >= 4) {
         const cam = camGuardadaRef.current
         if (cam) {
@@ -785,11 +817,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           setCara(((Math.round(cam.bearing / 90) % 4) + 4) % 4)
           return
         }
-        m.fitBounds(bboxDe(geoSheet), { padding: ENCUADRE, pitch: 0, bearing: 0, duration: 0 })
         volar(m, 0)
         return
       }
-      m.fitBounds(bboxDe(geoSheet), { padding: ENCUADRE, pitch: 0, bearing: 0, duration: 0 })
+      encuadrarPac(m, { pitch: 0, top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 })
       const r = relojesEntrada.current
       r.push(setTimeout(() => setEtapa(1), ENTRADA_MS.lamina))
       r.push(setTimeout(() => { setEtapa(2); trazarRutas(m) }, ENTRADA_MS.rutas))
@@ -820,6 +851,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     window.visualViewport?.addEventListener('resize', ajustar)
     ajustar()
     return () => {
+      carga.abort()
       recuperacion.dispose()
       m.off('load', arrancar)
       m.off('styledata', arrancar)
@@ -838,14 +870,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   // --- entrada por capas ------------------------------------------
   // Vuelo de dron: la cámara se inclina y gira hacia el 3D.
   function volar(m, duracion) {
-    // Se mantiene el acercamiento del 2D (fitBounds con inclinación alejaría
-    // demasiado la maqueta): solo se inclina, gira y se arrima un poco.
-    // Encuadre = la lámina en su sitio (zonas Z01–Z10), no todo el plano.
-    const cam = m.cameraForBounds(BBOX_LAMINA, { padding: { top: 90, bottom: 60, left: 60, right: 60 }, bearing: -18 }) || {}
-    m.easeTo({
-      center: cam.center || m.getCenter(), zoom: (cam.zoom ?? m.getZoom()) + 0.55, pitch: 55, bearing: -18,
-      duration: duracion, easing: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
-    })
+    encuadrarPac(m, { duration: duracion, top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 })
+    setInclinado(true)
     setCara(0)
   }
   // Las rutas se trazan de principio a fin cortando sus coordenadas.
@@ -1071,20 +1097,6 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     }).catch(() => { auditoriaCargada.current = false })
   }, [listo, capas.auditoriaPac])
 
-  const expansionCargada = useRef(false)
-  useEffect(() => {
-    const m = mapa.current
-    if (!m || !listo || !capas.expansionPac || expansionCargada.current) return
-    expansionCargada.current = true
-    const archivos = ['ola-a-mercado.geojson', 'ola-a-norte.geojson', 'ola-b-oriente.geojson', 'ola-c-poniente.geojson']
-    Promise.all(archivos.map((f) => fetch(`${BASE}expansion-pac/${f}`).then((r) => (r.ok ? r.json() : { features: [] }))))
-      .then((lotes) => {
-        const features = lotes.flatMap((d) => (Array.isArray(d?.features) ? d.features : []))
-        m.getSource('expansion-pac')?.setData({ type: 'FeatureCollection', features })
-      })
-      .catch(() => { expansionCargada.current = false })
-  }, [listo, capas.expansionPac])
-
   const catalogoCargado = useRef(false)
   useEffect(() => {
     const m = mapa.current
@@ -1124,6 +1136,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     vis('satelite', capas.satelite && !respaldoMapa)
     vis('suelo-respaldo', respaldoMapa)
     vis('amalaya-levantamiento', capas.modelos && etapa >= 1)
+    vis('pac-edificios', capas.modelos && etapa >= 1)
+    vis('pac-sitios', capas.recorrido && etapa >= 3)
     vis('ciudad-3d', capas.ciudad && etapa >= 1); vis('ciudad-borde', capas.ciudad && etapa >= 1)
     vis('espacios-3d', capas.espacios && !modelosListos); vis('espacios-toque', capas.espacios && modelosListos && etapa >= 1); vis('espacios-borde', capas.espacios && etapa >= 1)
     vis('espacios-borde-propuesta', capas.espacios && etapa >= 1)
@@ -1176,22 +1190,25 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     window.dispatchEvent(new CustomEvent('amalaya:map-view-changed', { detail: { view: a ? 'modelo' : 'planta' } }))
     m.easeTo({ pitch: a ? 58 : 0, bearing: a ? cara * 90 : 0, duration: 800 })
   }
-  // Chinche #18: encuadra el polígono COMPLETO con margen, siempre igual (al abrir, al tocar ⌖
-  // y al cerrar el Street View del monito) — ya no un zoom fijo que lo cortaba.
+  // La mira acerca el núcleo. Encuadrar PAC repone las capas de visita y el PAC completo.
   function centrar() {
     const m = mapa.current
     if (!m) return
     const bearing = inclinado ? cara * 90 : 0
-    const cam = m.cameraForBounds(bboxDe(geo), { padding: ENCUADRE, bearing }) || {}
+    const lateral = Math.min(ENCUADRE.left, m.getContainer().clientWidth * .09)
+    const cam = m.cameraForBounds(bboxDe(geo), { padding: { ...ENCUADRE, left: lateral, right: lateral }, bearing }) || {}
     m.easeTo({ center: cam.center || centroGeo(geo), zoom: cam.zoom ?? 16.4, pitch: inclinado ? 58 : 0, bearing, duration: reducido ? 0 : 800 })
   }
   function verPacCompleto() {
     const m = mapa.current
     if (!m) return
-    const bearing = inclinado ? cara * 90 : 0
-    const cam = m.cameraForBounds(BBOX_PAC, { padding: { top: 68, bottom: 130, left: 100, right: 95 }, bearing }) || {}
-    const zoomAjustado = inclinado ? (cam.zoom ?? 15.0) + 0.06 : (cam.zoom ?? 15.0)
-    m.easeTo({ center: cam.center || centroGeo(geo), zoom: zoomAjustado, pitch: inclinado ? 50 : 0, bearing, duration: reducido ? 0 : 850 })
+    if (etapa < 4) saltarEntrada()
+    setCapas(c => ({ ...c, modelos: true, recorrido: true, pac: true, expansionPac: true }))
+    setCara(0)
+    setPanel(false)
+    setLeyendaAbierta(false)
+    setMasAbierto(false)
+    encuadrarPac(m, { pitch: inclinado ? 38 : 0, duration: reducido ? 0 : 650, top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 })
   }
   const centrarRef = useRef(centrar)
   centrarRef.current = centrar
@@ -1234,20 +1251,30 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     setGeoTemp(null)
   }
 
+  const ancla = identificarCuadras.edificio ? identificarCuadras : null
+  const visorEdificio = ancla?.fachada
+    ? `${BASE}recorrido/comparar.html?grupo=edificios&id=${encodeURIComponent(ancla.id)}&vista=modelo&version=calle`
+    : `${BASE}modelo-completo.html?embed=1&vista=volumen&host=1&identificar=1${ancla ? '&' + new URLSearchParams({ cuadra: ancla.cuadra, edificio: ancla.edificio }) : ''}`
+
+  const falloMundo = errorModelo && capas.modelos
+  const falloExpansion = expansionIncompleta && capas.expansionPac
   if (falla3d) {
     return (
       <div className="relative w-full h-full mapa-plan-b" role="region" aria-label="Modelo de respaldo de Amalaya">
         <div ref={cont} className="hidden" />
         <div className="mapa-plan-b__aviso" role="status">
-          <span>Vista ligera · el 3D no está disponible en este navegador.</span>
+          <span>Vista ligera</span>
           <button type="button" onClick={() => window.location.reload()}>Reintentar 3D</button>
-          <button type="button" aria-pressed={identificarCuadras} onClick={() => setIdentificarCuadras(value => !value)}>{identificarCuadras ? 'Ocultar cuadras' : 'Ver cuadras'}</button>
+          <button type="button" aria-pressed={Boolean(identificarCuadras)} onClick={() => setIdentificarCuadras(value => !value)}>{identificarCuadras ? 'Ocultar cuadras' : 'Ver cuadras'}</button>
         </div>
         <iframe className="mapa-plan-b__visor" title="Modelo ligero de Amalaya" src={`${BASE}modelo-completo.html?embed=1&vista=volumen${identificarCuadras ? '&identificar=1' : ''}`} />
+        <div className="mapa-plan-b__recorrido">
+          <SitiosPAC ruta="R-001" punto="Apyr0uKeZr_XWmfLfLeBjQ" className="ctrl-mapa" />
+          <span>Edificios y puntos 360°</span>
+        </div>
         <details className="mapa-plan-b__detalles">
           <summary>Recorridos, fichas y descargas</summary>
           <div className="mapa-plan-b__acciones">
-            <SitiosPAC ruta="R-001" punto="Apyr0uKeZr_XWmfLfLeBjQ" className="ctrl-mapa" />
             <a className="ctrl-mapa" href={`${BASE}levantamiento/visor/?embed=1&character=sonora&route=R-001&waypoint=3&view=street&movement=walk&clean=1&heading=185`}>Caminar por Amalaya</a>
             <a className="ctrl-mapa" href={`${BASE}recorrido/?embed=1&portal=1&r=R-001&p=Apyr0uKeZr_XWmfLfLeBjQ`}>Street View 360</a>
             <a className="ctrl-mapa" href={`${BASE}modelo-completo.html?embed=1&vista=volumen`}>Ampliar modelo ligero</a>
@@ -1268,11 +1295,16 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
       {identificarCuadras && (
         <section className="mapa-identificar" aria-label="Identificación de cuadras y edificios">
-          <div className="mapa-identificar__barra">
-            <span>Cuadras y edificios</span>
+          <div className={`mapa-identificar__barra${ancla ? ' pac-edificio' : ''}`}>
+            <span>{ancla ? `Edificio ${ancla.numero} · ${ancla.edificio}` : 'Cuadras y edificios'}</span>
+            {ancla && (
+              <button type="button" className="pac-fachada" onClick={() => setIdentificarCuadras({ ...ancla, fachada: !ancla.fachada })}>
+                {ancla.fachada ? 'Vista aérea' : 'Fachada 3D'}
+              </button>
+            )}
             <button type="button" onClick={() => setIdentificarCuadras(false)} aria-label="Cerrar identificación de cuadras">Volver al mapa</button>
           </div>
-          <iframe title="Identificación de cuadras y edificios" src={`${BASE}modelo-completo.html?embed=1&vista=volumen&host=1&identificar=1`} />
+          <iframe title={ancla?.fachada ? 'Fachada 3D' : 'Identificación de cuadras y edificios'} src={visorEdificio} />
         </section>
       )}
 
@@ -1314,7 +1346,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         </div>
       )}
 
-      {respaldoMapa && <div role="status" className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 rounded bg-white/95 px-3 py-1 text-xs text-stone-800 pointer-events-none">Referencia local de respaldo · fecha de foto sin confirmar</div>}
+      {(falloMundo || falloExpansion || indicePac?.error) && (
+        <div role="status" className="mapa-pac-aviso">
+          {falloMundo && <button type="button" onClick={() => setIdentificarCuadras(true)}>No cargó el modelo detallado · <u>Abrir 3D ligero</u></button>}
+          {falloExpansion && <span>Faltan sectores de la ampliación.</span>}
+          {indicePac?.error && <a href={`${BASE}recorrido/sitios.html?mapa=todo`}>No cargaron los puntos · <u>Abrir el plano</u></a>}
+        </div>
+      )}
+      {respaldoMapa && <div role="status" className="pac-credito-local">Base local · sin fecha confirmada</div>}
       {/* ── Carril superior izquierdo: capas y leyenda ─────────── */}
       <div className="mapa-layer-tools absolute left-4 top-4 bottom-4 z-20 flex flex-col gap-2 items-start pointer-events-none" style={{ zIndex: (panel || leyendaAbierta) ? 45 : 20 }}>
         <div className="flex items-center gap-2 pointer-events-auto">
@@ -1338,6 +1377,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 <X size={14} />
               </button>
             </div>
+            {indicePac && !indicePac.error && (
+              <div className="pac-leyenda">
+                <span><i style={{background:'#C44D1B'}} />{indicePac.edificios} edificios 3D</span>
+                <span><i style={{background:'#006A6C'}} />{indicePac.fotos} sitios con 360°</span>
+                <span><i style={{background:'#626869'}} />Sitios y miradas sin foto</span>
+                <span>Los puntos de colores siguen las rutas del archivo.</span>
+              </div>
+            )}
             {LEYENDA_SEMANTICA.map((bloque) => (
               <div key={bloque.clave} className="space-y-1">
                 <div className="flex items-baseline justify-between gap-2">
@@ -1443,11 +1490,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 ['expansionPac', 'Expansión 3D del PAC (Olas A·B·C)'],
                 ['catalogoPac', 'Catálogo C34+ (manzanas por ola)'],
                 ['auditoriaPac', 'Auditoría: 33 cuadras 3D vs PAC'],
-                ['modelos', 'Volúmenes de la lámina (3D)'],
+                ['modelos', 'Modelo 3D y edificios'],
                 ['espacios', 'Espacios de Amalaya'],
                 ['ciudad', 'Edificios de la ciudad'],
                 ['rutas', 'Rutas peatonales'],
-                ['recorrido', 'Puntos del recorrido 360'],
+                ['recorrido', 'Rutas y puntos 360° del PAC'],
                 ['satelite', 'Satélite'],
                 ['calco', 'Calco del plano'],
                 ['lamina', 'Lámina «Zona Núcleo» · referencia, sin escala'],
@@ -1518,7 +1565,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         </button>
         {!colapsarSecundarias ? (
           <>
-            <button type="button" className="ctrl-mapa" aria-pressed={identificarCuadras} onClick={() => setIdentificarCuadras((v) => !v)}>
+            <button type="button" className="ctrl-mapa" aria-pressed={Boolean(identificarCuadras)} onClick={() => setIdentificarCuadras((v) => !v)}>
               Cuadras
             </button>
             <button
@@ -1547,7 +1594,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                   type="button"
                   role="menuitemcheckbox"
                   className="fila-capa !py-2"
-                  aria-checked={identificarCuadras}
+                  aria-checked={Boolean(identificarCuadras)}
                   onClick={() => { setIdentificarCuadras((v) => !v); setMasAbierto(false) }}
                 >
                   <span className="txt">Cuadras</span>
@@ -1608,8 +1655,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           <button onClick={() => girar(1)} title="Girar a la derecha" aria-label="Girar a la derecha">↻</button>
         </div>
         <div className="grupo-ctrl">
-          <button type="button" className="btn-pac" onClick={verPacCompleto} title="Encuadrar todo el PAC Amalaya (36.6 ha)" aria-label="Encuadrar todo el PAC Amalaya">PAC</button>
-          <button onClick={centrar} title="Centrar polígono" aria-label="Centrar polígono"><Crosshair size={14} /></button>
+          <button type="button" className="btn-pac" onClick={verPacCompleto} title="Encuadrar todo el PAC Amalaya (36.6 ha)" aria-label="Encuadrar todo el PAC Amalaya">Encuadrar PAC</button>
+          <button onClick={centrar} title="Acercar al núcleo" aria-label="Acercar al núcleo"><Crosshair size={14} /></button>
         </div>
       </div>
 

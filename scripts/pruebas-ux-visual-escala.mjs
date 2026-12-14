@@ -28,6 +28,7 @@ import {
   prepararMedicionValidada,
 } from '../src/CapaModelos3D.js'
 import { filasModelos } from '../src/territorio.js'
+import * as conjuntoPac from '../src/mapa-conjunto-pac.js'
 import { PRESETS_MAPA_3D, CAPAS_MAPA_DEF, aplicarPresetMapa, leerCamaraGuardada, guardarCamara } from '../src/ux-p1.js'
 import { ETAPAS_DESARROLLO, nivelAvance, rayitasHtml } from '../src/avance.js'
 import { COLOR_TIPO, TIPOS, claveTipo } from '../src/tipos.js'
@@ -743,6 +744,7 @@ test('ux-visual memoria de guía y Mapa3D.jsx cumplen Moderados #6, #8, #9 y #10
         __h: mr.h,
         __Frag: mr.Fragment,
         react: mr.api,
+        '../mapa-conjunto-pac.js': conjuntoPac,
         '../red-recorrido.js': { cargarRed: async () => ({ rutas: [] }) },
         'maplibre-gl': {
           Map: MapMock,
@@ -802,6 +804,10 @@ test('ux-visual memoria de guía y Mapa3D.jsx cumplen Moderados #6, #8, #9 y #10
 
     // Montaje 1 con localStorage bloqueado: guía se abre una vez y marca memoria
     const ses1 = montarMapa()
+    assert.equal(ses1.m.getBearing(), 0, 'Una sesión anterior al PAC completo estrena la vista de conjunto')
+    for (const id of ['pac-edificios', 'pac-sitios', 'expansion-pac-3d']) {
+      assert.equal(ses1.m.getLayer(id).layout.visibility, 'visible', id + ' visible desde la entrada')
+    }
     assert.ok(nodosDe(ses1.tree).some((n) => n.props?.['aria-label'] === 'Guía del mapa'), 'Primera visita muestra guía')
     assert.equal(memoriaGuia, true, 'Marca fueGuiaVistaMemoria al abrir guía con localStorage bloqueado')
 
@@ -841,6 +847,8 @@ test('ux-visual memoria de guía y Mapa3D.jsx cumplen Moderados #6, #8, #9 y #10
     windowMock.dispatchEvent({ type: 'amalaya:aplicar-vista-personal', detail: { preset: 'ciudad' } })
     tree1 = ses1.rerender()
     assert.equal(ses1.m.getLayer('espacios-borde').layout.visibility, 'none', 'Preset ciudad sin espacioId sí aplica sus capas')
+    assert.equal(ses1.m.getLayer('pac-sitios').layout.visibility, 'none', 'Ciudad respeta el filtro de recorrido')
+    assert.equal(ses1.m.getLayer('pac-edificios').layout.visibility, 'none', 'Ciudad respeta el filtro de modelos')
     ses1.m._center = { lng: -110.957, lat: 29.076 }
     ses1.m._zoom = 17.8
     ses1.m.emit('moveend')
@@ -874,12 +882,17 @@ test('ux-visual memoria de guía y Mapa3D.jsx cumplen Moderados #6, #8, #9 y #10
 
     // Montaje 2 (remonte con localStorage aún bloqueado): guía NO vuelve a abrirse sola, pero "Reabrir guía" sí la abre
     const ses2 = montarMapa()
+    assert.equal(ses2.m.getZoom(), 17.1, 'Al volver de sección se conserva una cámara manual posterior')
     assert.equal(nodosDe(ses2.tree).some((n) => n.props?.['aria-label'] === 'Guía del mapa'), false, 'Al remontar sin localStorage no se reabre sola')
     nodosDe(ses2.tree).find((n) => n.type === 'button' && textoDe(n).includes('Capas')).props.onClick()
     let tree2 = ses2.rerender()
     nodosDe(tree2).find((n) => n.type === 'button' && textoDe(n).includes('Reabrir guía')).props.onClick()
     tree2 = ses2.rerender()
     assert.ok(nodosDe(tree2).some((n) => n.props?.['aria-label'] === 'Guía del mapa'), '"Reabrir guía" abre manualmente sin depender de localStorage')
+    windowMock.location = { search: '?seccion=mapa&pac=todo' }
+    const ses3 = montarMapa()
+    assert.equal(ses3.m.getBearing(), 0)
+    assert.notEqual(ses3.m.getZoom(), 17.1, 'El enlace a todo el PAC ignora el zoom previo')
   } finally {
     globalThis.localStorage = prevLS
     globalThis.sessionStorage = prevSS

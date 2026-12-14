@@ -36,7 +36,7 @@ const q=new URLSearchParams(location.search)
 function iniciar([{resumen,camaras,unidades,piloto,pilotoOrdinal},aud]){
   const r=aud.resumen,tot=resumen.total
   const indice=new Map(camaras.map(c=>[c.id,c]))
-  el.marca.href=url('./sitios.html')
+  el.marca.href=url('./sitios.html?mapa=todo')
   el.abrir.href=url('./comparar.html')
   el.corte.textContent='Las 33 cuadras tienen cámara de revisión. Ninguna cuenta aún con aprobación visual completa.'
   el.encuadres.textContent=numero(resumen.unidades)+' unidades con encuadre y '+numero(tot.ambas)+' puntos con ambas fuentes.'

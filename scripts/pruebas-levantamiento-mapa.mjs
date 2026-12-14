@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { montarLevantamiento } from '../src/levantamiento-mapa.js'
+import { readFile } from 'node:fs/promises'
+import { importarMundoMapa, crearMundoMapa, leerContextoMapa, montarLevantamiento } from '../src/levantamiento-mapa.js'
 const tick=()=>new Promise(resolve=>setImmediate(resolve))
 let ready=0,errors=0,disposed=0,added=0,removed=0
 let escenarios=[],repintados=0
@@ -26,3 +27,35 @@ const cancel=montarLevantamiento({map,base:'/',onReady:()=>ready++,onError:()=>e
 await tick();cancel();resolve({});await tick();assert.equal(disposed,1);assert.equal(added,1);assert.equal(ready,1)
 delete globalThis.window
 console.log('Maqueta: capa nueva bajo las rutas, fallo conserva respaldo y carga cancelada libera recursos.')
+
+// En public/ no está el paquete de poscompilación. Si además falla la
+// ruta principal de los JSON, el mapa sigue leyendo las copias del visor.
+const base = new URL('../public/levantamiento/', import.meta.url).href
+const signal = new AbortController().signal
+const respaldo = await importarMundoMapa(base, signal)
+const original = globalThis.fetch
+const pedidos = []
+try {
+  globalThis.fetch = async url => {
+    pedidos.push(url.slice(base.length))
+    if (!url.startsWith(base+'visor/data/')) return {ok:false, status:404}
+    return {ok:true, json:async () => JSON.parse(await readFile(new URL(url),'utf8'))}
+  }
+  const mundo = await crearMundoMapa(respaldo, base, signal)
+  const contexto = await leerContextoMapa(respaldo, base, signal)
+  assert(contexto.elements.length)
+  assert(pedidos.includes('data/osm-plaza-hidalgo.json'))
+  assert(pedidos.includes('visor/data/osm-plaza-hidalgo.json'))
+  const grupos = [[], [], []]
+  mundo.traverseVisible(o => {
+    for (const [i,k] of ['lote50','lote100','lote253'].entries()) {
+      if (o.userData[k]) grupos[i].push(o.userData[k])
+    }
+  })
+  assert.deepEqual(grupos.map(g => g.length), [6,7,7])
+  assert(grupos.every(g => new Set(g).size === g.length))
+  respaldo.disposeWorld(mundo)
+} finally {
+  globalThis.fetch = original
+}
+console.log('Maqueta: reserva del mapa y los datos con 404, tres lotes de detalle sin duplicar.')
