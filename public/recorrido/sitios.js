@@ -457,3 +457,14 @@ if(query.has('mapa')||/^[PS]\d{3,4}$/.test(query.get('p'))){
  }
 }else if(query.get('vista')==='360')showReal()
 else showStreet()
+
+// Reutilizar el punto que se ve en pantalla y no el primer punto de la ruta.
+ui.cotejo.onclick=()=>{
+ const p=actual()
+ if(!p)return
+ const id=kind==='anclas'?route.id+'/'+p.clave:p.id
+ const vista=!ui.real.hidden?'360':!ui.escena.hidden?'3d':'mapa'
+ const url=new URL('./comparar.html',location.href)
+ url.search=new URLSearchParams({grupo:kind==='anclas'?route.id:kind,id,volver:vista})
+ location.assign(url)
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122622">
+<title>Amalaya · Comparar a pie de calle</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./comparar.css">
+<script src="./camara360.js"></script>
+<script type="module" src="./comparar.js"></script>
+</head>
+<body>
+<header>
+  <a id="volver" href="./sitios.html" aria-label="Volver al recorrido"><span>‹</span> Amalaya</a>
+  <nav aria-label="Vista">
+    <button id="foto">360°</button><button id="doble" aria-pressed="true">Comparar</button><button id="modelo">3D</button>
+  </nav>
+  <button id="ficha">Revisar</button>
+</header>
+<section class="barra" aria-label="Estación del recorrido">
+  <div class="navega">
+    <select id="grupo" aria-label="Grupo de tomas"></select>
+    <div class="pasos">
+      <button id="prev" aria-label="Anterior">‹</button>
+      <select id="punto" aria-label="Punto de cámara"></select>
+      <select id="angulo" aria-label="Cámara de esta unidad" hidden></select>
+      <button id="next" aria-label="Siguiente">›</button>
+    </div>
+  </div>
+  <span id="nombre" aria-live="polite">Preparando el inventario…</span>
+</section>
+<main id="vistas">
+  <section id="izq" aria-label="Referencia 360 grados">
+    <div class="rotulo"><select id="fuente" aria-label="Referencia fotográfica"><option value="archivo">Archivo 360°</option><option value="google">Street View</option></select><a id="maps" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>
+    <div class="marco"><canvas id="pano" aria-label="Panorámica del archivo del recorrido"></canvas><iframe title="Google Street View" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe><div class="vacio" id="sinFoto">Abriendo la referencia…</div></div>
+  </section>
+  <section id="der" aria-label="Modelo tridimensional">
+    <div class="rotulo"><select id="version" aria-label="Versión del modelo"><option value="calle">Modelo mejorado</option><option value="previa">Anterior · #185</option><option value="propuesta">Propuesta urbana</option></select><span id="cota">Ojo estimado · 1.74 m</span></div>
+    <div class="marco"><canvas id="modelo3d" aria-label="Modelo a pie de calle"></canvas><div class="vacio" id="sinModelo">Preparando el modelo…</div></div>
+  </section>
+</main>
+<footer>
+  <p id="aviso" role="status"></p>
+  <div class="instrumentos">
+    <button id="giroI" aria-label="Girar 15 grados a la izquierda">↶</button>
+    <label><span id="rumboTxt">Rumbo</span><input id="rumbo" type="range" min="0" max="360" step=".1" value="215.5" aria-label="Rumbo en grados"></label>
+    <button id="giroD" aria-label="Girar 15 grados a la derecha">↷</button>
+    <label><span id="pitchTxt">Inclinación</span><input id="pitch" type="range" min="-70" max="70" step=".1" value="0" aria-label="Inclinación en grados"></label>
+    <label><span id="fovTxt">Apertura</span><input id="fov" type="range" min="30" max="100" step="1" value="80" aria-label="Campo horizontal en grados"></label>
+    <button id="centrar" title="Recuperar la toma inicial">Centrar</button>
+    <button id="alternar" title="Alternar fotografía y modelo (espacio)">Alternar</button>
+  </div>
+</footer>
+<dialog id="revision" aria-labelledby="titulo">
+  <div class="linea"><h1 id="titulo">Ficha de la toma</h1><button id="cerrar" aria-label="Cerrar ficha">×</button></div>
+  <p><a id="informe" href="./informe-pac.html">Informe de las 33 cuadras ↗</a></p>
+  <p id="identidad"></p><dl id="datos"></dl><p id="limite"></p>
+  <form id="registro">
+    <label id="confirmaGoogle" hidden><span><input type="checkbox" id="alineada"> Confirmo que Street View cargó y muestra este encuadre.</span></label>
+    <label>Resultado de esta toma<select id="estado"><option value="gris">Gris · evidencia insuficiente</option><option value="rojo">Rojo · requiere remodelación</option><option value="amarillo">Amarillo · ajuste menor</option><option value="verde">Verde · corresponde</option></select></label>
+    <label>Responsable<select id="area"><option>A1 · Cámaras</option><option>A2 · Arquitectura</option><option>A3 · Calles</option><option>A4 · Ambientación</option><option>A5 · Integración</option><option>A6 · Auditoría</option></select></label>
+    <label>Observación y evidencia<textarea id="nota" required maxlength="800" rows="3" placeholder="Indica qué se ve, dónde y qué falta comprobar."></textarea></label>
+    <div class="linea"><button id="guardar" type="submit">Guardar en este equipo</button><button id="exportar" type="button">Exportar</button></div>
+    <p id="mensaje" role="status"></p>
+  </form>
+  <p>Las observaciones locales no sustituyen el dictamen independiente. Al corregir, vuelve al enlace de la toma y registra la segunda revisión.</p>
+</dialog>
+</body></html>

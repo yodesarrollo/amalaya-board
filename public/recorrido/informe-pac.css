@@ -1,0 +1,67 @@
+@font-face{font-family:Figtree;src:url(../levantamiento/visor/fonts/Figtree-VF.subset.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--tinta:#122b28;--tenue:#4e625e;--raya:#d4d9d2;--papel:#f5f5ef;background:var(--papel);color:var(--tinta);font:16px/1.42 Figtree,Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,figure{margin:0}
+.fila{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+header,footer{background:var(--tinta);color:white;font-size:.87rem}
+header a{color:#f4c575;text-decoration:none}
+header .fila,main{max-width:1270px;margin:auto;padding:14px clamp(14px,4vw,50px)}
+#marca{font:1.75rem Georgia,serif;color:#fffef9;letter-spacing:-.04em}
+footer{margin-top:22px;padding:22px;text-align:center}
+a{color:#08645b;font-weight:680;text-underline-offset:3px}
+.inicio{margin:26px 0 23px;display:flex;align-items:end;gap:28px;justify-content:space-between}
+.sobre{font-weight:740;font-size:.76rem;letter-spacing:.115em;color:#476662}
+h1,h2{font:400 clamp(2.1rem,4.3vw,3.75rem)/1.05 Georgia,serif;letter-spacing:-.043em}
+h1{margin-top:9px}
+h2{font-size:clamp(1.6rem,3vw,2.15rem)}
+p{color:var(--tenue);max-width:88ch;margin:10px 0}
+#corte{max-width:32ch;font-size:.98rem}
+.cuentas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cuentas div{border-top:2px solid var(--tinta);padding:10px 0 6px;font-size:.88rem;color:var(--tenue)}
+.cuentas b{display:block;font-size:2rem;line-height:1.13;font-weight:560;color:var(--tinta)}
+article{margin:20px 0 34px;padding:17px;border-radius:14px;background:white;border:1px solid var(--raya)}
+.par{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+figure{position:relative}
+img{display:block;width:100%;height:auto;border-radius:6px;background:#dbded9}
+figcaption{position:absolute;top:10px;left:10px;padding:5px 9px;background:#102a26e8;color:white;font-size:.82rem;border-radius:5px}
+.pie p{margin:4px 0 0}
+.pie>div:first-child{flex:1 1 420px}
+small{font-size:.85rem;color:var(--tenue)}
+.acciones,#filtros{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,input,select,.acciones a{font:600 .91rem/1.2 Figtree,Arial,sans-serif;min-height:40px;max-width:100%;border:1px solid #bdc9c3;color:var(--tinta);padding:9px 12px;background:#fff;border-radius:8px;cursor:pointer}
+.acciones a{text-decoration:none;display:grid;place-content:center}
+#doble,button[aria-pressed=true]{background:var(--tinta);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+input{width:300px;cursor:text}
+#filtros{margin:15px 0}
+section{padding:24px 0;border-top:1px solid var(--raya)}
+.registro{display:grid;align-items:start;grid-template-columns:minmax(125px,1fr) minmax(0,3fr) minmax(120px,1fr);gap:15px;border-bottom:1px solid var(--raya);padding:15px 2px;font-size:.95rem;overflow-wrap:anywhere}
+.registro:last-child{border-bottom:none}
+.registro>div{display:grid;gap:4px}
+.registro>div:last-child{text-align:right}
+.registro a{padding:2px 0}
+.etiqueta{font-size:.82rem;display:flex;align-items:center;gap:6px;font-weight:650}
+.etiqueta:before{content:"";width:10px;height:10px;border-radius:50%;background:#919b9a}
+.rojo:before{background:#c33d32}.amarillo:before{background:#d79608}.verde:before{background:#148465}
+.paginas{margin-top:12px}
+#metricas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.medida{border:1px solid var(--raya);padding:16px;background:white;border-radius:10px}
+.medida div{display:flex;justify-content:space-between;border-bottom:1px solid #edf0ed;padding:7px 0;font-size:.94rem}
+.medida div:last-child{border-bottom:0}
+@media(max-width:800px){
+ .inicio{display:block;margin-top:12px}#corte{max-width:100%}
+ .par,#metricas{grid-template-columns:1fr}
+ .registro{grid-template-columns:104px 1fr;gap:9px}
+ .registro>div:last-child{grid-column:2;display:flex;text-align:left;gap:16px;flex-wrap:wrap}
+ .cuentas{grid-template-columns:1fr 1fr;gap:4px 13px}
+ .cuentas b{font-size:1.55rem}.cuentas div{padding:6px 0}
+ header span{display:none}article{margin:14px -5px 20px;padding:10px}
+ .sobre{font-size:.69rem}
+ input{width:100%}
+ .fila{gap:9px}
+ figure img{border-radius:5px}figcaption{top:6px;left:6px;font-size:.75rem}
+ section{padding:19px 0}
+ #filtros{gap:5px}button,#filtros button{padding:7px 9px}
+}
+@media print{button,select,input,.paginas{display:none}.registro,article,section{break-inside:avoid}}

@@ -1,4 +1,6 @@
 import {entorno,escucharEntorno} from './urbano-estado.js'
+import {montarArquitectura} from './arquitectura-pac.js'
+import {cerrarBanquetasWebGL,ejeAndador,ejeLosa,losa,largo,ancho,tapaP14} from './suelo-pac.js'
 import {montarEntorno} from './urbano.js'
 
 // Visualización orientativa. La fecha y dirección solar no son un estudio de asoleamiento.
@@ -9,7 +11,8 @@ export function iluminarCalle(scene, R, query) {
   const skyLight = scene.children.find(o => o.isHemisphereLight)
   if (!sun || !skyLight) return
 
-  const conEntorno=escucharEntorno(query)
+  const previa=query.get('luz')==='previa'
+  const conEntorno=!previa&&escucharEntorno(query)
   let lotes,visible=false
   const previous = scene.onBeforeRender
   let ready = false, x = Infinity, z = Infinity
@@ -23,8 +26,25 @@ export function iluminarCalle(scene, R, query) {
       for (const actor of scene.children.filter(o => o.userData?.gait)) {
         actor.traverse(o => { o.castShadow = false; moving.add(o) })
       }
+      if(!previa){
+        montarArquitectura(scene,R)
+        cerrarBanquetasWebGL(scene,R)
+      }
       const surfaces = new Map()
       scene.traverse(o => {
+        // La ortofoto del visor se incorpora en image.onload, incluso después
+        // del primer fotograma. Escuchar sólo al grupo que la carga.
+        if(!previa&&o.userData.groundReference){
+          if(o.isMesh)sueloReferencia(o)
+          else if(!o.userData.groundReference.loaded){
+            const alAgregar=({child})=>{
+              if(!child.userData.groundReference)return
+              o.removeEventListener('childadded',alAgregar)
+              sueloReferencia(child)
+            }
+            o.addEventListener('childadded',alAgregar)
+          }
+        }
         if (!o.isMesh || moving.has(o) || !o.receiveShadow) return
         for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
           if (!mat.isMeshStandardMaterial || mat.transparent || Object.hasOwn(mat,'onBeforeCompile')) continue
@@ -35,11 +55,18 @@ export function iluminarCalle(scene, R, query) {
           const stone = !mat.map && !mat.metalnessMap && !mat.envMap && !scene.environment &&
             mat.userData.surface === 'architectural-stone' && mat.metalness === 1
           if (mineral || matte || stone) {
-            const axis = o.userData.visualFit?.kind === 'sidewalk' ? pavingAxis(o) : [0,0]
+            const fit=o.userData.visualFit
+            const acera=fit?.kind==='sidewalk'
+            const adoquin=!previa&&fit?.kind==='path'&&['C08-peatonal','pasos'].includes(fit.id)
+            const axis=adoquin?(fit.id==='C08-peatonal'?ejeAndador:ejeLosa):
+              acera?(previa||!fit.id?pavingAxis(o):ejeLosa):[0,0]
             // El material de la calzada hereda la plantilla de fachada. Su
             // identidad procede del levantamiento y no del nombre del material.
             const vial = o.userData.visualFit?.kind === 'road'
-            surfaces.set(mat, [...axis,vial ? -1 : stone ? 1 : 0])
+            const registro=!previa&&acera&&fit.id==='C22'
+            const franja=!previa&&acera&&fit.id==='C24'
+            const acabado=registro?-.25:franja?-.375:adoquin?-2:vial?(previa?-1:-.75):stone?1:0
+            surfaces.set(mat,[...axis,acabado])
           }
         }
       })
@@ -142,7 +169,19 @@ function pavingAxis(mesh) {
   }
   return axis
 }
-function streetProgram() { return 'amalaya-mineral-v3' }
+// El plano original contiene una ortofoto emisiva sin sombras. En los
+// intersticios del modelo reducir su peso a pie de calle y recuperar la
+// iluminación del suelo. Conservar el mapa, su atribución y la vista lejana.
+function sueloReferencia(o){
+  const mat=o.material
+  if(mat?.userData.surface!=='georeferenced-ground'||!mat.emissiveMap)return
+  o.receiveShadow=true
+  mat.onBeforeCompile=shader=>enliven(shader,[0,0,-3])
+  mat.customProgramCacheKey=streetProgram
+  mat.needsUpdate=true
+}
+
+function streetProgram() { return 'amalaya-mineral-v4' }
 function enliven(shader, finish) {
   shader.uniforms.streetFinish = { value:finish }
   const varying = 'varying vec3 streetPos;\n'
@@ -194,7 +233,7 @@ function enliven(shader, finish) {
     float visible = 1.-smoothstep(.009,.049,span);
     float grain = streetHash(floor(road*105.));
     grade += mix(.30,.14,wall)*grain*visible;
-    if (streetFinish.z < -.5) {
+    if (streetFinish.z < -.5 && streetFinish.z > -1.5) {
       vec2 local = mat2(1.,.106,-.106,1.)*road;
       float nearRoad = 1.-smoothstep(.13,.62,span);
       float wear = aggregate(local*vec2(.31,.48));
@@ -203,18 +242,71 @@ function enliven(shader, finish) {
       grade *= 1. + nearRoad*(.19*wear+.23*stoneDust-repair);
       diffuseColor.rgb *= vec3(1.04,1.,.959);
     }
+    // Adoquín oscuro en la franja central de R-001 P04–P06.
+    if(streetFinish.z==-.75 && road.x> -32. && road.x<41.){
+      vec2 metros=vec2(road.x-.08*road.y,road.y+.08*road.x-19.16);
+      float mixPave=smoothstep(-32.,-27.,road.x)*(1.-smoothstep(35.,41.,road.x))*
+                    (1.-smoothstep(1.55,1.68,abs(metros.y)));
+      vec2 uvP=metros*5.;
+      vec2 fw=max(fwidth(uvP),vec2(.0001));
+      vec2 borde=.5-abs(fract(uvP)-.5);
+      vec2 marcas=(1.-smoothstep(vec2(.006),.03+fw,borde))*min(vec2(1.),.06/fw);
+      float seed=mod(dot(floor(uvP),vec2(83.,149.)),256.)/255.-.5;
+      float tono=1.08+(.28*seed-.54*max(marcas.x,marcas.y))*(1.-smoothstep(.04,.22,span));
+      grade=mix(grade,tono+.13*grit,mixPave);
+    }
+    float tierra=0.;
+    if(streetFinish.z==-.375 || streetFinish.z < -2.5){
+      float v=road.y+.045*road.x;
+      tierra=smoothstep(116.,119.,road.x)*(1.-smoothstep(150.,154.,road.x))*
+             smoothstep(-47.,-45.,v)*(1.-smoothstep(-40.3,-39.8,v));
+    }
     float base = max(0.,streetPos.y-.09);
     float contact = 1.-.44*exp(-base*2.6)-.19*exp(-base*14.);
     grade *= mix(1.,contact,wall);
     vec2 pavingAxis = streetFinish.xy;
     if (dot(pavingAxis,pavingAxis) > .5) {
-      vec2 tile = mat2(pavingAxis.x,-pavingAxis.y,pavingAxis.y,pavingAxis.x)*road/1.65;
-      vec2 width = max(fwidth(tile),vec2(.0001));
-      vec2 edge = .5-abs(fract(tile)-.5);
-      vec2 joint = (1.-smoothstep(vec2(.002),.006+width,edge))*min(vec2(1.),.013/width);
-      grade *= 1.+(.086*streetHash(floor(tile))-.39*max(joint.x,joint.y))*(1.-smoothstep(.1,.6,span));
+      if(streetFinish.z < -1.5){
+        vec2 tile=mat2(pavingAxis.x,-pavingAxis.y,pavingAxis.y,pavingAxis.x)*road/vec2(${largo},${ancho});
+        // Calcular la huella antes del desfase de las hiladas.
+        vec2 width=max(fwidth(tile),vec2(.0001));
+        tile.x+=.5*mod(floor(tile.y),2.);
+        vec2 edge=.5-abs(fract(tile)-.5);
+        vec2 joint=(1.-smoothstep(vec2(.005,.01),vec2(.015,.03)+width,edge))*min(vec2(1.),vec2(.03,.06)/width);
+        float seed=mod(dot(floor(tile),vec2(83.,149.)),256.)/255.-.5;
+        grade*=1.+(.265*seed-.39*max(joint.x,joint.y))*(1.-smoothstep(.1,.6,span));
+      }else{
+        vec2 tile = mat2(pavingAxis.x,-pavingAxis.y,pavingAxis.y,pavingAxis.x)*road/${losa};
+        vec2 width = max(fwidth(tile),vec2(.0001));
+        vec2 edge = .5-abs(fract(tile)-.5);
+        vec2 joint = (1.-smoothstep(vec2(.002),.006+width,edge))*min(vec2(1.),.013/width);
+        grade *= 1.+(.086*streetHash(floor(tile))-.39*max(joint.x,joint.y))*(1.-smoothstep(.1,.6,span));
+      }
+      if(streetFinish.z==-.25){
+        vec2 d=road-vec2(${tapaP14.x},${tapaP14.z});
+        float r=length(d)/${tapaP14.r};
+        float rim=1.-smoothstep(.0,.046+span,abs(r-.91));
+        vec2 pattern=abs(fract(16.*vec2(d.x-d.y,d.x+d.y)+.5)-.5);
+        float lid=(1.-smoothstep(.0,.16,abs(pattern.x+pattern.y-.25)))*(1.-smoothstep(.02,.07,span));
+        vec3 metal=vec3(.124,.14,.15)*(.84+.5*rim+.28*lid*(1.-smoothstep(.80,.84,r)));
+        diffuseColor.rgb=mix(diffuseColor.rgb,metal,1.-smoothstep(.98,1.+span,r));
+      }
+    }
+    if(streetFinish.z==-.375){
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.247,.176)*(1.+.45*grit+.24*grain*visible),tierra);
     }
     diffuseColor.rgb *= grade;
+  `).replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    if(streetFinish.z < -2.5){
+      float nearby=1.-smoothstep(18.,63.,distance(cameraPosition,streetPos));
+      vec2 plaza=smoothstep(vec2(168.,10.),vec2(170.,11.),streetPos.xz)*
+                 (1.-smoothstep(vec2(178.,17.),vec2(180.,19.),streetPos.xz));
+      diffuseColor.rgb=mix(vec3(.322,.298,.258),vec3(.48,.445,.372),plaza.x*plaza.y)*grade*nearby;
+      vec3 polvo=vec3(.32,.247,.176)*(.94+.45*grit+.24*grain*visible)*nearby;
+      diffuseColor.rgb=mix(diffuseColor.rgb,polvo,tierra);
+      totalEmissiveRadiance*=1.-.88*nearby;
+    }
   `).replace('#include <metalnessmap_fragment>',`
     #include <metalnessmap_fragment>
     if (streetFinish.z > .5) metalnessFactor *= 1.-streetFinish.z;

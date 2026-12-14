@@ -145,3 +145,10 @@ nav button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
  #luz{font-size:.83rem;max-width:126px;padding-left:8px}
  #ambiente{right:8px;font-size:.8rem;gap:6px;padding:0 9px}
 }
+#cotejo{color:var(--gold);border-left:1px solid var(--line);border-radius:0 8px 8px 0}
+@media(max-width:570px){
+ header h1{display:none}
+ header nav{flex:1;justify-content:space-between}
+ header nav button{padding-inline:clamp(4px,1.5vw,10px);white-space:nowrap}
+}
+@media(max-width:365px){header nav button{font-size:.78rem;padding-inline:4px}}
