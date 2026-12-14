@@ -2,6 +2,8 @@
 // de proyecto. Ni la pose de la cámara ni las dimensiones están medidas.
 // u = este del modelo, v = z + .08x. El borde norte de la acera está en
 // v ≈ 14.7. Los dos macizos dejan libre el centro frente al monumento.
+import {colorFollaje} from './follaje.js'
+
 const p=(u,v,h)=>[u,h,v-.08*u]
 
 // u, v, desplazamiento de la horquilla, radio de copa y altura estimados.
@@ -65,28 +67,29 @@ function arbol(g,movil,[x,v,incl,r,h],i){
   const u=x+incl*1.45+ux*r*.47,w=z+uz*r*.43
   const altura=h*(.61+.046*((j+i)%4)),espesor=h*(j===0?.26:.205)
   const radio=r*(j===0?.73:.66)
-  const tono=(i+j)%4,copa=[0x526d43,0x608049,0x4e7049,0x617d45][tono]
-  const sombra=[0x405b39,0x46643e,0x405e42,0x526a40][tono]
+  // Cada pie conserva un tono base. Oscurecer el envés.
+  const familia=[0,2,0,3,0,2][i%6],sol=1.18+.06*Math.sin(i+j*4)
+  const copa=colorFollaje(familia,sol),sombra=colorFollaje(familia,sol-.37)
   const fin=p(u,w,altura)
   const borde=[raiz[j],raiz[(j+n/2-1)%n],raiz[(j+n/2+1)%n]]
   for(let k=0;k<3;k++)g.tri(borde[k],borde[(k+1)%3],fin,0x54483e)
-  // Dos anillos desfasados. La falda de cada lóbulo baja a distinta
-  // altura, de modo que la copa se lee también desde su parte inferior.
+  // Racimos solapados en dos niveles. Los tallos parten del interior
+  // del lóbulo y las puntas quedan libres en todo el borde de la copa.
   const m=movil?4:7
-  const bajo=p(u-.17*ux,w-.17*uz,altura-espesor)
-  const alto=p(u+.18*ux,w+.18*uz,altura+espesor)
+  const bajo=p(u-.17*ux,w-.17*uz,altura-espesor*.44)
+  const alto=p(u+.18*ux,w+.18*uz,altura+espesor*.36)
   const falda=s=>Array.from({length:m},(_,k)=>{
    const alfa=ang+(k+s*.25)*2*Math.PI/m
    const d=radio*(.97+.19*Math.sin(5*k+i+3*j+s))
-   return p(u+d*Math.cos(alfa),w+.93*d*Math.sin(alfa),altura+s*espesor*.39+.38*Math.cos(4*k+j+i))
+   return p(u+d*Math.cos(alfa),w+.93*d*Math.sin(alfa),altura+s*espesor*.8+.38*Math.cos(4*k+j+i))
   })
   const inf=falda(-1),sup=falda(1)
   for(let k=0;k<m;k++){
    const l=(k+1)%m
-   g.tri(inf[k],inf[l],bajo,sombra)
-   g.tri(sup[l],sup[k],alto,copa)
-   g.tri(inf[k],inf[l],sup[k],(k+i)%3?copa:sombra)
-   g.tri(sup[k],sup[l],inf[l],k%2?copa:0x58764b)
+   g.tri(inf[k],inf[l],alto,sombra)
+   g.tri(sup[l],sup[k],bajo,copa)
+   g.tri(inf[k],sup[k],bajo,colorFollaje(familia,sol-.22+.09*Math.sin(k+i)))
+   g.tri(sup[k],inf[l],alto,colorFollaje(familia,sol-.1+.08*Math.cos(k+j)))
   }
   if(!movil)g.tubo(horquilla,p(u+uz*.93,w-ux*.93,altura-.06),.095,0x594c40,3,0)
  }

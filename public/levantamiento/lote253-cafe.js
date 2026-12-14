@@ -3,6 +3,8 @@
 // estimaciones visuales cruzadas entre R-003/P03 y P07. Sin alterar huellas.
 // Los dos cierres entre unidades de C30 son sólo alzados de calle sin
 // cubierta, trasera ni piso nuevo, como la junta de cuadra-detail-data.
+import {colorFollaje} from './follaje.js'
+
 const letra={
  Z:'06460040',A:'002640 1232',B:'00063645443303 3342403000',C:'461605011040',D:'00062645412000',
  E:'46060040 0333',F:'000646 0333',G:'4616050110404323',I:'0646 2620 0040',L:'060040',
@@ -473,8 +475,8 @@ function entrada(g,movil){
   g.tubo(pie,b,.129,0x6c5c49,4,.078)
   const q=p(12.34+1.55*Math.cos(a),3.36+.73*Math.sin(a),-14.32+1.64*Math.sin(a))
   g.viga(b,q,.109,0x6c5c49)
-  g.elipse(q,2.19,1.47,1.91,[0x6a773f,0x52673b,0x65713c,0x4a6438][j],6,3)
+  g.elipse(q,2.19,1.47,1.91,colorFollaje(2,1+.13*Math.sin(a)),6,3)
  }
- g.elipse(p(12.14,4.59,-14.33),2.2,1.33,2.4,0x788245,6,3)
+ g.elipse(p(12.14,4.59,-14.33),2.2,1.33,2.4,colorFollaje(2,1.23),6,3)
 }
 export function dibujar(g,movil){esquina(g,movil);locales(g,movil);costado(g,movil);pardo(g,movil);blanco(g,movil);turquesa(g,movil);cafe(g,movil);entrada(g,movil)}

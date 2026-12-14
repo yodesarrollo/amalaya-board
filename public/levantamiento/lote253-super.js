@@ -1,6 +1,8 @@
 // Serdán, R-000/P04–P06. Parámetros en metros del modelo de referencia.
 // Despieces, alturas de rótulos, mobiliario y fondos son estimaciones visuales.
 // Cada eje toma el borde existente de SHEET_PLANS, de oeste a este.
+import {colorFollaje} from './follaje.js'
+
 const ejes={
  57:[90.822,-134.127,145.572,-143.489],
  60:[92.386,-118.265,108.55,-121.646],
@@ -446,8 +448,8 @@ function calle(g,movil){
    const k=[0x50763d,0x668541,0x446336,0x879448,0x697539][i%5]
    const punta=p(1,i%2?-.28:h*.93)
    const base=p(.03,-.08),izq=p(.65,h,.24),der=p(.65,h,-.24)
-   g.tri(base,der,izq,k)
-   g.tri(izq,der,punta,k)
+   g.tri(der,izq,base,colorFollaje(2,.88+.08*(i%5)))
+   g.tri(der,punta,izq,colorFollaje(2,.93+.08*(i%5)))
    if(!movil)for(const signo of [-1,1]){
     for(const q of [.66,.76,.86])g.tri(p(q,h-(q-.65)*1.35),p(q+.08,h-(q-.6)*1.25),p(q+.09,h-(q-.51)*1.31,signo*.27),k)
    }
