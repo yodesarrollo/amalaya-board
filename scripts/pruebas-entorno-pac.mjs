@@ -70,7 +70,10 @@ assert(peso<42000,'Revisar peso de los alzados')
 const hitos=await Promise.all(['escuela-leona-vicario','congreso-anexos'].map(n=>readFile('public/levantamiento/'+n+'.js')))
 const conHitos=gzipSync(Buffer.concat([...modulos,...hitos])).length
 assert(conHitos-peso<3800,'Revisar peso de las dos fachadas específicas')
-console.log('Entorno PAC ·',peso,'bytes gzip en siete módulos fuente y',conHitos,'con escuela y Congreso')
+const acceso=await readFile('public/levantamiento/acceso-leona.js')
+const conjunto=gzipSync(Buffer.concat([...modulos,...hitos,acceso])).length
+assert(gzipSync(acceso).length<1500,'Revisar peso de la portada de Yáñez')
+console.log('Entorno PAC ·',peso,'bytes gzip en siete módulos fuente y',conjunto,'con escuela, acceso y Congreso')
 
 function probar(opciones,esperados,max){
  const colores=new Map()
@@ -118,6 +121,25 @@ const escuela=cuerpos.filter(c=>c[0].includes('-C42-'))
 assert.equal(escuela.length,9)
 for(const [x,z] of [[-86.5,-226.8],[-68,-230.4],[-66.8,-215.1],[-84,-213.7]]){
  for(const [id,,,,,xy] of escuela)assert(margen(x,z,xy)>1.75,'Patio tapado por '+id)
+}
+// El frente exento debe sobrevivir en los dos modelos sin invadir
+// el límite oeste de la manzana ni cerrar el vano del acceso escolar.
+for(const ligero of [false,true]){
+ const [x,z,X,Z]=piezas.get('REV-C42-03')[5].slice(0,4).map(n=>n/100)
+ const L=Math.hypot(X-x,Z-z),u=(X-x)/L,v=(Z-z)/L
+ const acceso=new Map()
+ emitirEntorno((a,b,c,k,id)=>{
+  if(id!=='REV-C42-03')return
+  const local=[a,b,c].map(([A,y,B])=>[(A-x)*u+(B-z)*v,y,(B-z)*u-(A-x)*v])
+  assert(local.every(([s,y,d])=>d<11.7),'Revisar retiro hacia Yáñez')
+  if(local.some(([s,y,d])=>d<1))return
+  if(local.some(([s,y,d])=>d>11&&y<2.6)){
+   const xs=local.map(q=>q[0])
+   assert(Math.max(...xs)<6.3||Math.min(...xs)>9.7,'Ingreso escolar obstruido')
+  }
+  acceso.set(k,(acceso.get(k)||0)+1)
+ },{ligero,incluirHitos:true})
+ assert(acceso.get(0x878f8c)>145&&acceso.get(0x482921)>100&&acceso.size>25,'Reja, letras y arbolado de la primaria')
 }
 const {vias}=JSON.parse(await readFile('public/recorrido/sitios.json','utf8'))
 const paso=vias.find(v=>v.osm===953702941).trazo.map(([lng,lat])=>[(lng+110.9547151)*97200,(29.076115-lat)*110950])
