@@ -57,16 +57,18 @@ function leerPrefsSeguras(sesion) {
     : { favoritos: [], vistas: [] }
 }
 
+const VACIO = Object.freeze([])
+
 export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, onCrearTareaEspacio, rutaInicial, onIrPredioConUnidad = null }) {
   const { sesion, datos, modo, editarFila, crearFila } = usarDatos()
-  const espaciosSheet = datos?.Espacios || []
+  const espaciosSheet = datos?.Espacios || VACIO
   // UX-02: mover es una PREVISUALIZACIÓN. Nada llega al Sheet hasta «Aplicar»;
   // «Cancelar» la descarta sin una sola escritura.
   const [previa, setPrevia] = useState({}) // { [id]: { pos_x, pos_y, ancho?, alto? } }
   const espacios = useMemo(() => espaciosSheet.map((e) => (previa[e.id] ? { ...e, ...previa[e.id] } : e)), [espaciosSheet, previa])
   const proponer = useCallback((id, parche) => setPrevia((p) => ({ ...p, [id]: { ...(p[id] || {}), ...parche } })), [])
-  const rutas = (datos?.Rutas || []).slice().sort((a, b) => num(a.orden, 999) - num(b.orden, 999))
-  const paradas = datos?.Paradas || []
+  const rutas = useMemo(() => (datos?.Rutas || VACIO).slice().sort((a, b) => num(a.orden, 999) - num(b.orden, 999)), [datos?.Rutas])
+  const paradas = datos?.Paradas || VACIO
   const puedeEditar = modo !== 'demo' && puedeEditarRol(sesion?.rol)
 
   // Capa activa
@@ -380,7 +382,7 @@ export default function Mapa({ onIrFinanzas, espacioAbiertoId, onCambioEspacio, 
               espacios={espacios} rutas={rutas} paradas={paradas} onAbrir={setAbierto} enfocado={abierto} onIrPredioConUnidad={onIrPredioConUnidad}
               onNuevo={puedeEditar ? () => setCreando(true) : undefined}
               edicion={{
-                modoEdicion,
+                modoEdicion, enRutas,
                 editandoPuntos: enRutas && editandoPuntos,
                 rutaSel,
                 onMoverEspacio: (id, cx, cy) => {
