@@ -9,7 +9,7 @@ import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { buscarPunto, mensajeRecorrido, rumboConsulta, urlPanorama, vecinoRecorrido } from '../recorrido-state.js'
 import { registrarContextoChinche, registrarRepintadoChinche, describirVisorRecorrido } from '../chinche-contexto.js'
-import SitiosPAC from './SitiosPAC.jsx'
+import SitiosPAC, { CompararCalle } from './SitiosPAC.jsx'
 
 const REFERENCIAS = {
   'OB-01': { routeId: 'R-001', pointId: 'XLuGJnj_XmtAuKd4eXeTDw' },
@@ -311,6 +311,7 @@ export default function RecorridoModelo() {
   useEffect(() => {
     if (modo !== 'streetview' || pacAbierto) return
     const tecla = event => {
+      if (streetView.current?.closest('[inert], [hidden]')) return
       if (event.altKey || event.ctrlKey || event.metaKey) return
       if (event.target?.closest?.('dialog[open], input, textarea, select, [contenteditable], .chn-velo')) return
       if (event.key === 'ArrowRight') avanzar(1)
@@ -427,8 +428,12 @@ export default function RecorridoModelo() {
         )}
       </div>
       {(modo === 'caminar' || modo === 'streetview') && (
-        <div className={`recorrido-unico__ayuda recorrido-unico__ayuda--${modo}`} role="status">
+        <div className={`recorrido-unico__ayuda recorrido-unico__ayuda--${modo}`}>
+          <span role="status">
           {modo === 'caminar' && estadoCaminata === 'light' ? 'Vista ligera · elige un edificio, gira o acerca el modelo' : modo === 'caminar' ? 'WASD / flechas · Shift para correr · clic y ratón para mirar' : `Punto ${indice + 1} de ${ruta?.puntos?.length || 1} · arrastra para mirar`}
+          </span>
+          {modo === 'streetview' && !pacAbierto && punto?.clave &&
+            <CompararCalle estacion={ruta.id + '/' + punto.clave} />}
         </div>
       )}
     </div>

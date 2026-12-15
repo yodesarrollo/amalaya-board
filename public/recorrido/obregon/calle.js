@@ -1,4 +1,6 @@
 import {LAYERS,THEMES,sanitize,encode} from '../../capas/model.js'
+import {urlTablero} from '../../vista-territorio.js'
+import '../camara360.js'
 import {panoramaPixels} from '../panorama-ligero.js'
 
 import {calles,vincular} from './tramos.js'
@@ -6,6 +8,7 @@ import {plano} from './plano.js'
 
 const e=Object.fromEntries([...document.querySelectorAll('[id]')].map(el=>[el.id,el]))
 const params=new URLSearchParams(location.search)
+const enTablero=window.parent!==window&&params.get('integrado')==='1'
 const ids=LAYERS.map(l=>l.id), rad=Math.PI/180
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
 const leer=(s,v,a,b)=>params.has(s)&&params.get(s)&&isFinite(+params.get(s))?clamp(+params.get(s),a,b):v
@@ -42,11 +45,22 @@ function enlace(){
   if(e.opacidad.value!=='93')parametros.set('fondo',e.opacidad.value)
   parametros.set('leyenda',e.panel.hidden?'0':'1')
   if(e.callesPg.open)parametros.set('plano','1')
-  history.replaceState(null,'','?'+parametros)
-  e.corte.href='../../capas/#'+encode({layers:[...activos],theme:'todo',mode:'tema',background:'croquis'})
+  const query=parametros.toString()
+  history.replaceState(null,'',enTablero?'?integrado=1&'+query:'?'+query)
+  if(enTablero)window.parent.postMessage({tipo:'amalaya:vista-calle',query},location.origin)
+  const hashDeCorte=encode({layers:[...activos],theme:'todo',mode:'tema',background:'croquis'})
+  e.corte.href=urlTablero('capas',parametros,hashDeCorte)
   const {lat,lng,pano}=camara()
   const maps=new URLSearchParams({api:1,map_action:'pano',pano,viewpoint:[lat,lng],heading:h.toFixed(1),pitch:(vista.pitch/rad).toFixed(1),fov:clamp(Camara360.proyeccion(e.visor.clientWidth,e.visor.clientHeight,vista.apertura).horizontal,10,100).toFixed(1)})
   e.google.href='https://www.google.com/maps/@?'+maps
+  return urlTablero('calles',parametros)
+}
+function irAlTablero(destino){
+  return ev=>{
+    if(!enTablero||ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return
+    ev.preventDefault()
+    window.parent.postMessage({tipo:'amalaya:ir-territorio',destino},location.origin)
+  }
 }
 function transparencia(){
   e.panel.style.setProperty('--fondo',e.opacidad.value/100)
@@ -241,7 +255,8 @@ function respaldo(){
   e.espera.hidden=true
   informar('No se pudo iniciar el 3D. Puedes abrir Street View y ver el corte por capas.',8000)
 }
-construir()
+e.mapaTablero.onclick=irAlTablero('mapa')
+e.corte.onclick=irAlTablero('capas')
 e.elegirCalle.disabled=true
 e.elegirCalle.onclick=abrirPlano
 e.tramo.onchange=()=>elegir(calle.id,e.tramo.value)
@@ -264,9 +279,10 @@ e.todas.onclick=()=>{activos=new Set(ids);aplicar()}
 e.ninguna.onclick=()=>{activos.clear();aplicar()}
 e.sombra.onclick=()=>{activos=new Set(['arboles','solar','bancas','piso']);aplicar()}
 e.copiar.onclick=async()=>{
-  enlace()
-  try{await navigator.clipboard.writeText(location.href);informar('Enlace copiado con esta vista y sus capas.')}
-  catch{informar('Copia la dirección del navegador para compartir esta vista.')}
+  const url=enlace()
+  if(!url)return informar('Espera a que se cargue la calle.')
+  try{await navigator.clipboard.writeText(url);informar('Enlace copiado con esta vista y sus capas.')}
+  catch{window.prompt('Copia el enlace a esta vista del tablero',url)}
 }
 e.modelo.addEventListener('webglcontextlost',respaldo)
 addEventListener('keydown',ev=>{
@@ -277,9 +293,16 @@ addEventListener('keydown',ev=>{
     mover({...vista,pitch:clamp(vista.pitch+(ev.key==='ArrowUp' ? .1 : -.1),-1.25,1.25)})
   }
 })
-Camara360.gestos(e.visor,()=>vista,mover)
-new ResizeObserver(()=>pintar()).observe(e.visor)
 async function iniciar(){
+  if(window.top===window.self){
+    document.body.hidden=true
+    location.replace(urlTablero('calles',params))
+    return
+  }
+  e.corte.href=urlTablero('capas',params)
+  construir()
+  Camara360.gestos(e.visor,()=>vista,mover)
+  new ResizeObserver(()=>pintar()).observe(e.visor)
   const d=await fetch('../camaras-pac.json').then(r=>r.json())
   indice=new Map(d.camaras.map(p=>[p.id,p]))
   elegir(calle.id,tramo.id,true)
@@ -294,6 +317,7 @@ async function iniciar(){
   // Con el plano de entrada abierto, dar prioridad a la selección de la calle.
   if(e.callesPg.open)await new Promise(ok=>e.callesPg.addEventListener('close',ok,{once:true}))
   try{
+    await import('../vendor/three-0.160.0.min.js')
     const {maqueta}=await import('./modelo.js?v=2')
     render=await maqueta(e.modelo,ids)
     pintar()

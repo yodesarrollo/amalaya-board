@@ -66,7 +66,7 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
           <nav className="flex items-center gap-1 sm:gap-2 flex-wrap" aria-label="Vistas públicas de solo lectura">
             <a href="/amalaya-board/observatorio.html" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Publicaciones y red de comunicación">Observatorio</a>
             <a href="/amalaya-board/explorar.html?ruta=R-001&punto=Apyr0uKeZr_XWmfLfLeBjQ&version=actual" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Recorrido 3D público">Recorrido 3D</a>
-            <a href="/amalaya-board/capas/index.html" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Amalaya por capas">Por capas</a>
+            <a href="/amalaya-board/?seccion=capas" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Amalaya por capas">Por capas</a>
           </nav>
         )}
 
