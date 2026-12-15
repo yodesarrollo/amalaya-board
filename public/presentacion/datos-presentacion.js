@@ -528,7 +528,7 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     diagrama: 'cierre_dic2026',
     enlaces: [
       { label: 'Abrir Mapa 3D (100% PAC)', href: '../?seccion=mapa' },
-      { label: 'Abrir Por Capas y Solar/CAM', href: '../capas/index.html' },
+      { label: 'Abrir Por Capas y Solar/CAM', href: '../?seccion=capas' },
       { label: 'Abrir Observatorio (37 fuentes)', href: '../observatorio.html' },
       { label: 'Abrir Ficha del Foro en Recintos (con sesión)', href: '../?seccion=recintos' },
     ],

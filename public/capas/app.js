@@ -1,5 +1,6 @@
 import {THEMES,LAYERS,sequence,decode,encode,estimateCorridorCapex,estimateCorridorOperations,estimateSolarAutonomy,estimateComplementaryRevenues,FIDEICOMISO_BENEFICIOS,NADBANK_CRITERIA,OPERACION_DISTRITO_CHECKLIST,KPIS_DISTRITO_BASE} from './model.js?v=marca-6'
 import {scene} from './scene.js?v=marca-3'
+import {urlTablero} from '../vista-territorio.js'
 const PUENTE_CAPAS_KEY='amalaya_tramo_capas_v1'
 const $=s=>document.querySelector(s)
 const fmtMxn=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0})
@@ -7,17 +8,60 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const formatMxn=n=>Number.isFinite(n)?`${fmtMxn.format(Math.round(n))} MXN`:'—'
 const formatDec=n=>Number.isFinite(n)?n.toLocaleString('es-MX',{maximumFractionDigits:2}):'0'
 const labelForId=id=>LAYERS.find(l=>l.id===id)?.label||id
-if(new URLSearchParams(location.search).get('integrado')==='1')document.body.classList.add('capas-integrado')
-let state=decode(location.hash),selected=new Set(state.layers),comparing=false,step=0,lengthMeters=200,totemSpacing=50,localesAdheridos=12,cuotaMensualCam=4500,solarCoveragePct=60,solarAutonomyHours=6,comisionGaleriaPct=12.5,obrasRotativas=24,precioPromedioObra=18000,tasaVentaAnualPct=35,pautaMensualPantalla=3000,habilitarAgua10=false,lastBudgetEst=null,lastOpsEst=null,lastSolarEst=null,lastCompEst=null
+const params=new URLSearchParams(location.search)
+if(window.top===window)location.replace(urlTablero('capas',params,location.hash))
+const integrado=params.get('integrado')==='1'&&window.parent&&window.parent!==window
+const calles3d=$('#obregon3d')
+const shareLink=$('#share-link')
+const shareStatus=$('#share-status')
+$('.skip').addEventListener('click',e=>{
+ e.preventDefault()
+ $('#scene').focus()
+})
+if(integrado){
+ document.body.classList.add('capas-integrado')
+ calles3d.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  window.parent.postMessage({tipo:'amalaya:ir-territorio',destino:'calles'},location.origin)
+ })
+}
+// El corte empieza en la base. En 3D la ausencia de capas significa «todas»
+// y capas= significa que el usuario pidió quitar la propuesta.
+let capasExplicitas=false
+function leerCorte(){
+ const datos=new URLSearchParams(location.hash.slice(1))
+ if(!datos.has('capas')&&params.has('capas'))datos.set('capas',params.get('capas'))
+ capasExplicitas=datos.has('capas')
+ return decode(datos.toString())
+}
+function hashDeCorte(){
+ const hash=encode(state)
+ if(capasExplicitas)return hash
+ const datos=new URLSearchParams(hash)
+ datos.delete('capas')
+ return datos.toString()
+}
+let state=leerCorte(),selected=new Set(state.layers),comparing=false,step=0,lengthMeters=200,totemSpacing=50,localesAdheridos=12,cuotaMensualCam=4500,solarCoveragePct=60,solarAutonomyHours=6,comisionGaleriaPct=12.5,obrasRotativas=24,precioPromedioObra=18000,tasaVentaAnualPct=35,pautaMensualPantalla=3000,habilitarAgua10=false,lastBudgetEst=null,lastOpsEst=null,lastSolarEst=null,lastCompEst=null
 $('#scene').innerHTML=scene()
 $('#themes').innerHTML=THEMES.map(t=>`<button data-theme="${t.id}" aria-pressed="false">${t.label}</button>`).join('')+'<button data-theme="todo" aria-pressed="false">Todo el proyecto</button>'
 $('#controls').innerHTML=THEMES.map(t=>`<details class="layer-group" data-group="${t.id}" open><summary>${t.label}</summary>${LAYERS.filter(l=>l.theme===t.id).map(l=>`<label class="layer-row"><input type="checkbox" value="${l.id}" aria-label="${l.label}"><span>${l.label}</span><small>${String(LAYERS.indexOf(l)+1).padStart(2,'0')}</small></label>`).join('')}</details>`).join('')
 const list=()=>sequence(state.theme,state.mode)
 function persist(){
+ shareStatus.textContent=''
+ shareLink.hidden=true
  state.layers=[...selected]
- history.replaceState(null,'','#'+encode(state))
- const piloto=$('#obregon3d')
- if(piloto)piloto.href='../recorrido/obregon/?'+new URLSearchParams({plano:1,...(selected.size?{capas:state.layers.join(',')}:{})})
+ if(selected.size)capasExplicitas=true
+ const hash=hashDeCorte()
+ history.replaceState(null,'','#'+hash)
+ if(integrado)window.parent.postMessage({tipo:'amalaya:vista-corte',hash},location.origin)
+ if(calles3d&&window.parent){
+  const parametros=new URLSearchParams(location.search)
+  if(capasExplicitas)parametros.set('capas',state.layers.join(','))
+  if(parametros.get('calle'))parametros.delete('plano')
+  else parametros.set('plano','1')
+  calles3d.href=urlTablero('calles',parametros)
+ }
 }
 function render(note=null){
  const shown=comparing||state.background==='foto'?new Set():selected
@@ -170,14 +214,28 @@ document.querySelectorAll('button[data-background]').forEach(b=>b.onclick=()=>{s
 $('#controls').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const id=e.target.value;e.target.checked?selected.add(id):selected.delete(id);comparing=false;state.background='croquis';const l=LAYERS.find(l=>l.id===id);render({label:(e.target.checked?'Añadido: ':'Retirado: ')+l.label,note:l.note})})
 $('#prev').onclick=()=>applyStep(Math.min(step||selected.size,list().length)-1)
 $('#next').onclick=()=>applyStep(Math.min(step,list().length)+1)
-$('#original').onclick=()=>{state.background='croquis';applyStep(0)}
+$('#original').onclick=()=>{capasExplicitas=true;state.background='croquis';applyStep(0)}
 $('#compare').onclick=()=>{comparing=!comparing;state.background='croquis';render()}
 $('#all').onclick=()=>{state.theme='todo';openGroup();applyStep(LAYERS.length)}
 $('#expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('.viewer').requestFullscreen()}catch{$('#notice').textContent='Este navegador no permite pantalla completa. Puedes ampliar la página con los controles del navegador.'}}
-$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#notice').textContent='Liga copiada. Conserva tu fondo, recorrido y capas.'}catch{$('#notice').textContent='La barra de direcciones ya contiene tu vista. Copia esa liga para compartirla.'}}
+$('#share').onclick=async()=>{
+ const parametros=new URLSearchParams(location.search)
+ parametros.delete('capas')
+ const liga=urlTablero('capas',parametros,hashDeCorte())
+ try{
+  await navigator.clipboard.writeText(liga)
+  shareLink.hidden=true
+  shareStatus.textContent='Liga copiada con tus capas.'
+ }catch{
+  shareStatus.textContent='Copia esta liga para compartir tu vista.'
+  shareLink.value=liga
+  shareLink.hidden=false
+  shareLink.select()
+ }
+}
 $('#print').onclick=()=>window.print()
 $('#scene').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();$('#next').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('#prev').click()}})
-window.addEventListener('hashchange',()=>{state=decode(location.hash);selected=new Set(state.layers);step=0;comparing=false;openGroup();render()})
+window.addEventListener('hashchange',()=>{state=leerCorte();selected=new Set(state.layers);step=0;comparing=false;openGroup();render()})
 $('#export').onclick=async()=>{
  const button=$('#export');button.disabled=true;$('#notice').textContent='Preparando la lámina…'
  try{
@@ -340,7 +398,7 @@ if(sendFinBtn){
    if(feedbackEl)feedbackEl.textContent='Tramo enviado a Financiero y Reporte.'
    if(puenteConfEl){
     puenteConfEl.hidden=false
-    puenteConfEl.innerHTML=`<span><strong>Tramo guardado</strong> (${esc(payload.tramo.capas.length)} capas · ${esc(payload.tramo.longitudM)} m · CAPEX ${esc(formatMxn(payload.resumen.capexTotal))}). Listo para consultar sin alterar el modelo base:</span> <a href="../?seccion=finanzas" target="_top">Abrir Financiero ↗</a> <a href="../?seccion=reporte" target="_top">Abrir Reporte ↗</a> <a href="../" target="_top">Ir al portal ↗</a>`
+    puenteConfEl.innerHTML=`<span><strong>Tramo guardado</strong> (${esc(payload.tramo.capas.length)} capas · ${esc(payload.tramo.longitudM)} m · CAPEX ${esc(formatMxn(payload.resumen.capexTotal))}). Listo para consultar sin alterar el modelo base:</span> <a href="../?seccion=finanzas" target="_top">Abrir Financiero ↗</a> <a href="../?seccion=reporte" target="_top">Abrir Reporte ↗</a>`
    }
   }catch{
    if(feedbackEl)feedbackEl.textContent='No se pudo guardar en este navegador.'

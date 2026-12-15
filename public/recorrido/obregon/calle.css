@@ -1,23 +1,27 @@
 *{box-sizing:border-box} [hidden]{display:none!important}
-:root{--tinta:#252a25;--pino:#17493c;--papel:#fdfaf4;--arcilla:#a94420;--fondo:.93;--borde:#30240822}
+:root{--tinta:var(--amalaya-charcoal);--pino:var(--amalaya-green);--papel:var(--amalaya-paper);--arcilla:#923a1d;--fondo:.93;--borde:var(--amalaya-line)}
 body{margin:0;height:100vh;height:100dvh;background:var(--papel);color:var(--tinta);display:flex;flex-direction:column;overflow:hidden;font:500 13px 'Amalaya Montserrat',system-ui,sans-serif}
 button,a,input{touch-action:manipulation;cursor:pointer}
 button,a{font:inherit;font-weight:650;color:inherit;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;text-decoration:none;border-radius:9px}
 button:not(:disabled):hover,a:hover{background-color:#e1e4d9;color:var(--pino)}
 button:disabled{opacity:.38;cursor:default}
-:focus-visible{outline:3px solid #df8221;outline-offset:1px}
+:focus-visible{outline:2px solid var(--amalaya-orange);outline-offset:1px}
 svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;width:19px;height:19px}
-header{padding:8px clamp(12px,2vw,35px);display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;column-gap:18px;min-height:80px;z-index:1;box-shadow:0 1px 1px #27170020}
-.marca{padding:0 15px 0 0;border-right:1px solid var(--borde);border-radius:0}
-.marca img{width:91px;display:block}
-.lugar span{color:#665c51;font-size:11px}
+header{padding:6px clamp(12px,2vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:clamp(12px,1.6vw,26px);z-index:1;border-bottom:1px solid var(--borde);font-size:12px;white-space:nowrap}
+header :is(button,a){border-radius:7px;font-weight:600}
+header :is(button:not(:disabled),a,select):hover{background-color:#f5e7dc;color:var(--arcilla)}
+#mapaTablero,.enlaces>*{border:1px solid var(--borde)}
+#mapaTablero{gap:4px;padding:0 10px}
+#mapaTablero svg{width:16px}
+#corte{color:var(--arcilla);background:#f5e7dc}
+#corte:hover,#mapaTablero:hover,.enlaces button:hover{border-color:var(--amalaya-orange)}
 h1,h2{margin:0}
-h1{font-family:'Amalaya Cinzel',Georgia,serif;font-size:21px;letter-spacing:.015em}
+h1{font:inherit;min-width:0}
 .enlaces{display:flex;justify-content:flex-end;gap:5px;align-items:center}
-.enlaces button{border:1px solid var(--borde);padding:0;width:37px}
-.modos{display:flex;align-items:center;padding:4px;background:#ebe7dd;border-radius:30px;margin-left:-106px}
-.modos button{border-radius:24px;padding:0 17px}
-.modos button[aria-pressed=true]{background:var(--pino);color:white;box-shadow:0 1px 4px #153a3138}
+.enlaces button{padding:0;width:36px}
+.modos{display:flex;align-items:center;padding:3px;background:var(--amalaya-cream);border-radius:9px}
+.modos button{padding:0 14px}
+.modos button[aria-pressed=true]{background:#f2e3d8;color:var(--arcilla);box-shadow:inset 0 -2px var(--amalaya-orange)}
 main{flex:1;position:relative;min-height:0;overflow:hidden;background:#dfdacf}
 #visor,#visor canvas,.barrido{position:absolute;inset:0;width:100%;height:100%}
 #visor{cursor:grab;touch-action:none}
@@ -67,22 +71,11 @@ main{flex:1;position:relative;min-height:0;overflow:hidden;background:#dfdacf}
 #mensaje{top:auto;bottom:110px;transform:translateX(-50%)}
 #espera i{display:inline-block;width:12px;height:12px;margin-right:9px;border-radius:50%;border:2px solid #fff6;border-top-color:white;animation:girar 1.3s linear infinite}
 @keyframes girar{to{transform:rotate(360deg)}}
-@media(max-width:1050px){
-  header{column-gap:10px;padding:8px 14px}
-  .modos{margin-left:0}
-  .modos button{padding:0 12px;font-size:12px}
-  .enlaces{font-size:11px}
-  .marca img{width:78px}
-}
 @media(max-width:860px){
-  header{grid-template-columns:auto 1fr auto;min-height:0;row-gap:7px;padding:6px 12px 9px;padding-top:max(6px,env(safe-area-inset-top))}
-  .marca{padding-right:10px}
-  .marca img{width:69px}
-  h1{font-size:17px}
-  .lugar span{font-size:10px}
+  header{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 9px;padding:4px 10px 6px;font-size:11px}
+  #mapaTablero,.enlaces a{padding:0 7px}
   .modos{grid-area:2/1/3/-1;width:100%;justify-self:center;max-width:500px;padding:3px}
   .modos button{flex:1;min-height:36px;font-size:clamp(10px,3vw,13px);padding:0 3px;white-space:nowrap;gap:4px}
-  .enlaces a{padding:0 4px}
   #encima,#herramientas,#credito{left:12px}
   #encima,#abrir{top:12px}
   #encima{max-width:55%}
@@ -97,23 +90,23 @@ main{flex:1;position:relative;min-height:0;overflow:hidden;background:#dfdacf}
   .recorrer{bottom:calc(44px + env(safe-area-inset-bottom))}
   #credito{bottom:calc(10px + env(safe-area-inset-bottom));font-size:9px;max-width:calc(100% - 24px)}
 }
-@media(max-width:385px){.enlaces a{display:none}.modos svg{display:none}}
+@media(max-width:385px){.modos svg{display:none}}
 @media(max-height:540px) and (orientation:landscape){
-  header{display:flex;min-height:0;justify-content:space-between;padding:3px 10px}
-  .marca img{width:55px}.modos{width:auto}.modos button{padding:0 12px}
-  .lugar{display:none}#panel{max-height:calc(100% - 20px)}
+  #panel{max-height:calc(100% - 20px)}
   #herramientas{flex-direction:row;bottom:34px}.recorrer{bottom:10px}#credito{font-size:8px;bottom:5px}
 }
 
 /* Cambio de calle y de tramo */
-.lugar{min-width:0}
-#elegirCalle{padding:0;color:var(--pino);font:700 clamp(14px,1.35vw,19px) 'Amalaya Montserrat',sans-serif;max-width:100%;min-height:31px;gap:6px}
-#elegirCalle svg{flex:none;width:17px}
-#elegirCalle svg:last-child{width:14px;stroke-width:2.6}
-#nombre{color:inherit;font-size:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#tramo,#referencia{display:block;color:#625948;max-width:100%;font:550 11px 'Amalaya Montserrat',sans-serif;line-height:1.35;min-height:20px}
-#tramo{background:transparent;padding:0 3px 0 0;cursor:pointer;border:0;border-bottom:1px solid var(--borde);border-radius:0}
-#referencia{padding-top:3px}
+.lugar{display:grid;grid-template-columns:auto minmax(0,210px) auto minmax(0,235px);gap:0 6px;align-items:center}
+.lugar label{font-size:11px;color:var(--amalaya-muted);cursor:pointer}
+.lugar label[for=tramo]{margin-left:10px}
+#elegirCalle,#tramo,#referencia{min-width:0;min-height:36px;border-radius:6px;border:1px solid var(--borde);background-color:var(--papel);padding:0 8px;width:100%;color:var(--tinta)}
+#elegirCalle{font-size:13px;justify-content:space-between}
+#elegirCalle svg{flex:none;width:14px;stroke-width:2.4}
+#nombre,#referencia{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tramo{font:inherit;cursor:pointer}
+#elegirCalle:hover,#tramo:hover{border-color:var(--amalaya-orange);color:var(--arcilla)}
+#referencia{line-height:34px;border-color:transparent}
 #calle360{position:absolute;inset:92px 0 98px;width:100%;height:calc(100% - 190px);border:0}
 #callesPg{width:min(780px,96%);color:var(--tinta);border:0;border-radius:22px;max-height:94dvh;background:var(--papel);box-shadow:0 20px 90px #141c1959;padding:23px 26px;overscroll-behavior:contain;scrollbar-width:thin}
 #callesPg::backdrop{background:#10251ec4}
@@ -131,15 +124,16 @@ main{flex:1;position:relative;min-height:0;overflow:hidden;background:#dfdacf}
 #callesPg p{margin:8px 0;line-height:1.5;color:#524d45;font-size:11.5px}
 .fuentes{font-size:10px;color:#695f52;flex-wrap:wrap;gap:3px}
 .fuentes a{padding:0;min-height:23px;text-decoration:underline}
-@media(min-width:861px) and (max-width:1280px){
-  header{grid-template-columns:auto minmax(215px,1fr) auto 1fr;column-gap:12px}
-  .modos{margin-left:0}
-  #elegirCalle{font-size:14px}
-  .enlaces{white-space:nowrap}
+@media(max-width:1199px){
+  .lugar{grid-template-columns:auto minmax(0,1fr);max-width:345px;gap:2px 5px}
+  .lugar label[for=tramo]{margin-left:0}
+  #elegirCalle,#tramo,#referencia{min-height:27px;padding:0 5px}
+  #referencia{line-height:25px}
+  #tramo,#referencia{font-size:11px}
 }
 @media(max-width:860px){
-  #elegirCalle{min-height:27px}
-  #tramo,#referencia{font-size:10px}
+  .lugar{width:100%;justify-self:center}
+  .lugar label{font-size:10px}
   #calle360{inset:86px 0 calc(142px + env(safe-area-inset-bottom));height:calc(100% - 228px - env(safe-area-inset-bottom))}
 }
 @media(max-width:700px){
@@ -152,11 +146,20 @@ main{flex:1;position:relative;min-height:0;overflow:hidden;background:#dfdacf}
   #callesPg p{font-size:10.5px}
   .fuentes{font-size:9px}
 }
-@media(max-width:500px){#elegirCalle{font-size:13px;gap:4px}}
-@media(max-width:430px){header{column-gap:6px}.marca img{width:55px}.marca{padding-right:5px}#elegirCalle svg:first-child{display:none}}
+@media(max-width:425px){
+  header{column-gap:6px;padding-inline:6px}
+  .lugar{grid-template-columns:minmax(0,1fr)}
+  .lugar label{display:none}
+  #elegirCalle{gap:4px;font-size:12px}
+}
+@media(max-width:365px){
+  #mapaTablero svg{display:none}
+  #mapaTablero,.enlaces a{padding:0 5px}
+  #tramo,#referencia{font-size:10px}
+}
 @media(max-height:540px) and (orientation:landscape){
-  .lugar{display:block;max-width:27vw}
-  .marca,.enlaces a{display:none}
+  header{padding:3px 8px}
+  .modos button{min-height:30px}
   #herramientas{flex-direction:row;bottom:35px}
   #credito{bottom:4px;max-width:30%}
   #calle360{inset:75px 0 80px;height:calc(100% - 155px)}
@@ -166,4 +169,8 @@ main{flex:1;position:relative;min-height:0;overflow:hidden;background:#dfdacf}
   #mapa{width:100%}
   #vias{grid-template-columns:1fr 1fr}
   .via{min-height:41px;padding:3px 6px;display:grid;gap:1px;font-size:11px}
+}
+@media(min-width:760px) and (max-height:540px) and (orientation:landscape){
+  header{grid-template-columns:auto minmax(0,1fr) auto auto}
+  .modos{grid-area:auto;width:auto}
 }

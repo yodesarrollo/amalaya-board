@@ -1,3 +1,5 @@
+import { cambiarVista, vistaActual } from './rutasTerritorio.js'
+import TerritorioTablero from './componentes/TerritorioTablero.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { usarDatos } from './datos.jsx'
 import Acceso from './componentes/Acceso.jsx'
@@ -92,7 +94,7 @@ function BannerVistaPrevia() {
 function Principal({ onVistaPrevia, vistaPreviaActiva }) {
   const { sesion, datos, modo } = usarDatos()
   const { contenido } = usarContenidoPortal()
-  const [requested, navigate] = usePortalNavigation()
+  const [requested, navigate, entrada] = usePortalNavigation(cambiarVista)
   const [espacioActivoId, setEspacioActivoId] = useEspacioUrl()
   const [seleccionRecorrido, setSeleccionRecorrido] = useState(null)
   const [buscadorAbierto, setBuscadorAbierto] = useState(false)
@@ -186,9 +188,9 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
     <Encabezado onInicio={()=>navigate('mapa')} onVistaPrevia={onVistaPrevia} vistaPreviaActiva={vistaPreviaActiva} onAbrirBuscador={() => setBuscadorAbierto(true)}>
       {secciones.some(({id}) => id === 'mapa') && <PortalRecorrido seleccion={seleccionRecorrido} etiqueta={contenido.cabecera_boton_recorrido} />}
     </Encabezado>
-    <PortalShell sections={secciones} section={seccion} onNavigate={navigate} help={<AyudaPantalla seccion={seccion} />}>
+    <PortalShell sections={secciones} section={seccion==='mapa' && vistaActual(new URL(entrada))==='calles' ? 'calles' : seccion} onNavigate={navigate} help={<AyudaPantalla seccion={seccion} />}>
       <main id="portal-contenido" tabIndex="-1" className="portal-content">
-        {seccion === 'mapa' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}>
+        {(seccion==='mapa'||seccion==='capas') && <TerritorioTablero entrada={entrada} onNavigate={navigate}><Suspense fallback={<p className="p-6">Abriendo área…</p>}>
           <CambioSeleccionRecorrido.Provider value={setSeleccionRecorrido}>
             <Mapa
               onIrFinanzas={() => navigate('finanzas')}
@@ -206,7 +208,7 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
               } : undefined}
             />
           </CambioSeleccionRecorrido.Provider>
-        </Suspense>}
+        </Suspense></TerritorioTablero>}
         {seccion === 'resumen' && <Suspense fallback={<p className="p-6">Abriendo resumen…</p>}>
           <ResumenProyecto
             secciones={secciones}
@@ -222,7 +224,7 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
         {seccion === 'reporte' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Reporte /></Suspense>}
         {seccion === 'plan' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><PlanAccion contextoInicial={planContexto} /></Suspense>}
         {seccion === 'ayuda' && <Suspense fallback={<p className="p-6">Abriendo área…</p>}><Ayuda /></Suspense>}
-        {['observatorio','seguimiento','capas','presentacion'].includes(seccion) && <PortalFrame type={seccion} />}
+        {['observatorio','seguimiento','presentacion'].includes(seccion) && <PortalFrame type={seccion} />}
         {seccion === 'sistema' && <SistemaAmalaya sections={secciones} onNavigate={navigate} />}
         {modo === 'demo' && seccion !== 'reporte' && !['observatorio','seguimiento','sistema','capas','presentacion'].includes(seccion) && <p className="portal-demo-note">{contenido.aviso_demo}</p>}
       </main>

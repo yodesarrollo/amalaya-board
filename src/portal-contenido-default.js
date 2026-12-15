@@ -315,7 +315,7 @@ export const ESQUEMA_PORTAL_V1 = {
       {
         id: 'corte-capas',
         etiqueta: 'Abrir el corte por capas →',
-        url: '/amalaya-board/capas/index.html',
+        url: '/amalaya-board/?seccion=capas',
       },
       {
         id: 'seguimiento-cuadras',

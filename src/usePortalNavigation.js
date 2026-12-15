@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { sanearIdUrl } from './ux-p1.js'
 
 const EVENTO_ESPACIO_URL = 'amalaya:espacio-url'
@@ -31,20 +31,25 @@ export function limpiarEspacioInvalidoUrl() {
   return value
 }
 
-export function usePortalNavigation() {
+export function usePortalNavigation(prepararVista) {
+  const memoria = useRef({})
+  const [entrada, setEntrada] = useState(() => location.href)
   const read = () => new URLSearchParams(location.search).get('seccion')||'mapa'
   const [requested, setRequested] = useState(read)
   useEffect(() => {
     limpiarEspacioInvalidoUrl()
     const change = () => {
       limpiarEspacioInvalidoUrl()
+      setEntrada(location.href)
       setRequested(read())
     }
     window.addEventListener('popstate', change)
     return () => window.removeEventListener('popstate', change)
   }, [])
-  const navigate = useCallback((id, { replace = false, espacio } = {}) => {
+  const navigate = useCallback((id, { replace = false, espacio, punto } = {}) => {
     const url = new URL(location.href)
+    prepararVista?.(url, id, memoria.current, punto)
+    if (id === 'calles') id = 'mapa'
     url.searchParams.set('seccion', id)
     url.searchParams.delete('t')
     let espacioSaneado
@@ -55,7 +60,10 @@ export function usePortalNavigation() {
     } else {
       normalizarEspacioEnUrl(url)
     }
-    if (url.href !== location.href) history[replace ? 'replaceState' : 'pushState']({}, '', url)
+    if (url.href !== location.href) {
+      history[replace ? 'replaceState' : 'pushState']({}, '', url)
+      setEntrada(url.href)
+    }
     setRequested(id)
     if (espacio !== undefined && typeof CustomEvent === 'function') {
       window.dispatchEvent(new CustomEvent(EVENTO_ESPACIO_URL, { detail: espacioSaneado }))
@@ -65,8 +73,8 @@ export function usePortalNavigation() {
     }, 60)
     window.scrollTo({ top: 0, behavior: 'instant' })
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-  }, [])
-  return [requested, navigate]
+  }, [prepararVista])
+  return [requested, navigate, entrada]
 }
 
 export function useEspacioUrl() {

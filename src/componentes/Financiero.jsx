@@ -689,7 +689,7 @@ function TarjetaCorredorCapas() {
                   <X size={12} /> Limpiar
                 </button>
               )}
-              <a href="./capas/index.html" className="boton-secundario !px-3 !py-1.5 text-xs">
+              <a href="./?seccion=capas" className="boton-secundario !px-3 !py-1.5 text-xs">
                 Abrir Por Capas ↗
               </a>
             </div>

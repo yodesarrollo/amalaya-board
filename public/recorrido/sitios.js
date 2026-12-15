@@ -72,6 +72,11 @@ function googleUrl(p,pano,h){
  if(pano)params.set('pano',pano)
  return 'https://www.google.com/maps/@?'+params
 }
+function notificarVista(){
+ if(window.parent===window)return
+ const p=actual()
+ window.parent.postMessage({tipo:'amalaya:vista-pac',punto:p.id,clave:kind==='anclas'?p.clave:null},location.origin)
+}
 function guardarVista(vista){
  const url=new URL(location.href)
  const params=url.searchParams
@@ -81,6 +86,7 @@ function guardarVista(vista){
  if(kind!=='anclas'&&ui.filtro.value)params.set('calle',ui.filtro.value)
  else params.delete('calle')
  history.replaceState(null,'',url)
+ notificarVista()
 }
 function update(){
  if(!ui.real.hidden)return
@@ -550,6 +556,7 @@ function render360(deVisor=false){
  page.search=new URLSearchParams({vista:'360',r:route.id,p:p.id})
  if(oculto)page.searchParams.set('paisaje','0')
  history.replaceState(null,'',page)
+ notificarVista()
  ui.entradas.value=route.id+'/'+p.id
  ui.prev360.disabled=step===0
  ui.sig360.disabled=step===route.puntos.length-1
