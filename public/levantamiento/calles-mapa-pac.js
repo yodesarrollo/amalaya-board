@@ -4,6 +4,21 @@ import { montarEntorno } from './urbano.js'
 import { SITIOS } from './urbano-sitios.js'
 import { ejeAndador, ejeLosa, losa, largo, ancho } from './suelo-pac.js'
 
+export function reservasEntorno(ocupaPasaje) {
+  // Reservar el lugar de los elementos del lote 101–253. Eliminar también
+  // el vano de cable si falta uno de sus dos apoyos. No mover los demás.
+  const reservas = new Set([
+    'poste 57.744 -74.244',       // defensa de acceso, lote253-cafe
+    'farola 71.759 -117.047',     // farol existente, lote253-merceria
+    'bolardo 130.374 -128.836',   // pie de luminaria, lote253-super
+    'bolardo 154.985 -133.754',   // segunda luminaria del mismo cruce
+    'bolardo 107.8 -41.047',      // barandal bajo, lote253-oeste
+  ])
+  // El pasaje ya incluye sus propias jardineras, bancos, faroles y soportes.
+  return new Set(SITIOS.filter(([tipo,x,,z]) =>
+    reservas.has(`${tipo} ${x} ${z}`) || ocupaPasaje?.(x,z,tipo)))
+}
+
 export function prepararCallesMapa(world, R) {
   world.traverse(o => {
     const fit = o.userData?.visualFit
@@ -24,18 +39,7 @@ export function prepararCallesMapa(world, R) {
   let lotes
   world.userData.prepararPropuesta = ocupaPasaje => {
     if (lotes) return
-    // Reservar el lugar de los elementos del lote 101–253. Eliminar también
-    // el vano de cable si falta uno de sus dos apoyos. No mover los demás.
-    const reservas = new Set([
-      'poste 57.744 -74.244',       // defensa de acceso, lote253-cafe
-      'farola 71.759 -117.047',     // farol existente, lote253-merceria
-      'bolardo 130.374 -128.836',   // pie de luminaria, lote253-super
-      'bolardo 154.985 -133.754',   // segunda luminaria del mismo cruce
-      'bolardo 107.8 -41.047',      // barandal bajo, lote253-oeste
-    ])
-    // El pasaje ya incluye sus propias jardineras, bancos, faroles y soportes.
-    const omitir = new Set(SITIOS.filter(([tipo,x,,z]) =>
-      reservas.has(`${tipo} ${x} ${z}`) || ocupaPasaje?.(x,z,tipo)))
+    const omitir = reservasEntorno(ocupaPasaje)
     lotes = montarEntorno(world, R, omitir)
     for (const lote of lotes) {
       lote.visible = false

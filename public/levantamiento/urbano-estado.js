@@ -20,9 +20,10 @@ export function obstaculosUrbanos(sitios=SITIOS) {
 }
 
 export const entorno={visible:false}
-export function escucharEntorno(query) {
+export function escucharEntorno(query, preparar) {
   if(typeof window==='undefined'||query.get('character')!=='sonora')return false
   const pac=query.has('paisaje')
+  const cambiar=!pac && preparar?.()
   entorno.visible=pac&&query.get('paisaje')==='1'
   window.addEventListener('message',e=>{
     if(e.origin!==location.origin||e.source!==window.parent)return
@@ -30,8 +31,12 @@ export function escucharEntorno(query) {
     if(pac){
       if(msg?.type==='amalaya:version'&&typeof msg.entorno==='boolean')entorno.visible=msg.entorno
     }else if(['amalaya:navigate','amalaya:version'].includes(msg?.type)&&['actual','amalaya'].includes(msg.version)){
-      entorno.visible=msg.version==='amalaya'
+      const visible=msg.version==='amalaya'
+      if(visible===entorno.visible)return
+      const cajas=cambiar?.(visible)
+      entorno.obstaculos=cajas ? ()=>cajas : null
+      entorno.visible=visible
     }
-  })
+  },true) // Cambiar también el suelo antes de que navigate coloque al peatón.
   return true
 }
