@@ -1647,6 +1647,23 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 <span>Los puntos de colores siguen las rutas del archivo.</span>
               </div>
             )}
+            <div className="space-y-1 border-t border-linea/60 pt-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="etiqueta-legible font-semibold">Direcciones y negocios (80 cuadras)</span>
+                {unidadesPac.length > 0 && (
+                  <span className="text-[11px] opacity-75">
+                    {unidadesPac.filter((u) => Boolean(u.numero_exterior)).length}/{unidadesPac.length} con núm.
+                  </span>
+                )}
+              </div>
+              <div className="pac-leyenda">
+                <span><i style={{background:'#1D7A5F'}} />Dirección confirmada (multifuente / Catastro)</span>
+                <span><i style={{background:'#C9822B'}} />Referencia de 1 fuente (Maps / DENUE)</span>
+                <span><i style={{background:'#6B7275'}} />Esquina o frente sin número visible</span>
+                <span><i style={{background:'#0E7C66'}} />Negocio comprobado con foto</span>
+                <span><i style={{background:'#C8781C'}} />Negocio registrado DENUE / consolidado</span>
+              </div>
+            </div>
             {LEYENDA_SEMANTICA.map((bloque) => (
               <div key={bloque.clave} className="space-y-1">
                 <div className="flex items-baseline justify-between gap-2">
@@ -2079,45 +2096,85 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
             </p>
           )}
 
-          {Array.isArray(unidadActiva.negocios) && unidadActiva.negocios.length > 0 && (
-            <div className="space-y-2 border-t border-linea pt-2">
-              <div className="text-[11px] uppercase tracking-wide text-oro flex items-center gap-1.5">
-                <Store size={12} /> Negocios y locales en este inmueble ({unidadActiva.negocios.length})
-              </div>
-              <ul className="space-y-2">
-                {unidadActiva.negocios.slice(0, 8).map((n, idx) => (
-                  <li key={`${n.nombre}-${idx}`} className="bg-noche/50 border border-linea/80 rounded-lg p-2 space-y-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-medium text-marfil leading-snug">{n.nombre}</span>
-                      <span
-                        className={`text-[10px] shrink-0 rounded px-1.5 py-0.5 border ${
-                          n.verificacion_foto === 'comprobado_foto'
-                            ? 'border-salvia/70 text-salvia bg-noche/60 font-medium'
-                            : n.verificacion_foto === 'consolidado_multifuente'
-                              ? 'border-oro/70 text-oro bg-noche/60 font-medium'
-                              : 'border-linea text-arena bg-noche/60'
-                        }`}
-                      >
-                        {(ETIQUETA_VERIFICACION_NEGOCIO || {})[n.verificacion_foto] || n.verificacion_foto}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-arena">
+          {Array.isArray(unidadActiva.negocios) && unidadActiva.negocios.length > 0 && (() => {
+            const renderNegocio = (n, idx) => {
+              const panoNeg = n.pano_id || unidadActiva.pano_id
+              return (
+                <li key={`${n.nombre}-${idx}`} className="bg-noche/50 border border-linea/80 rounded-lg p-2 space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-medium text-marfil leading-snug">{n.nombre}</span>
+                    <span
+                      className={`text-[10px] shrink-0 rounded px-1.5 py-0.5 border ${
+                        n.verificacion_foto === 'comprobado_foto'
+                          ? 'border-salvia/70 text-salvia bg-noche/60 font-medium'
+                          : n.verificacion_foto === 'consolidado_multifuente'
+                            ? 'border-oro/70 text-oro bg-noche/60 font-medium'
+                            : 'border-linea text-arena bg-noche/60'
+                      }`}
+                    >
+                      {(ETIQUETA_VERIFICACION_NEGOCIO || {})[n.verificacion_foto] || n.verificacion_foto}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-arena flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>
                       {(CATEGORIAS_NEGOCIO || {})[n.categoria] || n.categoria || 'Comercio'}
                       {n.nota_visual ? ` · ${n.nota_visual}` : ''}
-                    </div>
-                    {n.foto_evidencia && (
-                      <img
-                        src={`${BASE}${n.foto_evidencia}`}
-                        alt={n.nombre}
-                        loading="lazy"
-                        className="w-full h-28 object-cover rounded-lg border border-linea mt-1"
-                      />
+                    </span>
+                    {n.verificacion_foto === 'comprobado_foto' && !n.foto_evidencia && (
+                      panoNeg ? (
+                        <button
+                          type="button"
+                          className="text-oro hover:underline inline-flex items-center gap-1"
+                          onClick={() => window.dispatchEvent(new CustomEvent('amalaya:abrir-pac', { detail: { id: panoNeg, vista: '360' } }))}
+                        >
+                          <PersonStanding size={11} /> Ver 360°
+                        </button>
+                      ) : (
+                        <a
+                          className="text-oro hover:underline inline-flex items-center gap-1"
+                          href={`https://www.google.com/maps/search/?api=1&query=${unidadActiva.lat},${unidadActiva.lng}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Google Maps <ExternalLink size={10} />
+                        </a>
+                      )
                     )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+                  </div>
+                  {n.foto_evidencia && (
+                    <img
+                      src={`${BASE}${n.foto_evidencia}`}
+                      alt={n.nombre}
+                      loading="lazy"
+                      className="w-full h-28 object-cover rounded-lg border border-linea mt-1"
+                    />
+                  )}
+                </li>
+              )
+            }
+            const visibles = unidadActiva.negocios.slice(0, 8)
+            const restantes = unidadActiva.negocios.slice(8)
+            return (
+              <div className="space-y-2 border-t border-linea pt-2">
+                <div className="text-[11px] uppercase tracking-wide text-oro flex items-center gap-1.5">
+                  <Store size={12} /> Negocios y locales en este inmueble ({unidadActiva.negocios.length})
+                </div>
+                <ul className="space-y-2">
+                  {visibles.map((n, idx) => renderNegocio(n, idx))}
+                </ul>
+                {restantes.length > 0 && (
+                  <details className="bg-noche/50 border border-linea/80 rounded-lg px-2.5 py-1.5 text-xs">
+                    <summary className="cursor-pointer text-oro font-medium">
+                      Ver los {restantes.length} negocios restantes
+                    </summary>
+                    <ul className="space-y-2 mt-2">
+                      {restantes.map((n, idx) => renderNegocio(n, idx + 8))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            )
+          })()}
 
           <div className="flex flex-wrap gap-1.5 pt-1 border-t border-linea">
             {unidadActiva.zona === 'zona_nucleo' && unidadActiva.modelo_ids?.[0] && (

@@ -14,7 +14,73 @@ const rutaDoc = path.join(ROOT, 'docs/PADRON-DIRECCIONES-PAC.md')
 const padron = JSON.parse(fs.readFileSync(rutaPadron, 'utf8'))
 const fotoCatalogo = JSON.parse(fs.readFileSync(rutaFoto, 'utf8'))
 const indicePac = JSON.parse(fs.readFileSync(rutaIndice, 'utf8'))
-const sitiosPanoValidos = new Set((indicePac.sitios || []).filter((s) => s.pano).map((s) => s.id))
+const sitiosConPano = (indicePac.sitios || []).filter(
+  (s) => s.pano && Number.isFinite(s.lng) && Number.isFinite(s.lat),
+)
+const sitiosPanoValidos = new Set(sitiosConPano.map((s) => s.id))
+
+const REF_LNG = -110.955
+const REF_LAT = 29.0765
+const MX = 111320 * Math.cos((REF_LAT * Math.PI) / 180)
+const MZ = 111320
+
+function distMetros(lng1, lat1, lng2, lat2) {
+  return Math.hypot((lng1 - lng2) * MX, (lat1 - lat2) * MZ)
+}
+
+function esNegocioGenericoProhibido(nombre) {
+  const norm = normalizarTextoDireccion(nombre)
+  if (!norm || norm.length < 3) return true
+  return (
+    /\bsin\s+nombre\b/.test(norm) ||
+    /\bsin\s+razon\s+social\b/.test(norm) ||
+    /^(?:no especificado|desconocido|comercio ambulante|puesto semifijo|estacionamiento|local comercial|sanitario publico)$/.test(norm)
+  )
+}
+
+function compacto(str) {
+  return normalizarTextoDireccion(str).replace(/[\s-]+/g, '')
+}
+
+function levenshteinCorto(a, b) {
+  if (a === b) return 0
+  if (Math.abs(a.length - b.length) > 2) return 99
+  const n = a.length
+  const m = b.length
+  let prev = Array.from({ length: m + 1 }, (_, j) => j)
+  for (let i = 1; i <= n; i++) {
+    const curr = [i]
+    for (let j = 1; j <= m; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
+    }
+    prev = curr
+  }
+  return prev[m]
+}
+
+const ALIAS_CANONICOS = [
+  ['su super burro', ['super burros']],
+  ['enquetucchi', ['enquetuchi']],
+  ['la terraza allende', ['la terraza allende restaurante bar']],
+  ['despacho juridico', ['despacho de abogados']],
+  ['farmacias del ahorro', ['farmacias del ahorro tab hrps pino suarez']],
+  ['citibanamex', ['banamex hermosillo son', 'afore banamex']],
+  ['coppel canada matamoros', ['coppel tienda departamental elias calles 16']],
+  ['isssteson', ['instituto de seguridad y servicios sociales de los trabajadores del estado de sonora']],
+  ['sidur', ['secretaria de infraestructura y desarrollo urbano']],
+  ['farmacias similares', ['consultorio medico de farmacias similares', 'consultorio medico farmacias similares']],
+]
+
+function llaveCanonicaAlias(nombre) {
+  const norm = normalizarTextoDireccion(nombre)
+  for (const [canon, alts] of ALIAS_CANONICOS) {
+    if (norm === canon || norm.includes(canon) || alts.some((a) => norm === a || norm.includes(a))) {
+      return canon
+    }
+  }
+  return ''
+}
 
 const stopwords = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'y', 'en', 'con', 'suc', 'sucursal', 'hermosillo', 'hmo', 'centro', 'mexico'])
 function tokensClave(nombre) {
@@ -28,6 +94,13 @@ function coincideNegocio(aNombre, bNombre) {
   const b = normalizarTextoDireccion(bNombre)
   if (!a || !b) return false
   if (a === b) return true
+  const ca = compacto(aNombre)
+  const cb = compacto(bNombre)
+  if (ca && ca === cb) return true
+  if (ca.length >= 10 && cb.length >= 10 && levenshteinCorto(ca, cb) <= 2) return true
+  const aa = llaveCanonicaAlias(aNombre)
+  const ab = llaveCanonicaAlias(bNombre)
+  if (aa && ab && aa === ab) return true
   if ((a.length >= 5 && b.includes(a)) || (b.length >= 5 && a.includes(b))) return true
   const ta = tokensClave(aNombre)
   const tb = new Set(tokensClave(bNombre))
@@ -36,19 +109,210 @@ function coincideNegocio(aNombre, bNombre) {
   return comunes.length >= Math.min(2, ta.length, tb.size) && comunes.some((t) => t.length >= 5)
 }
 
-// 1. Corregir variantes menores de calle (ej. "Doctor Hoefer" -> "Dr. Hoeffer")
+const CORRECCIONES_DIRECCION = {
+  'N:CH-GA-OXXO': {
+    calle: 'Avenida Aquiles Serdán',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    etiqueta_corta: 'C24 · Serdán y Garmendia',
+    fuentes_direccion: ['manual_referencias', 'openstreetmap'],
+    removerDiscrepanciasRx: /Serd[aá]n 1\b/i,
+  },
+  'N:C1-01': {
+    calle: 'Avenida Álvaro Obregón',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    etiqueta_corta: 'Obregón y Rosales',
+    fuentes_direccion: ['manual_referencias'],
+    limpiarDiscrepancias: true,
+  },
+  'N:B2-01': {
+    calle: 'Calle Garmendia',
+    numero_exterior: '184',
+    numeros_locales: ['184'],
+    confianza: 'confirmada_multifuente',
+    agregarFuente: 'street_view_pac',
+  },
+  'N:D1-05': {
+    calle: 'Calle Pedro Moreno',
+    numero_exterior: '35',
+    numeros_locales: ['35'],
+    confianza: 'confirmada_multifuente',
+    nombre_lugar: 'Escuela Primaria Profr. José Lafontaine',
+    es_hito: true,
+    etiqueta_corta: 'Esc. José Lafontaine · Pedro Moreno 35',
+    fuentes_direccion: ['street_view_pac', 'denue_2026'],
+  },
+  'E:OLA-A-C36-L07': {
+    calle: 'Calle Mariano Matamoros',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    fuentes_direccion: ['inegi_marco_geoestadistico'],
+  },
+  'E:OLA-A-C41-E03': {
+    calle: 'Calle Garmendia',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    fuentes_direccion: ['inegi_marco_geoestadistico'],
+    retirarNegociosRx: /^china\s*loa$/i,
+  },
+  'E:OLA-A-C41-L02': {
+    calle: 'Avenida Plutarco Elías Calles',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    fuentes_direccion: ['inegi_marco_geoestadistico'],
+  },
+  'E:AER-C54-A02': {
+    calle: 'Avenida Dr. Ignacio Pesqueira',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    fuentes_direccion: ['openstreetmap'],
+  },
+  'E:AER-C54-A03': {
+    calle: 'Avenida Dr. Ignacio Pesqueira',
+    numero_exterior: '4',
+    numeros_locales: ['4'],
+    confianza: 'confirmada_multifuente',
+    nombre_lugar: 'Cineteca Sonora',
+    es_hito: true,
+    etiqueta_corta: 'Cineteca Sonora · Dr. Pesqueira 4',
+    fuentes_direccion: ['street_view_pac', 'openstreetmap'],
+  },
+  'E:ola_c-C54-ed-02': {
+    calle: 'Avenida Dr. Ignacio Pesqueira',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    fuentes_direccion: ['openstreetmap'],
+  },
+  'E:ola_c-C66-ed-02': {
+    calle: 'Calle Ignacio Allende',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    fuentes_direccion: ['street_view_pac'],
+  },
+  'E:ola_c-C72-edificio-bicentenario-1': {
+    calle: 'Calle Ignacio Allende',
+    numero_exterior: null,
+    numeros_locales: [],
+    confianza: 'solo_esquina_o_sin_numero',
+    nombre_lugar: 'Edificio Bicentenario · Plaza Bicentenario',
+    es_hito: true,
+    etiqueta_corta: 'Edificio Bicentenario · Allende',
+    fuentes_direccion: ['street_view_pac', 'openstreetmap'],
+  },
+  'E:GRP-C41-MERCADO': {
+    etiqueta_corta: 'Mercado Municipal No. 1',
+  },
+  'E:GRP-C42-ESCUELA': {
+    etiqueta_corta: 'Esc. Leona Vicario · Yáñez 12',
+  },
+  'E:GRP-C64-PALACIO-MUN': {
+    etiqueta_corta: 'Palacio Municipal · Hidalgo 14',
+  },
+  'E:GRP-C67-PALACIO-GOB': {
+    etiqueta_corta: 'Palacio de Gobierno · Comonfort 294',
+  },
+  'E:GRP-C76-CONGRESO': {
+    etiqueta_corta: 'Congreso del Estado · Allende 32–36',
+  },
+  'N:A1-01': {
+    nombre_lugar: 'Palacio Federal / Correos de México',
+    es_hito: true,
+    etiqueta_corta: 'Palacio Federal · Pino Suárez 160',
+  },
+  'E:ola_c-C80-osm-1-1': {
+    etiqueta_corta: 'Supremo Tribunal · Allende 32',
+  },
+}
+
+// 1. Normalizar calles en cuadras[] y unidades[] (p. ej. "Hofer" / "Doctor Hoefer" -> "Dr. Hoeffer")
+for (const c of padron.cuadras || []) {
+  const vista = new Map()
+  for (const r of c.calles_frente || []) {
+    const info = normalizarCalle(r)
+    if (info.key && !vista.has(info.key)) vista.set(info.key, info.calle)
+  }
+  c.calles_frente = [...vista.values()]
+}
+
 for (const u of padron.unidades || []) {
-  if (/hoef+er/i.test(`${u.calle || ''} ${u.calle_corta || ''}`)) {
+  if (/hoef+er|hofer/i.test(`${u.calle || ''} ${u.calle_corta || ''}`)) {
     const info = normalizarCalle(u.calle || u.calle_corta)
     u.calle = info.calle
     u.calle_corta = info.corta
     if (u.numero_exterior) {
       u.etiqueta_corta = `${u.calle_corta} ${u.numero_exterior}`
       u.direccion_completa = `${u.calle} ${u.numero_exterior}, Centro, C.P. 83000, Hermosillo, Son.`
-    } else if (/Doctor Hoefer/i.test(u.etiqueta_corta || '')) {
+    } else if (/Doctor Hoefer|Hofer/i.test(u.etiqueta_corta || '')) {
       u.etiqueta_corta = `${u.cuadra_id} · ${u.calle_corta}`
       u.direccion_completa = `${u.calle} S/N (${u.cuadra_id}), Centro, C.P. 83000, Hermosillo, Son.`
     }
+  }
+
+  // 1b. Retirar negocios genericos prohibidos y aplicar correcciones de direccion verificadas
+  u.negocios = (Array.isArray(u.negocios) ? u.negocios : []).filter(
+    (n) => !esNegocioGenericoProhibido(n.nombre),
+  )
+
+  const corr = CORRECCIONES_DIRECCION[u.unidad_key]
+  if (corr) {
+    if (corr.retirarNegociosRx) {
+      u.negocios = u.negocios.filter((n) => !corr.retirarNegociosRx.test(String(n.nombre || '').trim()))
+    }
+    if (corr.calle) {
+      const info = normalizarCalle(corr.calle)
+      u.calle = info.calle
+      u.calle_corta = info.corta
+    }
+    if ('numero_exterior' in corr) u.numero_exterior = corr.numero_exterior
+    if ('numeros_locales' in corr) u.numeros_locales = [...corr.numeros_locales]
+    if (corr.confianza) u.confianza = corr.confianza
+    if (corr.nombre_lugar) u.nombre_lugar = corr.nombre_lugar
+    if ('es_hito' in corr) u.es_hito = corr.es_hito
+    if (corr.fuentes_direccion) u.fuentes_direccion = [...corr.fuentes_direccion]
+    if (corr.agregarFuente && !u.fuentes_direccion.includes(corr.agregarFuente)) {
+      u.fuentes_direccion.push(corr.agregarFuente)
+    }
+    if (corr.limpiarDiscrepancias) u.discrepancias_fuentes = []
+    if (corr.removerDiscrepanciasRx && Array.isArray(u.discrepancias_fuentes)) {
+      u.discrepancias_fuentes = u.discrepancias_fuentes.filter((d) => !corr.removerDiscrepanciasRx.test(d))
+    }
+    if (corr.etiqueta_corta) {
+      u.etiqueta_corta = corr.etiqueta_corta
+    } else if (u.numero_exterior) {
+      u.etiqueta_corta = `${u.calle_corta} ${u.numero_exterior}`
+    } else {
+      u.etiqueta_corta = `${u.cuadra_id} · ${u.calle_corta}`
+    }
+    if (u.numero_exterior) {
+      u.direccion_completa = `${u.calle} ${u.numero_exterior}, Centro, C.P. 83000, Hermosillo, Son.`
+    } else if (u.nombre_lugar) {
+      u.direccion_completa = `${u.nombre_lugar} · ${u.calle} S/N (${u.cuadra_id}), Centro, C.P. 83000, Hermosillo, Son.`
+    } else {
+      u.direccion_completa = `${u.calle} S/N (${u.cuadra_id}), Centro, C.P. 83000, Hermosillo, Son.`
+    }
+  }
+
+  // 1c. Enlazar pano_id faltante hasta 80 m cuando exista en indice-pac
+  if (!u.pano_id && Number.isFinite(u.lng) && Number.isFinite(u.lat)) {
+    let bestId = null
+    let bestDist = Infinity
+    for (const s of sitiosConPano) {
+      const d = distMetros(u.lng, u.lat, s.lng, s.lat)
+      if (d < bestDist) {
+        bestDist = d
+        bestId = s.id
+      }
+    }
+    if (bestId && bestDist <= 80) u.pano_id = bestId
   }
 }
 
@@ -71,14 +335,16 @@ for (const item of fotoCatalogo.negocios || []) {
     for (const f of prev.fuentes || []) fuentesCombinadas.add(f)
   }
 
-  // Retirar versiones previas de menor nivel para ese mismo negocio (sin duplicar ni perder fuentes)
   u.negocios = u.negocios.filter((n) => n.verificacion_foto === 'comprobado_foto' || !coincideNegocio(n.nombre, item.nombre))
   const yaFoto = u.negocios.find((n) => n.verificacion_foto === 'comprobado_foto' && coincideNegocio(n.nombre, item.nombre))
   if (yaFoto) {
+    yaFoto.nombre = item.nombre
+    if (item.categoria) yaFoto.categoria = item.categoria
+    if (item.fuente_foto) yaFoto.fuente_foto = item.fuente_foto
+    if ('foto_evidencia' in item) yaFoto.foto_evidencia = item.foto_evidencia || null
+    if (panoSeguro) yaFoto.pano_id = panoSeguro
+    if (item.nota_visual) yaFoto.nota_visual = item.nota_visual
     yaFoto.fuentes = [...new Set([...(yaFoto.fuentes || []), ...fuentesCombinadas])]
-    if (!yaFoto.foto_evidencia && item.foto_evidencia) yaFoto.foto_evidencia = item.foto_evidencia
-    if (!yaFoto.pano_id && panoSeguro) yaFoto.pano_id = panoSeguro
-    if (!yaFoto.nota_visual && item.nota_visual) yaFoto.nota_visual = item.nota_visual
   } else {
     u.negocios.push({
       nombre: item.nombre,
@@ -92,9 +358,27 @@ for (const item of fotoCatalogo.negocios || []) {
     })
     promovidos++
   }
+}
 
-  const rango = { comprobado_foto: 3, consolidado_multifuente: 2, registrado_denue: 1 }
-  u.negocios.sort((a, b) => (rango[b.verificacion_foto] || 0) - (rango[a.verificacion_foto] || 0) || a.nombre.localeCompare(b.nombre, 'es'))
+// 2b. Deduplicacion final por similitud dentro de cada unidad
+const rango = { comprobado_foto: 3, consolidado_multifuente: 2, registrado_denue: 1 }
+for (const u of padron.unidades || []) {
+  const ordenados = [...(u.negocios || [])].sort(
+    (a, b) => (rango[b.verificacion_foto] || 0) - (rango[a.verificacion_foto] || 0) || a.nombre.localeCompare(b.nombre, 'es'),
+  )
+  const limpios = []
+  for (const n of ordenados) {
+    const dup = limpios.find((x) => coincideNegocio(x.nombre, n.nombre))
+    if (dup) {
+      dup.fuentes = [...new Set([...(dup.fuentes || []), ...(n.fuentes || [])])]
+      if (!dup.foto_evidencia && n.foto_evidencia) dup.foto_evidencia = n.foto_evidencia
+      if (!dup.pano_id && n.pano_id) dup.pano_id = n.pano_id
+      if (!dup.nota_visual && n.nota_visual) dup.nota_visual = n.nota_visual
+      continue
+    }
+    limpios.push(n)
+  }
+  u.negocios = limpios
 }
 
 // 3. Recalcular contadores por cuadra y resumen global
@@ -105,6 +389,7 @@ for (const u of padron.unidades || []) {
 }
 for (const c of padron.cuadras || []) {
   const units = porCuadra.get(c.cuadra_id) || []
+  c.total_unidades = units.length
   c.con_numero = units.filter((u) => Boolean(u.numero_exterior)).length
   c.con_negocios = units.filter((u) => (u.negocios || []).length > 0).length
   c.negocios_comprobados_foto = units.reduce(
@@ -113,22 +398,29 @@ for (const c of padron.cuadras || []) {
   )
 }
 
+const units = padron.unidades || []
 const resumenNeg = {
-  unidades_con_negocio: (padron.unidades || []).filter((u) => (u.negocios || []).length > 0).length,
-  total_negocios: (padron.unidades || []).reduce((s, u) => s + (u.negocios || []).length, 0),
-  comprobado_foto: (padron.unidades || []).reduce((s, u) => s + (u.negocios || []).filter((n) => n.verificacion_foto === 'comprobado_foto').length, 0),
-  consolidado_multifuente: (padron.unidades || []).reduce((s, u) => s + (u.negocios || []).filter((n) => n.verificacion_foto === 'consolidado_multifuente').length, 0),
-  registrado_denue: (padron.unidades || []).reduce((s, u) => s + (u.negocios || []).filter((n) => n.verificacion_foto === 'registrado_denue').length, 0),
+  unidades_con_negocio: units.filter((u) => (u.negocios || []).length > 0).length,
+  total_negocios: units.reduce((s, u) => s + (u.negocios || []).length, 0),
+  comprobado_foto: units.reduce((s, u) => s + (u.negocios || []).filter((n) => n.verificacion_foto === 'comprobado_foto').length, 0),
+  consolidado_multifuente: units.reduce((s, u) => s + (u.negocios || []).filter((n) => n.verificacion_foto === 'consolidado_multifuente').length, 0),
+  registrado_denue: units.reduce((s, u) => s + (u.negocios || []).filter((n) => n.verificacion_foto === 'registrado_denue').length, 0),
 }
 padron.generado_en = new Date().toISOString().slice(0, 10)
+padron.resumen.con_numero_exterior = units.filter((u) => Boolean(u.numero_exterior)).length
+padron.resumen.confirmada_multifuente = units.filter((u) => u.confianza === 'confirmada_multifuente').length
+padron.resumen.referencia_fuente_unica = units.filter((u) => u.confianza === 'referencia_fuente_unica').length
+padron.resumen.solo_esquina_o_sin_numero = units.filter((u) => u.confianza === 'solo_esquina_o_sin_numero').length
+padron.resumen.con_discrepancias = units.filter((u) => (u.discrepancias_fuentes || []).length > 0).length
+padron.resumen.con_pano_360 = units.filter((u) => Boolean(u.pano_id)).length
 padron.resumen.negocios = resumenNeg
-padron.resumen.con_pano_360 = (padron.unidades || []).filter((u) => Boolean(u.pano_id)).length
 
 fs.writeFileSync(rutaPadron, JSON.stringify(padron, null, 2))
 const sizeKb = Math.round(fs.statSync(rutaPadron).size / 1024)
 
-const fotosList = (padron.unidades || [])
-  .flatMap((u) => (u.negocios || []).filter((n) => n.verificacion_foto === 'comprobado_foto').map((n) => ({ u, n })))
+const fotosList = units.flatMap((u) =>
+  (u.negocios || []).filter((n) => n.verificacion_foto === 'comprobado_foto').map((n) => ({ u, n })),
+)
 
 const resumen = padron.resumen
 const docMd = `# Padrón Maestro de Direcciones y Negocios Consolidados — PAC Amalaya (80 cuadras)
@@ -184,4 +476,4 @@ node scripts/conciliar-catastro-pac.mjs --entrada ruta/catastro.csv --aplicar
 `
 
 fs.writeFileSync(rutaDoc, docMd)
-console.log(JSON.stringify({ promovidos, ...resumenNeg, sizeKb }, null, 2))
+console.log(JSON.stringify({ promovidos, ...resumenNeg, con_pano_360: resumen.con_pano_360, con_numero_exterior: resumen.con_numero_exterior, sizeKb }, null, 2))

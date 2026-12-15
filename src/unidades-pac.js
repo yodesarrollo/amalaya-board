@@ -72,6 +72,42 @@ const EQUIVALENCIAS_CALLE = [
   [/\b(?:de\s+)?ayon\b/, 'Callejón De Ayón', 'De Ayón'],
 ]
 
+const RESUMEN_ENTORNO_C35 = Object.freeze({
+  id: 'C35',
+  displayNumber: 35,
+  total: 6,
+  nucleo: 0,
+  pacSolo: 5,
+  enPac: 5,
+  fueraPac: 1,
+  estado: 'parcial_pac',
+  edificiosFuera: Object.freeze([]),
+})
+
+/**
+ * Extiende la clasificación territorial PAC a las 80 cuadras (`C01`–`C80`),
+ * conservando intacto el registro núcleo (`C01`–`C33`) cuando `infoNucleo` se proporciona.
+ */
+export function obtenerZonaPacAmpliada(cuadraId, infoNucleo = null) {
+  if (infoNucleo) return infoNucleo
+  const key = String(cuadraId || '').trim().toUpperCase()
+  const m = key.match(/^C(3[4-9]|[4-7]\d|80)$/)
+  if (!m) return null
+  if (key === 'C35') return RESUMEN_ENTORNO_C35
+  const num = Number(m[1])
+  return {
+    id: key,
+    displayNumber: num,
+    total: 1,
+    nucleo: 0,
+    pacSolo: 1,
+    enPac: 1,
+    fueraPac: 0,
+    estado: 'pac',
+    edificiosFuera: [],
+  }
+}
+
 export function normalizarCalle(raw) {
   const txt = String(raw || '').trim()
   if (!txt) return { key: '', calle: '', corta: '' }
