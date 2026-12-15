@@ -336,7 +336,7 @@ async function iniciar(){
   if(e.callesPg.open)await new Promise(ok=>e.callesPg.addEventListener('close',ok,{once:true}))
   try{
     await import('../vendor/three-0.160.0.min.js')
-    const {maqueta}=await import('./modelo.js?v=2')
+    const {maqueta}=await import('./modelo.js?v=3')
     render=await maqueta(e.modelo,ids)
     pintar()
   }catch(error){console.error(error);respaldo()}

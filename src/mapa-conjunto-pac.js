@@ -1,12 +1,12 @@
 import { bboxDeAnillo, CONTORNO_PAC } from './territorio.js'
 
-const limites = bboxDeAnillo(CONTORNO_PAC.anillo)
+const limitesPac = bboxDeAnillo(CONTORNO_PAC.anillo)
 const origen = 'pac-inventario'
 const capas = ['pac-edificios', 'pac-sitios']
 
 // cameraForBounds calcula la planta. Al inclinarla la arista sur se acerca
 // y puede salir por los costados, especialmente en pantallas verticales.
-export function encuadrarPac(map, { pitch = 38, duration = 0, top = 60, bottom = 75 } = {}) {
+export function encuadrarPac(map, { pitch = 38, duration = 0, top = 60, bottom = 75, limites = limitesPac } = {}) {
   const { clientWidth: w, clientHeight: h } = map.getContainer()
   if (!w || !h) return
   // Proyectar los márgenes al plano del suelo. MapLibre usa una distancia

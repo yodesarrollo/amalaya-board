@@ -73,10 +73,8 @@ const partesMapa = [
   // La ortofoto ya está gestionada por MapLibre. Marcarla antes de ceder
   // el hilo o el visor a pie la solicitaría también en el siguiente turno.
   ['Ip(c, n), r.overview', 'c.userData.groundReference && (c.userData.groundReference.mapOwnsGround = true), await r.texturas?.completar(r.pausa, c), await r.pausa?.(c), Ip(c, n), r.overview'],
-  ['i.visible = e === "amalaya";', `i.visible = e === "amalaya";
-    if(s)s.shadowMap.needsUpdate=true
-    if(i.visible)t.userData.prepararPropuesta?.()
-    for(const objeto of t.children) if(objeto.userData.propuestaUrbana) objeto.visible = i.visible;`],
+  // El adaptador prepara el mobiliario una vez reservados los pasajes de PG.
+  ['i.visible = e === "amalaya";', 'i.visible = e === "amalaya"; if(s)s.shadowMap.needsUpdate=true;'],
   ['id: "amalaya-levantamiento",', `id: "amalaya-levantamiento",
     actualizarSombras(){if(s)s.shadowMap.needsUpdate=true},`],
 ]

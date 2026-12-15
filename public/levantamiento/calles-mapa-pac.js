@@ -22,7 +22,7 @@ export function prepararCallesMapa(world, R) {
   // Se construye sólo al solicitar la propuesta, una vez por mundo. No
   // instalar la navegación del peatón ni alterar colisiones desde el mapa.
   let lotes
-  world.userData.prepararPropuesta = () => {
+  world.userData.prepararPropuesta = ocupaPasaje => {
     if (lotes) return
     // Reservar el lugar de los elementos del lote 101–253. Eliminar también
     // el vano de cable si falta uno de sus dos apoyos. No mover los demás.
@@ -33,7 +33,9 @@ export function prepararCallesMapa(world, R) {
       'bolardo 154.985 -133.754',   // segunda luminaria del mismo cruce
       'bolardo 107.8 -41.047',      // barandal bajo, lote253-oeste
     ])
-    const omitir = new Set(SITIOS.filter(([tipo,x,,z]) => reservas.has(`${tipo} ${x} ${z}`)))
+    // El pasaje ya incluye sus propias jardineras, bancos, faroles y soportes.
+    const omitir = new Set(SITIOS.filter(([tipo,x,,z]) =>
+      reservas.has(`${tipo} ${x} ${z}`) || ocupaPasaje?.(x,z,tipo)))
     lotes = montarEntorno(world, R, omitir)
     for (const lote of lotes) {
       lote.visible = false

@@ -82,9 +82,8 @@ export function emitirFrentes(tri,centro,hilo){
   const M=(u,v)=>[164.08+.99692*u+.07849*v,-223.34-.07849*u+.99692*v]
   const corte=(u,v,w)=>[...M(u,v),...M(u,w)]
   suelo([corte(-4,-3.56,1.6),corte(0,0,2.8),corte(52.36,0,2.8),corte(57,-4,1.5)])
-  // Bajo la acera, hasta la calzada del mapa. En el visor sin
-  // cartografía continuar hasta la otra orilla del eje.
-  franja(corte(-11,1.4,centro?16:10.65),corte(64,1.4,centro?13:8.1),centro ? .05 : .037,asfalto)
+  // Los tres visores comparten la continuación hasta la otra orilla.
+  franja(corte(-11,1.4,10.65),corte(64,1.4,8.1),centro ? .05 : .037,asfalto)
   // Farol verde de cabeza circular y parquímetro. La sección gira en
   // torno al eje vertical, con último disco de cierre.
   const columna=(u,v,perfil)=>{
