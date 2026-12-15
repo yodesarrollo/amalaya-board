@@ -96,6 +96,10 @@ function loadFixture(reject=false){
 const ready=loadFixture();assert.equal(ready.messages.length,0);ready.listeners['amalaya:world-ready']();assert.equal(ready.messages[0].type,'amalaya:scene-ready');ready.canvas.events.webglcontextlost();assert.equal(ready.messages.at(-1).type,'amalaya:failed');
 const failed=loadFixture(true);await new Promise(resolve=>setImmediate(resolve));assert.equal(failed.messages[0].reason,'webgl');failed.listeners['amalaya:world-ready']();assert.equal(failed.messages.length,1,'late ready cannot hide failure');
 const timeout=loadFixture();timeout.tasks[0]();assert.equal(timeout.messages[0].reason,'timeout');
+timeout.listeners['amalaya:world-ready']();
+assert.deepEqual(timeout.messages.map(m=>m.type),['amalaya:failed','amalaya:scene-ready']);
+const perdida=loadFixture();perdida.tasks[0]();perdida.canvas.events.webglcontextlost();
+perdida.listeners['amalaya:world-ready']();assert.equal(perdida.messages.at(-1).reason,'context');
 const html=await readFile('public/levantamiento/visor/index.html','utf8');const entry=html.match(/data-walk-entry="([^"]+)"/)[1];assert(new URL(entry,'https://example.test/amalaya-board/levantamiento/visor-loader.js').pathname.endsWith('/levantamiento/visor/assets/index-RoPA5goG.js'));
 console.log('Carga: espera escena real, fallo WebGL, pérdida de contexto, timeout y llegada tardía verificados.');
 

@@ -769,7 +769,35 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     if (falla3d || !cont.current || mapa.current) return
     const centro = centroGeo(geoSheet)
     let m
-    let desmontarLevantamiento = () => {}
+    let desmontarLevantamiento = null
+    let aPie = false
+    // Los dos visores no necesitan mantener simultáneamente las texturas,
+    // edificios y sombras del distrito. MapLibre conserva posición y capas.
+    const actualizarMaqueta = () => {
+      if (!arrancado || carga.signal.aborted) return
+      if (aPie) {
+        if (!desmontarLevantamiento) return
+        desmontarLevantamiento()
+        desmontarLevantamiento = null
+        alzadosPac.current = null
+        setEntornoListo(false)
+        setModelosListos(false)
+        return
+      }
+      if (desmontarLevantamiento) return
+      setErrorModelo(false)
+      setEstadoPropuesta('cargando')
+      desmontarLevantamiento = montarLevantamiento({
+        map: m, mercator: maplibregl.MercatorCoordinate, base: `${BASE}levantamiento/`, load: cargarMundo,
+        escenarioInicial: escenarioRef.current, onPropuesta: setEstadoPropuesta,
+        onEntorno: activar => { alzadosPac.current = activar; setEntornoListo(true) },
+        onReady: activar => { alzadosPac.current = activar; setModelosListos(true) },
+        onError: err => {
+          setErrorModelo(true)
+          console.warn('Levantamiento 3D: se conserva la maqueta de respaldo.', err)
+        },
+      })
+    }
     let pinesModelo = []
     const carga = new AbortController()
     cargaMapa.current = carga
@@ -798,7 +826,15 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       if (inclinada && Number.isFinite(heading)) setCara(Math.round(rumboElegido / 90) % 4)
       m.easeTo({ center: [lng, lat], zoom: 18.55, pitch: inclinada ? 58 : 0, bearing: rumboElegido, duration: 750 })
     }
-    const alCambiarModoRecorrido = () => { setPunto(null); setMonito(false) }
+    const alCambiarModoRecorrido = event => {
+      setPunto(null)
+      setMonito(false)
+      const siguiente = event.detail?.mode === 'caminar'
+      if (aPie === siguiente) return
+      aPie = siguiente
+      if (aPie) m?.stop?.()
+      actualizarMaqueta()
+    }
     const alEnfocarModelo = (event) => {
       const estudio = ESTUDIOS_MODELO.find((item) => item.id === event.detail?.id)
       if (!estudio || !m) return
@@ -1135,16 +1171,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       })
       estudios.current = pinesModelo
       // Misma maqueta y controles: sustituir únicamente la representación 3D.
-      desmontarLevantamiento = montarLevantamiento({
-        map: m, mercator: maplibregl.MercatorCoordinate, base: `${BASE}levantamiento/`, load: cargarMundo,
-        escenarioInicial: escenarioRef.current, onPropuesta: setEstadoPropuesta,
-        onEntorno: activar => { alzadosPac.current = activar; setEntornoListo(true) },
-        onReady: activar => { alzadosPac.current = activar; setModelosListos(true) },
-        onError: err => {
-          setErrorModelo(true)
-          console.warn('Levantamiento 3D: se conserva la maqueta de respaldo.', err)
-        },
-      })
+      actualizarMaqueta()
       setListo(true)
       // Primera visita de conjunto, cámara personal al volver de otra sección.
       if (etapaRef.current >= 4) {
@@ -1204,7 +1231,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       observador.disconnect()
       window.visualViewport?.removeEventListener('resize', ajustar)
       pinesModelo.forEach(pin => pin.remove()); estudios.current = []; pinesModelo = []; clearTimeout(reloj)
-      relojesEntrada.current.forEach(clearTimeout); cancelAnimationFrame(trazo.current); desmontarLevantamiento(); alzadosPac.current = null; m.remove(); mapa.current = null
+      relojesEntrada.current.forEach(clearTimeout); cancelAnimationFrame(trazo.current); desmontarLevantamiento?.(); alzadosPac.current = null; m.remove(); mapa.current = null
     }
   }, [falla3d]) // eslint-disable-line react-hooks/exhaustive-deps
 
