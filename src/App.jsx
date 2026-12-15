@@ -1,7 +1,7 @@
 import { cambiarVista, vistaActual } from './rutasTerritorio.js'
 import TerritorioTablero from './componentes/TerritorioTablero.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
-import { usarDatos } from './datos.jsx'
+import { usarDatos, DatosPublicos } from './datos.jsx'
 import Acceso from './componentes/Acceso.jsx'
 import Encabezado from './componentes/Encabezado.jsx'
 import InicioPendiente from './componentes/InicioPendiente.jsx'
@@ -19,16 +19,16 @@ import { BASE, APPS_SCRIPT_URL } from './config.js'
 import { apiCall } from './api.js'
 import { contextoChinche, repintarParaChinche } from './chinche-contexto.js'
 
-import PortalShell, { PortalFrame } from './componentes/PortalShell.jsx'
-import PortalRecorrido from './componentes/PortalRecorrido.jsx'
+import PortalShell, { PortalFrame, SelectorModo } from './componentes/PortalShell.jsx'
 import { CambioSeleccionRecorrido } from './seleccion-recorrido.js'
 import SistemaAmalaya from './componentes/SistemaAmalaya.jsx'
-import { availableSections, resolveSection } from './portal-model.js'
+import { availableSections, resolveSection, PUBLIC_SECTIONS } from './portal-model.js'
 import { usePortalNavigation, useEspacioUrl, limpiarEspacioInvalidoUrl } from './usePortalNavigation.js'
 import { guardarUltimaSeccion, leerUltimaSeccion, resolverClaveUsuario, sanearIdUrl } from './ux-p1.js'
 import './portal.css'
 import './brand.css'
 import './brand-mapa.css'
+import './tablero-simple.css'
 
 import { BIBLIOTECA_3D } from './modelos3d.js'
 const Recintos = lazy(() => import('./componentes/Recintos.jsx'))
@@ -91,12 +91,12 @@ function BannerVistaPrevia() {
 // El inversionista SOLO ve el Reporte (además, el servidor solo le
 // entrega las pestañas que el Reporte necesita — la vista nada más
 // refleja esa realidad).
-function Principal({ onVistaPrevia, vistaPreviaActiva }) {
+function Principal({ onVistaPrevia, vistaPreviaActiva, presentar }) {
   const { sesion, datos, modo } = usarDatos()
   const { contenido } = usarContenidoPortal()
   const [requested, navigate, entrada] = usePortalNavigation(cambiarVista)
   const [espacioActivoId, setEspacioActivoId] = useEspacioUrl()
-  const [seleccionRecorrido, setSeleccionRecorrido] = useState(null)
+  const [, setSeleccionRecorrido] = useState(null)
   const [buscadorAbierto, setBuscadorAbierto] = useState(false)
   const [planContexto, setPlanContexto] = useState(null)
   const [rutaContexto, setRutaContexto] = useState(null)
@@ -185,12 +185,16 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
   }
 
   return <>
-    <Encabezado onInicio={()=>navigate('mapa')} onVistaPrevia={onVistaPrevia} vistaPreviaActiva={vistaPreviaActiva} onAbrirBuscador={() => setBuscadorAbierto(true)}>
-      {secciones.some(({id}) => id === 'mapa') && <PortalRecorrido seleccion={seleccionRecorrido} etiqueta={contenido.cabecera_boton_recorrido} />}
-    </Encabezado>
-    <PortalShell sections={secciones} section={seccion==='mapa' && vistaActual(new URL(entrada))==='calles' ? 'calles' : seccion} onNavigate={navigate} help={<AyudaPantalla seccion={seccion} />}>
+    <PortalShell sections={secciones} section={seccion==='mapa' && vistaActual(new URL(entrada))==='calles' ? 'calles' : seccion}
+      onNavigate={navigate} cabecera={nav => (
+        <Encabezado onInicio={()=>navigate('mapa')} navegacion={nav}
+          onVistaPrevia={onVistaPrevia} vistaPreviaActiva={vistaPreviaActiva}
+          onAbrirBuscador={()=>setBuscadorAbierto(true)} ayuda={<AyudaPantalla seccion={seccion} />}>
+          <SelectorModo trabajo cambiar={presentar} />
+        </Encabezado>
+      )}>
       <main id="portal-contenido" tabIndex="-1" className="portal-content">
-        {(seccion==='mapa'||seccion==='capas') && <TerritorioTablero entrada={entrada} onNavigate={navigate}><Suspense fallback={<p className="p-6">Abriendo área…</p>}>
+        {(seccion==='mapa'||seccion==='capas') && <TerritorioTablero entrada={entrada} onNavigate={navigate} trabajo><Suspense fallback={<p className="p-6">Abriendo área…</p>}>
           <CambioSeleccionRecorrido.Provider value={setSeleccionRecorrido}>
             <Mapa
               onIrFinanzas={() => navigate('finanzas')}
@@ -251,6 +255,35 @@ function Principal({ onVistaPrevia, vistaPreviaActiva }) {
 export default function App() {
   const { sesion, arrancando, modo } = usarDatos()
   const [previewRevision, setPreviewRevision] = useState(null)
+  const [proyeccion, setProyeccion] = useState(() => {
+    try { return sessionStorage.getItem('amalaya_presentar') === '1' }
+    catch { return false }
+  })
+  const presentando = proyeccion && sesion && sesion.rol !== 'inversionista'
+  function cambiarModo(publico) {
+    const url = new URL(location.href)
+    const seccion = url.searchParams.get('seccion')
+    if (seccion && !PUBLIC_SECTIONS.includes(seccion)) {
+      url.search = '?seccion=mapa'
+      url.hash = ''
+    }
+    for (const clave of ['espacio','t','preview_revision']) url.searchParams.delete(clave)
+    if (!url.searchParams.has('seccion')) url.searchParams.set('seccion','mapa')
+    history.replaceState(null, '', url)
+    if (publico) setPreviewRevision(null)
+    try {
+      if (publico) sessionStorage.setItem('amalaya_presentar','1')
+      else sessionStorage.removeItem('amalaya_presentar')
+    } catch { /* En modo privado se conserva en memoria. */ }
+    setProyeccion(publico)
+    window.scrollTo(0,0)
+  }
+  useEffect(() => {
+    if (!arrancando && !sesion && proyeccion) {
+      setProyeccion(false)
+      try { sessionStorage.removeItem('amalaya_presentar') } catch { /* sesión efímera */ }
+    }
+  }, [arrancando, sesion, proyeccion])
 
   useEffect(() => {
     limpiarEspacioInvalidoUrl()
@@ -316,17 +349,19 @@ export default function App() {
   if (arrancando) return <InicioPendiente />
 
   const vistaPreviaCfg =
-    puedePreview && previewRevision
+    !presentando && puedePreview && previewRevision
       ? { revision: previewRevision, onLimpiar: limpiarVistaPrevia }
       : null
 
   return (
     <PortalContenidoProvider vistaPrevia={vistaPreviaCfg}>
       <BannerVistaPrevia />
-      {!sesion ? (
+      {presentando ? (
+        <DatosPublicos><Acceso onTrabajar={()=>cambiarModo(false)} /></DatosPublicos>
+      ) : !sesion ? (
         <Acceso />
       ) : (
-        <Principal
+        <Principal presentar={()=>cambiarModo(true)}
           onVistaPrevia={activarVistaPrevia}
           vistaPreviaActiva={previewRevision}
         />

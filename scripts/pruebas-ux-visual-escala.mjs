@@ -778,6 +778,7 @@ test('ux-visual memoria de guía y Mapa3D.jsx cumplen Moderados #6, #8, #9 y #10
         '../calco2d-model.js': { pixelToGeo: () => [0, 0] },
         '../chinche-contexto.js': { registrarContextoChinche() {}, describirToqueMapa: () => '' },
         './SitiosPAC.jsx': () => null,
+        '../controles-mapa.js': { useControlesMapa: () => null },
         window: windowMock,
         document: docMock,
         localStorage: lsBloqueado,

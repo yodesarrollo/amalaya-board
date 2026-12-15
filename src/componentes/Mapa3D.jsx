@@ -2,6 +2,10 @@ import { cargarRed } from '../red-recorrido.js'
 import { montarConjuntoPac, encuadrarPac, puntoCercanoPac, montarExpansionPac } from '../mapa-conjunto-pac.js'
 import { IDS_CUADRAS, encuadrarCuadra, enlaceEarth } from '../encuadres-cuadras.js'
 import '../mapa-conjunto-pac.css'
+import '../paneles-mapa.css'
+import { useControlesMapa } from '../controles-mapa.js'
+import CallesDelPlano from './CallesDelPlano.jsx'
+import { calles } from '../../public/recorrido/obregon/tramos.js'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -29,6 +33,7 @@ import {
   ETIQUETA_VERIFICACION_NEGOCIO,
   CATEGORIAS_NEGOCIO,
   cargarUnidadesPac,
+  normalizarTextoDireccion,
   resolverUnidadPorModeloId,
   unidadesAGeoJSON,
 } from '../unidades-pac.js'
@@ -346,6 +351,33 @@ function escalaDe(m) {
 const NOMBRE_ETAPA = { idea: 'idea', negociacion: 'negociación', proyecto: 'proyecto', obra: 'obra', operando: 'operando' }
 
 const CAPAS_DEF = CAPAS_MAPA_DEF
+const CAPAS_VISIBLES = [
+    ['pac', 'Contorno PAC Amalaya (36.6 ha · Puebla Arq.)'],
+    ['nucleo', 'Zona Núcleo Amalaya (6.45 ha)'],
+    ['expansionPac', 'Entorno 3D · fachadas estimadas'],
+    ['catalogoPac', 'Catálogo C34+ (manzanas por ola)'],
+    ['auditoriaPac', 'Auditoría: 33 cuadras 3D vs PAC'],
+    ['modelos', 'Modelo 3D y edificios'],
+    ['espacios', 'Espacios de Amalaya'],
+    ['ciudad', 'Edificios de la ciudad'],
+    ['rutas', 'Rutas peatonales'],
+    ['recorrido', 'Rutas y puntos 360° del PAC'],
+    ['satelite', 'Satélite'],
+    ['calco', 'Calco del plano'],
+    ['lamina', 'Lámina «Zona Núcleo» · referencia, sin escala'],
+]
+const nombresCortos = {
+  pac: 'Polígono de Amalaya',
+  nucleo: 'Zona núcleo',
+  expansionPac: 'Fachadas del entorno',
+  recorrido: 'Recorrido y puntos 360°',
+  modelos: 'Edificios 3D',
+  espacios: 'Espacios y recintos',
+  catalogoPac: 'Catálogo de manzanas C34+',
+  auditoriaPac: 'Revisión de las 33 cuadras',
+}
+const AVANZADAS = new Set(['catalogoPac', 'auditoriaPac', 'calco', 'lamina', 'expansionPac', 'ciudad'])
+
 
 export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, onNuevo, onFalla, edicion = {}, enfocado = null, onIrPredioConUnidad = null }) {
   // edicion: { modoEdicion, editandoPuntos, rutaSel, onMoverEspacio(id, pctCentroX, pctCentroY), onAgregarPunto(pctX, pctY) }
@@ -460,7 +492,18 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const trazo = useRef(null)
   const rutasGeoRef = useRef(null)
   const [guia, setGuia] = useState(-1) // índice del globo, -1 = sin guía
-  const [lista, setLista] = useState(false)
+  // En el tablero hay un solo panel activo para las cuatro herramientas.
+  // El mapa independiente conserva su navegación local.
+  const controles = useControlesMapa()
+  const controlesRef = useRef(controles)
+  useEffect(() => { controlesRef.current = controles }, [controles])
+  const [listaLocal, setListaLocal] = useState(false)
+  const lista = controles ? controles.panel === 'buscar' : listaLocal
+  const setLista = visible => {
+    if (!controles) return setListaLocal(visible)
+    if (visible) controles.abrir('buscar')
+    else controles.cerrar()
+  }
   const [busca, setBusca] = useState('')
   const [capas, setCapas] = useState(CAPAS_DEF)
   const [presetActivo, setPresetActivo] = useState('proyecto')
@@ -500,7 +543,15 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   useEffect(() => { temaRef.current = tema; if (mapa.current && listo) vestir(mapa.current, TEMAS[tema]) }, [tema, listo])
   const [opacidadCalco, setOpacidadCalco] = useState(0.55)
   const [inclinado, setInclinado] = useState(true)
-  const [panel, setPanel] = useState(false)
+  const [panelLocal, setPanelLocal] = useState(false)
+  const panel = controles ? controles.panel === 'capas' : panelLocal
+  const [opacidadPanel, setOpacidadPanel] = useState(95)
+  const setPanel = visible => {
+    const barra = controlesRef.current
+    if (!barra) return setPanelLocal(visible)
+    if (visible) barra.abrir('capas')
+    else if (barra.panel) barra.cerrar()
+  }
   const [leyendaAbierta, setLeyendaAbierta] = useState(false)
   const [escala, setEscala] = useState(null)
   const [rumbo, setRumbo] = useState(0)
@@ -990,7 +1041,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         else volar(m, 0)
         return
       }
-      encuadrarPac(m, { pitch: 0, top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 })
+      encuadrarPac(m, { pitch: 0, ...margenesMapa(m) })
       const r = relojesEntrada.current
       r.push(setTimeout(() => setEtapa(1), ENTRADA_MS.lamina))
       r.push(setTimeout(() => { setEtapa(2); trazarRutas(m) }, ENTRADA_MS.rutas))
@@ -1039,8 +1090,12 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
   // --- entrada por capas ------------------------------------------
   // Vuelo de dron: la cámara se inclina y gira hacia el 3D.
+  function margenesMapa(m) {
+    if (controles) return { top: 76, bottom: 44 }
+    return { top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 }
+  }
   function volar(m, duracion) {
-    encuadrarPac(m, { duration: duracion, top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 })
+    encuadrarPac(m, { duration: duracion, ...margenesMapa(m) })
     setInclinado(true)
     setCara(0)
   }
@@ -1082,10 +1137,19 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     setEtapa(4)
     volar(m, 0)
   }
-  // Guía de primera vez: al terminar la entrada, 3 globos que no vuelven solos (solo reapertura manual).
+  // La guía del tablero se consulta bajo demanda en las opciones del mapa.
+  useEffect(() => {
+    if (controles && controles.panel !== 'buscar') setBusca('')
+    if (!controles?.panel) return
+    if (listo && etapaRef.current < 4) saltarEntrada()
+    setGuia(-1)
+    setUnidadActiva(null)
+    setMonito(false)
+    setIdentificarCuadras(false)
+  }, [controles?.panel, listo])
   const guiaAutoMostradaRef = useRef(fueGuiaVistaMemoria())
   useEffect(() => {
-    if (etapa >= 4 && listo && !guiaAutoMostradaRef.current && !leerGuiaVista()) {
+    if (!controles && etapa >= 4 && listo && !guiaAutoMostradaRef.current && !leerGuiaVista()) {
       guiaAutoMostradaRef.current = true
       marcarGuiaVista()
       setGuia(0)
@@ -1392,6 +1456,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     if (!m) return
     const c = (cara + delta + 4) % 4
     setCara(c); setInclinado(true)
+    controles?.cerrar()
     window.dispatchEvent(new CustomEvent('amalaya:map-view-changed', { detail: { view: 'modelo' } }))
     m.easeTo({ bearing: c * 90, pitch: 58, duration: 700, easing: (t) => 1 - Math.pow(1 - t, 3) })
   }
@@ -1418,6 +1483,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const { center, zoom, bearing } = vista
     setCuadraElegida('')
     setFrenteComparado(vista)
+    if (controles) controles.cerrar()
     const ancho = m.getContainer().clientWidth
     setCapas(c => ({ ...c, modelos: true, expansionPac: true }))
     setLeyendaAbierta(false)
@@ -1431,7 +1497,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     setCuadraElegida(id)
     setFrenteComparado(null)
     const conservarLeyenda = Boolean(id) && m.getContainer().clientWidth >= 1100
-    if (!conservarLeyenda) setLeyendaAbierta(false)
+    if (!conservarLeyenda) {
+      setLeyendaAbierta(false)
+      controles?.cerrar()
+    }
     const duracion = reducido ? 0 : 550
     if (id) {
       setInclinado(true)
@@ -1456,7 +1525,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     setPanel(false)
     setLeyendaAbierta(false)
     setMasAbierto(false)
-    encuadrarPac(m, { pitch: inclinado ? 38 : 0, duration: reducido ? 0 : 650, top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 })
+    encuadrarPac(m, { pitch: inclinado ? 38 : 0, duration: reducido ? 0 : 650, ...margenesMapa(m) })
   }
   const centrarRef = useRef(centrar)
   centrarRef.current = centrar
@@ -1507,6 +1576,330 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
   const falloMundo = errorModelo && capas.modelos
   const falloExpansion = expansionIncompleta && capas.expansionPac
+  const interruptorCapa = ([k, titulo]) => (
+    <button key={k} type="button" role="switch" aria-checked={!!capas[k]} className="fila-capa" onClick={() => setCapas({ ...capas, [k]: !capas[k] })}>
+      <span className="sw" data-on={!!capas[k]}><i /></span>
+      <span className="txt">{controles ? nombresCortos[k] || titulo : titulo}</span>
+    </button>
+  )
+  const notas = panel && (
+    <>
+      {capas.catalogoPac && (
+        <p className="panel-nota">
+          Verde: Ola A Norte · Azul: Ola B Oriente · Violeta: Ola C Poniente.
+        </p>
+      )}
+      {capas.auditoriaPac && (
+        <p className="panel-nota">
+          Verde: Núcleo · Azul: PAC · Ámbar: borde · Rojo: contexto. Sólo interior PAC: {TOTALES_PAC.enPac} de {TOTALES_PAC.totalEdificios} edificios ({TOTALES_PAC.enNucleo} Núcleo · {TOTALES_PAC.enPacFueraNucleo} PAC) · {TOTALES_PAC.fueraPac} contexto urbano.
+        </p>
+      )}
+      {capas.calco && (
+        <div className="px-1 pt-1">
+          <label className="panel-nota" htmlFor="op-calco">Transparencia del calco · {Math.round((1 - opacidadCalco) * 100)}%</label>
+          <input id="op-calco" type="range" min="0.1" max="1" step="0.05" value={opacidadCalco} onChange={(e) => setOpacidadCalco(parseFloat(e.target.value))} className="w-full accent-[#C9A45C]" aria-label="Opacidad del calco" />
+        </div>
+      )}
+    </>
+  )
+  const norte = (
+    <button
+      type="button"
+      className="cartela-norte"
+      title="Norte · toca para orientar el plano al norte"
+      aria-label="Orientar al norte"
+      onClick={() => { setCara(0); mapa.current?.easeTo({ bearing: 0, duration: reducido ? 0 : 600 }) }}
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" style={{ transform: `rotate(${-rumbo}deg)` }} aria-hidden="true">
+        <path d="M12 2 L17 20 L12 16 L7 20 Z" fill="currentColor" />
+        <text x="12" y="13.5" textAnchor="middle" fontSize="6" fontWeight="700" fill="var(--cartela-fondo, #141010)">N</text>
+      </svg>
+    </button>
+  )
+  const opcionesCamara = (
+    <>
+      <div className="grupo-ctrl">
+        <button onClick={() => girar(-1)} title="Girar a la izquierda" aria-label="Girar a la izquierda">↺</button>
+        <span className="cara">{['Norte', 'Este', 'Sur', 'Oeste'][cara]}</span>
+        <button onClick={() => girar(1)} title="Girar a la derecha" aria-label="Girar a la derecha">↻</button>
+      </div>
+      <div className="grupo-ctrl">
+        <button type="button" className="btn-pac" onClick={verPacCompleto} title="Encuadrar todo el PAC Amalaya (36.6 ha)" aria-label="Encuadrar todo el PAC Amalaya">Encuadrar PAC</button>
+        <button onClick={() => { centrar(); controles?.cerrar() }} title="Acercar al núcleo" aria-label="Acercar al núcleo"><Crosshair size={14} /></button>
+      </div>
+    </>
+  )
+  const cartelaPlano = (!controles || panel) && (
+    <div className={`${controles ? "" : "absolute left-4 bottom-12 z-10 "}cartela-mapa ${cartelaAbierta ? '' : 'plegada'}`} aria-label="Cartela del plano">
+      <button type="button" className="cartela-cab" aria-expanded={cartelaAbierta} onClick={() => { setCartelaAbierta(!cartelaAbierta); try { localStorage.setItem('amalaya_cartela', cartelaAbierta ? '0' : '1') } catch { /* sin almacenamiento */ } }}>
+        <span className="cartela-tit">Amalaya <span className="cartela-flecha">{cartelaAbierta ? '▾' : '▸'}</span></span>
+        {cartelaAbierta && <span className="cartela-sub">Polígono de actuación concertada · Hermosillo</span>}
+      </button>
+      {cartelaAbierta && <>
+      <div className="cartela-cifras">
+        <span><b>{Math.round(cartela.ancho)} × {Math.round(cartela.fondo)} m</b>plano</span>
+        <span><b>{cartela.ha.toLocaleString('es-MX', { maximumFractionDigits: 1 })} ha</b>superficie</span>
+        <span><b>{cartela.n}</b>espacios</span>
+        {cartela.m2c > 0 && <span><b>{Math.round(cartela.m2c).toLocaleString('es-MX')} m²</b>construidos</span>}
+      </div>
+      <p className="mt-1.5 text-[10px] leading-snug" data-ux="aviso-calibracion-cartela">
+        Escala de referencia cartográfica · medición CAD/KML pendiente de calibración
+      </p>
+      <div className="cartela-avance" title="Las rayitas sobre cada volumen: cuántas etapas lleva ese espacio">
+        <span className="avance5 cartela-muestra" data-nivel="3"><i className="lleno" /><i className="lleno" /><i className="lleno" /><i /><i /></span>
+        <span className="cartela-etapas">
+          {ETAPAS_DESARROLLO.map((k, i) => (
+            <span key={k} className={cartela.conteo[k] ? '' : 'cero'}>{i + 1} {NOMBRE_ETAPA[k]} <b>{cartela.conteo[k]}</b></span>
+          ))}
+          {cartela.conteo.por_confirmar > 0 && <span>Por confirmar <b>{cartela.conteo.por_confirmar}</b></span>}
+        </span>
+      </div>
+      </>}
+      <div className="cartela-ley" aria-label="Leyenda: toca un tipo para prenderlo o apagarlo">
+        {TIPOS.filter((t) => conteoTipos[t.clave]).map((t) => (
+          <button
+            key={t.clave}
+            type="button"
+            className={`ley-tipo ${tiposOcultos.includes(t.clave) ? 'apagado' : ''}`}
+            aria-pressed={!tiposOcultos.includes(t.clave)}
+            title={tiposOcultos.includes(t.clave) ? 'Mostrar' : 'Ocultar'}
+            onClick={() => setTiposOcultos((o) => (o.includes(t.clave) ? o.filter((x) => x !== t.clave) : [...o, t.clave]))}
+          >
+            <i style={{ background: t.color }} />{t.nombre} <b>{conteoTipos[t.clave]}</b>
+          </button>
+        ))}
+        <span><i className="linea" />ruta</span>
+        <button
+          type="button"
+          className={`ley-tipo ${capas.pac ? '' : 'apagado'}`}
+          aria-pressed={!!capas.pac}
+          title={capas.pac ? 'Ocultar contorno PAC Amalaya' : 'Mostrar contorno PAC Amalaya'}
+          onClick={() => setCapas({ ...capas, pac: !capas.pac })}
+        >
+          <i className="linea-pac" />PAC (36.6 ha)
+        </button>
+        <button
+          type="button"
+          className={`ley-tipo ${capas.nucleo ? '' : 'apagado'}`}
+          aria-pressed={!!capas.nucleo}
+          title={capas.nucleo ? 'Ocultar Zona Núcleo' : 'Mostrar Zona Núcleo'}
+          onClick={() => setCapas({ ...capas, nucleo: !capas.nucleo })}
+        >
+          <i className="linea-nucleo" />Núcleo (6.45 ha)
+        </button>
+      </div>
+      <div className="cartela-pie">
+        {escala && (
+          <span className="cartela-escala" aria-label={`Escala ${escala.etiqueta}`} title="Escala de referencia cartográfica · medición CAD/KML pendiente de calibración">
+            <span className="barra" style={{ width: escala.px }}><i /><i /></span>
+            <span>{escala.etiqueta}</span>
+          </span>
+        )}
+        {!controles && norte}
+      </div>
+    </div>
+  )
+  const leyenda = (leyendaAbierta || (controles && panel)) && (
+    <section className="leyenda-semantica pointer-events-auto space-y-2.5" aria-label="Leyenda semántica del mapa">
+      {!controles && <div className="flex items-center justify-between gap-2 border-b border-linea/60 pb-1.5">
+        <strong className="etiqueta-legible font-semibold">Leyenda del mapa</strong>
+        <button type="button" className="p-1 opacity-80 hover:opacity-100" onClick={() => setLeyendaAbierta(false)} aria-label="Cerrar leyenda">
+          <X size={14} />
+        </button>
+      </div>}
+      <fieldset className="pac-cuadras" disabled={!listo || etapa < 4}>
+        <legend className="etiqueta-legible font-semibold">Recorrer por cuadra</legend>
+        <div>
+          <button type="button" onClick={() => avanzarCuadra(-1)}>Anterior</button>
+          <select aria-label="Cuadra del mapa" value={cuadraElegida} onChange={e => verCuadra(e.target.value)}>
+            <option value="">Todas</option>
+            {IDS_CUADRAS.map(id => <option key={id} value={id}>{id}</option>)}
+          </select>
+          <button type="button" onClick={() => avanzarCuadra(1)}>Siguiente</button>
+        </div>
+        {cuadraElegida && (
+          <a className="pac-cotejar" href={enlaceEarth(cuadraElegida)} target="_blank" rel="noopener noreferrer">
+            Ver {cuadraElegida} desde arriba en Google Earth ↗
+          </a>
+        )}
+        {tomaDeCuadra && (
+          <a className="pac-cotejar" href={`${BASE}recorrido/comparar.html?grupo=cuadras&id=${tomaDeCuadra}&vista=doble&fuente=google`} target="_blank" rel="noopener noreferrer">
+            Comparar {cuadraElegida} con Street View ↗
+          </a>
+        )}
+      </fieldset>
+      {indicePac && !indicePac.error && (
+        <div className="pac-leyenda">
+          <span><i style={{background:'#C44D1B'}} />{indicePac.edificios} edificios 3D</span>
+          <span><i style={{background:'#006A6C'}} />{indicePac.fotos} sitios con 360°</span>
+          <span><i style={{background:'#626869'}} />Sitios y miradas sin foto</span>
+          <span>Fachadas estimadas del entorno</span>
+          <div className="pac-fachadas">
+            {VISTAS_FACHADA.map(v => <button type="button" key={v.id}
+              onClick={() => verFachada(mapa.current, v, reducido ? 0 : 700)}>{v.nombre}</button>)}
+          </div>
+          <a className="pac-cotejar" href={BASE + 'recorrido/comparar.html?grupo=fachadas&id=' + (frenteComparado?.sitio || 'S1089') + '&vista=doble&fuente=google'} target="_blank" rel="noopener noreferrer">
+            Comparar {frenteComparado?.sitio ? frenteComparado.nombre : 'fachadas'} con Street View ↗
+          </a>
+          <span>Elige Amalaya para ver la propuesta de arbolado y mobiliario.</span>
+          <span>Los puntos de colores siguen las rutas del archivo.</span>
+        </div>
+      )}
+      <div className="space-y-1 border-t border-linea/60 pt-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="etiqueta-legible font-semibold">Direcciones y negocios (80 cuadras)</span>
+          {unidadesPac.length > 0 && (
+            <span className="text-[11px] opacity-75">
+              {unidadesPac.filter((u) => Boolean(u.numero_exterior)).length}/{unidadesPac.length} con núm.
+            </span>
+          )}
+        </div>
+        <div className="pac-leyenda">
+          <span><i style={{background:'#1D7A5F'}} />Dirección confirmada (multifuente / Catastro)</span>
+          <span><i style={{background:'#C9822B'}} />Referencia de 1 fuente (Maps / DENUE)</span>
+          <span><i style={{background:'#6B7275'}} />Esquina o frente sin número visible</span>
+          <span><i style={{background:'#0E7C66'}} />Negocio comprobado con foto</span>
+          <span><i style={{background:'#C8781C'}} />Negocio registrado DENUE / consolidado</span>
+        </div>
+      </div>
+      {LEYENDA_SEMANTICA.map((bloque) => (
+        <div key={bloque.clave} className="space-y-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="etiqueta-legible font-semibold">{bloque.titulo}</span>
+            <span className="text-[11px] opacity-75">{bloque.canal}</span>
+          </div>
+          {bloque.clave === 'uso' && (
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
+              {bloque.items.map((it) => (
+                <span key={it.clave} className="inline-flex items-center gap-1.5 text-xs">
+                  <i className="w-2.5 h-2.5 rounded-sm inline-block shrink-0" style={{ background: it.color }} />
+                  <span>{it.etiqueta}</span>
+                </span>
+              ))}
+            </div>
+          )}
+          {bloque.clave === 'estado' && (
+            <div className="flex flex-wrap gap-1.5">
+              {bloque.items.map((it) => (
+                <GlifoEstado key={it.clave} estado={it.clave} />
+              ))}
+            </div>
+          )}
+          {bloque.clave === 'trama' && (
+            <div className="space-y-1">
+              {bloque.items.map((it) => (
+                <div key={it.clave} className="flex items-center gap-2 text-xs">
+                  <span aria-hidden="true" className={`w-6 h-3 rounded-sm shrink-0 ${it.claseCss}`} />
+                  <span>{it.etiqueta}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {bloque.clave === 'seleccion' && (
+            <div className="space-y-1">
+              {bloque.items.map((it) => (
+                <div key={it.clave} className="flex items-center gap-2 text-xs">
+                  <span aria-hidden="true" className={`w-6 h-3 rounded-sm shrink-0 bg-superficie ${it.claseCss}`} />
+                  <span>{it.etiqueta} (visible en escala de grises)</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </section>
+  )
+  const opciones = panel && (
+    <>
+      <div className="px-2.5 pt-2 pb-1.5 border-b border-linea/60" role="region" aria-label="Vistas rápidas del mapa">
+        <div className="flex items-center justify-between gap-2">
+          <p className="panel-titulo !m-0">Vistas rápidas</p>
+          <button
+            type="button"
+            className="text-[11px] underline opacity-85 hover:opacity-100"
+            onClick={() => aplicarPresetEnVista('proyecto')}
+          >
+            Restablecer Proyecto
+          </button>
+        </div>
+        <div className="seg !grid !grid-cols-2 !mx-0 !my-1.5">
+          {PRESETS_MAPA_3D.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={presetActivo === p.id}
+              className={presetActivo === p.id ? 'on' : ''}
+              onClick={() => aplicarPresetEnVista(p.id)}
+            >
+              {p.nombre}
+            </button>
+          ))}
+        </div>
+        {(() => {
+          const activo = PRESETS_MAPA_3D.find((p) => p.id === presetActivo) || PRESETS_MAPA_3D[0]
+          return (
+            <>
+              <p className="panel-nota">{activo.descripcion}</p>
+              {activo.id === 'comparar' && activo.nota && (
+                <p className="panel-nota" role="note">{activo.nota}</p>
+              )}
+            </>
+          )
+        })()}
+      </div>
+      <p className="panel-titulo">Fondo del mapa</p>
+      <div className="seg">
+        {[['lamina', 'Lámina'], ['noche', 'Noche']].map(([k, n]) => (
+          <button key={k} className={tema === k ? 'on' : ''} onClick={() => setTema(k)}>{n}</button>
+        ))}
+      </div>
+      {!controles && <>
+      <p className="panel-titulo mt-3">Escenario del levantamiento</p>
+      <div className="seg">
+        {[['actual', 'Actual'], ['amalaya', 'Visión Amalaya']].map(([id, title]) => (
+          <button key={id} type="button" aria-pressed={escenario === id} className={escenario === id ? 'on' : ''} onClick={() => setEscenario(id)}>{title}</button>
+        ))}
+      </div>
+      {escenario === 'amalaya' && <p className="panel-nota">Estudio de sombra y estancia; conceptual, pendiente de aprobación.</p>}
+      </>}
+    </>
+  )
+  const piePanel = panel && (
+    <div className="panel-pie">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={entradaAnimadaPref && !reducido}
+        disabled={reducido}
+        className="fila-capa"
+        title={reducido ? 'Desactivada por movimiento reducido del sistema' : 'Activa o apaga la entrada animada al abrir el mapa 3D'}
+        onClick={() => {
+          const siguiente = !entradaAnimadaPref
+          setEntradaAnimadaPref(siguiente)
+          guardarEntradaAnimada(siguiente)
+          if (!siguiente && etapa < 4) saltarEntrada()
+        }}
+      >
+        <span className="sw" data-on={entradaAnimadaPref && !reducido}><i /></span>
+        <span className="txt">Entrada 3D animada</span>
+      </button>
+      <button
+        type="button"
+        className="ctrl-mapa w-full justify-center"
+        onClick={() => { marcarGuiaVista(); setPanel(false); setLeyendaAbierta(false); setGuia(0) }}
+      >
+        Reabrir guía
+      </button>
+      <a className="ctrl-mapa w-full justify-center" href={`${BASE}modelo/serdan-garmendia.html`} target="_blank" rel="noreferrer">
+        <Footprints size={13} /> Modelo 3D de la esquina <em className="badge" title="Volumen conceptual: alturas y norte sin validar">conceptual · por validar</em>
+      </a>
+      {puedeCalibrar && (!controles || controles.trabajo) && !calibrando && (<>
+        <p className="panel-titulo">Herramientas · admin</p>
+        <button className="ctrl-mapa w-full justify-center" onClick={() => { setCalibrando(true); setGeoTemp(null); controles?.cerrar() }}>Calibrar plano</button>
+      </>)}
+    </div>
+  )
+
   if (falla3d) {
     return (
       <div className="relative w-full h-full mapa-plan-b" role="region" aria-label="Modelo de respaldo de Amalaya">
@@ -1540,7 +1933,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
   return (
     <div className={`relative w-full h-full mapa3d tema-${tema}`} data-entrada={listo ? etapa : ''}>
-      <div ref={cont} className="mapa-canvas" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: listo ? 1 : 0, transition: 'opacity 320ms ease' }} />
+      <div ref={cont} className="mapa-canvas" onPointerDownCapture={controles?.panel ? () => controles.cerrar() : undefined} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: listo ? 1 : 0, transition: 'opacity 320ms ease' }} />
 
       {identificarCuadras && (
         <section className="mapa-identificar" aria-label="Identificación de cuadras y edificios">
@@ -1603,9 +1996,19 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         </div>
       )}
       {respaldoMapa && <div role="status" className="pac-credito-local">Base local · sin fecha confirmada</div>}
+      {controles && listo && !controles.panel && !edicion.modoEdicion && !edicion.editandoPuntos &&
+        !enfocado && !calibrando && !identificarCuadras && !monito && !punto && !unidadActiva &&
+        !capas.lamina && !capas.calco && !capas.catalogoPac && !capas.auditoriaPac && (
+          <CallesDelPlano mapa={mapa.current} comparar={controles.comparar} />
+        )}
+      {controles && monito && (
+        <button type="button" className="mapa-cancelar-monito" onClick={() => setMonito(false)}>
+          Toca una calle para ver el 360° · Cancelar
+        </button>
+      )}
       {/* ── Carril superior izquierdo: capas y leyenda ─────────── */}
-      <div className="mapa-layer-tools absolute left-4 top-4 bottom-4 z-20 flex flex-col gap-2 items-start pointer-events-none" style={{ zIndex: (panel || leyendaAbierta) ? 45 : 20 }}>
-        <div className="flex items-center gap-2 pointer-events-auto">
+      <div className={controles ? 'mapa-paneles' : 'mapa-layer-tools absolute left-4 top-4 bottom-4 z-20 flex flex-col gap-2 items-start pointer-events-none'} style={{ zIndex: (panel || leyendaAbierta) ? 45 : 20 }}>
+        {!controles && <div className="flex items-center gap-2 pointer-events-auto">
           <button className={`ctrl-mapa ${panel ? 'ctrl-on' : ''}`} aria-expanded={panel} onClick={() => { setPanel(!panel); setLeyendaAbierta(false) }}>
             <Layers size={15} /> Capas
           </button>
@@ -1617,253 +2020,63 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           >
             <Info size={15} /> Leyenda
           </button>
-        </div>
-        {leyendaAbierta && (
-          <section className="leyenda-semantica pointer-events-auto space-y-2.5" aria-label="Leyenda semántica del mapa">
-            <div className="flex items-center justify-between gap-2 border-b border-linea/60 pb-1.5">
-              <strong className="etiqueta-legible font-semibold">Leyenda del mapa</strong>
-              <button type="button" className="p-1 opacity-80 hover:opacity-100" onClick={() => setLeyendaAbierta(false)} aria-label="Cerrar leyenda">
-                <X size={14} />
-              </button>
-            </div>
-            <fieldset className="pac-cuadras" disabled={!listo || etapa < 4}>
-              <legend className="etiqueta-legible font-semibold">Recorrer por cuadra</legend>
-              <div>
-                <button type="button" onClick={() => avanzarCuadra(-1)}>Anterior</button>
-                <select aria-label="Cuadra del mapa" value={cuadraElegida} onChange={e => verCuadra(e.target.value)}>
-                  <option value="">Todas</option>
-                  {IDS_CUADRAS.map(id => <option key={id} value={id}>{id}</option>)}
-                </select>
-                <button type="button" onClick={() => avanzarCuadra(1)}>Siguiente</button>
-              </div>
-              {cuadraElegida && (
-                <a className="pac-cotejar" href={enlaceEarth(cuadraElegida)} target="_blank" rel="noopener noreferrer">
-                  Ver {cuadraElegida} desde arriba en Google Earth ↗
-                </a>
-              )}
-              {tomaDeCuadra && (
-                <a className="pac-cotejar" href={`${BASE}recorrido/comparar.html?grupo=cuadras&id=${tomaDeCuadra}&vista=doble&fuente=google`} target="_blank" rel="noopener noreferrer">
-                  Comparar {cuadraElegida} con Street View ↗
-                </a>
-              )}
-            </fieldset>
-            {indicePac && !indicePac.error && (
-              <div className="pac-leyenda">
-                <span><i style={{background:'#C44D1B'}} />{indicePac.edificios} edificios 3D</span>
-                <span><i style={{background:'#006A6C'}} />{indicePac.fotos} sitios con 360°</span>
-                <span><i style={{background:'#626869'}} />Sitios y miradas sin foto</span>
-                <span>Fachadas estimadas del entorno</span>
-                <div className="pac-fachadas">
-                  {VISTAS_FACHADA.map(v => <button type="button" key={v.id}
-                    onClick={() => verFachada(mapa.current, v, reducido ? 0 : 700)}>{v.nombre}</button>)}
-                </div>
-                <a className="pac-cotejar" href={BASE + 'recorrido/comparar.html?grupo=fachadas&id=' + (frenteComparado?.sitio || 'S1089') + '&vista=doble&fuente=google'} target="_blank" rel="noopener noreferrer">
-                  Comparar {frenteComparado?.sitio ? frenteComparado.nombre : 'fachadas'} con Street View ↗
-                </a>
-                <span>Elige Amalaya para ver la propuesta de arbolado y mobiliario.</span>
-                <span>Los puntos de colores siguen las rutas del archivo.</span>
-              </div>
-            )}
-            <div className="space-y-1 border-t border-linea/60 pt-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="etiqueta-legible font-semibold">Direcciones y negocios (80 cuadras)</span>
-                {unidadesPac.length > 0 && (
-                  <span className="text-[11px] opacity-75">
-                    {unidadesPac.filter((u) => Boolean(u.numero_exterior)).length}/{unidadesPac.length} con núm.
-                  </span>
-                )}
-              </div>
-              <div className="pac-leyenda">
-                <span><i style={{background:'#1D7A5F'}} />Dirección confirmada (multifuente / Catastro)</span>
-                <span><i style={{background:'#C9822B'}} />Referencia de 1 fuente (Maps / DENUE)</span>
-                <span><i style={{background:'#6B7275'}} />Esquina o frente sin número visible</span>
-                <span><i style={{background:'#0E7C66'}} />Negocio comprobado con foto</span>
-                <span><i style={{background:'#C8781C'}} />Negocio registrado DENUE / consolidado</span>
-              </div>
-            </div>
-            {LEYENDA_SEMANTICA.map((bloque) => (
-              <div key={bloque.clave} className="space-y-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="etiqueta-legible font-semibold">{bloque.titulo}</span>
-                  <span className="text-[11px] opacity-75">{bloque.canal}</span>
-                </div>
-                {bloque.clave === 'uso' && (
-                  <div className="flex flex-wrap gap-x-3 gap-y-1">
-                    {bloque.items.map((it) => (
-                      <span key={it.clave} className="inline-flex items-center gap-1.5 text-xs">
-                        <i className="w-2.5 h-2.5 rounded-sm inline-block shrink-0" style={{ background: it.color }} />
-                        <span>{it.etiqueta}</span>
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {bloque.clave === 'estado' && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {bloque.items.map((it) => (
-                      <GlifoEstado key={it.clave} estado={it.clave} />
-                    ))}
-                  </div>
-                )}
-                {bloque.clave === 'trama' && (
-                  <div className="space-y-1">
-                    {bloque.items.map((it) => (
-                      <div key={it.clave} className="flex items-center gap-2 text-xs">
-                        <span aria-hidden="true" className={`w-6 h-3 rounded-sm shrink-0 ${it.claseCss}`} />
-                        <span>{it.etiqueta}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {bloque.clave === 'seleccion' && (
-                  <div className="space-y-1">
-                    {bloque.items.map((it) => (
-                      <div key={it.clave} className="flex items-center gap-2 text-xs">
-                        <span aria-hidden="true" className={`w-6 h-3 rounded-sm shrink-0 bg-superficie ${it.claseCss}`} />
-                        <span>{it.etiqueta} (visible en escala de grises)</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </section>
-        )}
+        </div>}
+        {!controles && leyenda}
         {panel && (
-          <div className="panel-mapa pointer-events-auto">
-            <div className="px-2.5 pt-2 pb-1.5 border-b border-linea/60" role="region" aria-label="Vistas rápidas del mapa">
-              <div className="flex items-center justify-between gap-2">
-                <p className="panel-titulo !m-0">Vistas rápidas</p>
-                <button
-                  type="button"
-                  className="text-[11px] underline opacity-85 hover:opacity-100"
-                  onClick={() => aplicarPresetEnVista('proyecto')}
-                >
-                  Restablecer Proyecto
-                </button>
+          <div className="panel-mapa pointer-events-auto" style={controles ? { '--fondo-panel': opacidadPanel / 100 } : undefined}>
+            {controles ? (
+              <div className="mapa-paneles__encabezado">
+                <h3>Capas del mapa</h3>
+                <button type="button" aria-label="Cerrar capas" onClick={controles.cerrar}><X size={18} /></button>
               </div>
-              <div className="seg !grid !grid-cols-2 !mx-0 !my-1.5">
-                {PRESETS_MAPA_3D.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={presetActivo === p.id}
-                    className={presetActivo === p.id ? 'on' : ''}
-                    onClick={() => aplicarPresetEnVista(p.id)}
-                  >
-                    {p.nombre}
-                  </button>
-                ))}
-              </div>
-              {(() => {
-                const activo = PRESETS_MAPA_3D.find((p) => p.id === presetActivo) || PRESETS_MAPA_3D[0]
-                return (
-                  <>
-                    <p className="panel-nota">{activo.descripcion}</p>
-                    {activo.id === 'comparar' && activo.nota && (
-                      <p className="panel-nota" role="note">{activo.nota}</p>
-                    )}
-                  </>
-                )
-              })()}
-            </div>
-            <p className="panel-titulo">Fondo del mapa</p>
-            <div className="seg">
-              {[['lamina', 'Lámina'], ['noche', 'Noche']].map(([k, n]) => (
-                <button key={k} className={tema === k ? 'on' : ''} onClick={() => setTema(k)}>{n}</button>
-              ))}
-            </div>
-            <p className="panel-titulo mt-3">Escenario del levantamiento</p>
-            <div className="seg">
-              {[['actual', 'Actual'], ['amalaya', 'Visión Amalaya']].map(([id, title]) => (
-                <button key={id} type="button" aria-pressed={escenario === id} className={escenario === id ? 'on' : ''} onClick={() => setEscenario(id)}>{title}</button>
-              ))}
-            </div>
-            {escenario === 'amalaya' && <p className="panel-nota">Estudio de sombra y estancia; conceptual, pendiente de aprobación.</p>}
-            <div className="panel-lista">
-              {[
-                ['pac', 'Contorno PAC Amalaya (36.6 ha · Puebla Arq.)'],
-                ['nucleo', 'Zona Núcleo Amalaya (6.45 ha)'],
-                ['expansionPac', 'Entorno 3D · fachadas estimadas'],
-                ['catalogoPac', 'Catálogo C34+ (manzanas por ola)'],
-                ['auditoriaPac', 'Auditoría: 33 cuadras 3D vs PAC'],
-                ['modelos', 'Modelo 3D y edificios'],
-                ['espacios', 'Espacios de Amalaya'],
-                ['ciudad', 'Edificios de la ciudad'],
-                ['rutas', 'Rutas peatonales'],
-                ['recorrido', 'Rutas y puntos 360° del PAC'],
-                ['satelite', 'Satélite'],
-                ['calco', 'Calco del plano'],
-                ['lamina', 'Lámina «Zona Núcleo» · referencia, sin escala'],
-              ].map(([k, titulo]) => (
-                <button key={k} type="button" role="switch" aria-checked={!!capas[k]} className="fila-capa" onClick={() => setCapas({ ...capas, [k]: !capas[k] })}>
-                  <span className="sw" data-on={!!capas[k]}><i /></span>
-                  <span className="txt">{titulo}</span>
+            ) : opciones}
+            <div className="mapa-paneles__contenido">
+              {controles && <label className="mapa-paneles__fondo">
+                Fondo
+                <input type="range" aria-label="Opacidad del fondo de capas" min="0" max="100" step="5"
+                  value={opacidadPanel} aria-valuetext={opacidadPanel + '%'} onChange={e => setOpacidadPanel(+e.target.value)} />
+              </label>}
+              <div className="panel-lista">
+                {CAPAS_VISIBLES.filter(([k]) => !controles || !AVANZADAS.has(k)).map(interruptorCapa)}
+                <button type="button" role="switch" aria-checked={verDirecciones} className="fila-capa" onClick={() => setVerDirecciones((v) => !v)}>
+                  <span className="sw" data-on={verDirecciones}><i /></span>
+                  <span className="txt">{controles ? 'Direcciones' : 'Números y direcciones en techos (80 cuadras)'}</span>
                 </button>
-              ))}
-              <button type="button" role="switch" aria-checked={verDirecciones} className="fila-capa" onClick={() => setVerDirecciones((v) => !v)}>
-                <span className="sw" data-on={verDirecciones}><i /></span>
-                <span className="txt">Números y direcciones en techos (80 cuadras)</span>
-              </button>
-              <button type="button" role="switch" aria-checked={verNegocios} className="fila-capa" onClick={() => setVerNegocios((v) => !v)}>
-                <span className="sw" data-on={verNegocios}><i /></span>
-                <span className="txt">Negocios y locales consolidados</span>
-              </button>
-              {capas.catalogoPac && (
-                <p className="panel-nota">
-                  Verde: Ola A Norte · Azul: Ola B Oriente · Violeta: Ola C Poniente.
-                </p>
-              )}
-              {capas.auditoriaPac && (
-                <p className="panel-nota">
-                  Verde: Núcleo · Azul: PAC · Ámbar: borde · Rojo: contexto. Sólo interior PAC: {TOTALES_PAC.enPac} de {TOTALES_PAC.totalEdificios} edificios ({TOTALES_PAC.enNucleo} Núcleo · {TOTALES_PAC.enPacFueraNucleo} PAC) · {TOTALES_PAC.fueraPac} contexto urbano.
-                </p>
-              )}
-              {capas.calco && (
-                <div className="px-1 pt-1">
-                  <label className="panel-nota" htmlFor="op-calco">Transparencia del calco · {Math.round((1 - opacidadCalco) * 100)}%</label>
-                  <input id="op-calco" type="range" min="0.1" max="1" step="0.05" value={opacidadCalco} onChange={(e) => setOpacidadCalco(parseFloat(e.target.value))} className="w-full accent-[#C9A45C]" aria-label="Opacidad del calco" />
-                </div>
-              )}
+                <button type="button" role="switch" aria-checked={verNegocios} className="fila-capa" onClick={() => setVerNegocios((v) => !v)}>
+                  <span className="sw" data-on={verNegocios}><i /></span>
+                  <span className="txt">{controles ? 'Negocios' : 'Negocios y locales consolidados'}</span>
+                </button>
+                {!controles && notas}
+              </div>
+              {controles && <>
+                <details className="mapa-paneles__grupo">
+                  <summary>Leyenda</summary>
+                  {cartelaPlano}
+                  {leyenda}
+                </details>
+                <details className="mapa-paneles__grupo">
+                  <summary>Opciones del mapa</summary>
+                  <div className="mapa-paneles__camara">{opcionesCamara}</div>
+                  <div className="mapa-paneles__extras">
+                    <button type="button" onClick={() => { setIdentificarCuadras(true); controles.cerrar() }}>Identificar cuadras</button>
+                    <button type="button" onClick={() => { setMonito(true); controles.cerrar() }}>Elegir punto 360°</button>
+                  </div>
+                  {opciones}
+                  <div className="panel-lista">
+                    {CAPAS_VISIBLES.filter(([k]) => AVANZADAS.has(k)).map(interruptorCapa)}
+                    {notas}
+                  </div>
+                  {piePanel}
+                </details>
+              </>}
             </div>
-            <div className="panel-pie">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={entradaAnimadaPref && !reducido}
-                disabled={reducido}
-                className="fila-capa"
-                title={reducido ? 'Desactivada por movimiento reducido del sistema' : 'Activa o apaga la entrada animada al abrir el mapa 3D'}
-                onClick={() => {
-                  const siguiente = !entradaAnimadaPref
-                  setEntradaAnimadaPref(siguiente)
-                  guardarEntradaAnimada(siguiente)
-                  if (!siguiente && etapa < 4) saltarEntrada()
-                }}
-              >
-                <span className="sw" data-on={entradaAnimadaPref && !reducido}><i /></span>
-                <span className="txt">Entrada 3D animada</span>
-              </button>
-              <button
-                type="button"
-                className="ctrl-mapa w-full justify-center"
-                onClick={() => { marcarGuiaVista(); setPanel(false); setLeyendaAbierta(false); setGuia(0) }}
-              >
-                Reabrir guía
-              </button>
-              <a className="ctrl-mapa w-full justify-center" href={`${BASE}modelo/serdan-garmendia.html`} target="_blank" rel="noreferrer">
-                <Footprints size={13} /> Modelo 3D de la esquina <em className="badge" title="Volumen conceptual: alturas y norte sin validar">conceptual · por validar</em>
-              </a>
-              {puedeCalibrar && !calibrando && (<>
-                <p className="panel-titulo">Herramientas · admin</p>
-                <button className="ctrl-mapa w-full justify-center" onClick={() => { setCalibrando(true); setGeoTemp(null) }}>Calibrar plano</button>
-              </>)}
-            </div>
+            {!controles && piePanel}
           </div>
         )}
       </div>
 
       {/* ── Carril superior derecho: espacios y herramientas secundarias ── */}
-      <div className={`mapa-space-tools absolute right-4 top-4 z-20 flex gap-2 items-start ${enfocado ? 'md:!right-[29rem]' : ''}`}>
+      {!controles && <div className={`mapa-space-tools absolute right-4 top-4 z-20 flex gap-2 items-start ${enfocado ? 'md:!right-[29rem]' : ''}`}>
         <button className={`ctrl-mapa ${lista ? 'ctrl-on' : ''}`} onClick={() => setLista(!lista)} title="Lista y buscador de espacios">
           <List size={15} /> Espacios
         </button>
@@ -1917,10 +2130,17 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
             )}
           </div>
         )}
-      </div>
+      </div>}
 
       {lista && (
         <ListaEspacios
+          controles={controles}
+          puedeEditar={puedeEditar}
+          unidades={unidadesPac}
+          onUnidad={unidad => {
+            setLista(false)
+            window.dispatchEvent(new CustomEvent('amalaya:enfocar-unidad', { detail: unidad }))
+          }}
           espacios={espacios}
           busca={busca}
           setBusca={setBusca}
@@ -1948,104 +2168,16 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       )}
 
       {/* ── Carril inferior derecho: cámara ──────────────────────── */}
-      <div className={`mapa-camera-tools absolute right-4 bottom-12 z-20 flex flex-col items-end gap-2 ${enfocado ? 'md:!right-[29rem]' : ''}`}>
+      <div className={`mapa-camera-tools ${controles ? 'camara-compacta' : ''} absolute right-4 bottom-12 z-20 flex flex-col items-end gap-2 ${enfocado ? 'md:!right-[29rem]' : ''}`}>
         <div className="grupo-ctrl">
           <button onClick={() => mapa.current?.zoomIn({ duration: 300 })} title="Acercar" aria-label="Acercar">+</button>
           <button onClick={() => mapa.current?.zoomOut({ duration: 300 })} title="Alejar" aria-label="Alejar">−</button>
         </div>
-        <div className="grupo-ctrl">
-          <button onClick={() => girar(-1)} title="Girar a la izquierda" aria-label="Girar a la izquierda">↺</button>
-          <span className="cara">{['Norte', 'Este', 'Sur', 'Oeste'][cara]}</span>
-          <button onClick={() => girar(1)} title="Girar a la derecha" aria-label="Girar a la derecha">↻</button>
-        </div>
-        <div className="grupo-ctrl">
-          <button type="button" className="btn-pac" onClick={verPacCompleto} title="Encuadrar todo el PAC Amalaya (36.6 ha)" aria-label="Encuadrar todo el PAC Amalaya">Encuadrar PAC</button>
-          <button onClick={centrar} title="Acercar al núcleo" aria-label="Acercar al núcleo"><Crosshair size={14} /></button>
-        </div>
+        {controles ? <div className="grupo-ctrl">{norte}</div> : opcionesCamara}
       </div>
 
       {/* ── Carril inferior izquierdo: cartela técnica (cede el sitio al panel) ── */}
-      {!panel && !leyendaAbierta && (
-        <div className={`absolute left-4 bottom-12 z-10 cartela-mapa ${cartelaAbierta ? '' : 'plegada'}`} aria-label="Cartela del plano">
-          <button type="button" className="cartela-cab" aria-expanded={cartelaAbierta} onClick={() => { setCartelaAbierta(!cartelaAbierta); try { localStorage.setItem('amalaya_cartela', cartelaAbierta ? '0' : '1') } catch { /* sin almacenamiento */ } }}>
-            <span className="cartela-tit">Amalaya <span className="cartela-flecha">{cartelaAbierta ? '▾' : '▸'}</span></span>
-            {cartelaAbierta && <span className="cartela-sub">Polígono de actuación concertada · Hermosillo</span>}
-          </button>
-          {cartelaAbierta && <>
-          <div className="cartela-cifras">
-            <span><b>{Math.round(cartela.ancho)} × {Math.round(cartela.fondo)} m</b>plano</span>
-            <span><b>{cartela.ha.toLocaleString('es-MX', { maximumFractionDigits: 1 })} ha</b>superficie</span>
-            <span><b>{cartela.n}</b>espacios</span>
-            {cartela.m2c > 0 && <span><b>{Math.round(cartela.m2c).toLocaleString('es-MX')} m²</b>construidos</span>}
-          </div>
-          <p className="mt-1.5 text-[10px] leading-snug" data-ux="aviso-calibracion-cartela">
-            Escala de referencia cartográfica · medición CAD/KML pendiente de calibración
-          </p>
-          <div className="cartela-avance" title="Las rayitas sobre cada volumen: cuántas etapas lleva ese espacio">
-            <span className="avance5 cartela-muestra" data-nivel="3"><i className="lleno" /><i className="lleno" /><i className="lleno" /><i /><i /></span>
-            <span className="cartela-etapas">
-              {ETAPAS_DESARROLLO.map((k, i) => (
-                <span key={k} className={cartela.conteo[k] ? '' : 'cero'}>{i + 1} {NOMBRE_ETAPA[k]} <b>{cartela.conteo[k]}</b></span>
-              ))}
-              {cartela.conteo.por_confirmar > 0 && <span>Por confirmar <b>{cartela.conteo.por_confirmar}</b></span>}
-            </span>
-          </div>
-          </>}
-          <div className="cartela-ley" aria-label="Leyenda: toca un tipo para prenderlo o apagarlo">
-            {TIPOS.filter((t) => conteoTipos[t.clave]).map((t) => (
-              <button
-                key={t.clave}
-                type="button"
-                className={`ley-tipo ${tiposOcultos.includes(t.clave) ? 'apagado' : ''}`}
-                aria-pressed={!tiposOcultos.includes(t.clave)}
-                title={tiposOcultos.includes(t.clave) ? 'Mostrar' : 'Ocultar'}
-                onClick={() => setTiposOcultos((o) => (o.includes(t.clave) ? o.filter((x) => x !== t.clave) : [...o, t.clave]))}
-              >
-                <i style={{ background: t.color }} />{t.nombre} <b>{conteoTipos[t.clave]}</b>
-              </button>
-            ))}
-            <span><i className="linea" />ruta</span>
-            <button
-              type="button"
-              className={`ley-tipo ${capas.pac ? '' : 'apagado'}`}
-              aria-pressed={!!capas.pac}
-              title={capas.pac ? 'Ocultar contorno PAC Amalaya' : 'Mostrar contorno PAC Amalaya'}
-              onClick={() => setCapas({ ...capas, pac: !capas.pac })}
-            >
-              <i className="linea-pac" />PAC (36.6 ha)
-            </button>
-            <button
-              type="button"
-              className={`ley-tipo ${capas.nucleo ? '' : 'apagado'}`}
-              aria-pressed={!!capas.nucleo}
-              title={capas.nucleo ? 'Ocultar Zona Núcleo' : 'Mostrar Zona Núcleo'}
-              onClick={() => setCapas({ ...capas, nucleo: !capas.nucleo })}
-            >
-              <i className="linea-nucleo" />Núcleo (6.45 ha)
-            </button>
-          </div>
-          <div className="cartela-pie">
-            {escala && (
-              <span className="cartela-escala" aria-label={`Escala ${escala.etiqueta}`} title="Escala de referencia cartográfica · medición CAD/KML pendiente de calibración">
-                <span className="barra" style={{ width: escala.px }}><i /><i /></span>
-                <span>{escala.etiqueta}</span>
-              </span>
-            )}
-            <button
-              type="button"
-              className="cartela-norte"
-              title="Norte · toca para orientar el plano al norte"
-              aria-label="Orientar al norte"
-              onClick={() => { setCara(0); mapa.current?.easeTo({ bearing: 0, duration: 600 }) }}
-            >
-              <svg viewBox="0 0 24 24" width="22" height="22" style={{ transform: `rotate(${-rumbo}deg)` }} aria-hidden="true">
-                <path d="M12 2 L17 20 L12 16 L7 20 Z" fill="currentColor" />
-                <text x="12" y="13.5" textAnchor="middle" fontSize="6" fontWeight="700" fill="var(--cartela-fondo, #141010)">N</text>
-              </svg>
-            </button>
-          </div>
-        </div>
-      )}
+      {!controles && !panel && !leyendaAbierta && cartelaPlano}
 
       {/* Ficha de unidad, dirección y negocios consolidados */}
       {unidadActiva && !calibrando && !identificarCuadras && (
@@ -2347,27 +2479,59 @@ function escapar(s) {
 }
 
 // Lista y buscador de espacios: panel al costado (en teléfono, hoja de abajo).
-function ListaEspacios({ espacios, busca, setBusca, onElegir, onCerrar, onNuevo }) {
-  const q = busca.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+function ListaEspacios({ espacios, busca, setBusca, onElegir, onCerrar, onNuevo, controles, unidades = [], onUnidad, puedeEditar }) {
+  const q = normalizarTextoDireccion(busca)
+  const vias = controles ? calles.filter(c => normalizarTextoDireccion(c.nombre).includes(q.replace(/^(calle|avenida|andador) /, ''))) : []
+  const enTablero = Boolean(controles)
+  const edificios = useMemo(() => {
+    if (!enTablero || !q) return []
+    const tokens = q.replace(/^edif(?:icio)? /, '').split(' ')
+    // Acotar la búsqueda a los campos del catálogo público que se ven en el mapa.
+    return unidades.filter(u => {
+      const campos = [
+        u.unidad_id, u.unidad_key, u.cuadra_id, u.nombre_lugar, u.etiqueta_corta, u.calle, u.numero_exterior,
+        u.numero_provisional, ...(u.modelo_ids || []), ...(u.negocios || []).map(n => n.nombre),
+      ]
+      const datos = normalizarTextoDireccion(campos.join(' '))
+      return tokens.every(t => /^\d+$/.test(t) ? datos.split(/[- ]/).includes(t) : datos.includes(t))
+    })
+  }, [unidades, q, enTablero])
+  const [limite, setLimite] = useState(12)
   const nombreTipo = (e) => NOMBRE_TIPO[String(e.tipo || 'otro').toLowerCase()] || e.tipo || 'Otro'
-  const filtrados = espacios.filter((e) => !q || `${e.nombre} ${e.tipo} ${nombreTipo(e)} ${e.estado_desarrollo}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(q))
+  const filtrados = espacios.filter(e => !q || normalizarTextoDireccion([e.nombre, e.tipo, nombreTipo(e), e.estado_desarrollo].join(' ')).includes(q))
   // Chinche #16: sin texto se ven TODOS, agrupados por tipo (color, m² y estado).
   const grupos = {}
   for (const e of filtrados) (grupos[nombreTipo(e)] ||= []).push(e)
   return (
-    <div className="lista-espacios z-30" role="dialog" aria-label="Espacios">
+    <div className={`lista-espacios z-30${controles ? ' buscar-en-mapa' : ''}`} role="dialog" aria-label={controles ? 'Buscar en el mapa' : 'Espacios'}>
       <div className="flex items-center gap-2 mb-2">
         <Search size={14} className="opacity-70" />
         <input
           className="campo !py-1.5 text-sm flex-1"
-          placeholder="Buscar espacio…"
+          type="search"
+          placeholder={controles ? 'Calle, edificio o recinto' : 'Buscar espacio…'}
+          aria-label={controles ? 'Calle, edificio o recinto' : 'Buscar espacio'}
           value={busca}
-          onChange={(ev) => setBusca(ev.target.value)}
+          onChange={ev => { setBusca(ev.target.value); setLimite(12) }}
           autoFocus
         />
         <button className="p-1.5 opacity-80 hover:opacity-100" onClick={onCerrar} aria-label="Cerrar lista"><X size={16} /></button>
       </div>
-      <ul className="space-y-1 overflow-y-auto max-h-[50vh] sm:max-h-[60vh]">
+      <ul key={q} className="space-y-1 overflow-y-auto max-h-[50vh] sm:max-h-[60vh]">
+        {vias.length > 0 && (
+          <li>
+            <p className="buscar-en-mapa__grupo">Comparar una calle</p>
+            <ul className="buscar-en-mapa__vias">
+              {vias.map(c => (
+                <li key={c.id}>
+                  <button type="button" onClick={() => controles.comparar({calle:c.id, tramo:c.tramos[0].id})}>
+                    {c.nombre}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </li>
+        )}
         {Object.keys(grupos).sort().map((g) => (
           <li key={g}>
             <p className="text-[11px] uppercase tracking-wide text-terciario px-2 pt-2 pb-1">{g} · {grupos[g].length}</p>
@@ -2379,7 +2543,7 @@ function ListaEspacios({ espacios, busca, setBusca, onElegir, onCerrar, onNuevo 
                     <span className="flex-1 min-w-0 text-left">
                       <span className="block truncate text-sm">{e.nombre}</span>
                       <span className="flex items-center gap-1.5 text-[11px] opacity-80">
-                        {num(e.m2, 0) > 0 ? <span className="cifra">{Math.round(num(e.m2, 0)).toLocaleString('es-MX')} m² ·</span> : null}
+                        {(!controles || (controles.trabajo && puedeEditar)) && num(e.m2, 0) > 0 ? <span className="cifra">{Math.round(num(e.m2, 0)).toLocaleString('es-MX')} m² ·</span> : null}
                         <GlifoEstado estado={e.estado_desarrollo} />
                       </span>
                     </span>
@@ -2390,14 +2554,37 @@ function ListaEspacios({ espacios, busca, setBusca, onElegir, onCerrar, onNuevo 
             </ul>
           </li>
         ))}
-        {espacios.length === 0 && (
+        {edificios.length > 0 && (
+          <li>
+            <p className="buscar-en-mapa__grupo">Edificios y negocios · {edificios.length}</p>
+            <ul>
+              {edificios.slice(0, limite).map(u => (
+                <li key={u.unidad_id}>
+                  <button type="button" className="fila-espacio" onClick={() => onUnidad(u)}>
+                    <Building2 size={16} aria-hidden="true" className="shrink-0" />
+                    <span>
+                      <b>{u.etiqueta_corta || u.calle}</b>
+                      <small>{[u.cuadra_id, u.numero_provisional && 'Edificio ' + u.numero_provisional, u.nombre_lugar || u.negocios?.[0]?.nombre].filter(Boolean).join(' · ')}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {edificios.length > limite && <button type="button" className="ctrl-mapa" onClick={() => setLimite(v => v + 12)}>Mostrar más resultados</button>}
+          </li>
+        )}
+        {controles && !vias.length && !edificios.length && !filtrados.length && (
+          <li className="text-sm px-2 py-3">Sin resultados. Prueba con una calle, un número o un recinto.</li>
+        )}
+        {controles?.trabajo && onNuevo && !espacios.length && <li><button className="ctrl-mapa" onClick={onNuevo}>Crear espacio</button></li>}
+        {!controles && espacios.length === 0 && (
           <li className="text-sm px-2 py-3 space-y-2">
             <p>Aún no hay espacios capturados.{onNuevo ? ' Crea el primero:' : ''}</p>
             {onNuevo && <button className="boton-primario !py-1.5 text-sm" onClick={onNuevo}>+ Espacio</button>}
             <p className="text-[11px] text-terciario">Los lotes de colores del mapa son el calco del plano «Zona Núcleo», no espacios capturados.</p>
           </li>
         )}
-        {espacios.length > 0 && filtrados.length === 0 && <li className="text-sm opacity-70 px-2 py-3">Ningún espacio coincide con «{busca}».</li>}
+        {!controles && espacios.length > 0 && filtrados.length === 0 && <li className="text-sm opacity-70 px-2 py-3">Ningún espacio coincide con «{busca}».</li>}
       </ul>
     </div>
   )

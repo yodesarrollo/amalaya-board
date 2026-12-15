@@ -105,7 +105,7 @@
 .toolbar>*{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
 #obregon3d{color:white;background:var(--amalaya-orange)}
 #obregon3d:hover{background:#a53e1a}
-#obregon3d span{font-size:16px}
+#obregon3d span[aria-hidden]{font-size:16px}
 #share-status{margin:6px 0 0;text-align:right;color:var(--amalaya-green);font-size:12px}
 #share-status:empty{display:none}
 #share-link{width:100%;margin:6px 0 0;padding:8px;border:1px solid var(--amalaya-line);border-radius:6px}
@@ -127,3 +127,55 @@
  .capas-integrado .viewbar button{padding:7px}
 }
 @media print{#share-status,#share-link{display:none}}
+
+/* En la primera vista, el corte y la selección. Presupuesto y recorrido a petición. */
+.workspace{margin-top:12px}
+.chapter>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13px;font-weight:600;color:var(--amalaya-green);min-height:46px;padding-inline:18px}
+.chapter>summary::-webkit-details-marker{display:none}
+.chapter>summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 3px 4px 12px}
+.chapter[open]>summary::after{transform:rotate(225deg);margin-bottom:0}
+.chapter>summary:focus-visible{outline-offset:-4px}
+.chapter>summary:hover{background:#f5eee6}
+.chapter-tour{border-top:1px solid var(--amalaya-line)}
+.chapter-tour .journey{padding-inline:18px;gap:10px;flex-wrap:wrap;margin-block:0}
+.chapter-tour #themes{flex-wrap:wrap;flex-basis:auto}
+.chapter-tour .modes{align-self:flex-start}
+.chapter-budget{margin-top:14px;border-radius:10px;border:1px solid var(--amalaya-line);background:var(--amalaya-paper);overflow:hidden}
+.chapter-budget[open]>summary span:first-child,.chapter-budget:not([open])>summary span:last-child{display:none}
+.chapter-budget .budget-module{margin-top:0;border:none;border-top:1px solid var(--amalaya-line);border-radius:0}
+#notice:empty{display:none}
+#count{white-space:nowrap}
+.evidence{margin-top:14px;padding-top:12px}
+.evidence summary{font-size:12px}
+#layer-panel .layer-row{min-height:38px}
+#layer-panel .layer-group summary{padding-block:8px}
+#layer-panel .layer-group{margin-top:6px}
+#layer-panel .aside-intro{margin:4px 0 8px}
+@media(max-width:700px){
+ .workspace{margin-top:8px}
+ .chapter>summary{padding-inline:12px;font-size:12px;min-height:44px}
+ .chapter-tour .journey{padding-inline:10px}
+ .chapter-tour #themes{padding-block:4px}
+ #layer-panel .layer-row{font-size:13px;min-height:42px}
+ #layer-panel .aside-intro{font-size:12px}
+ .scene-actions{gap:4px}
+ .scene-actions button{min-height:38px;padding-inline:7px}
+ .viewbar{justify-content:space-between}
+ .viewbar #expand{min-width:30px;font-size:14px}
+ .caption{gap:8px;font-size:10px}
+ .toolbar>*{font-size:11px}
+}
+@media(max-width:430px){
+ .capas-integrado h1 span{display:none}
+}
+@media(max-width:380px){
+ .toolbar>*{padding-inline:7px;font-size:10px}
+ .scene-actions{display:grid;grid-template-columns:1fr 1fr}
+ .capas-integrado .viewbar button{padding-inline:5px}
+ .viewbar .modes button{font-size:10px}
+ .viewbar .modes{gap:0}
+ .viewbar{gap:3px}
+}
+@media print{
+ .chapter>summary,.chapter-tour:not([open]),.chapter-budget:not([open]){display:none}
+}
