@@ -2,10 +2,86 @@ import { useMemo } from 'react'
 import { Map as MapIcon, ListChecks, History, Target, Search, ArrowRight, CircleAlert, CheckCircle2 } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { construirResumenProyecto } from '../ux-p1.js'
+import * as modeloInstitucional from '../modelo-institucional.js'
 import { semaforo } from '../moac.js'
 import { fechaHora } from '../formato.js'
 import { nombreTipo } from '../tipos.js'
 import { nombreEstado } from '../avance.js'
+
+function fmtMdpRes(n) {
+  return `$${(Number(n || 0) / 1e6).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`
+}
+
+function PulsoInstitucionalResumen() {
+  const ctx = typeof usarDatos === 'function' ? usarDatos() : null
+  const datos = ctx?.datos
+  const calcFn = modeloInstitucional?.calcularModeloInstitucional
+  const modelo = useMemo(() => {
+    if (typeof calcFn !== 'function' || !datos) return null
+    return calcFn(datos, { alcance: 'zona_nucleo', usarDeudaVerdeEdge: true })
+  }, [calcFn, datos])
+
+  return (
+    <section
+      aria-label="Pulso institucional Amalaya"
+      className="tarjeta p-4 space-y-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span className="inline-block rounded-full bg-oro/15 border border-oro/40 px-2 py-0.5 text-[10px] font-medium text-oro">
+            Master Plan Zona Núcleo
+          </span>
+          <h2 className="mt-1 text-base font-semibold text-marfil">
+            Pulso institucional de Amalaya · Tierra Sonora
+          </h2>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs text-arena">
+          <span className="rounded-lg bg-noche/60 border border-linea px-2.5 py-1">
+            <strong className="cifra text-marfil">33</strong> cuadras · <strong className="cifra text-marfil">139</strong> inmuebles
+          </span>
+          <span className="rounded-lg bg-noche/60 border border-linea px-2.5 py-1">
+            <strong className="cifra text-marfil">37</strong> fuentes en Observatorio
+          </span>
+        </div>
+      </div>
+
+      {modelo ? (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div className="rounded-xl bg-noche/60 border border-linea p-2.5">
+            <div className="text-[10px] uppercase text-terciario">CapEx Zona Núcleo</div>
+            <div className="cifra mt-0.5 text-base font-semibold text-marfil">{fmtMdpRes(modelo.capexTotal)}</div>
+            <div className="text-[10px] text-arena">{modelo.activos?.length || 5} activos en fideicomiso</div>
+          </div>
+          <div className="rounded-xl bg-noche/60 border border-linea p-2.5">
+            <div className="text-[10px] uppercase text-terciario">NOI &amp; Yield on Cost</div>
+            <div className="cifra mt-0.5 text-base font-semibold text-salvia">
+              {fmtMdpRes(modelo.noiEstabilizado)} ({Number(modelo.yocPct || 0).toFixed(2)}%)
+            </div>
+            <div className="text-[10px] text-arena">{Number(modelo.pctDefensivo || 0).toFixed(0)}% flujo defensivo</div>
+          </div>
+          <div className="rounded-xl bg-noche/60 border border-linea p-2.5">
+            <div className="text-[10px] uppercase text-terciario">Deuda EDGE &amp; DSCR</div>
+            <div className="cifra mt-0.5 text-base font-semibold text-marfil">
+              {Number(modelo.dscrEstabilizado || 0).toFixed(2)}x DSCR
+            </div>
+            <div className="text-[10px] text-arena">70/30 · {Number(modelo.tasaDeudaPct || 9.5).toFixed(1)}% verde</div>
+          </div>
+          <div className="rounded-xl bg-noche/60 border border-linea p-2.5">
+            <div className="text-[10px] uppercase text-terciario">TIR 6 años &amp; MOIC</div>
+            <div className="cifra mt-0.5 text-base font-semibold text-oro">
+              {Number(modelo.tirApalancadaPct || 0).toFixed(1)}% · {Number(modelo.moic || 0).toFixed(2)}x
+            </div>
+            <div className="text-[10px] text-arena">Cap Rate salida {Number(modelo.parametros?.capRateSalidaPct || 9).toFixed(1)}%</div>
+          </div>
+        </div>
+      ) : (
+        <p className="text-xs text-arena">
+          5 recintos integrados con corrida 70/30 EDGE, doble flujo Defensivo/Dinámico, cascada LP/GP y piloto urbano CAM 200 m.
+        </p>
+      )}
+    </section>
+  )
+}
 
 const BADGE_SEMAFORO = {
   rojo: { texto: 'Vencida', clase: 'border-ladrillo text-ladrillo' },
@@ -86,6 +162,8 @@ export default function ResumenProyecto({ secciones = [], onNavegar, onAbrirEspa
           })}
         </section>
       )}
+
+      <PulsoInstitucionalResumen />
 
       {/* Tus pendientes (solo si existe pestaña Tareas) */}
       {resumen.disponible.tareas && (

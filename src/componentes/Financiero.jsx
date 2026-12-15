@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { Plus, X, ChevronDown, ChevronUp, Columns2, SlidersHorizontal, RotateCcw } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
@@ -16,6 +16,408 @@ import {
   formatoDeltaTexto,
 } from '../impacto-suelo.js'
 import * as puenteCapas from '../puente-capas-cam.js'
+import * as modeloInstitucional from '../modelo-institucional.js'
+import * as foroFicha from '../foro-ficha.js'
+
+function fmtMdpInst(n) {
+  const num = Number(n || 0)
+  return `$${(num / 1e6).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`
+}
+
+function fmtPesosInst(n) {
+  return `$${Math.round(Number(n || 0)).toLocaleString('es-MX')}`
+}
+
+function fmtPctInst(n, dec = 1) {
+  return `${Number(n || 0).toFixed(dec)}%`
+}
+
+function PanelInstitucional({ datos }) {
+  const [alcance, setAlcance] = useState('zona_nucleo')
+  const [usarDeudaVerdeEdge, setUsarDeudaVerdeEdge] = useState(true)
+  const [preventaLoftsN3, setPreventaLoftsN3] = useState(false)
+  const [capRateSalidaPct, setCapRateSalidaPct] = useState(9.0)
+  const [lpSharePct, setLpSharePct] = useState(80)
+  const [tasaPreferenteLpPct, setTasaPreferenteLpPct] = useState(9.0)
+  const [mostrarLineamientos, setMostrarLineamientos] = useState(false)
+
+  const calcFn = modeloInstitucional?.calcularModeloInstitucional
+  const metas = modeloInstitucional?.METAS_TESIS_PG_LUIS || {
+    yocMinPct: 9.5,
+    yocMaxPct: 10.5,
+    dscrMin: 1.25,
+    tirMinPct: 19.5,
+    tirMaxPct: 23.0,
+    moicMin: 2.2,
+    moicMax: 2.5,
+  }
+  const lineamientos = Array.isArray(foroFicha?.LINEAMIENTOS_MINIMOS_NEGOCIO)
+    ? foroFicha.LINEAMIENTOS_MINIMOS_NEGOCIO
+    : []
+
+  const modelo = useMemo(() => {
+    if (typeof calcFn !== 'function' || !datos) return null
+    return calcFn(datos, {
+      alcance,
+      usarDeudaVerdeEdge,
+      preventaLoftsN3,
+      capRateSalidaPct,
+      lpSharePct,
+      tasaPreferenteLpPct,
+    })
+  }, [calcFn, datos, alcance, usarDeudaVerdeEdge, preventaLoftsN3, capRateSalidaPct, lpSharePct, tasaPreferenteLpPct])
+
+  if (!modelo) return null
+
+  const alcances = [
+    { id: 'zona_nucleo', label: 'Zona Núcleo completa (5 activos)' },
+    { id: 'fase_1', label: 'Fase 1 Ancla (Foro + Mixta + HEALY)' },
+    { id: 'foro_solo', label: 'Solo Foro Amalaya (E-001)' },
+  ]
+  const cam = modelo.camCorredor
+  const arb = modelo.arbitrajeSuelo
+  const tramos = modelo.cascada?.tramos || []
+
+  return (
+    <section
+      aria-label="Modelo Institucional Zona Núcleo"
+      className="tarjeta p-4 sm:p-5 space-y-5"
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-oro/15 px-2.5 py-0.5 text-[11px] font-medium text-oro border border-oro/40">
+            Tesis institucional 70/30 · Zona Núcleo &amp; Foro Amalaya
+          </span>
+          <h3 className="mt-1.5 font-cartel text-xl uppercase tracking-wide text-marfil">
+            Corrida financiera institucional y límites mínimos
+          </h3>
+          <p className="text-xs text-arena mt-0.5">
+            Valuación separada suelo (m² terreno) vs. obra (m² construidos + 12% contingencia Hard Cost), doble flujo Defensivo/Dinámico, DSCR y cascada LP/GP.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Alcance del modelo">
+          {alcances.map((op) => {
+            const activo = alcance === op.id
+            return (
+              <button
+                key={op.id}
+                type="button"
+                onClick={() => setAlcance(op.id)}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors duration-micro ease-casa border ${
+                  activo
+                    ? 'bg-oro text-noche border-oro font-semibold'
+                    : 'bg-noche/60 text-arena border-linea hover:text-marfil hover:border-oro/50'
+                }`}
+              >
+                {op.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Palancas bancables e inmobiliarias */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-noche/60 p-3 border border-linea">
+        <label className="flex items-start gap-2.5 cursor-pointer text-xs">
+          <input
+            type="checkbox"
+            checked={usarDeudaVerdeEdge}
+            onChange={(e) => setUsarDeudaVerdeEdge(e.target.checked)}
+            className="mt-0.5 accent-[#C9A45C]"
+          />
+          <span>
+            <strong className="block text-marfil">Deuda verde EDGE (<span className="cifra">{usarDeudaVerdeEdge ? '9.5%' : '11.0%'}</span>)</strong>
+            <span className="text-terciario">Crédito verde IFC/BDAN (-150 pb frente a banca comercial)</span>
+          </span>
+        </label>
+
+        <label className={`flex items-start gap-2.5 text-xs ${alcance === 'foro_solo' ? 'opacity-50' : 'cursor-pointer'}`}>
+          <input
+            type="checkbox"
+            checked={preventaLoftsN3 && alcance !== 'foro_solo'}
+            disabled={alcance === 'foro_solo'}
+            onChange={(e) => setPreventaLoftsN3(e.target.checked)}
+            className="mt-0.5 accent-[#C9A45C]"
+          />
+          <span>
+            <strong className="block text-marfil">Preventa 28 lofts N3 (-$45.5M CapEx)</strong>
+            <span className="text-terciario">Colocación $42k/m² ($2.0M/loft) para reducir deuda y equity</span>
+          </span>
+        </label>
+
+        <div className="text-xs">
+          <div className="flex items-center justify-between">
+            <strong className="text-marfil">Cap Rate salida (Año 6)</strong>
+            <span className="cifra font-semibold text-oro">{fmtPctInst(capRateSalidaPct)}</span>
+          </div>
+          <input
+            type="range"
+            min="8.5"
+            max="11.5"
+            step="0.5"
+            value={capRateSalidaPct}
+            onChange={(e) => setCapRateSalidaPct(Number(e.target.value))}
+            className="w-full mt-1.5 accent-[#C9A45C]"
+            aria-label="Cap Rate de salida Año 6"
+          />
+          <div className="flex justify-between text-[10px] text-terciario">
+            <span>8.5% optimista</span>
+            <span>9.0% base</span>
+            <span>11.5% conservador</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 6 KPIs vs metas de la tesis */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="rounded-xl bg-noche/60 border border-linea p-3">
+          <div className="text-[11px] uppercase tracking-wide text-terciario">CapEx Total Neto</div>
+          <div className="cifra mt-1 text-xl font-semibold text-marfil">{fmtMdpInst(modelo.capexTotal)}</div>
+          <div className="mt-1 text-[11px] text-arena">
+            Suelo {fmtMdpInst(modelo.valorSueloTotal)} + Obra {fmtMdpInst(modelo.costoObraTotal)} + 12% Cont. ({fmtMdpInst(modelo.contingenciaTotal)})
+            {modelo.creditoPreventaTotal > 0 ? ` · Preventa -${fmtMdpInst(modelo.creditoPreventaTotal)}` : ''}
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-noche/60 border border-linea p-3">
+          <div className="flex items-center justify-between gap-1 text-[11px] uppercase tracking-wide text-terciario">
+            <span>NOI Estabilizado &amp; YoC</span>
+            <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${modelo.bancabilidad?.cumpleYoc ? 'bg-salvia/15 text-salvia border-salvia/40' : 'bg-oro/15 text-oro border-oro/40'}`}>
+              Meta {metas.yocMinPct}–{metas.yocMaxPct}%
+            </span>
+          </div>
+          <div className="cifra mt-1 text-xl font-semibold text-marfil">
+            {fmtMdpInst(modelo.noiEstabilizado)} <span className="text-sm font-medium text-salvia">({fmtPctInst(modelo.yocPct, 2)})</span>
+          </div>
+          <div className="mt-1 text-[11px] text-arena">
+            Ingresos {fmtMdpInst(modelo.ingresoTotal)} · OPEX {fmtMdpInst(modelo.costoOperativoTotal)}
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-noche/60 border border-linea p-3">
+          <div className="flex items-center justify-between gap-1 text-[11px] uppercase tracking-wide text-terciario">
+            <span>Deuda {modelo.ltvPct}/{modelo.equityPct} &amp; DSCR</span>
+            <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${modelo.bancabilidad?.cumpleDscrEstricto ? 'bg-salvia/15 text-salvia border-salvia/40' : 'bg-oro/15 text-oro border-oro/40'}`}>
+              {modelo.bancabilidad?.cumpleDscrEstricto ? 'DSCR ≥ 1.25x' : 'Zona 1.2x+'}
+            </span>
+          </div>
+          <div className="cifra mt-1 text-xl font-semibold text-marfil">
+            DSCR {Number(modelo.dscrEstabilizado || 0).toFixed(2)}x
+          </div>
+          <div className="mt-1 text-[11px] text-arena">
+            Deuda {fmtMdpInst(modelo.deudaSenior)} @ {fmtPctInst(modelo.tasaDeudaPct)} · Equity {fmtMdpInst(modelo.equityTotal)}
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-noche/60 border border-linea p-3">
+          <div className="flex items-center justify-between gap-1 text-[11px] uppercase tracking-wide text-terciario">
+            <span>TIR Apalancada (Año 6)</span>
+            <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${modelo.bancabilidad?.cumpleTir ? 'bg-salvia/15 text-salvia border-salvia/40' : 'bg-oro/15 text-oro border-oro/40'}`}>
+              Meta {metas.tirMinPct}–{metas.tirMaxPct}%
+            </span>
+          </div>
+          <div className="cifra mt-1 text-xl font-semibold text-oro">{fmtPctInst(modelo.tirApalancadaPct)}</div>
+          <div className="mt-1 text-[11px] text-arena">
+            Rampa operativa 70%→90%→100% +4% anual
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-noche/60 border border-linea p-3">
+          <div className="flex items-center justify-between gap-1 text-[11px] uppercase tracking-wide text-terciario">
+            <span>MOIC &amp; Equity Salida</span>
+            <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${modelo.bancabilidad?.cumpleMoic ? 'bg-salvia/15 text-salvia border-salvia/40' : 'bg-oro/15 text-oro border-oro/40'}`}>
+              Meta {metas.moicMin}–{metas.moicMax}x
+            </span>
+          </div>
+          <div className="cifra mt-1 text-xl font-semibold text-marfil">
+            {Number(modelo.moic || 0).toFixed(2)}x <span className="text-sm font-normal text-arena">({fmtMdpInst(modelo.equityNetoSalida)})</span>
+          </div>
+          <div className="mt-1 text-[11px] text-arena">
+            {modelo.accionesEmitidas} acciones · {fmtPesosInst(modelo.valorEquityPorAccion)}/acción
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-noche/60 border border-linea p-3">
+          <div className="text-[11px] uppercase tracking-wide text-terciario">Resiliencia Doble Flujo</div>
+          <div className="cifra mt-1 text-xl font-semibold text-marfil">
+            {fmtPctInst(modelo.pctDefensivo, 0)} <span className="text-xs font-normal text-salvia">defensivo</span> · {fmtPctInst(modelo.pctDinamico, 0)} <span className="text-xs font-normal text-oro">dinámico</span>
+          </div>
+          <div className="mt-2 h-2 w-full rounded-full bg-oro/25 overflow-hidden flex">
+            <div className="bg-salvia h-full" style={{ width: `${Math.min(100, Math.max(0, modelo.pctDefensivo))}%` }} />
+          </div>
+          <div className="mt-1 text-[11px] text-arena">
+            {fmtMdpInst(modelo.ingresoDefensivo)} fijos/NNN vs {fmtMdpInst(modelo.ingresoDinamico)} agenda/taquilla
+          </div>
+        </div>
+      </div>
+
+      {/* Desglose por activo en alcance */}
+      <div className="overflow-x-auto rounded-xl border border-linea bg-noche/60">
+        <table className="w-full text-xs text-left">
+          <thead className="bg-elevada text-arena border-b border-linea">
+            <tr>
+              <th className="py-2 px-3 font-medium">Activo ({modelo.activos.length})</th>
+              <th className="py-2 px-2 font-medium text-right">Suelo</th>
+              <th className="py-2 px-2 font-medium text-right">Obra+12%</th>
+              <th className="py-2 px-2 font-medium text-right">CapEx Neto</th>
+              <th className="py-2 px-2 font-medium text-right">Defensivo</th>
+              <th className="py-2 px-2 font-medium text-right">Dinámico</th>
+              <th className="py-2 px-2 font-medium text-right">NOI</th>
+              <th className="py-2 px-3 font-medium text-right">YoC</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-linea">
+            {modelo.activos.map((a) => (
+              <tr key={a.espacioId} className="hover:bg-oro/10">
+                <td className="py-2 px-3 font-medium text-marfil">
+                  <span className="cifra text-[10px] text-terciario mr-1.5">{a.espacioId}</span>
+                  {a.nombre}
+                  {a.enFase1 && (
+                    <span className="ml-1.5 inline-block rounded bg-oro/15 border border-oro/30 px-1.5 py-0.5 text-[10px] text-oro">Fase 1</span>
+                  )}
+                </td>
+                <td className="py-2 px-2 text-right cifra text-arena">{fmtMdpInst(a.valorSuelo)}</td>
+                <td className="py-2 px-2 text-right cifra text-arena">{fmtMdpInst(a.costoObra + a.contingencia)}</td>
+                <td className="py-2 px-2 text-right cifra font-medium text-marfil">{fmtMdpInst(a.capexNeto)}</td>
+                <td className="py-2 px-2 text-right cifra text-salvia">{fmtMdpInst(a.ingresoDefensivo)}</td>
+                <td className="py-2 px-2 text-right cifra text-oro">{fmtMdpInst(a.ingresoDinamico)}</td>
+                <td className="py-2 px-2 text-right cifra font-medium text-marfil">{fmtMdpInst(a.noiAnual)}</td>
+                <td className="py-2 px-3 text-right cifra font-semibold text-marfil">{fmtPctInst(a.yocPct, 2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Cascada LP/GP y Sensibilidad Cap Rate */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="rounded-xl bg-noche/60 border border-linea p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="text-sm font-semibold text-marfil">Cascada Fideicomiso Mixto (4 Tramos)</h4>
+              <p className="text-[11px] text-arena">Pool distribuible neto Año 6: <strong className="cifra text-marfil">{fmtMdpInst(modelo.cascada?.poolDistribuible)}</strong></p>
+            </div>
+            <div className="flex gap-3 text-[11px] text-arena">
+              <label className="flex items-center gap-1">
+                <span>LP: <strong className="cifra text-marfil">{lpSharePct}%</strong></span>
+                <input type="range" min="70" max="90" step="5" value={lpSharePct} onChange={(e) => setLpSharePct(Number(e.target.value))} className="w-16 accent-[#C9A45C]" />
+              </label>
+              <label className="flex items-center gap-1">
+                <span>Pref: <strong className="cifra text-marfil">{tasaPreferenteLpPct}%</strong></span>
+                <input type="range" min="8" max="10" step="0.5" value={tasaPreferenteLpPct} onChange={(e) => setTasaPreferenteLpPct(Number(e.target.value))} className="w-16 accent-[#C9A45C]" />
+              </label>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            {tramos.map((t) => (
+              <div key={t.id} className="flex items-center justify-between rounded-lg bg-elevada border border-linea px-2.5 py-1.5 text-xs">
+                <div>
+                  <span className="font-medium text-marfil">{t.titulo}</span>
+                  <span className="block text-[10px] text-terciario">{t.regla}</span>
+                </div>
+                <div className="text-right cifra">
+                  <span className="text-salvia font-medium">LP {fmtMdpInst(t.lp)}</span>
+                  <span className="text-terciario mx-1">/</span>
+                  <span className="text-arena">GP {fmtMdpInst(t.gp)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between pt-2 text-xs border-t border-linea text-arena">
+            <span>Inversionistas LP (Aporte <span className="cifra">{fmtMdpInst(modelo.cascada?.aportacionLp)}</span>)</span>
+            <strong className="cifra text-salvia">{fmtMdpInst(modelo.cascada?.lpTotal)} · {Number(modelo.cascada?.moicLp || 0).toFixed(2)}x MOIC</strong>
+          </div>
+          <div className="flex items-center justify-between text-xs text-arena">
+            <span>Promotor / Suelo GP (Aporte <span className="cifra">{fmtMdpInst(modelo.cascada?.aportacionGp)}</span>)</span>
+            <strong className="cifra text-oro">{fmtMdpInst(modelo.cascada?.gpTotal)} · {Number(modelo.cascada?.moicGp || 0).toFixed(2)}x MOIC</strong>
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-noche/60 border border-linea p-3.5 space-y-3">
+          <div>
+            <h4 className="text-sm font-semibold text-marfil">Sensibilidad Cap Rate de Salida (8.5% – 11.5%)</h4>
+            <p className="text-[11px] text-arena">Comparativo institucional sobre NOI proyectado Año 6 (<span className="cifra text-marfil">{fmtMdpInst(modelo.noiAno6Salida)}</span>) menos saldo de deuda (<span className="cifra text-marfil">{fmtMdpInst(modelo.saldoDeudaSalida)}</span>).</p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="text-terciario border-b border-linea">
+                <tr>
+                  <th className="py-1.5 font-medium">Cap Rate</th>
+                  <th className="py-1.5 font-medium text-right">Valor Neto</th>
+                  <th className="py-1.5 font-medium text-right">Equity Salida</th>
+                  <th className="py-1.5 font-medium text-right">TIR</th>
+                  <th className="py-1.5 font-medium text-right">MOIC</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-linea">
+                {(modelo.sensibilidadCapRate || []).map((s) => {
+                  const sel = Math.abs(s.capRatePct - capRateSalidaPct) < 0.05
+                  return (
+                    <tr key={s.capRatePct} className={sel ? 'bg-oro/15 font-semibold text-marfil' : 'text-arena'}>
+                      <td className="py-1.5 cifra">{fmtPctInst(s.capRatePct)}</td>
+                      <td className="py-1.5 text-right cifra">{fmtMdpInst(s.valorSalidaNeto)}</td>
+                      <td className="py-1.5 text-right cifra">{fmtMdpInst(s.equityNetoSalida)}</td>
+                      <td className="py-1.5 text-right cifra text-salvia">{fmtPctInst(s.tirApalancadaPct)}</td>
+                      <td className="py-1.5 text-right cifra">{Number(s.moic || 0).toFixed(2)}x</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Corredor CAM 200 m + Arbitraje de Suelo */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div className="rounded-xl bg-noche/60 border border-linea p-3 space-y-1">
+          <div className="font-semibold text-marfil">Corredor Urbano CAM (<span className="cifra">{cam?.longitudM}</span> m piloto · <span className="cifra text-oro">{fmtMdpInst(cam?.capexTramo)}</span>)</div>
+          <p className="text-arena">
+            Fondeo <span className="cifra text-marfil">{cam?.bdanPct}%</span> BDAN verde / <span className="cifra text-marfil">{fmtMdpInst(cam?.equityFideicomiso)}</span> Fideicomiso. OPEX <span className="cifra">{fmtPesosInst(cam?.totalOpexMensual)}/mes</span> cubierto por <span className="cifra">{cam?.comerciosBase}</span> comercios (@ <span className="cifra">{fmtPesosInst(cam?.cuotaReferenciaM2Mes)}/m²</span>) + 4 pantallas + QR + patrocinios = <span className="cifra text-salvia">{fmtPesosInst(cam?.totalIngresosMensuales)}/mes</span>.
+          </p>
+        </div>
+        <div className="rounded-xl bg-noche/60 border border-linea p-3 space-y-1">
+          <div className="font-semibold text-marfil">Arbitraje de Suelo Centro (<span className="cifra text-oro">{arb?.descuentoVsPeriferiaPct}%</span> descuento vs. periferia)</div>
+          <p className="text-arena">
+            Promedio ponderado <span className="cifra text-marfil">{fmtPesosInst(arb?.sueloCentroPromedioM2)}/m²</span> (proyectado <span className="cifra text-marfil">{fmtPesosInst(arb?.sueloCentroProyectadoM2)}/m²</span> · plusvalía ref. <span className="cifra">{arb?.plusvaliaRefTrimestralPct}%</span> trim.). {arb?.reglaAportacion}
+          </p>
+        </div>
+      </div>
+
+      {/* Lineamientos mínimos por recinto */}
+      {lineamientos.length > 0 && (
+        <div className="border-t border-linea pt-3">
+          <button
+            type="button"
+            onClick={() => setMostrarLineamientos((v) => !v)}
+            className="text-xs font-medium text-oro underline hover:text-marfil transition-colors duration-micro ease-casa"
+          >
+            {mostrarLineamientos ? 'Ocultar lineamientos mínimos de operación y rentas' : 'Ver lineamientos mínimos por recinto para que el negocio cierre (5 bloques)'}
+          </button>
+          {mostrarLineamientos && (
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {lineamientos.map((item) => (
+                <div key={item.recinto} className="rounded-xl border border-linea bg-noche/60 p-3 text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-marfil">{item.recinto}</strong>
+                    <span className="rounded bg-salvia/15 border border-salvia/40 px-1.5 py-0.5 cifra text-[10px] font-medium text-salvia">
+                      YoC {item.yocObjetivo}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-medium text-oro">CapEx: {item.capexObjetivo}</div>
+                  <p className="text-arena leading-relaxed">{item.minimos}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
 
 const leerTramoPuente = () =>
   typeof puenteCapas.leerTramoCapas === 'function' ? puenteCapas.leerTramoCapas() : null
@@ -1045,6 +1447,7 @@ export default function Financiero() {
           simulacionActiva={simulacionActiva}
           onRestablecer={restablecerSimulacion}
         />
+        <PanelInstitucional datos={datos} />
         {espacios.length === 0 && (
           <div className="tarjeta p-8 text-center">
             <p className="text-marfil font-medium">Aún no hay espacios.</p>

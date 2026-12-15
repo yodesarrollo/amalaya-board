@@ -25,6 +25,7 @@ import { construirSintesisFicha } from '../ux-p1.js'
 import { BIBLIOTECA_3D, moduloDeEspacio } from '../modelos3d.js'
 import { MODULOS, zonasDeEspacio } from '../territorio.js'
 import { CUADRA_IDS, normalizarIdCuadra, resolverVinculo3DEspacio, urlIdentificar3D } from '../ficha-cuadra.js'
+import { FORO_FICHA_OFICIAL, ACTIVOS_VISUALES_FORO } from '../foro-ficha.js'
 const Recintos = lazy(() => import('./Recintos.jsx'))
 const Biblioteca3D = lazy(() => import('./Biblioteca3D.jsx'))
 
@@ -218,6 +219,34 @@ export default function FichaEspacio({ espacio, onCerrar, onAnterior, onSiguient
       <M2Construidos espacio={espacio} />
       <Llenado espacio={espacio} editable={editable} onIr={setPestana} onIrFinanzas={onIrFinanzas} />
 
+      {String(espacio.id) === 'E-001' && Array.isArray(ACTIVOS_VISUALES_FORO) && ACTIVOS_VISUALES_FORO.length > 0 && (
+        <div className="tarjeta p-3 mt-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs uppercase tracking-wide text-oro font-semibold">
+              Proyecto arquitectónico oficial · {FORO_FICHA_OFICIAL?.superficieConstruidaM2?.toLocaleString('es-MX') || '2,442'} m²
+            </span>
+            <span className="text-[11px] text-terciario cifra">
+              {FORO_FICHA_OFICIAL?.aforoMaximoPie?.toLocaleString('es-MX') || '1,428'} pie · {FORO_FICHA_OFICIAL?.aforoButacas || '952'} butacas
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {ACTIVOS_VISUALES_FORO.slice(0, 3).map((item) => (
+              <a
+                key={item.id}
+                href={`${BASE}${item.archivo}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-lg overflow-hidden border border-linea bg-noche hover:border-oro transition-colors"
+                title={item.titulo}
+              >
+                <img src={`${BASE}${item.archivo}`} alt={item.titulo} className="w-full h-20 object-cover" loading="lazy" />
+                <div className="px-2 py-1 text-[10px] text-arena truncate">{item.titulo}</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
       <Representante espacio={espacio} editable={editable} />
 
       {/* Pestañas */}
@@ -402,7 +431,14 @@ function Representante({ espacio, editable }) {
 
   return (
     <div className="tarjeta p-3 mt-3">
-      <div className="text-xs uppercase tracking-wide text-terciario">Identidad propuesta · música sonorense</div>
+      <div className="text-xs uppercase tracking-wide text-terciario">
+        {String(cara?.file_id || '').startsWith('local:foro-') ||
+        String(cara?.file_id || '').startsWith('local:estudios-') ||
+        String(cara?.file_id || '').startsWith('local:estacionamiento-') ||
+        String(cara?.file_id || '').startsWith('local:plaza-')
+          ? 'Imagen principal del recinto'
+          : 'Identidad propuesta · música sonorense'}
+      </div>
       <div className="flex items-center gap-3 mt-2">
         {/* El medallón: cara recortada (con la insignia del tipo de
             espacio encima), o iniciales mientras no hay foto */}

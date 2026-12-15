@@ -15,6 +15,45 @@ import {
   resumirMatrizPiloto,
   exportarMatrizPilotoCsv,
 } from '../piloto-nodo.js'
+import * as foroFicha from '../foro-ficha.js'
+
+function MatrizBlindajePlan() {
+  const matriz = Array.isArray(foroFicha?.MATRIZ_BLINDAJE_TRAMITES)
+    ? foroFicha.MATRIZ_BLINDAJE_TRAMITES
+    : []
+  if (matriz.length === 0) return null
+
+  return (
+    <details className="tarjeta p-4">
+      <summary className="cursor-pointer text-sm font-semibold text-marfil flex items-center justify-between gap-2">
+        <span>Matriz de Blindaje Normativo y Trámites (Lámina 15 · {matriz.length} frentes)</span>
+        <span className="text-xs font-normal text-oro">Ver mitigación y responsables</span>
+      </summary>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-linea bg-noche/60">
+        <table className="w-full text-xs text-left">
+          <thead className="bg-elevada text-arena border-b border-linea">
+            <tr>
+              <th className="py-2 px-3 font-medium">Frente</th>
+              <th className="py-2 px-3 font-medium">Instrumento / Trámite</th>
+              <th className="py-2 px-3 font-medium">Mitigación en tablero</th>
+              <th className="py-2 px-3 font-medium">Responsable</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-linea">
+            {matriz.map((row) => (
+              <tr key={row.id}>
+                <td className="py-2 px-3 font-medium text-marfil">{row.frente}</td>
+                <td className="py-2 px-3 text-arena">{row.instrumento}</td>
+                <td className="py-2 px-3 text-terciario">{row.mitigacion}</td>
+                <td className="py-2 px-3 text-oro whitespace-nowrap">{row.responsable}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )
+}
 
 // ============================================================
 // Plan de acción — el mini MOAC de Amalaya (editor en adelante).
@@ -401,6 +440,8 @@ export default function PlanAccion({ contextoInicial = null }) {
       <Piloto60Panel />
 
       <MatrizPilotoPanel />
+
+      <MatrizBlindajePlan />
 
       {metas.length === 0 && (
         <div className="tarjeta p-5 space-y-3">
@@ -1389,7 +1430,7 @@ function MatrizPilotoPanel() {
         {resumen.categorias.map((cat) => (
           <span
             key={cat.categoria}
-            className="border border-linea/70 bg-noche/50 rounded-full px-2.5 py-0.5 text-arena"
+            className="border border-linea bg-noche/50 rounded-full px-2.5 py-0.5 text-arena"
           >
             {cat.categoria}: <strong className="cifra text-marfil">{cat.cantidad}</strong>
           </span>
@@ -1408,22 +1449,22 @@ function MatrizPilotoPanel() {
             <h4 className="text-xs uppercase tracking-wider text-oro font-semibold">
               Matriz de 14 atributos del corredor y nodo piloto
             </h4>
-            <div className="overflow-x-auto rounded-lg border border-linea/70">
+            <div className="overflow-x-auto rounded-lg border border-linea">
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-noche/70 text-oro">
                   <tr>
-                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">#</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">Categoría</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70">Atributo</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70">Línea base</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70">Meta 60 días</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70">Métrica</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">Vista</th>
+                    <th className="py-2 px-2.5 border-b border-linea whitespace-nowrap">#</th>
+                    <th className="py-2 px-2.5 border-b border-linea whitespace-nowrap">Categoría</th>
+                    <th className="py-2 px-2.5 border-b border-linea">Atributo</th>
+                    <th className="py-2 px-2.5 border-b border-linea">Línea base</th>
+                    <th className="py-2 px-2.5 border-b border-linea">Meta 60 días</th>
+                    <th className="py-2 px-2.5 border-b border-linea">Métrica</th>
+                    <th className="py-2 px-2.5 border-b border-linea whitespace-nowrap">Vista</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea/50">
                   {matrizAtributos.map((item) => (
-                    <tr key={item.id} className="align-top hover:bg-noche/40">
+                    <tr key={item.id} className="align-top hover:bg-noche/60">
                       <td className="py-2 px-2.5 text-oro cifra whitespace-nowrap">{item.numero}</td>
                       <td className="py-2 px-2.5 text-arena whitespace-nowrap">{item.categoria}</td>
                       <td className="py-2 px-2.5 text-marfil font-medium">{item.atributo}</td>
@@ -1442,21 +1483,21 @@ function MatrizPilotoPanel() {
             <h4 className="text-xs uppercase tracking-wider text-oro font-semibold">
               KPIs del Piloto 60 días
             </h4>
-            <div className="overflow-x-auto rounded-lg border border-linea/70">
+            <div className="overflow-x-auto rounded-lg border border-linea">
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-noche/70 text-oro">
                   <tr>
-                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">ID</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70">Indicador</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70">Línea base</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70">Meta 60 días</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70 whitespace-nowrap">Frecuencia</th>
-                    <th className="py-2 px-2.5 border-b border-linea/70">Responsable</th>
+                    <th className="py-2 px-2.5 border-b border-linea whitespace-nowrap">ID</th>
+                    <th className="py-2 px-2.5 border-b border-linea">Indicador</th>
+                    <th className="py-2 px-2.5 border-b border-linea">Línea base</th>
+                    <th className="py-2 px-2.5 border-b border-linea">Meta 60 días</th>
+                    <th className="py-2 px-2.5 border-b border-linea whitespace-nowrap">Frecuencia</th>
+                    <th className="py-2 px-2.5 border-b border-linea">Responsable</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-linea/50">
                   {kpisPiloto.map((kpi) => (
-                    <tr key={kpi.id} className="align-top hover:bg-noche/40">
+                    <tr key={kpi.id} className="align-top hover:bg-noche/60">
                       <td className="py-2 px-2.5 text-oro cifra whitespace-nowrap">{kpi.id}</td>
                       <td className="py-2 px-2.5 text-marfil font-medium">{kpi.indicador}</td>
                       <td className="py-2 px-2.5 text-terciario">{kpi.lineaBase}</td>

@@ -86,7 +86,7 @@ export default function PortalShell({sections,section,onNavigate,publicMode=fals
           {panel.id === 'gestion' && onPeticiones && <button type="button" onClick={() => { cerrar();onPeticiones() }}>
             <MessageSquare size={19}/><span>Peticiones a la ciudad</span><ChevronRight size={16}/></button>}
           {panel.id === 'gestion' && onDemo && <button type="button" disabled={cargando} onClick={demo}>
-            <Eye size={19}/><span>{cargando ? 'Cargando demo…' : 'Ver demo'}<small>Explora las herramientas de trabajo con datos de ejemplo.</small></span><ChevronRight size={16}/></button>}
+            <Eye size={19}/><span>{cargando ? 'Cargando vista…' : 'Vista ilustrativa (sin sesión)'}<small>Explora las herramientas de trabajo con vista ilustrativa pública.</small></span><ChevronRight size={16}/></button>}
         </div>
         {error && <p role="alert" className="portal-error">{error}</p>}
       </section>
