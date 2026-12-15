@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { areasDisponibles } from '../src/areas-tablero.js'
 import { availableSections, SECTIONS } from '../src/portal-model.js'
+import { distribuirRotulos } from '../src/rotulos-mapa.js'
 import { accesos } from '../src/accesos-calles.js'
 import { calles } from '../public/recorrido/obregon/tramos.js'
 
@@ -135,6 +136,16 @@ verificar('Acceso integrado a las vistas del mapa sin segundo portal', () => {
   comprobar(barra.includes('cambiarModo('), 'El menú de vista cambia de modo dentro del mapa')
   comprobar(brandCss.includes('@media(max-width:560px)'),'Encabezado compacto en teléfonos')
 })
+verificar('Rótulos de calles y espacios respetan bordes, controles, prioridad y edición', () => {
+  const ubicacion = {x:100,y:100,w:100,h:32}
+  const entradas = [ { ...ubicacion, el:'a', prioridad:1 }, { ...ubicacion, el:'b', prioridad:3 },
+    { ...ubicacion, el:'recortado', x:4, prioridad:9 }, { ...ubicacion, el:'barra', x:300, prioridad:5 } ]
+  assert.deepEqual([...distribuirRotulos(entradas,440,770,18,[{izq:220,der:330,arriba:30,abajo:100}])],['b'])
+  const editor = { ...ubicacion, el:'editable', fijo:true, prioridad:110 }
+  assert.deepEqual([...distribuirRotulos([...entradas,editor],440,770,15)],['editable'])
+  assert.deepEqual([...distribuirRotulos(entradas,440,770,15)],['barra'])
+})
+
 verificar('Cada acceso de calle abre su estación real del catálogo', () => {
   const indice = new Map(JSON.parse(leer('public/recorrido/camaras-pac.json')).camaras.map(c=>[c.id,c]))
   assert.deepEqual(accesos.map(a=>a.calle).sort(),calles.map(c=>c.id).sort())

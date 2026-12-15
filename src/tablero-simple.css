@@ -100,3 +100,41 @@ body:has(.portal-shell.portal-public) button[aria-label="Pendientes de cambio"]{
  .cuenta-tablero summary{min-width:34px}
 }
 @media print{.areas-escritorio,.tablero-simple.portal-shell .portal-mobile-nav,.selector-modo,.calles-del-plano{display:none}}
+
+/* El modelo domina. Los rótulos se distribuyen en una sola pasada de pantalla. */
+.tablero-simple .mapa3d .mapa-canvas .pin3d {
+  min-height:29px;padding:5px 10px;gap:5px;max-width:min(220px,56vw);
+  box-shadow:0 2px 7px #33241521!important;transition:background-color .14s
+}
+.tablero-simple .mapa3d .pin3d-nombre {
+  font:600 11px/1.3 'Amalaya Montserrat',sans-serif;letter-spacing:0;text-transform:none
+}
+.tablero-simple .mapa3d .pin3d .pin3d-tipo{display:none}
+.tablero-simple .mapa3d .pin3d:focus-visible{outline:3px solid #803716!important;outline-offset:3px}
+.tablero-simple .mapa3d .mapa-canvas .pin3d.pin3d-propuesta{
+  border:1px dashed #675747!important;background-image:none!important
+}
+.tablero-simple .mapa3d .mapa-canvas .pin3d.pin3d-seleccionado{
+  box-shadow:0 0 0 2px white,0 0 0 4px #332415!important
+}
+.tablero-simple .mapa3d .calles-del-plano button:not(:first-child){
+  min-height:33px;padding:6px 10px;color:#37291f;border:1px solid #95816f75;
+  background:#fffdf8f2;font-size:11px;box-shadow:0 2px 6px #33241521
+}
+.tablero-simple .mapa3d .calles-del-plano button:not(:first-child)::after{border-color:#95816f75}
+.tablero-simple .mapa3d .calles-del-plano button:not(:first-child):is(:focus-visible,:hover){
+  background:#f9e9d9;border-color:#b15937
+}
+.tablero-simple .mapa3d .calles-del-plano button:first-child{background:#963d21;border-color:#963d21}
+.tablero-simple .mapa3d .calles-del-plano button:first-child:after{border-color:#963d21}
+.tablero-simple .mapa3d .detalle-mapa{display:flex;margin:12px 12px 6px;padding:3px;gap:3px;border:1px solid #ddd4c8;border-radius:12px;background:#f2ede5}
+.tablero-simple .mapa3d .detalle-mapa button{flex:1;border-radius:9px;min-height:38px;font:600 12px/1.3 'Amalaya Montserrat',sans-serif;color:#44382f}
+.tablero-simple .mapa3d .detalle-mapa button[aria-pressed=true]{color:white;background:#23554b}
+.tablero-simple .mapa3d .detalle-mapa button[aria-pressed=false]:hover{background:#fffdf9}
+.tablero-simple .mapa3d .mapa-paneles__fondo{border-top:1px solid var(--amalaya-line)}
+.tablero-simple .mapa3d .mapa-paneles__fondo input{min-width:0;flex:1}
+@media(max-width:600px) {
+  .tablero-simple .mapa3d .mapa-canvas .pin3d{min-height:34px}
+  .tablero-simple .mapa3d .calles-del-plano button{min-height:39px!important}
+  .tablero-simple .mapa3d .mapa-paneles__fondo{gap:8px}
+}

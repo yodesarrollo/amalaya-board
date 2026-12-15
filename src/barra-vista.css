@@ -18,36 +18,42 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  width: min(464px, calc(100% - 16px));
+  width: min(410px, calc(100% - 16px));
   pointer-events: auto;
   border: 1px solid var(--amalaya-line);
   background: var(--amalaya-paper);
-  box-shadow: 0 3px 12px #39291716, 0 1px 2px #3929170c;
-  border-radius: 14px;
+  box-shadow: 0 2px 8px #30271e1c;
+  border-radius: 12px;
 }
 .barra-vista__acciones {
   display: grid;
   grid-template-columns: 1fr 1.25fr 1fr 1fr;
-  gap: 3px;
+  gap: 2px;
   top: 10px;
-  padding: 3px;
+  padding: 2px;
 }
 .barra-vista__acciones button,
 .barra-vista__panel .recorrido-comparar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
   min-height: 44px;
   padding: 0 4px;
   font-size: 12px;
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: 9px;
 }
-.barra-vista__acciones button svg { color: #8c5639; }
-.barra-vista__acciones button:hover { background: #f6eae0; }
-.barra-vista__acciones button[aria-expanded=true],
+.barra-vista__acciones button { color: #453e36; }
+.barra-vista__acciones button svg { color: #765844; }
+@media (hover:hover) {
+  .barra-vista__acciones button:hover { background: #f3ede5; }
+}
+.barra-vista__acciones button[aria-expanded=true] {
+  color: #893817;
+  background: #f5e5d8;
+}
 .barra-vista__panel .recorrido-comparar {
   background: #b84721;
   color: #fff;
@@ -58,9 +64,9 @@
 .barra-vista :is(a,button,select):focus-visible { outline: 2px solid #923a1d; outline-offset: 1px; }
 
 .barra-vista__panel {
-  top: 70px;
+  top: 68px;
   padding: 12px;
-  max-height: calc(100% - 80px);
+  max-height: calc(100% - 76px);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -150,9 +156,11 @@
 .barra-vista__panel .recorrido-unico__extras > :is(label,a):hover { color: #923a1d; }
 .barra-vista__panel .recorrido-unico__extras > a span { display: inline; }
 
-@media (max-width: 490px) {
+@media (max-width: 450px) {
   .barra-vista__acciones { grid-template-columns: 1fr 1.12fr 1fr 1fr; }
-  .barra-vista__acciones button { flex-direction: column; gap: 3px; font-size: 11px; }
+  .barra-vista__acciones button { font-size: 12px; }
+  /* En el teléfono conservamos la etiqueta y el área táctil en una sola fila. */
+  .barra-vista__acciones button svg { display: none; }
   .barra-vista__panel { padding: 9px; }
   .portal-map-active .barra-vista__panel .recorrido-unico__modos button {
     flex-direction: column;
@@ -163,6 +171,15 @@
   .barra-vista__panel .recorrido-unico__modos button svg { width: 16px; height: 16px; }
 }
 @media (max-width: 375px) {
-  .barra-vista__acciones button { font-size: 10px; }
+  .barra-vista__acciones button { font-size: 11px; }
   .portal-map-active .barra-vista__panel .recorrido-unico__modos button { font-size: 10px; }
+}
+@media (max-height: 500px) and (min-width: 540px) {
+  /* En horizontal, compartir la primera fila con la cámara. */
+  .barra-vista__acciones,
+  .barra-vista__panel {
+    left: 10px;
+    transform: none;
+    width: min(410px, calc(100% - 166px));
+  }
 }

@@ -48,7 +48,7 @@ export const AYUDA_PANTALLA = {
     lineas: [
       'En «Explorar», abre «Vista» para elegir planta, 3D, caminar o Street View. «Escenario» alterna entre la ciudad actual y Amalaya.',
       'En «Amalaya» elige una calle para compararla. En la calle, «Ver corte» conserva las intervenciones seleccionadas.',
-      'Abre «Capas» para consultar la leyenda y los presets de capas del mapa.',
+      'En «Capas», «Esencial» despeja el mapa y «Completo» muestra puntos, rutas y direcciones. También puedes elegir cada capa, consultar la leyenda y cambiar los presets.',
       'Abre el buscador global con Ctrl+K (o Cmd+K) para ir directo a espacios, rutas o documentos autorizados, o usa «Buscar» para localizar una calle, un edificio o un recinto.',
       'Las 5 rayitas de cada espacio muestran su avance: idea, negociación, proyecto, obra, operando.',
       '«Mover espacios» (editor en adelante): arrastra rótulos en vista previa y guarda con «Aplicar» (o descarta con «Cancelar»).',

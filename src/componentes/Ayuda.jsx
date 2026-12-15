@@ -19,10 +19,11 @@ const SECCIONES = [
   {
     titulo: 'El mapa (Espacios)',
     lineas: [
-      'El mapa nace en 2D sobre el satélite, se levanta por capas y vuela al 3D (toca para saltarlo). Puedes activar o apagar «Entrada 3D animada» en «Capas» (respeta movimiento reducido); la guía inicial no se reinicia sola en cada visita.',
-      'Toca un espacio para abrir su ficha, o búscalo en «Espacios». Con "Mover espacios" (editor en adelante) arrastras los rótulos a su lugar.',
-      'Con "+ Espacio" creas uno nuevo: nace al centro del mapa y lo arrastras a donde va.',
-      'Los círculos de colores son los puntos del recorrido: toca uno y se abre su Street View. Ahí adentro, Anterior y Siguiente (o las flechas ← → del teclado) pasan de punto sin salir de la vista.',
+      'En «Capas», elige «Esencial» para ver la maqueta o «Completo» para ver los datos de trabajo. Los dos conservan el encuadre. Apaga «Rótulos de calles y recintos» si quieres ver la maqueta sin nombres.',
+      'Toca una calle para comparar el estado actual con Amalaya. «Buscar» encuentra calles, inmuebles y recintos aunque sus puntos estén ocultos.',
+      'Activa «Recorrido y puntos 360°» para elegir una toma. En Street View puedes avanzar y retroceder con las flechas del teclado.',
+      '«Base y edificios» reúne el satélite, los límites y las construcciones. «Opciones del mapa» conserva las vistas, la guía y la «Entrada 3D animada», que respeta el movimiento reducido.',
+      'En «Editar mapa» puedes crear y mover espacios si tienes permisos de edición.',
     ],
   },
   {

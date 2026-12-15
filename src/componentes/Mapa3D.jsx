@@ -1,3 +1,4 @@
+import { acomodarTablero } from '../rotulos-mapa.js'
 import { cargarRed } from '../red-recorrido.js'
 import { montarConjuntoPac, encuadrarPac, puntoCercanoPac, montarExpansionPac } from '../mapa-conjunto-pac.js'
 import { IDS_CUADRAS, encuadrarCuadra, enlaceEarth } from '../encuadres-cuadras.js'
@@ -388,6 +389,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const geoSheet = useMemo(() => leerGeo(datos?.Config), [datos?.Config])
   const puedeCalibrar = modo !== 'demo' && sesion?.rol === 'admin'
 
+  const controles = useControlesMapa()
+  const baseCalles = useRef(null)
+  const estudios = useRef([])
+  const [rotulos, setRotulos] = useState(true)
+  const mostrarNombres = useRef(true)
   const cont = useRef(null)
   const mapa = useRef(null)
   // Los rótulos son elementos de pantalla: sin esto crecen contra el mapa y se encinan.
@@ -395,6 +401,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const m = mapa.current
     if (!m) return
     const z = m.getZoom()
+    if (controles) {
+      acomodarTablero(m, marcadores.current, estudios.current, baseCalles.current, mostrarNombres.current)
+      return
+    }
     const esc = Math.max(0.74, Math.min(1.1, 0.74 + (z - 14.4) * 0.1))
     const min = z < 15.3
     cont.current?.classList.toggle('pac-panorama', z < 16)
@@ -424,22 +434,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [identificarCuadras, setIdentificarCuadras] = useState(false)
   const [indicePac, setIndicePac] = useState(null)
   const [respaldoMapa, setRespaldoMapa] = useState(false)
-  const [verDirecciones, setVerDirecciones] = useState(true)
-  const [verNegocios, setVerNegocios] = useState(true)
+
   const [unidadesPac, setUnidadesPac] = useState([])
   const [unidadActiva, setUnidadActiva] = useState(null)
   const unidadesPacRef = useRef([])
   useEffect(() => { unidadesPacRef.current = unidadesPac }, [unidadesPac])
-  useEffect(() => {
-    if (typeof cargarUnidadesPac !== 'function') return undefined
-    let cancelado = false
-    cargarUnidadesPac(BASE)
-      .then((d) => {
-        if (!cancelado && Array.isArray(d?.unidades)) setUnidadesPac(d.unidades)
-      })
-      .catch(() => {})
-    return () => { cancelado = true }
-  }, [])
   // Entrada por capas: 0 satélite · 1 lámina · 2 rutas · 3 puntos · 4 fin
   const reducido = useMemo(() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }, [])
   const entradaPrevia = useMemo(() => { try { return sessionStorage.getItem('amalaya_entrada') === VERSION_ENTRADA } catch { return false } }, [])
@@ -468,7 +467,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const guardadoEntradaInicial = useMemo(() => preferenciaEntradaAnimada(), [])
   const entradaVistaPreviaLocal = useMemo(() => { try { return localStorage.getItem(CLAVE_ENTRADA_VISTA) === 'si' } catch { return false } }, [])
   const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>
-    debeAnimarEntrada({ reducido: false, guardado: guardadoEntradaInicial, primeraVez: !entradaVistaPreviaLocal }),
+    debeAnimarEntrada({ reducido: false, guardado: guardadoEntradaInicial, primeraVez: !controles && !entradaVistaPreviaLocal }),
   )
   const camGuardadaRef = useRef(entradaPrevia && !abrirTodo ? leerCamaraGuardada() : null)
   const enfocadoRef = useRef(enfocado)
@@ -477,7 +476,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const animarEntradaInicial = !abrirTodo && !entradaPrevia && debeAnimarEntrada({
     reducido,
     guardado: guardadoEntradaInicial,
-    primeraVez: !entradaVistaPreviaLocal,
+    primeraVez: !controles && !entradaVistaPreviaLocal,
   })
   const [etapa, setEtapa] = useState(animarEntradaInicial ? 0 : 4)
   useEffect(() => {
@@ -494,7 +493,6 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [guia, setGuia] = useState(-1) // índice del globo, -1 = sin guía
   // En el tablero hay un solo panel activo para las cuatro herramientas.
   // El mapa independiente conserva su navegación local.
-  const controles = useControlesMapa()
   const controlesRef = useRef(controles)
   useEffect(() => { controlesRef.current = controles }, [controles])
   const [listaLocal, setListaLocal] = useState(false)
@@ -505,7 +503,31 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     else controles.cerrar()
   }
   const [busca, setBusca] = useState('')
-  const [capas, setCapas] = useState(CAPAS_DEF)
+  // El enlace de inventario completo y el mapa autónomo conservan su vista.
+  const iniciarConDatos = !controles || abrirTodo
+  const [capas, setCapas] = useState(() => iniciarConDatos ? CAPAS_DEF : { ...CAPAS_DEF, rutas: false, recorrido: false })
+  const [verEdificios, setVerEdificios] = useState(iniciarConDatos)
+  const [verDirecciones, setVerDirecciones] = useState(iniciarConDatos)
+  const [verNegocios, setVerNegocios] = useState(iniciarConDatos)
+  const [unidadPedida, pedirUnidad] = useState(() => window.__amalayaUnidadPendiente || null)
+  const [errorPadron, setErrorPadron] = useState(false)
+  const necesitaPadron = Boolean(lista || verDirecciones || verNegocios || identificarCuadras || unidadPedida)
+  useEffect(() => {
+    const enfocar = ev => pedirUnidad(ev.detail)
+    window.addEventListener('amalaya:enfocar-unidad', enfocar)
+    return () => window.removeEventListener('amalaya:enfocar-unidad', enfocar)
+  }, [])
+  useEffect(() => {
+    if (!necesitaPadron || unidadesPac.length || typeof cargarUnidadesPac !== 'function') return
+    let vigente = true
+    setErrorPadron(false)
+    cargarUnidadesPac(BASE).then(d => {
+      if (!vigente) return
+      if (d?.unidades?.length) setUnidadesPac(d.unidades)
+      else setErrorPadron(true)
+    }).catch(() => { if (vigente) setErrorPadron(true) })
+    return () => { vigente = false }
+  }, [necesitaPadron, unidadesPac.length])
   const [presetActivo, setPresetActivo] = useState('proyecto')
   const [masAbierto, setMasAbierto] = useState(false)
   const [pantallaMediana, setPantallaMediana] = useState(() => {
@@ -592,6 +614,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const aplicado = aplicarPresetMapa(presetId)
     setPresetActivo(aplicado.id)
     setCapas(aplicado.capas)
+    if (controles) setVerEdificios(aplicado.capas.modelos)
     setTema(aplicado.tema)
     setEscenario(aplicado.escenario)
   }
@@ -603,6 +626,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       const tieneEspacio = espacioId != null && espacioId !== false && String(espacioId).trim() !== ''
       if (tieneEspacio) marcarOmitirGuardadoCamara()
       if (!detail.preset) return
+      if (controles && detail.origen === 'favorito') {
+        setCapas(c => c.espacios ? c : { ...c, espacios:true })
+        return
+      }
       aplicarPresetEnVista(detail.preset)
     }
     window.addEventListener('amalaya:aplicar-vista-personal', alAplicarVistaPersonal)
@@ -642,6 +669,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     onFalla?.(Boolean(falla3d))
   }, [falla3d, onFalla])
 
+  const cargaMapa = useRef(null)
   // --- crear el mapa una sola vez ------------------------------
   useEffect(() => {
     if (falla3d || !cont.current || mapa.current) return
@@ -650,6 +678,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     let desmontarLevantamiento = () => {}
     let pinesModelo = []
     const carga = new AbortController()
+    cargaMapa.current = carga
     const alCambiarVistaMapa = (event) => {
       const view = event.detail?.view
       if (!m || (view !== 'planta' && view !== 'modelo')) return
@@ -885,29 +914,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.addLayer({ id: 'recorrido-puntos', type: 'circle', source: 'recorrido', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 2.5, 17, 4.5, 19, 7], 'circle-color': ['coalesce', ['get', 'color'], '#FFB84D'], 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 1, 'circle-opacity': 0.9 } })
       m.addSource('recorrido-activo', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
       m.addLayer({ id: 'recorrido-activo', type: 'circle', source: 'recorrido-activo', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 4, 18, 11], 'circle-color': '#FFB84D', 'circle-opacity': 0.35, 'circle-stroke-color': '#FFB84D', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 1.5, 18, 3] } })
-      montarConjuntoPac({ map: m, base: BASE, signal: carga.signal, antesDe: 'recorrido-puntos' })
-        .then(indice => {
-          if (carga.signal.aborted) return
-          setIndicePac({ edificios: indice.edificios.length, fotos: indice.sitios.filter(p => p.pano).length })
-        })
-        .catch(() => { if (!carga.signal.aborted) setIndicePac({ error: true }) })
-      cargarRed(BASE, carga.signal).then((d) => {
-        const feats = []
-        const marcados = new Set()
-        for (const R of d.rutas || []) {
-          const pts = R.puntos || []
-          feats.push({ type: 'Feature', properties: { ruta: R.id, color: R.color }, geometry: { type: 'LineString', coordinates: pts.map((q) => [q.lng, q.lat]) } })
-          for (const q of pts) {
-            if (marcados.has(q.id)) continue
-            marcados.add(q.id)
-            feats.push({ type: 'Feature', properties: { id: q.id, ruta: R.id, color: R.color, nombre: q.nombre, orden: q.orden }, geometry: { type: 'Point', coordinates: [q.lng, q.lat] } })
-          }
-        }
-        m.getSource('recorrido')?.setData({ type: 'FeatureCollection', features: feats })
-      }).catch(() => {})
       // Las estaciones y los puntos de calle se superponen en algunos tramos.
       // Un solo receptor elige el más próximo y conserva el acceso a las fichas.
-      const puntoPac = ev => puntoCercanoPac(m, ev.point, ['recorrido-puntos'])
+      // Un toque sobre una dirección no debe abrir también el recinto de debajo.
+      const atendidos = new WeakSet()
+      const prioridadDePunto = ev => atendidos.has(ev.originalEvent || ev) || puntoCercanoPac(m, ev.point, ['recorrido-puntos'])
       m.on('click', ev => {
         if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos || etapaRef.current < 3) return
         if (m.queryRenderedFeatures(ev.point, { layers: ['paradas'] }).length) return
@@ -916,13 +927,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         if (hitUnidad?.properties?.unidad_id) {
           const u = unidadesPacRef.current.find((x) => x.unidad_id === hitUnidad.properties.unidad_id)
           if (u) {
+            atendidos.add(ev.originalEvent || ev)
             setPanel(false)
             setLeyendaAbierta(false)
             setUnidadActiva(u)
             return
           }
         }
-        const p = puntoPac(ev)
+        const p = puntoCercanoPac(m, ev.point, ['recorrido-puntos'])
         if (!p) return
         if (p.ruta) {
           window.dispatchEvent(new CustomEvent('amalaya:recorrido-abrir', { detail: { ruta: p.ruta, punto: p.id } }))
@@ -958,14 +970,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.on('mouseenter', 'paradas', () => { m.getCanvas().style.cursor = 'pointer' })
       m.on('mouseleave', 'paradas', () => { m.getCanvas().style.cursor = '' })
       m.on('click', 'espacios-3d', (ev) => {
-        if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos || puntoPac(ev)) return
+        if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos || prioridadDePunto(ev)) return
         const id = ev.features?.[0]?.properties?.id
         if (id) onAbrir?.(id)
       })
       m.addLayer({ id: 'espacios-toque', type: 'fill', source: 'espacios', layout: { visibility: 'none' }, paint: { 'fill-color': '#000000', 'fill-opacity': 0 } }, 'rutas-halo')
       m.on('click', 'espacios-toque', ev => {
         if (monitoActivo.current || edRef.current.modoEdicion || edRef.current.editandoPuntos) return
-        if (puntoPac(ev) || m.queryRenderedFeatures(ev.point, { layers: ['paradas'] }).length) return
+        if (prioridadDePunto(ev) || m.queryRenderedFeatures(ev.point, { layers: ['paradas'] }).length) return
         const id = ev.features?.[0]?.properties?.id
         if (id) onAbrir?.(id)
       })
@@ -978,7 +990,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       acomodarPines()
       m.on('move', acomodarPines)
       let rafEsc = 0
-      const medir = () => { cancelAnimationFrame(rafEsc); rafEsc = requestAnimationFrame(() => { setEscala(escalaDe(m)); setRumbo(m.getBearing()) }) }
+      const medir = () => {
+        cancelAnimationFrame(rafEsc)
+        rafEsc = requestAnimationFrame(() => {
+          const nueva = escalaDe(m)
+          setEscala(prev => prev && nueva && prev.px === nueva.px && prev.etiqueta === nueva.etiqueta ? prev : nueva)
+          setRumbo(m.getBearing())
+        })
+      }
       m.on('move', medir); medir()
       m.on('idle', acomodarPines)
       m.on('moveend', () => {
@@ -1016,6 +1035,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         return new maplibregl.Marker({ element: pin, anchor: 'bottom', offset: [0, -4] })
           .setLngLat([estudio.lng, estudio.lat]).addTo(m)
       })
+      estudios.current = pinesModelo
       // Misma maqueta y controles: sustituir únicamente la representación 3D.
       desmontarLevantamiento = montarLevantamiento({
         map: m, mercator: maplibregl.MercatorCoordinate, base: `${BASE}levantamiento/`, load: cargarMundo,
@@ -1083,7 +1103,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       m.getCanvas().removeEventListener('webglcontextlost', contextoPerdido)
       observador.disconnect()
       window.visualViewport?.removeEventListener('resize', ajustar)
-      pinesModelo.forEach(pin => pin.remove()); pinesModelo = []; clearTimeout(reloj)
+      pinesModelo.forEach(pin => pin.remove()); estudios.current = []; pinesModelo = []; clearTimeout(reloj)
       relojesEntrada.current.forEach(clearTimeout); cancelAnimationFrame(trazo.current); desmontarLevantamiento(); alzadosPac.current = null; m.remove(); mapa.current = null
     }
   }, [falla3d]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -1204,11 +1224,12 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       const metaEstado = estadoMetaDe(e.estado_desarrollo)
       el.className = `pin3d${esPropuesta ? ' pin3d-propuesta' : ''}${String(e.id) === String(enfocado || '') ? ' pin3d-seleccionado' : ''}`
       el.dataset.espacioId = String(e.id)
+      if (/foro musical amalaya/i.test(e.nombre)) el.dataset.hito = 'foro'
       el.style.setProperty('--c', COLOR_TIPO[claveTipo(e.tipo)] || COLOR_TIPO.otro)
       el.innerHTML = `<span class="pin3d-estado-icono" aria-hidden="true">${escapar(metaEstado.simbolo)}</span><span class="pin3d-nombre">${escapar(e.nombre || '')}</span>${tipo ? `<span class="pin3d-tipo">${escapar(tipo)}</span>` : ''}${rayitasHtml(e.estado_desarrollo)}`
       el.addEventListener('click', (ev) => { ev.stopPropagation(); if (!edicion.modoEdicion) onAbrir?.(e.id) })
       if (edicion.modoEdicion && !fijo) el.classList.add('pin3d-editable')
-      if (fijo) el.title = 'Ubicado según la lámina «Zona Núcleo» (hipótesis por validar)'
+      el.title = fijo ? (e.nombre || '') + ' · Ubicado según la lámina «Zona Núcleo» (hipótesis por validar)' : (e.nombre || '')
       const mk = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -6], draggable: !!edicion.modoEdicion && !fijo }).setLngLat(lugar).addTo(m)
       if (edicion.modoEdicion && !fijo) {
         // «dragend» de MapLibre no siempre llega con un botón como marcador;
@@ -1353,11 +1374,49 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     }).catch(() => { catalogoCargado.current = false })
   }, [listo, capas.catalogoPac])
 
+  // Las capas de consulta se incorporan a este mapa solo cuando se usan.
+  // El mismo AbortController del mapa cubre una carga en curso al salir.
+  const inventarioActivo = verEdificios || capas.recorrido
+  useEffect(() => {
+    const m = mapa.current, carga = cargaMapa.current
+    if (!m || !listo || !inventarioActivo || !carga || m.getSource('pac-inventario')) return
+    montarConjuntoPac({ map: m, base: BASE, signal: carga.signal, antesDe: 'recorrido-puntos' })
+        .then(indice => {
+          if (carga.signal.aborted) return
+          setIndicePac({ edificios: indice.edificios.length, fotos: indice.sitios.filter(p => p.pano).length })
+        })
+        .catch(() => { if (!carga.signal.aborted) setIndicePac({ error: true }) })
+  }, [listo, inventarioActivo])
+  const redMontada = useRef(null)
+  useEffect(() => {
+    const m = mapa.current, carga = cargaMapa.current
+    if (!m || !listo || !capas.recorrido || !carga || redMontada.current === m) return
+    redMontada.current = m
+    cargarRed(BASE, carga.signal).then((d) => {
+        const feats = []
+        const marcados = new Set()
+        for (const R of d.rutas || []) {
+          const pts = R.puntos || []
+          feats.push({ type: 'Feature', properties: { ruta: R.id, color: R.color }, geometry: { type: 'LineString', coordinates: pts.map((q) => [q.lng, q.lat]) } })
+          for (const q of pts) {
+            if (marcados.has(q.id)) continue
+            marcados.add(q.id)
+            feats.push({ type: 'Feature', properties: { id: q.id, ruta: R.id, color: R.color, nombre: q.nombre, orden: q.orden }, geometry: { type: 'Point', coordinates: [q.lng, q.lat] } })
+          }
+        }
+        m.getSource('recorrido')?.setData({ type: 'FeatureCollection', features: feats })
+      }).catch(() => { if (!carga.signal.aborted) redMontada.current = null })
+  }, [listo, capas.recorrido])
+
   // --- visibilidad de capas ---------------------------------------
   useEffect(() => {
     const m = mapa.current
     if (!m || !listo) return
-    const vis = (id, on) => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
+    const vis = (id, on) => {
+      if (!m.getLayer(id)) return
+      const estado = on ? 'visible' : 'none'
+      if (m.getLayoutProperty?.(id, 'visibility') !== estado) m.setLayoutProperty(id, 'visibility', estado)
+    }
     // La entrada por capas va encendiendo lo que el usuario tiene prendido.
     vis('pac-relleno', capas.pac); vis('pac-halo', capas.pac); vis('pac-linea', capas.pac)
     vis('nucleo-relleno', capas.nucleo); vis('nucleo-halo', capas.nucleo); vis('nucleo-linea', capas.nucleo)
@@ -1374,7 +1433,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     vis('satelite', capas.satelite && !respaldoMapa)
     vis('suelo-respaldo', respaldoMapa)
     vis('amalaya-levantamiento', capas.modelos && etapa >= 1)
-    vis('pac-edificios', capas.modelos && etapa >= 1)
+    vis('pac-edificios', verEdificios && (Boolean(controles) || capas.modelos) && etapa >= 1)
     vis('pac-sitios', capas.recorrido && etapa >= 3)
     vis('ciudad-3d', capas.ciudad && etapa >= 1); vis('ciudad-borde', capas.ciudad && etapa >= 1)
     vis('espacios-3d', capas.espacios && !modelosListos); vis('espacios-toque', capas.espacios && modelosListos && etapa >= 1); vis('espacios-borde', capas.espacios && etapa >= 1)
@@ -1382,7 +1441,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     vis('espacios-seleccion-halo', capas.espacios && etapa >= 1 && Boolean(enfocado))
     vis('espacios-seleccion-doble', capas.espacios && etapa >= 1 && Boolean(enfocado))
     if (m.getLayer('espacios-3d')) m.setPaintProperty('espacios-3d', 'fill-extrusion-opacity', etapa >= 1 ? TEMAS[tema].espacioOp : 0)
-    vis('rutas', capas.rutas && etapa >= 2); vis('rutas-halo', capas.rutas && etapa >= 2); vis('paradas', capas.rutas && etapa >= 3)
+    const verRutas = capas.rutas || edicion.enRutas || edicion.editandoPuntos
+    vis('rutas', verRutas && etapa >= 2); vis('rutas-halo', verRutas && etapa >= 2); vis('paradas', verRutas && etapa >= 3)
     vis('recorrido-puntos', capas.recorrido); vis('recorrido-linea', capas.recorrido && etapa >= 3); vis('recorrido-toque', capas.recorrido && etapa >= 3); vis('recorrido-activo', capas.recorrido && etapa >= 3)
     if (m.getLayer('recorrido-puntos')) {
       m.setPaintProperty('recorrido-puntos', 'circle-opacity', etapa >= 3 ? 0.9 : 0)
@@ -1390,7 +1450,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     }
     vis('calco', capas.calco || calibrando)
     vis('unidades-pac-puntos', verDirecciones && etapa >= 2)
-    vis('unidades-pac-etiquetas', verDirecciones && etapa >= 2)
+    vis('unidades-pac-etiquetas', (verDirecciones || verNegocios) && etapa >= 2)
+    if (m.getLayer('unidades-pac-etiquetas') && (verDirecciones || verNegocios)) {
+      const numero = ['get', 'etiqueta_numero']
+      const negocio = ['get', 'etiqueta_negocio']
+      const ambos = ['case', ['get', 'tiene_negocio_foto'], ['concat', numero, '\n', negocio], numero]
+      m.setLayoutProperty('unidades-pac-etiquetas', 'text-field',
+        verDirecciones ? (verNegocios ? ambos : numero) : ['case', ['get','tiene_negocio_foto'], negocio, ''])
+    }
     vis('unidades-pac-negocios', verNegocios && etapa >= 2)
     vis('unidades-pac-activa', Boolean(unidadActiva))
     const filtro = tiposOcultos.length ? ['!', ['in', ['get', 'tipo'], ['literal', tiposOcultos]]] : null
@@ -1406,11 +1473,17 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     marcadores.current.forEach((mk, i) => {
       const oculto = tiposOcultos.includes(claveTipo(espacios[i]?.tipo))
       const el = mk.getElement()
-      el.style.display = capas.espacios && etapa >= 4 && !oculto ? '' : 'none'
+      el.style.display = (edicion.modoEdicion || (capas.espacios && !oculto)) && etapa >= 4 ? '' : 'none'
       el.classList.toggle('pin3d-seleccionado', Boolean(enfocado) && el.dataset.espacioId === String(enfocado))
     })
     if (m.getLayer('calco')) m.setPaintProperty('calco', 'raster-opacity', calibrando ? 0.7 : opacidadCalco)
-  }, [listo, capas, opacidadCalco, calibrando, etapa, tema, espacios, tiposOcultos, modelosListos, entornoListo, respaldoMapa, enfocado, verDirecciones, verNegocios, unidadActiva])
+  }, [listo, capas, opacidadCalco, calibrando, etapa, tema, espacios, tiposOcultos, modelosListos, entornoListo, respaldoMapa, enfocado, verDirecciones, verNegocios, verEdificios, unidadActiva, edicion.modoEdicion, edicion.editandoPuntos, edicion.enRutas])
+  useEffect(() => {
+    if (!controles || !listo) return
+    mostrarNombres.current = rotulos && !controles.panel && !edicion.enRutas && !unidadActiva && !monito && !enfocado
+    acomodarPines()
+  }, [listo, rotulos, controles?.panel, enfocado, edicion.modoEdicion, edicion.editandoPuntos, edicion.enRutas,
+    unidadActiva, monito, punto, calibrando, identificarCuadras, etapa, capas, espacios, tiposOcultos])
 
   useEffect(() => {
     const m = mapa.current
@@ -1431,21 +1504,21 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       if (!uid) return
       const u = unidadesPac.find((x) => x.unidad_id === uid || x.unidad_key === uid) || (typeof resolverUnidadPorModeloId === 'function' ? resolverUnidadPorModeloId(unidadesPac, uid) : null)
       if (!u) return
-      setVerDirecciones(true)
-      if (u.negocios?.length) setVerNegocios(true)
+      if (!controles) {
+        setVerDirecciones(true)
+        if (u.negocios?.length) setVerNegocios(true)
+      }
       setPanel(false)
       setLeyendaAbierta(false)
       setUnidadActiva(u)
       mapa.current?.flyTo({ center: [u.lng, u.lat], zoom: 18.2, pitch: 45, duration: reducido ? 0 : 800 })
       if (window.__amalayaUnidadPendiente) window.__amalayaUnidadPendiente = null
     }
-    if (window.__amalayaUnidadPendiente) {
-      enfocarUnidad(window.__amalayaUnidadPendiente)
+    if (unidadPedida) {
+      enfocarUnidad(unidadPedida)
+      pedirUnidad(null)
     }
-    const onEnfocar = (ev) => enfocarUnidad(ev.detail)
-    window.addEventListener('amalaya:enfocar-unidad', onEnfocar)
-    return () => window.removeEventListener('amalaya:enfocar-unidad', onEnfocar)
-  }, [listo, unidadesPac, reducido])
+  }, [listo, unidadesPac, reducido, unidadPedida])
 
   // --- inclinación -------------------------------------------------
   // Una sola maqueta, cuatro caras: el mapa gira 90° por clic y se mira en
@@ -1520,7 +1593,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const m = mapa.current
     if (!m) return
     if (etapa < 4) saltarEntrada()
-    setCapas(c => ({ ...c, modelos: true, recorrido: true, pac: true, expansionPac: true }))
+    setCapas(c => ({ ...c, modelos: true, recorrido: controles ? c.recorrido : true, pac: true, expansionPac: true }))
     setCara(0)
     setPanel(false)
     setLeyendaAbierta(false)
@@ -1576,6 +1649,22 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
 
   const falloMundo = errorModelo && capas.modelos
   const falloExpansion = expansionIncompleta && capas.expansionPac
+  const datosMapa = [capas.recorrido, capas.rutas, verEdificios, verDirecciones, verNegocios]
+  const nivelDatos = !datosMapa.some(Boolean) ? 'esencial' : datosMapa.every(Boolean) ? 'completo' : 'personalizado'
+  function cambiarDetalle(activo) {
+    // Solo cambian las anotaciones. Se conservan cámara, tema, escenario,
+    // satélite, capas de arquitectura y el punto elegido.
+    setCapas(c => ({ ...c, recorrido: activo, rutas: activo }))
+    setVerEdificios(activo)
+    setVerDirecciones(activo)
+    setVerNegocios(activo)
+  }
+  const interruptorExtra = (titulo, activo, cambiar) => (
+    <button type="button" role="switch" aria-checked={activo} className="fila-capa" onClick={() => cambiar(v => !v)}>
+      <span className="sw" data-on={activo}><i /></span>
+      <span className="txt">{titulo}</span>
+    </button>
+  )
   const interruptorCapa = ([k, titulo]) => (
     <button key={k} type="button" role="switch" aria-checked={!!capas[k]} className="fila-capa" onClick={() => setCapas({ ...capas, [k]: !capas[k] })}>
       <span className="sw" data-on={!!capas[k]}><i /></span>
@@ -1996,10 +2085,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         </div>
       )}
       {respaldoMapa && <div role="status" className="pac-credito-local">Base local · sin fecha confirmada</div>}
-      {controles && listo && !controles.panel && !edicion.modoEdicion && !edicion.editandoPuntos &&
+      {controles && listo && rotulos && !edicion.enRutas && !controles.panel && !edicion.modoEdicion && !edicion.editandoPuntos &&
         !enfocado && !calibrando && !identificarCuadras && !monito && !punto && !unidadActiva &&
         !capas.lamina && !capas.calco && !capas.catalogoPac && !capas.auditoriaPac && (
-          <CallesDelPlano mapa={mapa.current} comparar={controles.comparar} />
+          <CallesDelPlano base={baseCalles} comparar={controles.comparar} />
         )}
       {controles && monito && (
         <button type="button" className="mapa-cancelar-monito" onClick={() => setMonito(false)}>
@@ -2031,13 +2120,14 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
               </div>
             ) : opciones}
             <div className="mapa-paneles__contenido">
-              {controles && <label className="mapa-paneles__fondo">
-                Fondo
-                <input type="range" aria-label="Opacidad del fondo de capas" min="0" max="100" step="5"
-                  value={opacidadPanel} aria-valuetext={opacidadPanel + '%'} onChange={e => setOpacidadPanel(+e.target.value)} />
-              </label>}
+              {controles && <div role="group" aria-label="Detalle del mapa" className="detalle-mapa">
+                <button type="button" aria-pressed={nivelDatos === 'esencial'} onClick={() => cambiarDetalle(false)}>Esencial</button>
+                <button type="button" aria-pressed={nivelDatos === 'completo'} onClick={() => cambiarDetalle(true)}>Completo</button>
+              </div>}
               <div className="panel-lista">
-                {CAPAS_VISIBLES.filter(([k]) => !controles || !AVANZADAS.has(k)).map(interruptorCapa)}
+                {controles && interruptorExtra('Rótulos de calles y recintos', rotulos, setRotulos)}
+                {CAPAS_VISIBLES.filter(([k]) => !controles || k === 'recorrido' || k === 'rutas').map(interruptorCapa)}
+                {controles && interruptorExtra('Puntos de edificios', verEdificios, setVerEdificios)}
                 <button type="button" role="switch" aria-checked={verDirecciones} className="fila-capa" onClick={() => setVerDirecciones((v) => !v)}>
                   <span className="sw" data-on={verDirecciones}><i /></span>
                   <span className="txt">{controles ? 'Direcciones' : 'Números y direcciones en techos (80 cuadras)'}</span>
@@ -2049,6 +2139,13 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 {!controles && notas}
               </div>
               {controles && <>
+                {errorPadron && (verDirecciones || verNegocios) && <p role="alert">No se cargaron las direcciones. Vuelve a activar la capa.</p>}
+                <details className="mapa-paneles__grupo">
+                  <summary>Base y edificios</summary>
+                  <div className="panel-lista">
+                    {CAPAS_VISIBLES.filter(([k]) => !AVANZADAS.has(k) && !['rutas','recorrido'].includes(k)).map(interruptorCapa)}
+                  </div>
+                </details>
                 <details className="mapa-paneles__grupo">
                   <summary>Leyenda</summary>
                   {cartelaPlano}
@@ -2068,6 +2165,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                   </div>
                   {piePanel}
                 </details>
+              <label className="mapa-paneles__fondo">
+                Fondo del panel
+                <input type="range" aria-label="Opacidad del fondo de capas" min="0" max="100" step="5"
+                  value={opacidadPanel} aria-valuetext={opacidadPanel + '%'} onChange={e => setOpacidadPanel(+e.target.value)} />
+              </label>
               </>}
             </div>
             {!controles && piePanel}
@@ -2136,7 +2238,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         <ListaEspacios
           controles={controles}
           puedeEditar={puedeEditar}
-          unidades={unidadesPac}
+          unidades={unidadesPac} errorPadron={errorPadron}
           onUnidad={unidad => {
             setLista(false)
             window.dispatchEvent(new CustomEvent('amalaya:enfocar-unidad', { detail: unidad }))
@@ -2479,7 +2581,7 @@ function escapar(s) {
 }
 
 // Lista y buscador de espacios: panel al costado (en teléfono, hoja de abajo).
-function ListaEspacios({ espacios, busca, setBusca, onElegir, onCerrar, onNuevo, controles, unidades = [], onUnidad, puedeEditar }) {
+function ListaEspacios({ espacios, busca, setBusca, onElegir, onCerrar, onNuevo, controles, unidades = [], onUnidad, puedeEditar, errorPadron }) {
   const q = normalizarTextoDireccion(busca)
   const vias = controles ? calles.filter(c => normalizarTextoDireccion(c.nombre).includes(q.replace(/^(calle|avenida|andador) /, ''))) : []
   const enTablero = Boolean(controles)
@@ -2573,7 +2675,10 @@ function ListaEspacios({ espacios, busca, setBusca, onElegir, onCerrar, onNuevo,
             {edificios.length > limite && <button type="button" className="ctrl-mapa" onClick={() => setLimite(v => v + 12)}>Mostrar más resultados</button>}
           </li>
         )}
-        {controles && !vias.length && !edificios.length && !filtrados.length && (
+        {controles && !unidades.length && q && <li role="status" className="text-sm px-2 py-3">
+          {errorPadron ? 'No se cargaron los inmuebles. Vuelve a abrir la búsqueda.' : 'Buscando inmuebles…'}
+        </li>}
+        {controles && unidades.length > 0 && !vias.length && !edificios.length && !filtrados.length && (
           <li className="text-sm px-2 py-3">Sin resultados. Prueba con una calle, un número o un recinto.</li>
         )}
         {controles?.trabajo && onNuevo && !espacios.length && <li><button className="ctrl-mapa" onClick={onNuevo}>Crear espacio</button></li>}
