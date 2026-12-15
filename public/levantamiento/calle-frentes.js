@@ -1,3 +1,4 @@
+import {cantero} from './arriates.js'
 // Acabados de calle. S0427, S0428, S1089, S0008–10 y ejes de sitios.json.
 // Posiciones y dimensiones estimadas. No son parte de la red transitable.
 import {emitirPatios} from './parqueo.js'
@@ -160,9 +161,10 @@ export function emitirFrentes(tri,centro,hilo){
   [628,-112.34,625.4,-112.34],[622.5,-142.18,619.85,-142.18],
   [620.6,-152.2,617.9,-152.2]]
  suelo(parque,0xad4d40)
+ cantero((a,b,c,k)=>tri(a,b,c,k,'C47-verde'),parque)
  for(let i=1;i<parque.length;i++){
-  const cantero=([x,z])=>[x,z,x+24,z]
-  franja(cantero(parque[i-1]),cantero(parque[i]),.095,0xa69772)
+  const perfil=([x,z])=>[x,z,x+24,z]
+  franja(perfil(parque[i-1]),perfil(parque[i]),.095,0xa69772)
  }
  for(const [i,[x,z,r,h]] of [
   [632.8,-104,1.85,1.18],[629.7,-110.2,1.77,1.35],[628.7,-118.3,2.01,1.42],

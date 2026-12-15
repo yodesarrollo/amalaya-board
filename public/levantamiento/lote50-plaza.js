@@ -1,3 +1,4 @@
+import {mata} from './arriates.js'
 // Plaza Hidalgo, estado de las tomas de R-001. Las estaciones son anclas
 // de proyecto. Ni la pose de la cámara ni las dimensiones están medidas.
 // u = este del modelo, v = z + .08x. El borde norte de la acera está en
@@ -60,6 +61,11 @@ function arbol(g,movil,[x,v,incl,r,h],i){
  for(let k=1;k+1<n;k++)g.tri(c[0],c[k+1],c[k],0x55483b)
  // El alcorque se funde con la base del tronco y se lee sobre el piso.
  g.quad(p(x-.5,v-.5,.02),p(x-.5,v+.5,.02),p(x+.5,v+.5,.02),p(x+.5,v-.5,.02),0x746454)
+ // Alcorques existentes de 1 m. Dejar a la vista tierra entre brotes.
+ for(const l of [-1,1])for(const d of [-1,1]){
+  const s=12+i*5+l+d*2
+  mata(g.tri,p(x+l*.336,v+d*.324,.02),.151,.191+.057*Math.cos(s),s,9)
+ }
  const brazos=movil?3:4
  const raiz=anillo(x+incl,z,y-.18,base*.82)
  for(let j=0;j<brazos;j++){

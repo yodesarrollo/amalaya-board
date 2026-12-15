@@ -1,3 +1,4 @@
+import {mata} from './arriates.js'
 import {colorFollaje} from './follaje.js'
 // Vegetación propuesta para el recorrido. Metros locales, +Z hacia la calle.
 // La estructura y los colores son estables al cambiar de nivel de detalle.
@@ -33,7 +34,7 @@ export function verde(tipo, semilla, tri, ligero=false) {
   if (tipo==='jardinera') {
     const arena = [0xc59c76,0xb97856,0xc6af94][Math.floor(azar()*3)]
     const borde = marco(.65,.48,.34), dentro = marco(.586,.48,.276)
-    if (!ligero) {
+    {
       const pie = marco(.59,.06,.283), cuello = marco(.63,.425,.32)
       unir(marco(.575,.002,.27),pie,0x766554)
       unir(pie,cuello,arena)
@@ -42,9 +43,6 @@ export function verde(tipo, semilla, tri, ligero=false) {
       const fondo = marco(.586,.417,.276)
       unir(dentro,fondo,tono(arena,.76))
       tierra(fondo)
-    } else {
-      unir(marco(.58,.002,.28),borde,arena)
-      tierra(dentro)
     }
     unir(borde,dentro,tono(arena,1.13))
 
@@ -74,19 +72,19 @@ export function verde(tipo, semilla, tri, ligero=false) {
     }
     agave(-lado*.273,-.01,.32,19,0x659582)
     agave(lado*.36,.082,.189,11,0x829547)
-    // Tapizante alrededor de la mata, sin modificar la huella del tiesto.
-    for(let i=0;i<18;i++){
-      const a=i*aureo,f=.16+.085*Math.sin(i*17)
-      const x=lado*.14+.22*Math.cos(a),z=-.06+.16*Math.sin(a)
-      const alto=[x,.59+f*.92,z]
-      tri(radial(alto,a-.98,.119,f*.22),radial(alto,a+.95,.12,-f*.29),
-        [lado*.123,.448,-.05],colorFollaje(i%2?2:0,.86+f))
+    // Macizos centrales y tapizantes de esquina. Se adaptan al lado del
+    // agave y conservan su porte y tono al entrar en la vista ligera.
+    mata(tri,[lado*.146,.415,-.055],.215,.392,semilla,18)
+    for(const l of [-1,1])for(const b of [-1,1]){
+      const s=semilla+l+4*b
+      mata(tri,[l*.428,.416,b*.126],.165,.231+.057*Math.cos(s),s,ligero?9:13)
     }
+    mata(tri,[.038,.417,.129],.164,.293,semilla+3,12)
     const flor = azar()<.52 ? 0xda633b : 0xe6ac36
     const pie = [lado*.129,.415,-.09]
-    for (let i=0;i<24;i++) {
+    for (let i=0;i<20;i++) {
       const a = i*aureo
-      const y = .18+azar()*.25
+      const y = .302+azar()*.198
       const punta = radial(pie,a,.1+.118*azar(),y)
       const tallo = tono(0x759045,.68+.47*azar())
       if (ligero && i%2) continue
@@ -94,7 +92,7 @@ export function verde(tipo, semilla, tri, ligero=false) {
       if (i%3===0) {
         const arriba = radial(punta,a,.006,.033)
         tri(radial(punta,a+1.57,.04,-.007),punta,arriba,flor)
-        if (!ligero) tri(radial(punta,a-1.57,.042,.025),arriba,punta,tono(flor,.87))
+        tri(radial(punta,a-1.57,.042,.025),arriba,punta,tono(flor,.87))
       }
     }
     return

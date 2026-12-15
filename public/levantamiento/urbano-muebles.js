@@ -1,3 +1,5 @@
+import {mata} from './arriates.js'
+import {colorFollaje} from './follaje.js'
 // Ambientación propuesta. Medidas de dibujo en metros, no de levantamiento.
 // El origen es el apoyo, x sigue la banqueta y +z apunta a la calzada.
 const TAU = Math.PI * 2
@@ -92,22 +94,15 @@ function canastilla(tri, leve, s, acero) {
   tapa(tri,base,0x313b37,false)
   unir(tri,base,borde,0x536059)
   if (!leve) unir(tri,borde,aro(n,3.08,z,.205),0x997453)
-  const hojas = [0x4d7437,0x73973c,0x688946,0x365a37]
-  const picos = leve ? 7 : 10, anillo = []
-  for (let i=0;i<picos;i++) {
-    const a = fase+i*TAU/picos, r = .255+.038*Math.sin(3*a+.9)
-    anillo.push([r*Math.cos(a),3.104+.057*Math.cos(5*a),z+r*Math.sin(a)])
-  }
-  for (let i=0;i<picos;i++) {
-    const a = anillo[i], b = anillo[(i+1)%picos]
-    tri(a,[.029,3.27,z],b,hojas[(i+s)%4])
-    tri(a,b,[0,3.035,z],hojas[(i+2)%4])
-    if (!leve && i%5) {
-      const punta = [a[0]*1.15,2.932+.068*Math.sin(8*i+fase),z+(a[2]-z)*1.15]
-      const centro = [a[0]*1.25,3.075,z+(a[2]-z)*1.25]
-      tri(a,b,centro,hojas[(i+1)%4])
-      tri(centro,b,punta,hojas[i%4])
-    }
+  tapa(tri,borde,0x624b37)
+  mata(tri,[0,3.046,z],.267,.226,s,leve?15:22)
+  // Guías colgantes. El recorte del atlas dibuja los huecos entre racimos.
+  for(let i=0;i<9;i++){
+    const a=fase+i*2.4,h=2.928+.102*Math.sin(i*4.12+s)
+    const v=(t,r,y)=>[r*Math.cos(a+t),y,z+r*Math.sin(a+t)]
+    const pie=v(0,.155,3.12),q=v(0,.281,3.143)
+    tri(v(-.41,.307,3.099),v(.41,.307,3.158),pie,colorFollaje(2,1.16))
+    tri(v(-.55,.301,h),v(.55,.322,h+.057),q,colorFollaje(i%2?0:3,1.04))
   }
   const flores = leve ? 2 : 4
   for (let i=0;i<flores;i++) {

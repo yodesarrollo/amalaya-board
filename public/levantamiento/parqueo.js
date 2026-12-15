@@ -1,3 +1,5 @@
+import {jardines} from './jardines-pac.js'
+import {camellones} from './camellones.js'
 // C69 · Paliza y Allende. S0339, S0340, S1017 y S1018, enero de 2026.
 // Ejes locales de INEGI, distancias estimadas. Acceso vehicular en chaflán.
 import {plaza} from './plaza.js'
@@ -7,7 +9,9 @@ import {verde} from './urbano-verde.js'
 export function emitirPatios(tri,centro){
  const cerca=(x,z)=>!centro||Math.hypot(x-centro[0],z-centro[1])<208
  suelo(tri,centro)
- if(cerca(-147,-215))plaza((a,b,c,k)=>tri(a,b,c,k,'C44-calle'))
+ camellones(tri,centro)
+ jardines(tri,centro)
+ if(cerca(-147,-215))plaza((a,b,c,k)=>tri(a,b,c,k,'C44-calle'),(a,b,c,k)=>tri(a,b,c,k,'C44-verde'))
  // Plantaciones estimadas en los claros visibles de Paliza y Tehuantepec.
  function arbol(id,x,z,semilla,ancho,alto){
   const p=([a,h,b])=>[x+ancho*a,alto*h,z+ancho*b]
