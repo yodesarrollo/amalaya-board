@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Printer, Snowflake, Eye, X, FileText, Download } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { BASE } from '../config.js'
@@ -29,6 +29,298 @@ import {
   formatoValorM2,
 } from '../impacto-suelo.js'
 import * as puenteCapas from '../puente-capas-cam.js'
+import * as modeloInstitucional from '../modelo-institucional.js'
+import * as foroFicha from '../foro-ficha.js'
+
+const BASE_REPORTE = BASE || '/amalaya-board/'
+
+function fmtRepMdp(n) {
+  return `$${(Number(n || 0) / 1e6).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`
+}
+
+function fmtRepPesos(n) {
+  return `$${Math.round(Number(n || 0)).toLocaleString('es-MX')}`
+}
+
+function SeccionInstitucionalReporte({ datos }) {
+  const [alcance, setAlcance] = useState('zona_nucleo')
+  const [usarDeudaVerdeEdge, setUsarDeudaVerdeEdge] = useState(true)
+  const [preventaLoftsN3, setPreventaLoftsN3] = useState(false)
+  const [capRateSalidaPct, setCapRateSalidaPct] = useState(9.0)
+
+  const calcFn = modeloInstitucional?.calcularModeloInstitucional
+  const activosVisuales = Array.isArray(foroFicha?.ACTIVOS_VISUALES_FORO)
+    ? foroFicha.ACTIVOS_VISUALES_FORO
+    : []
+
+  const modelo = useMemo(() => {
+    if (typeof calcFn !== 'function' || !datos) return null
+    return calcFn(datos, {
+      alcance,
+      usarDeudaVerdeEdge,
+      preventaLoftsN3,
+      capRateSalidaPct,
+    })
+  }, [calcFn, datos, alcance, usarDeudaVerdeEdge, preventaLoftsN3, capRateSalidaPct])
+
+  if (!modelo && activosVisuales.length === 0) return null
+
+  return (
+    <section id="r-institucional" className="mt-10 imp-seccion tarjeta p-5 sm:p-6 space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <span className="inline-flex items-center rounded-full bg-oro/15 border border-oro/40 px-2.5 py-0.5 text-[11px] font-medium text-oro">
+            Tesis institucional · Puebla Arquitectos &amp; Yodesarrollo
+          </span>
+          <h2 className="mt-1.5 font-titulo text-2xl text-marfil">
+            Tesis institucional, Foro Amalaya y cascada LP/GP
+          </h2>
+          <p className="text-xs text-arena mt-1">
+            Integración arquitectónica y financiera de Zona Núcleo: modelo 70/30 bancable, doble flujo Defensivo/Dinámico, retorno Año 6 y cascada fiduciaria de 4 tramos.
+          </p>
+        </div>
+
+        {modelo && (
+          <div className="flex flex-wrap gap-1.5 no-imprimir">
+            {[
+              ['zona_nucleo', 'Zona Núcleo (5)'],
+              ['fase_1', 'Fase 1 Ancla (3)'],
+              ['foro_solo', 'Solo Foro (E-001)'],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setAlcance(id)}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors duration-micro ease-casa ${
+                  alcance === id
+                    ? 'bg-oro text-noche border-oro font-semibold'
+                    : 'bg-noche/60 text-arena border-linea hover:text-marfil hover:border-oro/50'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {activosVisuales.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {activosVisuales.map((item) => (
+            <figure key={item.id} className="overflow-hidden rounded-xl border border-linea bg-noche/60">
+              <div className="aspect-[16/10] bg-noche overflow-hidden">
+                <img
+                  src={`${BASE_REPORTE}${item.archivo}`}
+                  alt={item.titulo}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="p-3 space-y-1">
+                <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wide text-oro">
+                  <span>{item.categoria}</span>
+                  <span>{item.lamina}</span>
+                </div>
+                <div className="text-xs font-semibold text-marfil">{item.titulo}</div>
+                <p className="text-[11px] text-arena leading-snug">{item.pie}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+
+      {modelo && (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-noche/60 p-3 border border-linea text-xs text-marfil no-imprimir">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={usarDeudaVerdeEdge}
+                onChange={(e) => setUsarDeudaVerdeEdge(e.target.checked)}
+                className="accent-[#C9A45C]"
+              />
+              <span>Deuda verde EDGE (<span className="cifra text-oro">{usarDeudaVerdeEdge ? '9.5%' : '11.0%'}</span>)</span>
+            </label>
+            <label className={`flex items-center gap-2 ${alcance === 'foro_solo' ? 'opacity-50' : 'cursor-pointer'}`}>
+              <input
+                type="checkbox"
+                checked={preventaLoftsN3 && alcance !== 'foro_solo'}
+                disabled={alcance === 'foro_solo'}
+                onChange={(e) => setPreventaLoftsN3(e.target.checked)}
+                className="accent-[#C9A45C]"
+              />
+              <span>Preventa 28 lofts N3 (-$45.5M CapEx)</span>
+            </label>
+            <label className="flex items-center justify-between gap-2">
+              <span>Cap Rate salida: <strong className="cifra text-oro">{capRateSalidaPct.toFixed(1)}%</strong></span>
+              <input
+                type="range"
+                min="8.5"
+                max="11.5"
+                step="0.5"
+                value={capRateSalidaPct}
+                onChange={(e) => setCapRateSalidaPct(Number(e.target.value))}
+                className="w-28 accent-[#C9A45C]"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="rounded-xl bg-noche/60 border border-linea p-3">
+              <div className="text-[11px] uppercase text-terciario">CapEx Total</div>
+              <div className="cifra text-lg font-semibold text-marfil">{fmtRepMdp(modelo.capexTotal)}</div>
+              <div className="text-[11px] text-arena">Suelo {fmtRepMdp(modelo.valorSueloTotal)} · Obra+12% {fmtRepMdp(modelo.costoObraTotal + modelo.contingenciaTotal)}</div>
+            </div>
+            <div className="rounded-xl bg-noche/60 border border-linea p-3">
+              <div className="text-[11px] uppercase text-terciario">NOI &amp; Yield on Cost</div>
+              <div className="cifra text-lg font-semibold text-marfil">{fmtRepMdp(modelo.noiEstabilizado)} <span className="text-salvia">({Number(modelo.yocPct || 0).toFixed(2)}%)</span></div>
+              <div className="text-[11px] text-arena">{Number(modelo.pctDefensivo || 0).toFixed(0)}% Defensivo · {Number(modelo.pctDinamico || 0).toFixed(0)}% Dinámico</div>
+            </div>
+            <div className="rounded-xl bg-noche/60 border border-linea p-3">
+              <div className="text-[11px] uppercase text-terciario">Estructura 70/30 &amp; DSCR</div>
+              <div className="cifra text-lg font-semibold text-marfil">DSCR {Number(modelo.dscrEstabilizado || 0).toFixed(2)}x</div>
+              <div className="text-[11px] text-arena">Deuda {fmtRepMdp(modelo.deudaSenior)} @ {modelo.tasaDeudaPct}% · Equity {fmtRepMdp(modelo.equityTotal)}</div>
+            </div>
+            <div className="rounded-xl bg-noche/60 border border-linea p-3">
+              <div className="text-[11px] uppercase text-terciario">TIR Apalancada (6 años)</div>
+              <div className="cifra text-lg font-semibold text-oro">{Number(modelo.tirApalancadaPct || 0).toFixed(1)}%</div>
+              <div className="text-[11px] text-arena">Meta comité: 19.5% – 23.0%</div>
+            </div>
+            <div className="rounded-xl bg-noche/60 border border-linea p-3">
+              <div className="text-[11px] uppercase text-terciario">MOIC &amp; Equity Salida</div>
+              <div className="cifra text-lg font-semibold text-marfil">{Number(modelo.moic || 0).toFixed(2)}x ({fmtRepMdp(modelo.equityNetoSalida)})</div>
+              <div className="text-[11px] text-arena">{modelo.accionesEmitidas} acc. · {fmtRepPesos(modelo.valorEquityPorAccion)}/acc.</div>
+            </div>
+            <div className="rounded-xl bg-noche/60 border border-linea p-3">
+              <div className="text-[11px] uppercase text-terciario">Corredor CAM (200 m)</div>
+              <div className="cifra text-lg font-semibold text-marfil">{fmtRepMdp(modelo.camCorredor?.capexTramo)}</div>
+              <div className="text-[11px] text-arena">{modelo.camCorredor?.bdanPct}% BDAN verde · Superávit {fmtRepPesos(modelo.camCorredor?.superavitMensual)}/mes</div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="rounded-xl bg-noche/60 border border-linea p-3.5 space-y-2">
+              <h3 className="text-sm font-semibold text-marfil">Cascada Fideicomiso Mixto (Pool <span className="cifra text-oro">{fmtRepMdp(modelo.cascada?.poolDistribuible)}</span>)</h3>
+              {(modelo.cascada?.tramos || []).map((t) => (
+                <div key={t.id} className="flex items-center justify-between text-xs bg-elevada border border-linea rounded-lg px-2.5 py-1.5">
+                  <div>
+                    <span className="font-medium text-marfil">{t.titulo}</span>
+                    <span className="block text-[10px] text-terciario">{t.regla}</span>
+                  </div>
+                  <div className="cifra text-right">
+                    <span className="text-salvia font-medium">LP {fmtRepMdp(t.lp)}</span> · <span className="text-arena">GP {fmtRepMdp(t.gp)}</span>
+                  </div>
+                </div>
+              ))}
+              <div className="flex justify-between text-xs pt-2 border-t border-linea font-medium text-marfil cifra">
+                <span className="text-salvia">MOIC LP ({modelo.parametros?.lpSharePct}%): {Number(modelo.cascada?.moicLp || 0).toFixed(2)}x</span>
+                <span className="text-oro">MOIC GP ({100 - (modelo.parametros?.lpSharePct || 80)}%): {Number(modelo.cascada?.moicGp || 0).toFixed(2)}x</span>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-noche/60 border border-linea p-3.5 space-y-2">
+              <h3 className="text-sm font-semibold text-marfil">Sensibilidad Exit Cap Rate (Año 6)</h3>
+              <table className="w-full text-xs text-left">
+                <thead className="text-terciario border-b border-linea">
+                  <tr>
+                    <th className="py-1">Cap Rate</th>
+                    <th className="py-1 text-right">Valor Neto</th>
+                    <th className="py-1 text-right">TIR</th>
+                    <th className="py-1 text-right">MOIC</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-linea">
+                  {(modelo.sensibilidadCapRate || []).map((s) => (
+                    <tr key={s.capRatePct} className={Math.abs(s.capRatePct - capRateSalidaPct) < 0.05 ? 'bg-oro/15 font-semibold text-marfil' : 'text-arena'}>
+                      <td className="py-1 cifra">{Number(s.capRatePct).toFixed(1)}%</td>
+                      <td className="py-1 text-right cifra">{fmtRepMdp(s.valorSalidaNeto)}</td>
+                      <td className="py-1 text-right cifra text-salvia">{Number(s.tirApalancadaPct).toFixed(1)}%</td>
+                      <td className="py-1 text-right cifra">{Number(s.moic).toFixed(2)}x</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+function SeccionBlindajeReporte() {
+  const matriz = Array.isArray(foroFicha?.MATRIZ_BLINDAJE_TRAMITES) ? foroFicha.MATRIZ_BLINDAJE_TRAMITES : []
+  const lineamientos = Array.isArray(foroFicha?.LINEAMIENTOS_MINIMOS_NEGOCIO) ? foroFicha.LINEAMIENTOS_MINIMOS_NEGOCIO : []
+  const arbitraje = modeloInstitucional?.ARBITRAJE_SUELO_HISTORICO
+
+  if (matriz.length === 0 && lineamientos.length === 0) return null
+
+  return (
+    <section id="r-blindaje" className="mt-10 imp-seccion tarjeta p-5 sm:p-6 space-y-5">
+      <div>
+        <h2 className="font-titulo text-2xl text-marfil">
+          Blindaje normativo, trámites y arbitraje de suelo (60%)
+        </h2>
+        <p className="text-xs text-arena mt-1">
+          Instrumentos jurídicos, permisos y parámetros mínimos de operación por recinto para garantizar ejecución sin sobresaltos.
+        </p>
+      </div>
+
+      {arbitraje && (
+        <div className="rounded-xl bg-noche/60 border border-linea p-3.5 text-xs space-y-1">
+          <div className="font-semibold text-marfil">
+            Arbitraje de suelo histórico: hasta <span className="cifra text-oro">{arbitraje.descuentoVsPeriferiaPct}%</span> de descuento vs. periferia comercial
+          </div>
+          <p className="text-arena">
+            Suelo promedio ponderado Zona Núcleo: <strong className="cifra text-marfil">{fmtRepPesos(arbitraje.sueloCentroPromedioM2)}/m²</strong> · Valor proyectado tras consolidación: <strong className="cifra text-marfil">{fmtRepPesos(arbitraje.sueloCentroProyectadoM2)}/m²</strong> (plusvalía trimestral de referencia <span className="cifra">{arbitraje.plusvaliaRefTrimestralPct}%</span>). {arbitraje.reglaAportacion}
+          </p>
+        </div>
+      )}
+
+      {matriz.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border border-linea bg-noche/60">
+          <table className="w-full text-xs text-left">
+            <thead className="bg-elevada text-arena border-b border-linea">
+              <tr>
+                <th className="py-2 px-3 font-medium">Frente de riesgo</th>
+                <th className="py-2 px-3 font-medium">Instrumento / Trámite</th>
+                <th className="py-2 px-3 font-medium">Mitigación</th>
+                <th className="py-2 px-3 font-medium">Responsable</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-linea">
+              {matriz.map((row) => (
+                <tr key={row.id}>
+                  <td className="py-2 px-3 font-medium text-marfil">{row.frente}</td>
+                  <td className="py-2 px-3 text-arena">{row.instrumento}</td>
+                  <td className="py-2 px-3 text-terciario">{row.mitigacion}</td>
+                  <td className="py-2 px-3 text-oro whitespace-nowrap">{row.responsable}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {lineamientos.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {lineamientos.map((item) => (
+            <div key={item.recinto} className="rounded-xl bg-noche/60 border border-linea p-3 text-xs space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-marfil">{item.recinto}</strong>
+                <span className="rounded bg-salvia/15 border border-salvia/40 px-1.5 py-0.5 cifra text-[10px] text-salvia">
+                  YoC {item.yocObjetivo}
+                </span>
+              </div>
+              <div className="text-[11px] font-medium text-oro">CapEx: {item.capexObjetivo}</div>
+              <p className="text-arena">{item.minimos}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
 
 const leerTramoPuente = () =>
   typeof puenteCapas.leerTramoCapas === 'function' ? puenteCapas.leerTramoCapas() : null
@@ -54,6 +346,8 @@ const INDICE = [
   ['r-rutas', 'Las rutas temáticas'],
   ['r-impacto-suelo', 'Impacto territorial agregado por corredor (estudio PAC)'],
   ['r-corredor-cam', 'Corredor operativo, CAM y Fideicomiso (Por Capas)'],
+  ['r-institucional', 'Tesis institucional, Foro Amalaya y cascada LP/GP'],
+  ['r-blindaje', 'Blindaje normativo, trámites y arbitraje 60%'],
   ['r-supuestos', 'Supuestos y fuentes'],
 ]
 
@@ -501,9 +795,19 @@ export default function Reporte() {
           }
         }
         const caras = [...mapaCaras.values()]
+        const archivosRaw = Array.isArray(datos?.Archivos)
+          ? datos.Archivos
+          : Array.isArray(datos?.archivos) ? datos.archivos : []
+        const usaActivosNucleo = archivosRaw.some((a) =>
+          /local:(foro-|zona-nucleo|plaza-mixta|estudios-escuela|estacionamiento-)/i.test(
+            String(a?.file_id || a?.url || a?.ruta || a?.archivo || a?.nombre || ''),
+          ),
+        )
         return (
           <section className="mt-10 imp-seccion">
-            <h2 className="font-titulo text-2xl mb-4 text-center">Artistas de la casa</h2>
+            <h2 className="font-titulo text-2xl mb-4 text-center">
+              {usaActivosNucleo ? 'Los 5 activos de Zona Núcleo' : 'Artistas de la casa'}
+            </h2>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-4">
               {caras.map((c) => (
                 <figure key={c.id} className="text-center w-28">
@@ -843,6 +1147,12 @@ export default function Reporte() {
           setTramoCapas(null)
         }}
       />
+
+      {/* Tesis institucional, Foro Amalaya y cascada LP/GP */}
+      <SeccionInstitucionalReporte datos={datos} />
+
+      {/* Blindaje normativo, trámites y arbitraje 60% */}
+      <SeccionBlindajeReporte />
 
       {/* Supuestos y fuentes */}
       <SupuestosYFuentes datos={datos} espacios={espacios} escenarios={escenarios} />

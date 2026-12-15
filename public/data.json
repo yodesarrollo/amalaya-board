@@ -1,239 +1,370 @@
 {
   "demo": true,
-  "nota": "Maqueta de demostración con datos 100% inventados. Los datos reales de Amalaya nunca viven en este archivo ni en este repositorio: se sirven desde el servidor solo con un código de acceso válido.",
-  "generado": "2026-08-12",
+  "nota": "Vista ilustrativa pública de Amalaya · Tierra Sonora (sin datos privados de predios ni códigos de usuario). Los datos reales de operación y negociación se sirven únicamente tras iniciar sesión.",
+  "generado": "2026-12-15",
   "datos": {
     "Config": [
       {
         "clave": "nombre_proyecto",
-        "valor": "Amalaya (demostración)",
-        "notas": "maqueta"
+        "valor": "Amalaya · Tierra Sonora (Vista ilustrativa)",
+        "notas": "referencia pública ilustrativa"
+      },
+      {
+        "clave": "resumen_proyecto",
+        "valor": "Amalaya · Tierra Sonora es un distrito cultural y urbano en el Centro Histórico de Hermosillo anclado en un Foro Musical de 2,442 m² construidos (1,428 personas de pie / 952 en butacas) y una Zona Núcleo con usos mixtos, estudios creativos, academia y estacionamiento periférico.",
+        "notas": "vista ilustrativa pública"
       },
       {
         "clave": "valor_m2_venue",
-        "valor": "10000",
-        "notas": "supuesto de demostración"
+        "valor": "7000",
+        "notas": "parámetro ilustrativo"
       },
       {
         "clave": "valor_m2_museo",
-        "valor": "10000",
-        "notas": "supuesto de demostración"
+        "valor": "6000",
+        "notas": "parámetro ilustrativo"
       },
       {
         "clave": "valor_m2_escuela",
-        "valor": "10000",
-        "notas": "supuesto de demostración"
+        "valor": "6500",
+        "notas": "parámetro ilustrativo"
+      },
+      {
+        "clave": "valor_m2_estudio",
+        "valor": "6500",
+        "notas": "parámetro ilustrativo"
+      },
+      {
+        "clave": "valor_m2_mixto",
+        "valor": "5800",
+        "notas": "parámetro ilustrativo"
+      },
+      {
+        "clave": "valor_m2_estacionamiento",
+        "valor": "5000",
+        "notas": "parámetro ilustrativo"
       },
       {
         "clave": "costo_m2_venue",
-        "valor": "8000",
-        "notas": "supuesto de demostración"
+        "valor": "22000",
+        "notas": "parámetro ilustrativo"
       },
       {
         "clave": "costo_m2_museo",
-        "valor": "8000",
-        "notas": "supuesto de demostración"
+        "valor": "15000",
+        "notas": "parámetro ilustrativo"
       },
       {
         "clave": "costo_m2_escuela",
-        "valor": "8000",
-        "notas": "supuesto de demostración"
+        "valor": "12500",
+        "notas": "parámetro ilustrativo"
+      },
+      {
+        "clave": "costo_m2_estudio",
+        "valor": "12500",
+        "notas": "parámetro ilustrativo"
+      },
+      {
+        "clave": "costo_m2_mixto",
+        "valor": "16500",
+        "notas": "parámetro ilustrativo"
+      },
+      {
+        "clave": "costo_m2_estacionamiento",
+        "valor": "6500",
+        "notas": "parámetro ilustrativo"
       },
       {
         "clave": "gastos_generales",
-        "valor": "1000000",
-        "notas": "supuesto de demostración"
+        "valor": "20500000",
+        "notas": "reserva de contingencia ilustrativa (12%)"
       },
       {
         "clave": "acciones_emitidas",
-        "valor": "10000",
-        "notas": "supuesto de demostración"
+        "valor": "750",
+        "notas": "parámetro ilustrativo"
       },
       {
         "clave": "multiplo_operativo",
         "valor": "6",
-        "notas": "supuesto de demostración"
+        "notas": "parámetro ilustrativo"
       },
       {
         "clave": "multiplo_regalias",
         "valor": "4",
-        "notas": "supuesto de demostración"
+        "notas": "parámetro ilustrativo"
       }
     ],
     "Espacios": [
       {
         "id": "E-001",
-        "nombre": "Foro de ejemplo",
+        "nombre": "Foro Musical Amalaya (referencia)",
         "tipo": "venue",
-        "estado_desarrollo": "idea",
-        "descripcion": "Espacio inventado para la demostración.",
-        "m2": "1000",
-        "pos_x": "58",
-        "pos_y": "22",
-        "ancho": "18",
+        "estado_desarrollo": "proyecto",
+        "descripcion": "Auditorio ancla (2,442 m² construidos · 1,428 de pie / 952 butacas) con aislamiento acústico Masa-Resorte-Masa y operación diurna y nocturna.",
+        "m2": "2200",
+        "pos_x": "44",
+        "pos_y": "40",
+        "ancho": "16",
         "alto": "14",
-        "notas": ""
+        "notas": "Vista ilustrativa pública"
       },
       {
         "id": "E-002",
-        "nombre": "Museo de muestra",
-        "tipo": "museo",
-        "estado_desarrollo": "idea",
-        "descripcion": "Espacio inventado para la demostración.",
-        "m2": "600",
-        "pos_x": "30",
-        "pos_y": "48",
-        "ancho": "14",
-        "alto": "12",
-        "notas": ""
-      },
-      {
-        "id": "E-003",
-        "nombre": "Escuela de prueba",
-        "tipo": "escuela",
-        "estado_desarrollo": "idea",
-        "descripcion": "Espacio inventado para la demostración.",
-        "m2": "400",
-        "pos_x": "62",
-        "pos_y": "60",
-        "ancho": "15",
-        "alto": "12",
-        "notas": ""
+        "nombre": "Estudios, Escuela y Sala Flex (referencia)",
+        "tipo": "estudio",
+        "estado_desarrollo": "proyecto",
+        "descripcion": "Bloque creativo en rehabilitación con 4 cabinas de grabación, academia musical, planta baja comercial y sala flexible.",
+        "m2": "2500",
+        "pos_x": "58",
+        "pos_y": "40",
+        "ancho": "16",
+        "alto": "14",
+        "notas": "Vista ilustrativa pública"
       },
       {
         "id": "E-004",
-        "nombre": "Estudio de muestra",
-        "tipo": "estudio",
-        "estado_desarrollo": "idea",
-        "descripcion": "Espacio inventado para la demostración.",
-        "m2": "300",
-        "pos_x": "22",
-        "pos_y": "26",
-        "ancho": "12",
-        "alto": "10",
-        "notas": ""
+        "nombre": "Plaza de Usos Mixtos y Vivienda (referencia)",
+        "tipo": "mixto",
+        "estado_desarrollo": "negociacion",
+        "descripcion": "Conjunto de 3 niveles: planta baja comercial/terrazas, nivel 2 oficinas creativas y nivel 3 lofts para creadores.",
+        "m2": "2500",
+        "pos_x": "26",
+        "pos_y": "34",
+        "ancho": "14",
+        "alto": "12",
+        "notas": "Vista ilustrativa pública"
+      },
+      {
+        "id": "E-005",
+        "nombre": "Estacionamiento Periférico + Solar (referencia)",
+        "tipo": "estacionamiento",
+        "estado_desarrollo": "proyecto",
+        "descripcion": "Módulo de 300 cajones con planta baja comercial activa y cubierta fotovoltaica.",
+        "m2": "3000",
+        "pos_x": "62",
+        "pos_y": "60",
+        "ancho": "16",
+        "alto": "13",
+        "notas": "Vista ilustrativa pública"
       }
     ],
     "Factores": [
       {
         "id": "F-001",
-        "espacio_id": "E-003",
-        "etiqueta": "Alumnos",
-        "tipo_control": "slider",
-        "valor": "20",
-        "min": "5",
-        "max": "60",
-        "paso": "5",
-        "unidad": "alumnos",
-        "ligado_a": "Colegiaturas",
+        "espacio_id": "E-001",
+        "etiqueta": "Area construida",
+        "tipo_control": "numero",
+        "valor": "2442",
+        "min": "1000",
+        "max": "4000",
+        "paso": "10",
+        "unidad": "m²",
+        "ligado_a": "Foro",
         "orden": "1"
       },
       {
         "id": "F-002",
-        "espacio_id": "E-003",
-        "etiqueta": "Mensualidad",
-        "tipo_control": "numero",
-        "valor": "2000",
-        "min": "500",
-        "max": "5000",
-        "paso": "100",
-        "unidad": "$/mes",
-        "ligado_a": "Colegiaturas",
+        "espacio_id": "E-001",
+        "etiqueta": "Shows año",
+        "tipo_control": "slider",
+        "valor": "60",
+        "min": "20",
+        "max": "120",
+        "paso": "4",
+        "unidad": "shows",
+        "ligado_a": "Taquilla",
+        "orden": "2"
+      },
+      {
+        "id": "F-003",
+        "espacio_id": "E-002",
+        "etiqueta": "COS",
+        "tipo_control": "slider",
+        "valor": "70",
+        "min": "40",
+        "max": "90",
+        "paso": "5",
+        "unidad": "%",
+        "ligado_a": "Área",
+        "orden": "1"
+      },
+      {
+        "id": "F-004",
+        "espacio_id": "E-002",
+        "etiqueta": "Pisos",
+        "tipo_control": "slider",
+        "valor": "2",
+        "min": "1",
+        "max": "4",
+        "paso": "1",
+        "unidad": "pisos",
+        "ligado_a": "Área",
+        "orden": "2"
+      },
+      {
+        "id": "F-005",
+        "espacio_id": "E-004",
+        "etiqueta": "COS",
+        "tipo_control": "slider",
+        "valor": "70",
+        "min": "40",
+        "max": "90",
+        "paso": "5",
+        "unidad": "%",
+        "ligado_a": "Área",
+        "orden": "1"
+      },
+      {
+        "id": "F-006",
+        "espacio_id": "E-004",
+        "etiqueta": "Pisos",
+        "tipo_control": "slider",
+        "valor": "3",
+        "min": "1",
+        "max": "5",
+        "paso": "1",
+        "unidad": "pisos",
+        "ligado_a": "Área",
+        "orden": "2"
+      },
+      {
+        "id": "F-007",
+        "espacio_id": "E-005",
+        "etiqueta": "COS",
+        "tipo_control": "slider",
+        "valor": "80",
+        "min": "50",
+        "max": "95",
+        "paso": "5",
+        "unidad": "%",
+        "ligado_a": "Área",
+        "orden": "1"
+      },
+      {
+        "id": "F-008",
+        "espacio_id": "E-005",
+        "etiqueta": "Pisos",
+        "tipo_control": "slider",
+        "valor": "3",
+        "min": "1",
+        "max": "5",
+        "paso": "1",
+        "unidad": "niveles",
+        "ligado_a": "Área",
         "orden": "2"
       }
     ],
     "Finanzas_Lineas": [
       {
         "id": "L-001",
-        "espacio_id": "E-003",
+        "espacio_id": "E-001",
         "escenario_id": "",
-        "concepto": "Colegiaturas",
+        "concepto": "Ingreso Dinámico — Taquilla, F&B y programación diurna",
         "tipo": "ingreso",
-        "monto_anual": "=alumnos * mensualidad * 12",
-        "supuesto": "demostración"
+        "monto_anual": "=shows_ano * 140000 + 2800000",
+        "supuesto": "ilustrativo"
       },
       {
         "id": "L-002",
-        "espacio_id": "E-003",
+        "espacio_id": "E-001",
         "escenario_id": "",
-        "concepto": "Regalías de grabaciones",
+        "concepto": "Ingreso Defensivo — Patrocinios anuales",
         "tipo": "ingreso",
-        "monto_anual": "100000",
-        "supuesto": "demostración"
+        "monto_anual": "2400000",
+        "supuesto": "ilustrativo"
       },
       {
         "id": "L-003",
-        "espacio_id": "E-003",
+        "espacio_id": "E-001",
         "escenario_id": "",
-        "concepto": "Operación",
+        "concepto": "Operación del recinto",
         "tipo": "costo",
-        "monto_anual": "200000",
-        "supuesto": "demostración"
+        "monto_anual": "5300000",
+        "supuesto": "ilustrativo"
       },
       {
         "id": "L-004",
-        "espacio_id": "E-001",
+        "espacio_id": "E-002",
         "escenario_id": "",
-        "concepto": "Renta del foro",
+        "concepto": "Ingreso Dinámico — Cabinas, academia y sala flexible",
         "tipo": "ingreso",
-        "monto_anual": "500000",
-        "supuesto": "demostración"
+        "monto_anual": "11800000",
+        "supuesto": "ilustrativo"
       },
       {
         "id": "L-005",
-        "espacio_id": "E-001",
+        "espacio_id": "E-002",
         "escenario_id": "",
-        "concepto": "Operación",
-        "tipo": "costo",
-        "monto_anual": "200000",
-        "supuesto": "demostración"
+        "concepto": "Ingreso Defensivo — Planta baja comercial NNN",
+        "tipo": "ingreso",
+        "monto_anual": "1400000",
+        "supuesto": "ilustrativo"
       },
       {
         "id": "L-006",
         "espacio_id": "E-002",
         "escenario_id": "",
-        "concepto": "Boletos",
-        "tipo": "ingreso",
-        "monto_anual": "300000",
-        "supuesto": "demostración"
+        "concepto": "Operación estudios y academia",
+        "tipo": "costo",
+        "monto_anual": "6200000",
+        "supuesto": "ilustrativo"
       },
       {
         "id": "L-007",
-        "espacio_id": "E-002",
+        "espacio_id": "E-004",
         "escenario_id": "",
-        "concepto": "Operación",
-        "tipo": "costo",
-        "monto_anual": "150000",
-        "supuesto": "demostración"
+        "concepto": "Ingreso Defensivo — Locales, oficinas creativas y lofts NNN",
+        "tipo": "ingreso",
+        "monto_anual": "12400000",
+        "supuesto": "ilustrativo"
       },
       {
         "id": "L-008",
         "espacio_id": "E-004",
         "escenario_id": "",
-        "concepto": "Renta de cabinas",
-        "tipo": "ingreso",
-        "monto_anual": "200000",
-        "supuesto": "demostración"
+        "concepto": "Administración y mantenimiento",
+        "tipo": "costo",
+        "monto_anual": "1150000",
+        "supuesto": "ilustrativo"
       },
       {
         "id": "L-009",
-        "espacio_id": "E-004",
+        "espacio_id": "E-005",
         "escenario_id": "",
-        "concepto": "Operación",
+        "concepto": "Ingreso Defensivo — Pensiones y PB comercial NNN",
+        "tipo": "ingreso",
+        "monto_anual": "3700000",
+        "supuesto": "ilustrativo"
+      },
+      {
+        "id": "L-010",
+        "espacio_id": "E-005",
+        "escenario_id": "",
+        "concepto": "Ingreso Dinámico — Rotación diaria, eventos y solar",
+        "tipo": "ingreso",
+        "monto_anual": "8100000",
+        "supuesto": "ilustrativo"
+      },
+      {
+        "id": "L-011",
+        "espacio_id": "E-005",
+        "escenario_id": "",
+        "concepto": "Operación estacionamiento y solar",
         "tipo": "costo",
-        "monto_anual": "80000",
-        "supuesto": "demostración"
+        "monto_anual": "2950000",
+        "supuesto": "ilustrativo"
       }
     ],
     "Escenarios": [],
     "Rutas": [
       {
         "id": "R-001",
-        "nombre": "Ruta de muestra",
-        "color": "#8FA382",
-        "homenaje_a": "Artista de ejemplo",
-        "artista_mural": "Muralista de ejemplo",
-        "puntos": "[[20,30],[40,35],[58,28],[70,40]]",
+        "nombre": "Corredor Zona Núcleo (referencia)",
+        "color": "#2E7D32",
+        "homenaje_a": "Tradición musical sonorense",
+        "artista_mural": "Convocatoria abierta Sonora",
+        "puntos": "[[35.11,51.38],[44.81,50.35],[56.82,48.97],[71.39,47.64]]",
         "orden": "1"
       }
     ],
@@ -241,14 +372,14 @@
       {
         "id": "P-001",
         "ruta_id": "R-001",
-        "nombre": "Plaza de muestra",
+        "nombre": "Plaza Hidalgo · Nodo cívico",
         "foto_actual_id": "",
         "foto_vision_id": "",
-        "elementos": "[{\"texto\":\"Arbolado de ejemplo\",\"estado\":\"pendiente\"},{\"texto\":\"Alumbrado de ejemplo\",\"estado\":\"gestionado\"},{\"texto\":\"Mural de ejemplo\",\"estado\":\"logrado\"}]",
-        "notas": "",
+        "elementos": "[{\"texto\":\"Piso continuo accesible y sombra escalonada\",\"estado\":\"gestionado\"},{\"texto\":\"Alumbrado LED y mobiliario en sombra\",\"estado\":\"pendiente\"},{\"texto\":\"Mural y galería abierta QR\",\"estado\":\"logrado\"}]",
+        "notas": "Referencia ilustrativa",
         "orden": "1",
-        "pos_x": "40",
-        "pos_y": "35"
+        "pos_x": "56.82",
+        "pos_y": "48.97"
       }
     ],
     "Tareas": [],
@@ -258,10 +389,37 @@
         "id": "A-090",
         "espacio_id": "E-001",
         "tipo": "cara",
-        "nombre": "Carin León",
-        "file_id": "local:carin-leon.jpg",
+        "nombre": "Foro Musical Amalaya",
+        "file_id": "local:foro-amalaya.jpg",
         "privado": "no",
-        "fecha": "2026-09-01"
+        "fecha": "2026-12-15"
+      },
+      {
+        "id": "A-091",
+        "espacio_id": "E-002",
+        "tipo": "cara",
+        "nombre": "Estudios y Escuela",
+        "file_id": "local:estudios-escuela.jpg",
+        "privado": "no",
+        "fecha": "2026-12-15"
+      },
+      {
+        "id": "A-092",
+        "espacio_id": "E-004",
+        "tipo": "cara",
+        "nombre": "Plaza de Usos Mixtos",
+        "file_id": "local:plaza-mixta.jpg",
+        "privado": "no",
+        "fecha": "2026-12-15"
+      },
+      {
+        "id": "A-093",
+        "espacio_id": "E-005",
+        "tipo": "cara",
+        "nombre": "Estacionamiento HEALY",
+        "file_id": "local:estacionamiento-healy.jpg",
+        "privado": "no",
+        "fecha": "2026-12-15"
       }
     ]
   }

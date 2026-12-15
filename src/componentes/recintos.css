@@ -16,6 +16,13 @@
 .recintos-foro-desc{font-size:12.5px;line-height:1.5;color:#2C2925;margin:0}
 .recintos-foro-meta{font-size:11.5px;line-height:1.45;color:#4F473E;margin:4px 0 0;padding-top:6px;border-top:1px solid #E2D9C9}
 .recintos-foro-aviso{margin:0 0 12px;padding:10px 14px;background:#F8ECE2;color:#2C2925;border-left:3px solid #923A1D;border-radius:8px;font-size:12.5px;line-height:1.5}
+.recintos-galeria-foro{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.recintos-galeria-card{background:var(--amalaya-paper,#FDFAF6);color:#2C2925;border:1px solid #E2D9C9;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.recintos-galeria-card img{width:100%;height:150px;object-fit:cover;display:block;background:#F4F0E6}
+.recintos-galeria-card figcaption{padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.recintos-galeria-card small{font-size:11px;font-weight:700;color:#923A1D;text-transform:uppercase;letter-spacing:.05em}
+.recintos-galeria-card strong{font-size:13px;color:#2C2925;line-height:1.35}
+.recintos-galeria-card span{font-size:11.5px;color:#4F473E;line-height:1.45}
 .recintos-presets{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 6px;padding:10px 14px;background:var(--amalaya-cream,#F4F0E6);border:1px solid var(--amalaya-line,#D8CEBE);border-radius:10px}
 .recintos-presets-label{font-size:12px;font-weight:600;color:#4F473E}
 .recintos-presets-btns{display:flex;flex-wrap:wrap;gap:8px}
