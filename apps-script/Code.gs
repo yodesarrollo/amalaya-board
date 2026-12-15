@@ -2621,13 +2621,13 @@ function validarCuadraPredio(raw) {
   if (raw === undefined) return { ok: true, omitido: true };
   if (raw === null) return { ok: true, valor: '' };
   if (typeof raw !== 'string' && typeof raw !== 'number') {
-    return { ok: false, error: 'La cuadra debe ser texto C01..C33 o vacía.' };
+    return { ok: false, error: 'La cuadra debe ser texto C01..C80 o vacía.' };
   }
   const s = String(raw).trim();
   if (!s) return { ok: true, valor: '' };
-  const m = /^c(0[1-9]|[12][0-9]|3[0-3])$/i.exec(s);
+  const m = /^c(0[1-9]|[1-7][0-9]|80)$/i.exec(s);
   if (!m) {
-    return { ok: false, error: 'La cuadra debe estar entre C01 y C33 (o vacía).' };
+    return { ok: false, error: 'La cuadra debe estar entre C01 y C80 (o vacía).' };
   }
   return { ok: true, valor: 'C' + m[1] };
 }

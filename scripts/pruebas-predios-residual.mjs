@@ -498,7 +498,12 @@ test('Bloque 2 (Code.gs VM) · Predios excluido de getAll y CRUD genérico; perm
   assert.equal(
     env.post({ action: 'guardarPredio', codigo: env.codes.admin, predio: { cuadra_id: 'C99', alias: 'Mal' } }).ok,
     false,
-    'Rechaza cuadra fuera de C01..C33',
+    'Rechaza cuadra fuera de C01..C80',
+  )
+  assert.equal(
+    env.post({ action: 'guardarPredio', codigo: env.codes.admin, predio: { cuadra_id: 'C81', alias: 'Mal 81' } }).ok,
+    false,
+    'Rechaza cuadra C81 fuera de C01..C80',
   )
   assert.equal(
     env.post({ action: 'guardarPredio', codigo: env.codes.admin, predio: { estatus_negociacion: 'inventado' } }).ok,
@@ -585,6 +590,16 @@ test('Bloque 2 (Code.gs VM) · Predios excluido de getAll y CRUD genérico; perm
   const listaFinal = env.post({ action: 'listarPredios', codigo: env.codes.admin })
   assert.equal(listaFinal.filas.length, 1)
   assert.equal(listaFinal.filas[0].id, 'PD-002')
+
+  // Acepta cuadras del entorno PAC ampliado (C01..C80, p. ej. 'c80' -> 'C80')
+  const creadoC80 = env.post({
+    action: 'guardarPredio',
+    codigo: env.codes.admin,
+    predio: { cuadra_id: 'c80', alias: 'Predio Sintético C80', m2_terreno: 750 },
+  })
+  assert.equal(creadoC80.ok, true, 'Debe aceptar cuadra C80')
+  assert.equal(creadoC80.predio.cuadra_id, 'C80')
+  assert.equal(env.post({ action: 'eliminarPredio', codigo: env.codes.admin, id: creadoC80.predio.id }).ok, true)
 })
 
 test('Bloque 2 (Simulador) · datos.mjs sintético y board.mjs fail-closed coinciden con Code.gs', () => {
@@ -632,6 +647,14 @@ test('Bloque 2 (Simulador) · datos.mjs sintético y board.mjs fail-closed coinc
   const eAdmin = servidor('eliminarPredio', { codigo: 'SIMULADOR', id: 'PD-002' })
   assert.equal(eAdmin.ok, true)
   assert.equal(servidor('listarPredios', { codigo: 'MASTER1' }).filas.length, 1)
+
+  const gC80Sim = servidor('guardarPredio', {
+    codigo: 'MASTER1',
+    predio: { cuadra_id: 'c80', alias: 'Ejemplo sintético · C80', m2_terreno: 800 },
+  })
+  assert.equal(gC80Sim.ok, true, 'Simulador debe aceptar cuadra C80')
+  assert.equal(gC80Sim.predio.cuadra_id, 'C80')
+  assert.equal(servidor('eliminarPredio', { codigo: 'SIMULADOR', id: gC80Sim.predio.id }).ok, true)
 })
 
 test('Bloque 3 · Integración de en_ruta_activa en Predios (notas retrocompatible con Code.gs y Simulador)', () => {
