@@ -185,7 +185,8 @@ function nombreHitoOComercioGenerico(raw) {
   const n = normalizarTxt(raw)
   if (!n) return true
   return (
-    /^(?:sin nombre|sin razon social|no especificado|desconocido|comercio ambulante|puesto semifijo|estacionamiento|local comercial|edificio c\d|techumbre abierta|techo de contexto|cubierta c\d|barda|lote|predio)/.test(n) ||
+    /\bsin\s+nombre\b|\bsin\s+razon\s+social\b/.test(n) ||
+    /^(?:no especificado|desconocido|comercio ambulante|puesto semifijo|estacionamiento|local comercial|sanitario publico|edificio c\d|techumbre abierta|techo de contexto|cubierta c\d|barda|lote|predio)/.test(n) ||
     n.length < 3
   )
 }
@@ -563,8 +564,8 @@ for (const [refId, val] of Object.entries(dirRef.registros || {})) {
       calle: parsed.calle,
       corta: parsed.corta,
       calleKey: parsed.calleKey,
-      numero: parsed.numero,
-      peso: parsed.numero ? (hipotetico ? 0.65 : 2.6) : 0.9,
+      numero: hipotetico ? '' : parsed.numero,
+      peso: parsed.numero && !hipotetico ? 2.6 : 0.9,
       hipotetico,
       secundario: refId === 'EB-SW-COLEGIO' || refId === 'EB-SW-CLUB',
     })
@@ -796,7 +797,7 @@ function encontrarPanoCercano(lng, lat, preferidoId = null) {
       best = s.id
     }
   }
-  return bestD <= 65 ? best : null
+  return bestD <= 80 ? best : null
 }
 
 for (const u of unidades) {

@@ -8,6 +8,8 @@ import {
   buscarUnidadesPac,
   conciliarConCatastro,
   normalizarCalle,
+  normalizarTextoDireccion,
+  obtenerZonaPacAmpliada,
   resolverUnidadPorModeloId,
   resumirNegociosPac,
   unidadesAGeoJSON,
@@ -207,4 +209,47 @@ test('5. Motor Fase 2 Catastro (1:1 exacto, discrepancia con alias, subdivisión
   assert.equal(outFus1.catastro.estatus, 'fusionado_catastro')
   assert.equal(outFus2.catastro.estatus, 'fusionado_catastro')
   assert.ok(outFus1.catastro.unidades_relacionadas.includes(uFus2.unidad_id))
+})
+
+test('6. Higiene estricta, correcciones off-block, cobertura PAC C34–C80 y cero renders 3D en fotos', () => {
+  const sinNombreRx = /\bsin\s+nombre\b|\bsin\s+razon\s+social\b|^sanitario\s+publico$/i
+  for (const c of padron.cuadras || []) {
+    for (const s of c.calles_frente || []) {
+      assert.equal(/\b(?:hofer|doctor hoefer)\b/i.test(s), false, `Calle sin normalizar en ${c.cuadra_id}: ${s}`)
+    }
+  }
+
+  for (const u of padron.unidades) {
+    assert.equal(/\b(?:hofer|doctor hoefer)\b/i.test(`${u.calle} ${u.calle_corta} ${u.etiqueta_corta}`), false, `Calle sin normalizar en ${u.unidad_id}`)
+    const vistosCompactos = new Set()
+    for (const n of u.negocios || []) {
+      assert.equal(sinNombreRx.test(String(n.nombre || '').trim()), false, `Nombre genérico detectado en ${u.unidad_id}: ${n.nombre}`)
+      const compact = normalizarTextoDireccion(n.nombre).replace(/[\s-]+/g, '')
+      assert.equal(vistosCompactos.has(compact), false, `Negocio duplicado en ${u.unidad_id}: ${n.nombre}`)
+      vistosCompactos.add(compact)
+      if (n.foto_evidencia) {
+        assert.equal(/\.png$/i.test(n.foto_evidencia), false, `Captura PNG 3D no permitida como foto_evidencia en ${u.unidad_id}: ${n.foto_evidencia}`)
+      }
+    }
+  }
+
+  const porKey = new Map(padron.unidades.map((u) => [u.unidad_key, u]))
+  assert.notEqual(porKey.get('N:CH-GA-OXXO')?.numero_exterior, '1', 'CH-GA-OXXO no debe conservar el 1 hipotético')
+  assert.notEqual(porKey.get('N:C1-01')?.etiqueta_corta, 'Obregón 75', 'C1-01 no debe duplicar Obregón 75')
+  assert.equal(porKey.get('N:B2-01')?.numero_exterior, '184')
+  assert.equal(porKey.get('N:D1-05')?.etiqueta_corta, 'Esc. José Lafontaine · Pedro Moreno 35')
+  assert.notEqual(porKey.get('E:OLA-A-C36-L07')?.etiqueta_corta, 'Oaxaca 50')
+  assert.notEqual(porKey.get('E:OLA-A-C41-E03')?.etiqueta_corta, 'Morelia 18')
+  assert.notEqual(porKey.get('E:OLA-A-C41-L02')?.etiqueta_corta, 'Morelia 18')
+  assert.notEqual(porKey.get('E:AER-C54-A03')?.calle_corta, 'Obregón')
+  assert.notEqual(porKey.get('E:ola_c-C66-ed-02')?.etiqueta_corta, 'Comonfort 5')
+  assert.notEqual(porKey.get('E:ola_c-C72-edificio-bicentenario-1')?.etiqueta_corta, 'Dr. Paliza 50')
+  assert.equal(porKey.get('E:GRP-C41-MERCADO')?.etiqueta_corta, 'Mercado Municipal No. 1')
+
+  assert.equal(normalizarCalle('Hofer').corta, 'Dr. Hoeffer')
+  assert.equal(normalizarCalle('Calle Doctor Hoefer').calle, 'Calle Dr. Hoeffer')
+  assert.equal(obtenerZonaPacAmpliada('C34')?.estado, 'pac')
+  assert.equal(obtenerZonaPacAmpliada('C35')?.estado, 'parcial_pac')
+  assert.equal(obtenerZonaPacAmpliada('C80')?.estado, 'pac')
+  assert.equal(obtenerZonaPacAmpliada('C99'), null)
 })

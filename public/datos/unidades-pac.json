@@ -16,18 +16,18 @@
     "unidades_entorno": 358,
     "cuerpos_modelo_nucleo": 139,
     "cuerpos_modelo_entorno": 387,
-    "con_numero_exterior": 300,
-    "confirmada_multifuente": 70,
-    "referencia_fuente_unica": 230,
-    "solo_esquina_o_sin_numero": 197,
+    "con_numero_exterior": 292,
+    "confirmada_multifuente": 71,
+    "referencia_fuente_unica": 221,
+    "solo_esquina_o_sin_numero": 205,
     "con_discrepancias": 133,
-    "con_pano_360": 464,
+    "con_pano_360": 467,
     "negocios": {
-      "unidades_con_negocio": 202,
-      "total_negocios": 497,
-      "comprobado_foto": 58,
-      "consolidado_multifuente": 32,
-      "registrado_denue": 407
+      "unidades_con_negocio": 200,
+      "total_negocios": 458,
+      "comprobado_foto": 90,
+      "consolidado_multifuente": 14,
+      "registrado_denue": 354
     },
     "denue_emparejados": 519
   },
@@ -50,7 +50,7 @@
       "total_unidades": 4,
       "con_numero": 2,
       "con_negocios": 2,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 2
     },
     {
       "cuadra_id": "C02",
@@ -129,7 +129,7 @@
         "Calle Sufragio Efectivo"
       ],
       "total_unidades": 7,
-      "con_numero": 6,
+      "con_numero": 5,
       "con_negocios": 6,
       "negocios_comprobados_foto": 10
     },
@@ -291,9 +291,9 @@
         "Avenida Dr. Paliza"
       ],
       "total_unidades": 6,
-      "con_numero": 1,
+      "con_numero": 2,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C14",
@@ -418,7 +418,7 @@
       "total_unidades": 9,
       "con_numero": 6,
       "con_negocios": 2,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C20",
@@ -438,7 +438,7 @@
       "total_unidades": 9,
       "con_numero": 9,
       "con_negocios": 5,
-      "negocios_comprobados_foto": 1
+      "negocios_comprobados_foto": 2
     },
     {
       "cuadra_id": "C21",
@@ -480,7 +480,7 @@
       "total_unidades": 4,
       "con_numero": 3,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C23",
@@ -501,7 +501,7 @@
       "total_unidades": 4,
       "con_numero": 2,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C24",
@@ -519,9 +519,9 @@
         "Calle Garmendia"
       ],
       "total_unidades": 7,
-      "con_numero": 7,
+      "con_numero": 6,
       "con_negocios": 7,
-      "negocios_comprobados_foto": 2
+      "negocios_comprobados_foto": 8
     },
     {
       "cuadra_id": "C25",
@@ -542,7 +542,7 @@
       "total_unidades": 8,
       "con_numero": 7,
       "con_negocios": 5,
-      "negocios_comprobados_foto": 2
+      "negocios_comprobados_foto": 5
     },
     {
       "cuadra_id": "C26",
@@ -583,8 +583,8 @@
       ],
       "total_unidades": 31,
       "con_numero": 12,
-      "con_negocios": 7,
-      "negocios_comprobados_foto": 1
+      "con_negocios": 6,
+      "negocios_comprobados_foto": 3
     },
     {
       "cuadra_id": "C28",
@@ -768,7 +768,7 @@
         "Calle Mariano Matamoros"
       ],
       "total_unidades": 10,
-      "con_numero": 8,
+      "con_numero": 7,
       "con_negocios": 7,
       "negocios_comprobados_foto": 3
     },
@@ -850,7 +850,7 @@
       "total_unidades": 6,
       "con_numero": 5,
       "con_negocios": 5,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C41",
@@ -868,8 +868,8 @@
         "Calle Garmendia"
       ],
       "total_unidades": 9,
-      "con_numero": 7,
-      "con_negocios": 5,
+      "con_numero": 5,
+      "con_negocios": 4,
       "negocios_comprobados_foto": 3
     },
     {
@@ -890,7 +890,7 @@
       "total_unidades": 2,
       "con_numero": 1,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C43",
@@ -910,7 +910,7 @@
       "total_unidades": 3,
       "con_numero": 3,
       "con_negocios": 3,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C44",
@@ -930,7 +930,7 @@
       "total_unidades": 1,
       "con_numero": 0,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C45",
@@ -1121,7 +1121,7 @@
       "total_unidades": 12,
       "con_numero": 1,
       "con_negocios": 3,
-      "negocios_comprobados_foto": 1
+      "negocios_comprobados_foto": 2
     },
     {
       "cuadra_id": "C54",
@@ -1142,9 +1142,9 @@
         "Avenida Plutarco Elías Calles"
       ],
       "total_unidades": 6,
-      "con_numero": 6,
+      "con_numero": 4,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C55",
@@ -1206,7 +1206,7 @@
       "total_unidades": 2,
       "con_numero": 0,
       "con_negocios": 2,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C58",
@@ -1226,7 +1226,7 @@
       "total_unidades": 1,
       "con_numero": 1,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C59",
@@ -1342,7 +1342,7 @@
       "total_unidades": 1,
       "con_numero": 1,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C65",
@@ -1362,7 +1362,7 @@
       "total_unidades": 2,
       "con_numero": 0,
       "con_negocios": 2,
-      "negocios_comprobados_foto": 1
+      "negocios_comprobados_foto": 2
     },
     {
       "cuadra_id": "C66",
@@ -1380,7 +1380,7 @@
         "Callejón Velazco"
       ],
       "total_unidades": 9,
-      "con_numero": 5,
+      "con_numero": 4,
       "con_negocios": 2,
       "negocios_comprobados_foto": 0
     },
@@ -1417,8 +1417,7 @@
         "Avenida Dr. Paliza",
         "Calle Pedro Moreno",
         "Calle Ignacio Allende",
-        "Hofer",
-        "Calle Doctor Hoefer"
+        "Calle Dr. Hoeffer"
       ],
       "total_unidades": 8,
       "con_numero": 5,
@@ -1438,12 +1437,12 @@
         "Avenida Dr. Paliza",
         "Calle Comonfort",
         "Calle Ignacio Allende",
-        "Calle Doctor Hoefer"
+        "Calle Dr. Hoeffer"
       ],
       "total_unidades": 6,
       "con_numero": 6,
       "con_negocios": 4,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 2
     },
     {
       "cuadra_id": "C70",
@@ -1456,15 +1455,14 @@
       "cy": 29.074307,
       "calles_frente": [
         "Avenida Dr. Paliza",
-        "Hofer",
+        "Calle Dr. Hoeffer",
         "Calle Melchor Ocampo",
-        "Calle Comonfort",
-        "Calle Doctor Hoefer"
+        "Calle Comonfort"
       ],
       "total_unidades": 13,
       "con_numero": 11,
       "con_negocios": 9,
-      "negocios_comprobados_foto": 1
+      "negocios_comprobados_foto": 2
     },
     {
       "cuadra_id": "C71",
@@ -1478,9 +1476,8 @@
       "calles_frente": [
         "Calle Pedro Moreno",
         "Avenida Tehuantepec",
-        "Hofer",
-        "Calle Ignacio Allende",
-        "Calle Doctor Hoefer"
+        "Calle Dr. Hoeffer",
+        "Calle Ignacio Allende"
       ],
       "total_unidades": 1,
       "con_numero": 0,
@@ -1500,10 +1497,10 @@
         "Calle Comonfort",
         "Avenida Tehuantepec",
         "Calle Ignacio Allende",
-        "Calle Doctor Hoefer"
+        "Calle Dr. Hoeffer"
       ],
       "total_unidades": 1,
-      "con_numero": 1,
+      "con_numero": 0,
       "con_negocios": 0,
       "negocios_comprobados_foto": 0
     },
@@ -1518,10 +1515,9 @@
       "cy": 29.073832,
       "calles_frente": [
         "Avenida Tehuantepec",
-        "Hofer",
+        "Calle Dr. Hoeffer",
         "Calle Melchor Ocampo",
-        "Calle Comonfort",
-        "Calle Doctor Hoefer"
+        "Calle Comonfort"
       ],
       "total_unidades": 11,
       "con_numero": 5,
@@ -1586,7 +1582,7 @@
       "total_unidades": 1,
       "con_numero": 1,
       "con_negocios": 1,
-      "negocios_comprobados_foto": 0
+      "negocios_comprobados_foto": 1
     },
     {
       "cuadra_id": "C77",
@@ -1742,14 +1738,15 @@
       ],
       "negocios": [
         {
-          "nombre": "FARMACIAS DEL AHORRO TAB HRPS PINO SUAREZ",
+          "nombre": "Farmacias del Ahorro · Serdán / Pino Suárez",
           "categoria": "salud",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Farmacias sin minisúper",
+          "pano_id": "S0980",
+          "nota_visual": "S0978 / S0977: fachada y rótulo 'Farmacias del Ahorro' en Av. Aquiles Serdán 7 esquina Pino Suárez.",
           "fuentes": [
+            "street_view_pac",
             "denue_2026"
           ]
         }
@@ -1801,12 +1798,13 @@
         {
           "nombre": "Scotiabank",
           "categoria": "financiero",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Banca múltiple",
+          "pano_id": "S0977",
+          "nota_visual": "S0977: fachada comercial con letrero rojo 'Scotiabank' en Av. Aquiles Serdán 143.",
           "fuentes": [
+            "street_view_pac",
             "denue_2026",
             "arcgis_poi",
             "osm"
@@ -2581,18 +2579,15 @@
       "lat": 29.075645,
       "calle": "Avenida Álvaro Obregón",
       "calle_corta": "Obregón",
-      "numero_exterior": "75",
-      "numeros_locales": [
-        "75"
-      ],
-      "direccion_completa": "Avenida Álvaro Obregón 75, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Obregón 75",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Avenida Álvaro Obregón S/N (C05), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "Obregón y Rosales",
       "nombre_lugar": null,
       "es_hito": false,
-      "confianza": "confirmada_multifuente",
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "denue_2026",
-        "arcgis_pointaddress"
+        "manual_referencias"
       ],
       "discrepancias_fuentes": [],
       "negocios": [
@@ -2617,18 +2612,7 @@
           "pano_id": "S0963",
           "nota_visual": "Letrero 'SU SUPER BURRO CALIENTITOS' visible en esquina Obregón y Rosales (foto W1).",
           "fuentes": [
-            "foto_repo"
-          ]
-        },
-        {
-          "nombre": "SUPER BURROS",
-          "categoria": "alimentos",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Restaurantes con servicio de preparación de tacos y tortas",
-          "fuentes": [
+            "foto_repo",
             "denue_2026"
           ]
         }
@@ -2701,7 +2685,8 @@
           "pano_id": "S0966",
           "nota_visual": "Fachada negra con letrero 'CARNE ASADA | MARISCOS' y rótulo Enquetucchi junto al patio sobre Obregón (foto N2).",
           "fuentes": [
-            "foto_repo"
+            "foto_repo",
+            "denue_2026"
           ]
         },
         {
@@ -2714,18 +2699,6 @@
           "nota_visual": "Fachada de ladrillo con letrero circular 'ESPUMA ARTESANAL TAPROOM' en Obregón 75 (foto N3).",
           "fuentes": [
             "foto_repo"
-          ]
-        },
-        {
-          "nombre": "ENQUETUCHI",
-          "categoria": "alimentos",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida",
-          "fuentes": [
-            "denue_2026"
           ]
         }
       ],
@@ -3222,31 +3195,7 @@
           ]
         },
         {
-          "nombre": "MODULO CENTE ISS STESON",
-          "categoria": "salud",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Consultorios de medicina general del sector público",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "SECCION 54 DEL SINDICATO NACIONAL DE TRABAJADORES DE LA EDUCACION",
-          "categoria": "cultura_institucion",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Asociaciones y organizaciones laborales y sindicales",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "SINDICATO DE TRABAJADORES DE LA EDUCACION SEC 54",
           "categoria": "cultura_institucion",
           "verificacion_foto": "registrado_denue",
           "fuente_foto": null,
@@ -4468,29 +4417,33 @@
       "numero_provisional": 76,
       "lng": -110.956976,
       "lat": 29.074613,
-      "calle": "Avenida Dr. Paliza",
-      "calle_corta": "Dr. Paliza",
-      "numero_exterior": null,
-      "numeros_locales": [],
-      "direccion_completa": "Avenida Dr. Paliza S/N (C13), Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "C13 · Dr. Paliza",
-      "nombre_lugar": null,
-      "es_hito": false,
-      "confianza": "solo_esquina_o_sin_numero",
+      "calle": "Calle Pedro Moreno",
+      "calle_corta": "Pedro Moreno",
+      "numero_exterior": "35",
+      "numeros_locales": [
+        "35"
+      ],
+      "direccion_completa": "Calle Pedro Moreno 35, Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "Esc. José Lafontaine · Pedro Moreno 35",
+      "nombre_lugar": "Escuela Primaria Profr. José Lafontaine",
+      "es_hito": true,
+      "confianza": "confirmada_multifuente",
       "fuentes_direccion": [
+        "street_view_pac",
         "denue_2026"
       ],
       "discrepancias_fuentes": [],
       "negocios": [
         {
-          "nombre": "ESCUELA PRIMARIA JOSE LAFONTAINE",
+          "nombre": "Escuela Primaria Profr. José Lafontaine",
           "categoria": "educacion",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Escuelas de educación primaria del sector público",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "levantamiento/evidence/D1-05/d105-oeste-202312.jpg",
+          "pano_id": "S0349",
+          "nota_visual": "Arco de acceso rosa y letrero 'Escuela Primaria Profr. José Lafontaine' en Calle Pedro Moreno 35.",
           "fuentes": [
+            "foto_repo",
             "denue_2026"
           ]
         }
@@ -6194,12 +6147,13 @@
         {
           "nombre": "El Mentidero",
           "categoria": "cultura_institucion",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "google_maps_foto",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Compañías de teatro del sector privado",
+          "pano_id": "S0306",
+          "nota_visual": "Marcador 'El Mentidero' en Google Maps y arcadas rosadas sobre Sufragio Efectivo 39–45.",
           "fuentes": [
+            "google_maps_foto",
             "denue_2026",
             "arcgis_poi"
           ]
@@ -6720,9 +6674,9 @@
           "categoria": "alimentos",
           "verificacion_foto": "comprobado_foto",
           "fuente_foto": "foto_repo",
-          "foto_evidencia": "levantamiento/evidence/C2-04/20261006-01-cierre.png",
+          "foto_evidencia": "recorrido/133OIriRrcYkbV0Y2VCPng.jpg",
           "pano_id": "S0166",
-          "nota_visual": "Rótulo y marcador 'CASONA OBREGÓN 55' en Google Maps y ficha oficial.",
+          "nota_visual": "Fachada neoclásica en Álvaro Obregón 55–59 visible en panorámica callejera y marcador Google Maps.",
           "fuentes": [
             "foto_repo"
           ]
@@ -6872,12 +6826,13 @@
         {
           "nombre": "La Casa 43",
           "categoria": "alimentos",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/mxEvNEtgLgOSxKsRFwCiHg.jpg",
+          "pano_id": "S0441",
+          "nota_visual": "Edificio azul de esquina con arcos y letrero luminoso 'Casa 43' en Obregón 49 esquina Garmendia.",
           "fuentes": [
+            "foto_repo",
             "denue_2026",
             "arcgis_poi"
           ]
@@ -7217,14 +7172,15 @@
       ],
       "negocios": [
         {
-          "nombre": "KAMY SUSHI HOUSE",
+          "nombre": "Kamy Sushi House",
           "categoria": "alimentos",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Restaurantes de autoservicio",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/MtTpU1NWETczZgzdClblwg.jpg",
+          "pano_id": "S0148",
+          "nota_visual": "Puerta azul con rótulo circular luminoso 'Kamy Sushi House' en No Reelección 19–21.",
           "fuentes": [
+            "foto_repo",
             "denue_2026"
           ]
         }
@@ -7458,14 +7414,15 @@
       "discrepancias_fuentes": [],
       "negocios": [
         {
-          "nombre": "Banco de Ropa de Hermosillo Iap",
+          "nombre": "Banco de Ropa de Hermosillo IAP",
           "categoria": "servicios",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Reparación y mantenimiento de otros artículos para el hogar y personales",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/c_zMMTJvaks8XyIRT6mJCQ.jpg",
+          "pano_id": "S0142",
+          "nota_visual": "Esquina blanca con mural pictórico y rótulo superior 'BANCO DE ROPA' en No Reelección 28.",
           "fuentes": [
+            "foto_repo",
             "denue_2026",
             "arcgis_poi"
           ]
@@ -7582,50 +7539,54 @@
       ],
       "negocios": [
         {
-          "nombre": "GORDITAS DOÑA MARIA",
+          "nombre": "Gorditas Doña María",
           "categoria": "alimentos",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Restaurantes con servicio de preparación de antojitos",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/tpv4y1ErCEndgDHFQBOV6w.jpg",
+          "pano_id": "S0026",
+          "nota_visual": "Local rojo con emblema 'DOÑA MIA / GORDITAS' en panorámica callejera sobre Av. Aquiles Serdán 105.",
           "fuentes": [
+            "foto_repo",
             "denue_2026"
           ]
         },
         {
-          "nombre": "OXXO SUC 50JAB MANGLAR HMO",
+          "nombre": "OXXO Manglar",
           "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "google_maps_foto",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor en minisupers",
+          "pano_id": "S0026",
+          "nota_visual": "Marcador 'Oxxo MANGLAAR' verificado en Google Maps sobre Av. Aquiles Serdán 105.",
           "fuentes": [
+            "google_maps_foto",
             "denue_2026"
           ]
         },
         {
-          "nombre": "RESTAURANTE MEI WEI EXPRESS",
+          "nombre": "Restaurante Mei Wei Express",
           "categoria": "alimentos",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/tpv4y1ErCEndgDHFQBOV6w.jpg",
+          "pano_id": "S0026",
+          "nota_visual": "Local comercial de comida china con marquesina roja visible en panorámica sobre Av. Aquiles Serdán 105.",
           "fuentes": [
+            "foto_repo",
             "denue_2026"
           ]
         },
         {
-          "nombre": "TURQUEZA BISUTERIA",
+          "nombre": "Turqueza Bisutería",
           "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de bisutería y accesorios de vestir",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/hLX5pkq4RdjBOs5Vqpw-Fw.jpg",
+          "pano_id": "S0026",
+          "nota_visual": "Rótulo 'Turqueza' contiguo a Gorditas Doña María en panorámica sobre Av. Aquiles Serdán 105.",
           "fuentes": [
+            "foto_repo",
             "denue_2026"
           ]
         }
@@ -7726,9 +7687,9 @@
           "categoria": "comercio",
           "verificacion_foto": "comprobado_foto",
           "fuente_foto": "foto_repo",
-          "foto_evidencia": "levantamiento/evidence/C24/20261110-modelado/foto-modelo.jpg",
+          "foto_evidencia": "recorrido/TgahlLYkg_dqqZBDqpEYNQ.jpg",
           "pano_id": "S0026",
-          "nota_visual": "Acceso 'Súper del Norte EXPRESS' visible en fotografía TgahlL (foto-modelo C24).",
+          "nota_visual": "Acceso 'Súper del Norte EXPRESS' visible en panorámica callejera Aquiles Serdán 93.",
           "fuentes": [
             "foto_repo"
           ]
@@ -7791,6 +7752,19 @@
       ],
       "negocios": [
         {
+          "nombre": "Farmacias Benavides · Sucursal Serdán",
+          "categoria": "salud",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/Qr8oDbAjuVbJnIJg-alGgQ.jpg",
+          "pano_id": "S0133",
+          "nota_visual": "Letrero 'Farmacias Benavides' en esquina Aquiles Serdán y Abasolo (panorámica Qr8oDb).",
+          "fuentes": [
+            "foto_repo",
+            "denue_2026"
+          ]
+        },
+        {
           "nombre": "CONSULTORIO BENAVIDES",
           "categoria": "salud",
           "verificacion_foto": "registrado_denue",
@@ -7798,18 +7772,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Consultorios de medicina general del sector privado",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "FARMACIAS BENAVIDES SUC M492 SERDAN SON",
-          "categoria": "salud",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Farmacias con minisúper",
           "fuentes": [
             "denue_2026"
           ]
@@ -7858,14 +7820,15 @@
       ],
       "negocios": [
         {
-          "nombre": "BAR LA CENTRAL GANDARITA",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
+          "nombre": "Bar La Central Gandarita",
+          "categoria": "alimentos",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "google_maps_foto",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bares, cantinas y similares",
+          "pano_id": "S0136",
+          "nota_visual": "Marcador 'LA CENTRAL GANDARITA' verificado en Google Maps sobre Calle Abasolo 24.",
           "fuentes": [
+            "google_maps_foto",
             "denue_2026"
           ]
         }
@@ -7895,17 +7858,16 @@
       "lat": 29.076935,
       "calle": "Avenida Aquiles Serdán",
       "calle_corta": "Aquiles Serdán",
-      "numero_exterior": "1",
-      "numeros_locales": [
-        "1"
-      ],
-      "direccion_completa": "Avenida Aquiles Serdán 1, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Aquiles Serdán 1",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Avenida Aquiles Serdán S/N (C24), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C24 · Serdán y Garmendia",
       "nombre_lugar": null,
       "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "manual_referencias"
+        "manual_referencias",
+        "openstreetmap"
       ],
       "discrepancias_fuentes": [],
       "negocios": [
@@ -7914,9 +7876,9 @@
           "categoria": "comercio",
           "verificacion_foto": "comprobado_foto",
           "fuente_foto": "foto_repo",
-          "foto_evidencia": "levantamiento/evidence/CH-GA-OXXO/02-avance-calzada.png",
+          "foto_evidencia": "recorrido/Cf-Fao4eemggYJRuetSx3w.jpg",
           "pano_id": "S0027",
-          "nota_visual": "Tienda OXXO en esquina Aquiles Serdán y Garmendia.",
+          "nota_visual": "Tienda OXXO visible en esquina Aquiles Serdán y Garmendia (panorámica callejera).",
           "fuentes": [
             "foto_repo"
           ]
@@ -8168,6 +8130,19 @@
       ],
       "negocios": [
         {
+          "nombre": "Restaurante Las Humaredas",
+          "categoria": "alimentos",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "google_maps_foto",
+          "foto_evidencia": null,
+          "pano_id": "S0041",
+          "nota_visual": "Marcador 'LAS HUMAREDAS · Ensalada' en Google Maps y reflejo comercial en S0041.",
+          "fuentes": [
+            "google_maps_foto",
+            "denue_2026"
+          ]
+        },
+        {
           "nombre": "Dportenis",
           "categoria": "comercio",
           "verificacion_foto": "consolidado_multifuente",
@@ -8194,18 +8169,6 @@
         },
         {
           "nombre": "RESTAURANT LAS HUMADERAS",
-          "categoria": "alimentos",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Restaurantes con servicio de preparación de tacos y tortas",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "RESTAURANT LAS HUMAREDAS",
           "categoria": "alimentos",
           "verificacion_foto": "registrado_denue",
           "fuente_foto": null,
@@ -8326,13 +8289,39 @@
       ],
       "negocios": [
         {
+          "nombre": "Finlag",
+          "categoria": "financiero",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/h7Ur5HsLG4Jz2V7_ePx7zQ.jpg",
+          "pano_id": "S0026",
+          "nota_visual": "Letrero 'Finlag' junto a Woolworth sobre Av. Aquiles Serdán 98 (panorámica callejera).",
+          "fuentes": [
+            "foto_repo",
+            "denue_2026"
+          ]
+        },
+        {
+          "nombre": "Helados Mamba",
+          "categoria": "alimentos",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/Qr8oDbAjuVbJnIJg-alGgQ.jpg",
+          "pano_id": "S0026",
+          "nota_visual": "Fachada con toldos verdes y rótulo 'Mamba HELADOS' en edificio Woolworth (panorámica Qr8oDb).",
+          "fuentes": [
+            "foto_repo",
+            "denue_2026"
+          ]
+        },
+        {
           "nombre": "Woolworth / Banorte Serdán",
           "categoria": "comercio",
           "verificacion_foto": "comprobado_foto",
           "fuente_foto": "foto_repo",
-          "foto_evidencia": "levantamiento/evidence/A3-01/20261006-01-cierre.png",
+          "foto_evidencia": "recorrido/h7Ur5HsLG4Jz2V7_ePx7zQ.jpg",
           "pano_id": "S0026",
-          "nota_visual": "Inmueble comercial ancla en Aquiles Serdán 98.",
+          "nota_visual": "Letrero monumental 'Woolworth' visible sobre esquina Aquiles Serdán y Abasolo (panorámica callejera).",
           "fuentes": [
             "foto_repo"
           ]
@@ -8357,30 +8346,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Comercio al por menor en tiendas departamentales",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "FINLAG",
-          "categoria": "financiero",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Sociedades financieras de objeto múltiple",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "HELADOS MAMBA",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Elaboración de helados y paletas",
           "fuentes": [
             "denue_2026"
           ]
@@ -9839,26 +9804,15 @@
           ]
         },
         {
-          "nombre": "AFORE BANAMEX",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Administración de fondos para el retiro",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "BANAMEX HERMOSILLO SON",
+          "nombre": "Citibanamex · Sucursal Hermosillo",
           "categoria": "financiero",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Banca múltiple",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "recorrido/Qr8oDbAjuVbJnIJg-alGgQ.jpg",
+          "pano_id": "S1156",
+          "nota_visual": "Sucursal bancaria visible en esquina Serdán y marcador 'Citibanamex Hermosillo Son' en Google Maps.",
           "fuentes": [
+            "foto_repo",
             "denue_2026"
           ]
         },
@@ -9970,7 +9924,7 @@
           ]
         }
       ],
-      "pano_id": null,
+      "pano_id": "S1147",
       "catastro": {
         "estatus": "pendiente",
         "claves_catastrales": [],
@@ -10274,20 +10228,7 @@
       "discrepancias_fuentes": [
         "Fuentes indican también Chihuahua 22 (denue_2026)"
       ],
-      "negocios": [
-        {
-          "nombre": "IMPRESIÓN DE FORMAS CONTINUAS Y OTROS IMPRESOS SIN NOMBRE",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Impresión de formas continuas y otros impresos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        }
-      ],
+      "negocios": [],
       "pano_id": "S0115",
       "catastro": {
         "estatus": "pendiente",
@@ -10420,13 +10361,14 @@
       "negocios": [
         {
           "nombre": "La Michoacana",
-          "categoria": "comercio",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "categoria": "alimentos",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de paletas de hielo y helados",
+          "pano_id": "S0020",
+          "nota_visual": "S0020: emblema característico de 'La Michoacana' contiguo a Sandy Diseños en Av. Aquiles Serdán 71.",
           "fuentes": [
+            "street_view_pac",
             "denue_2026",
             "osm"
           ]
@@ -10463,18 +10405,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Salones y clínicas de belleza y peluquerías",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "TIENDA DE PRODUCTOS PARA BELLEZA DON CLEMENTE",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de artículos de perfumería y cosméticos",
           "fuentes": [
             "denue_2026"
           ]
@@ -10951,18 +10881,19 @@
       "lat": 29.07664,
       "calle": "Calle Garmendia",
       "calle_corta": "Garmendia",
-      "numero_exterior": "186",
+      "numero_exterior": "184",
       "numeros_locales": [
-        "186"
+        "184"
       ],
-      "direccion_completa": "Calle Garmendia 186, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Garmendia 186",
+      "direccion_completa": "Calle Garmendia 184, Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "Garmendia 184",
       "nombre_lugar": null,
       "es_hito": false,
       "confianza": "confirmada_multifuente",
       "fuentes_direccion": [
         "denue_2026",
-        "arcgis_poi"
+        "arcgis_poi",
+        "street_view_pac"
       ],
       "discrepancias_fuentes": [],
       "negocios": [
@@ -11620,7 +11551,7 @@
           ]
         }
       ],
-      "pano_id": null,
+      "pano_id": "S0066",
       "catastro": {
         "estatus": "pendiente",
         "claves_catastrales": [],
@@ -11752,9 +11683,9 @@
           "categoria": "comercio",
           "verificacion_foto": "comprobado_foto",
           "fuente_foto": "foto_repo",
-          "foto_evidencia": "levantamiento/evidence/SER-BLEY/02-avance-calzada.png",
-          "pano_id": null,
-          "nota_visual": "Documentado en ficha oficial del Edificio Bley (Aquiles Serdán 122-B).",
+          "foto_evidencia": "recorrido/jq7F20HIPyBLBgfSjH6baQ.jpg",
+          "pano_id": "S0976",
+          "nota_visual": "Rótulo vertical y fachada de Mueblería México en Edificio Bley (panorámica callejera Serdán y Yáñez).",
           "fuentes": [
             "foto_repo"
           ]
@@ -11991,9 +11922,9 @@
         "160-A"
       ],
       "direccion_completa": "Calle José María Pino Suárez 160, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Pino Suárez 160",
-      "nombre_lugar": null,
-      "es_hito": false,
+      "etiqueta_corta": "Palacio Federal · Pino Suárez 160",
+      "nombre_lugar": "Palacio Federal / Correos de México",
+      "es_hito": true,
       "confianza": "referencia_fuente_unica",
       "fuentes_direccion": [
         "denue_2026"
@@ -12252,30 +12183,6 @@
             "denue_2026",
             "osm",
             "modelo_entorno"
-          ]
-        },
-        {
-          "nombre": "CONSULTORIO MEDICO DE FARMACIAS SIMILARES",
-          "categoria": "salud",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Consultorios de medicina general del sector privado",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "CONSULTORIO MEDICO FARMACIAS SIMILARES",
-          "categoria": "salud",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Consultorios de medicina general del sector privado",
-          "fuentes": [
-            "denue_2026"
           ]
         },
         {
@@ -13131,18 +13038,6 @@
           ]
         },
         {
-          "nombre": "IMPORTACIONES HERMOSILLO HUATABAMPO",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de regalos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "LITONG GRUPO",
           "categoria": "comercio",
           "verificacion_foto": "registrado_denue",
@@ -13150,18 +13045,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Comercio al por menor de regalos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "MERCADO DE IMPORTACIONES",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de artículos de perfumería y cosméticos",
           "fuentes": [
             "denue_2026"
           ]
@@ -13280,18 +13163,6 @@
       "negocios": [
         {
           "nombre": "AHORRO CEL",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de teléfonos y otros aparatos de comunicación",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "AHORROCEL",
           "categoria": "comercio",
           "verificacion_foto": "registrado_denue",
           "fuente_foto": null,
@@ -13506,19 +13377,17 @@
       "numero_provisional": null,
       "lng": -110.953084,
       "lat": 29.079532,
-      "calle": "Avenida Oaxaca",
-      "calle_corta": "Oaxaca",
-      "numero_exterior": "50",
-      "numeros_locales": [
-        "50"
-      ],
-      "direccion_completa": "Avenida Oaxaca 50, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Oaxaca 50",
+      "calle": "Calle Mariano Matamoros",
+      "calle_corta": "Matamoros",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Calle Mariano Matamoros S/N (C36), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C36 · Matamoros",
       "nombre_lugar": null,
       "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "arcgis_poi"
+        "inegi_marco_geoestadistico"
       ],
       "discrepancias_fuentes": [],
       "negocios": [],
@@ -14063,18 +13932,6 @@
       ],
       "negocios": [
         {
-          "nombre": "COMERCIO AL POR MAYOR DE EQUIPO Y MATERIAL ELÉCTRICO SIN NOMBRE",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por mayor de equipo y material eléctrico",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "MUSTACHE",
           "categoria": "alimentos",
           "verificacion_foto": "registrado_denue",
@@ -14326,7 +14183,7 @@
       ],
       "discrepancias_fuentes": [],
       "negocios": [],
-      "pano_id": null,
+      "pano_id": "S0464",
       "catastro": {
         "estatus": "pendiente",
         "claves_catastrales": [],
@@ -14402,30 +14259,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Consultorios de medicina general del sector privado",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "CONSULTORIO MEDICO FUNDACION BEST",
-          "categoria": "salud",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Consultorios de medicina general del sector privado",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "FARMACIAS DE SIMILARES HERMOSILLO 2",
-          "categoria": "salud",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Farmacias sin minisúper",
           "fuentes": [
             "denue_2026"
           ]
@@ -14570,18 +14403,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Comercio al por menor de teléfonos y otros aparatos de comunicación",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "ESTABLECIMIENTO SIN NOMBRE",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de regalos",
           "fuentes": [
             "denue_2026"
           ]
@@ -14979,18 +14800,6 @@
           ]
         },
         {
-          "nombre": "MOÑOS SIN NOMBRE",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de bisutería y accesorios de vestir",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "MUSICAL MARANATHA",
           "categoria": "comercio",
           "verificacion_foto": "registrado_denue",
@@ -15063,30 +14872,6 @@
           ]
         },
         {
-          "nombre": "TIENDA DE ACCESORIOS SIN NOMBRE",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de bisutería y accesorios de vestir",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "TIENDA DE ROPA MODA BONITA",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de ropa, excepto de bebé y lencería",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "TIENDA PEQUES",
           "categoria": "comercio",
           "verificacion_foto": "registrado_denue",
@@ -15124,18 +14909,6 @@
         },
         {
           "nombre": "ZAPATERIA 3 HERMANOS",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de calzado",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "ZAPATERIA TRES HERMANOS",
           "categoria": "comercio",
           "verificacion_foto": "registrado_denue",
           "fuente_foto": null,
@@ -15194,14 +14967,16 @@
         {
           "nombre": "Coppel Canada Matamoros",
           "categoria": "comercio",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "shoes",
+          "pano_id": "S0196",
+          "nota_visual": "S0196: fachada amplia con rótulo azul y amarillo 'Coppel' en Mariano Matamoros / Elías Calles 22.",
           "fuentes": [
+            "street_view_pac",
             "osm",
-            "modelo_entorno"
+            "modelo_entorno",
+            "denue_2026"
           ]
         },
         {
@@ -15212,18 +14987,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Banca múltiple",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "COPPEL TIENDA DEPARTAMENTAL ELÍAS CALLES 16",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor en tiendas departamentales",
           "fuentes": [
             "denue_2026"
           ]
@@ -15471,18 +15234,6 @@
       "discrepancias_fuentes": [],
       "negocios": [
         {
-          "nombre": "CASAS DE EMPEÑO SIN NOMBRE",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Casas de empeño",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "TALLAS EXTRAS",
           "categoria": "comercio",
           "verificacion_foto": "registrado_denue",
@@ -15724,7 +15475,7 @@
         "35"
       ],
       "direccion_completa": "Avenida Monterrey 35, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Monterrey 35",
+      "etiqueta_corta": "Mercado Municipal No. 1",
       "nombre_lugar": "Mercado Municipal No. 1 José María Pino Suárez",
       "es_hito": true,
       "confianza": "referencia_fuente_unica",
@@ -15833,18 +15584,6 @@
             "denue_2026",
             "osm",
             "modelo_entorno"
-          ]
-        },
-        {
-          "nombre": "ELECTRONICA SIN NOMBRE",
-          "categoria": "comercio",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Comercio al por menor de instrumentos musicales",
-          "fuentes": [
-            "denue_2026"
           ]
         },
         {
@@ -16028,18 +15767,6 @@
           ]
         },
         {
-          "nombre": "SANITARIO PUBLICO",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Sanitarios públicos y bolerías",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "SHOFI POLLO",
           "categoria": "comercio",
           "verificacion_foto": "registrado_denue",
@@ -16099,36 +15826,20 @@
       "numero_provisional": null,
       "lng": -110.953509,
       "lat": 29.078236,
-      "calle": "Avenida Morelia",
-      "calle_corta": "Morelia",
-      "numero_exterior": "18",
-      "numeros_locales": [
-        "18"
-      ],
-      "direccion_completa": "Avenida Morelia 18, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Morelia 18",
+      "calle": "Calle Garmendia",
+      "calle_corta": "Garmendia",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Calle Garmendia S/N (C41), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C41 · Garmendia",
       "nombre_lugar": null,
       "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "arcgis_poi"
+        "inegi_marco_geoestadistico"
       ],
       "discrepancias_fuentes": [],
-      "negocios": [
-        {
-          "nombre": "China Loa",
-          "categoria": "alimentos",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "restaurant",
-          "fuentes": [
-            "osm",
-            "modelo_entorno"
-          ]
-        }
-      ],
+      "negocios": [],
       "pano_id": "S0460",
       "catastro": {
         "estatus": "pendiente",
@@ -16189,19 +15900,17 @@
       "numero_provisional": null,
       "lng": -110.953259,
       "lat": 29.078281,
-      "calle": "Avenida Morelia",
-      "calle_corta": "Morelia",
-      "numero_exterior": "18",
-      "numeros_locales": [
-        "18"
-      ],
-      "direccion_completa": "Avenida Morelia 18, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Morelia 18",
+      "calle": "Avenida Plutarco Elías Calles",
+      "calle_corta": "Elías Calles",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Avenida Plutarco Elías Calles S/N (C41), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C41 · Elías Calles",
       "nombre_lugar": null,
       "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "arcgis_poi"
+        "inegi_marco_geoestadistico"
       ],
       "discrepancias_fuentes": [],
       "negocios": [],
@@ -16316,7 +16025,7 @@
         "12"
       ],
       "direccion_completa": "Calle Yáñez 12, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Yáñez 12",
+      "etiqueta_corta": "Esc. Leona Vicario · Yáñez 12",
       "nombre_lugar": "Escuela Primaria Leona Vicario",
       "es_hito": true,
       "confianza": "referencia_fuente_unica",
@@ -16326,14 +16035,15 @@
       "discrepancias_fuentes": [],
       "negocios": [
         {
-          "nombre": "Leona Vicario",
+          "nombre": "Escuela Primaria Leona Vicario",
           "categoria": "educacion",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "School",
+          "pano_id": "S0054",
+          "nota_visual": "Marcador escolar en Google Maps y fachadas frente a Yáñez 12 y Parque Leona Vicario.",
           "fuentes": [
+            "street_view_pac",
             "arcgis_poi",
             "osm"
           ]
@@ -16464,14 +16174,15 @@
       ],
       "negocios": [
         {
-          "nombre": "CERRAJERIA MOSLER",
+          "nombre": "Cerrajería Mosler",
           "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Cerrajerías",
+          "pano_id": "S0054",
+          "nota_visual": "S0054: letrero azul 'CERRAJERIA MOSLER' sobre Calle García Morales 157 frente a Leona Vicario.",
           "fuentes": [
+            "street_view_pac",
             "denue_2026"
           ]
         }
@@ -16568,12 +16279,13 @@
         {
           "nombre": "Parque Leona Vicario",
           "categoria": "servicios",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "google_maps_foto",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Park",
+          "pano_id": "S0048",
+          "nota_visual": "Plaza arborizada, pérgola y cancha de basquetbol verificadas en Google Maps y recorrido S0973.",
           "fuentes": [
+            "google_maps_foto",
             "arcgis_poi",
             "modelo_entorno"
           ]
@@ -21273,12 +20985,13 @@
         {
           "nombre": "Hotel San Alberto",
           "categoria": "hotel",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Hoteles sin otros servicios integrados",
+          "pano_id": "S1036",
+          "nota_visual": "S1036: edificio hotelero de tres niveles sobre Calle Rosales 116–119.",
           "fuentes": [
+            "street_view_pac",
             "denue_2026",
             "arcgis_poi"
           ]
@@ -21396,19 +21109,17 @@
       "numero_provisional": null,
       "lng": -110.958823,
       "lat": 29.076712,
-      "calle": "Avenida Álvaro Obregón",
-      "calle_corta": "Obregón",
-      "numero_exterior": "122",
-      "numeros_locales": [
-        "122"
-      ],
-      "direccion_completa": "Avenida Álvaro Obregón 122, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Obregón 122",
+      "calle": "Avenida Dr. Ignacio Pesqueira",
+      "calle_corta": "Dr. Ignacio Pesqueira",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Avenida Dr. Ignacio Pesqueira S/N (C54), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C54 · Dr. Ignacio Pesqueira",
       "nombre_lugar": null,
       "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "arcgis_poi"
+        "openstreetmap"
       ],
       "discrepancias_fuentes": [],
       "negocios": [],
@@ -21435,31 +21146,33 @@
       "numero_provisional": null,
       "lng": -110.958835,
       "lat": 29.0766,
-      "calle": "Avenida Álvaro Obregón",
-      "calle_corta": "Obregón",
-      "numero_exterior": "122",
+      "calle": "Avenida Dr. Ignacio Pesqueira",
+      "calle_corta": "Dr. Ignacio Pesqueira",
+      "numero_exterior": "4",
       "numeros_locales": [
-        "122"
+        "4"
       ],
-      "direccion_completa": "Avenida Álvaro Obregón 122, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Obregón 122",
-      "nombre_lugar": null,
-      "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "direccion_completa": "Avenida Dr. Ignacio Pesqueira 4, Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "Cineteca Sonora · Dr. Pesqueira 4",
+      "nombre_lugar": "Cineteca Sonora",
+      "es_hito": true,
+      "confianza": "confirmada_multifuente",
       "fuentes_direccion": [
-        "arcgis_poi"
+        "street_view_pac",
+        "openstreetmap"
       ],
       "discrepancias_fuentes": [],
       "negocios": [
         {
           "nombre": "Cineteca Sonora",
-          "categoria": "servicios",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "categoria": "cultura_institucion",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Actividades administrativas de instituciones de bienestar social",
+          "pano_id": "S0938",
+          "nota_visual": "S0938: rotonda acristalada de Cineteca Sonora verificada en Av. Dr. Ignacio Pesqueira 4.",
           "fuentes": [
+            "street_view_pac",
             "denue_2026",
             "arcgis_poi"
           ]
@@ -21488,19 +21201,17 @@
       "numero_provisional": null,
       "lng": -110.958998,
       "lat": 29.076644,
-      "calle": "Avenida Álvaro Obregón",
-      "calle_corta": "Obregón",
-      "numero_exterior": "122",
-      "numeros_locales": [
-        "122"
-      ],
-      "direccion_completa": "Avenida Álvaro Obregón 122, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Obregón 122",
+      "calle": "Avenida Dr. Ignacio Pesqueira",
+      "calle_corta": "Dr. Ignacio Pesqueira",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Avenida Dr. Ignacio Pesqueira S/N (C54), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C54 · Dr. Ignacio Pesqueira",
       "nombre_lugar": null,
       "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "arcgis_poi"
+        "openstreetmap"
       ],
       "discrepancias_fuentes": [],
       "negocios": [],
@@ -22322,18 +22033,6 @@
           ]
         },
         {
-          "nombre": "HOST FONDO DE BECAS ESPOSOS RODRIGUEZ",
-          "categoria": "cultura_institucion",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Asociaciones y organizaciones civiles",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "INFINANCE PITIC",
           "categoria": "servicios",
           "verificacion_foto": "registrado_denue",
@@ -22843,18 +22542,6 @@
           ]
         },
         {
-          "nombre": "BUFETES JURÍDICOS SIN NOMBRE",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bufetes jurídicos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "DEPARTAMENTO DE VINCULACION Y ATENCION AL DERECHO HABIENTE",
           "categoria": "servicios",
           "verificacion_foto": "registrado_denue",
@@ -22868,18 +22555,6 @@
         },
         {
           "nombre": "DESPACHO DE ABOGADOS",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bufetes jurídicos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "DESPACHO JURIDICO",
           "categoria": "servicios",
           "verificacion_foto": "registrado_denue",
           "fuente_foto": null,
@@ -23015,14 +22690,15 @@
       "discrepancias_fuentes": [],
       "negocios": [
         {
-          "nombre": "INSTITUTO DE SEGURIDAD Y SERVICIOS SOCIALES DE LOS TRABAJADORES DEL ESTADO DE SONORA",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
+          "nombre": "ISSSTESON Oficinas Generales",
+          "categoria": "cultura_institucion",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "google_maps_foto",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Actividades administrativas de instituciones de bienestar social",
+          "pano_id": "S0843",
+          "nota_visual": "Marcador 'ISSSTESON Oficinas generales' verificado en Google Maps sobre Blvd. Hidalgo.",
           "fuentes": [
+            "google_maps_foto",
             "denue_2026"
           ]
         },
@@ -23089,18 +22765,6 @@
           ]
         },
         {
-          "nombre": "DESPACHO JURIDICO SIN NOMBRE",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bufetes jurídicos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "NOTARIA PUBLICA NO 71",
           "categoria": "servicios",
           "verificacion_foto": "registrado_denue",
@@ -23154,15 +22818,17 @@
       "negocios": [
         {
           "nombre": "SIDUR",
-          "categoria": "servicios",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "categoria": "cultura_institucion",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "google_maps_foto",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "government",
+          "pano_id": "S0215",
+          "nota_visual": "Marcador institucional 'SIDUR' verificado en Google Maps sobre Blvd. Hidalgo 35.",
           "fuentes": [
+            "google_maps_foto",
             "osm",
-            "modelo_entorno"
+            "modelo_entorno",
+            "denue_2026"
           ]
         },
         {
@@ -23173,18 +22839,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Administración pública en general",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "SECRETARIA DE INFRAESTRUCTURA Y DESARROLLO URBANO",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Regulación y fomento del desarrollo económico",
           "fuentes": [
             "denue_2026"
           ]
@@ -23741,7 +23395,7 @@
         "14"
       ],
       "direccion_completa": "Blvd. Miguel Hidalgo y Costilla 14, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Blvd. Hidalgo 14",
+      "etiqueta_corta": "Palacio Municipal · Hidalgo 14",
       "nombre_lugar": "Palacio Municipal de Hermosillo",
       "es_hito": true,
       "confianza": "referencia_fuente_unica",
@@ -23751,14 +23405,15 @@
       "discrepancias_fuentes": [],
       "negocios": [
         {
-          "nombre": "Palacio Municipal",
-          "categoria": "servicios",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "nombre": "Palacio Municipal de Hermosillo",
+          "categoria": "cultura_institucion",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Administración pública en general",
+          "pano_id": "S0369",
+          "nota_visual": "S0369: portales y cuerpo superior del Palacio Municipal en Blvd. Miguel Hidalgo 14.",
           "fuentes": [
+            "street_view_pac",
             "denue_2026",
             "modelo_entorno"
           ]
@@ -23871,13 +23526,14 @@
       "negocios": [
         {
           "nombre": "Kiosco · Plaza Zaragoza",
-          "categoria": "servicios",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "categoria": "cultura_institucion",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Park",
+          "pano_id": "S0493",
+          "nota_visual": "S0493: basamento y escalinata de cantera rosa del Kiosco en Plaza Zaragoza frente a Catedral.",
           "fuentes": [
+            "street_view_pac",
             "arcgis_poi",
             "modelo_entorno"
           ]
@@ -24034,19 +23690,17 @@
       "numero_provisional": null,
       "lng": -110.95777,
       "lat": 29.074965,
-      "calle": "Calle Comonfort",
-      "calle_corta": "Comonfort",
-      "numero_exterior": "5",
-      "numeros_locales": [
-        "5"
-      ],
-      "direccion_completa": "Calle Comonfort 5, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Comonfort 5",
+      "calle": "Calle Ignacio Allende",
+      "calle_corta": "Allende",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Calle Ignacio Allende S/N (C66), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C66 · Allende",
       "nombre_lugar": null,
       "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "arcgis_poi"
+        "street_view_pac"
       ],
       "discrepancias_fuentes": [],
       "negocios": [],
@@ -24305,7 +23959,7 @@
         "294"
       ],
       "direccion_completa": "Calle Comonfort 294, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Comonfort 294",
+      "etiqueta_corta": "Palacio de Gobierno · Comonfort 294",
       "nombre_lugar": "Palacio de Gobierno del Estado de Sonora",
       "es_hito": true,
       "confianza": "referencia_fuente_unica",
@@ -24341,18 +23995,6 @@
         },
         {
           "nombre": "OFICINA DEL EJECUTIVO ESTATAL",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Administración pública en general",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "SECRETARIA PARTICULAR DEL EJECUTIVO ESTATAL",
           "categoria": "servicios",
           "verificacion_foto": "registrado_denue",
           "fuente_foto": null,
@@ -24663,31 +24305,7 @@
       ],
       "negocios": [
         {
-          "nombre": "BUFETES JURÍDICOS SIN NOMBRE",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bufetes jurídicos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "CASTILLO ENCINAS ABOGADOS",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bufetes jurídicos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "DESPACHO JURIDICO CASTILLO ENCINAS",
           "categoria": "servicios",
           "verificacion_foto": "registrado_denue",
           "fuente_foto": null,
@@ -24706,18 +24324,6 @@
           "foto_evidencia": null,
           "pano_id": null,
           "nota_visual": "Consultorios del sector privado de audiología y de terapia ocupacional, física y del lenguaje",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "SERVICIOS DE APOYO PARA EFECTUAR TRÁMITES LEGALES SIN NOMBRE",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Servicios de apoyo para efectuar trámites legales",
           "fuentes": [
             "denue_2026"
           ]
@@ -24800,12 +24406,12 @@
       "numero_provisional": null,
       "lng": -110.957614,
       "lat": 29.074266,
-      "calle": "Hofer",
-      "calle_corta": "Hofer",
+      "calle": "Calle Dr. Hoeffer",
+      "calle_corta": "Dr. Hoeffer",
       "numero_exterior": null,
       "numeros_locales": [],
-      "direccion_completa": "Hofer S/N (C68), Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "C68 · Hofer",
+      "direccion_completa": "Calle Dr. Hoeffer S/N (C68), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C68 · Dr. Hoeffer",
       "nombre_lugar": null,
       "es_hito": false,
       "confianza": "solo_esquina_o_sin_numero",
@@ -24858,6 +24464,21 @@
       ],
       "negocios": [
         {
+          "nombre": "Museo de Culturas Populares e Indígenas",
+          "categoria": "cultura_institucion",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
+          "foto_evidencia": null,
+          "pano_id": "S0620",
+          "nota_visual": "S0620 y Google Maps: acceso de cantera 'Museo de Culturas Populares e Indígenas' en Dr. Hoeffer 18–22.",
+          "fuentes": [
+            "street_view_pac",
+            "denue_2026",
+            "osm",
+            "modelo_entorno"
+          ]
+        },
+        {
           "nombre": "Educal",
           "categoria": "comercio",
           "verificacion_foto": "consolidado_multifuente",
@@ -24868,20 +24489,6 @@
           "fuentes": [
             "denue_2026",
             "arcgis_poi"
-          ]
-        },
-        {
-          "nombre": "Museo de Culturas Populares",
-          "categoria": "cultura_institucion",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Museos del sector público",
-          "fuentes": [
-            "denue_2026",
-            "osm",
-            "modelo_entorno"
           ]
         },
         {
@@ -24939,27 +24546,16 @@
         {
           "nombre": "La Terraza Allende",
           "categoria": "alimentos",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "google_maps_foto",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida",
+          "pano_id": "S0623",
+          "nota_visual": "Marcador 'La Terraza Allende' verificado en Google Maps sobre Dr. Hoeffer 19.",
           "fuentes": [
+            "google_maps_foto",
             "denue_2026",
             "osm",
             "modelo_entorno"
-          ]
-        },
-        {
-          "nombre": "LA TERRAZA ALLENDE RESTAURANTE BAR",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bares, cantinas y similares",
-          "fuentes": [
-            "denue_2026"
           ]
         }
       ],
@@ -25082,30 +24678,6 @@
         "Fuentes indican también Allende 17 (denue_2026, arcgis_pointaddress)"
       ],
       "negocios": [
-        {
-          "nombre": "BUFETES JURÍDICOS SIN NOMBRE",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bufetes jurídicos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "DESPACHO DE ABOGADOS SIN NOMBRE",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Bufetes jurídicos",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
         {
           "nombre": "DESPACHO JURIDICO ANTONIO FLORES",
           "categoria": "servicios",
@@ -25310,12 +24882,13 @@
         {
           "nombre": "Bendita Patria Café",
           "categoria": "alimentos",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "cafe",
+          "pano_id": "S0927",
+          "nota_visual": "S0927: marquesina comercial con letrero 'BENDITA PATRIA' sobre Calle Ignacio Comonfort.",
           "fuentes": [
+            "street_view_pac",
             "osm",
             "modelo_entorno"
           ]
@@ -25344,12 +24917,12 @@
       "numero_provisional": null,
       "lng": -110.959001,
       "lat": 29.074285,
-      "calle": "Hofer",
-      "calle_corta": "Hofer",
+      "calle": "Calle Dr. Hoeffer",
+      "calle_corta": "Dr. Hoeffer",
       "numero_exterior": null,
       "numeros_locales": [],
-      "direccion_completa": "Hofer S/N (C70), Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "C70 · Hofer",
+      "direccion_completa": "Calle Dr. Hoeffer S/N (C70), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C70 · Dr. Hoeffer",
       "nombre_lugar": null,
       "es_hito": false,
       "confianza": "solo_esquina_o_sin_numero",
@@ -25503,31 +25076,7 @@
           ]
         },
         {
-          "nombre": "DIRECCION GENERAL DE GOBIERNO",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Administración pública en general",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
           "nombre": "SUBSERCRETARIA DE CONCERTACION SOCIAL",
-          "categoria": "servicios",
-          "verificacion_foto": "registrado_denue",
-          "fuente_foto": null,
-          "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Administración pública en general",
-          "fuentes": [
-            "denue_2026"
-          ]
-        },
-        {
-          "nombre": "UNIDAD DE TRANSPARENCIA DE LA SECRETARIA DE GOBIERNO",
           "categoria": "servicios",
           "verificacion_foto": "registrado_denue",
           "fuente_foto": null,
@@ -25655,12 +25204,12 @@
       "numero_provisional": null,
       "lng": -110.959084,
       "lat": 29.074239,
-      "calle": "Hofer",
-      "calle_corta": "Hofer",
+      "calle": "Calle Dr. Hoeffer",
+      "calle_corta": "Dr. Hoeffer",
       "numero_exterior": null,
       "numeros_locales": [],
-      "direccion_completa": "Hofer S/N (C70), Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "C70 · Hofer",
+      "direccion_completa": "Calle Dr. Hoeffer S/N (C70), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C70 · Dr. Hoeffer",
       "nombre_lugar": null,
       "es_hito": false,
       "confianza": "solo_esquina_o_sin_numero",
@@ -26020,19 +25569,18 @@
       "numero_provisional": null,
       "lng": -110.957984,
       "lat": 29.07391,
-      "calle": "Avenida Dr. Paliza",
-      "calle_corta": "Dr. Paliza",
-      "numero_exterior": "50",
-      "numeros_locales": [
-        "50"
-      ],
-      "direccion_completa": "Avenida Dr. Paliza 50, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Dr. Paliza 50",
-      "nombre_lugar": null,
-      "es_hito": false,
-      "confianza": "referencia_fuente_unica",
+      "calle": "Calle Ignacio Allende",
+      "calle_corta": "Allende",
+      "numero_exterior": null,
+      "numeros_locales": [],
+      "direccion_completa": "Edificio Bicentenario · Plaza Bicentenario · Calle Ignacio Allende S/N (C72), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "Edificio Bicentenario · Allende",
+      "nombre_lugar": "Edificio Bicentenario · Plaza Bicentenario",
+      "es_hito": true,
+      "confianza": "solo_esquina_o_sin_numero",
       "fuentes_direccion": [
-        "arcgis_poi"
+        "street_view_pac",
+        "openstreetmap"
       ],
       "discrepancias_fuentes": [],
       "negocios": [],
@@ -26228,12 +25776,12 @@
       "numero_provisional": null,
       "lng": -110.958756,
       "lat": 29.073857,
-      "calle": "Hofer",
-      "calle_corta": "Hofer",
+      "calle": "Calle Dr. Hoeffer",
+      "calle_corta": "Dr. Hoeffer",
       "numero_exterior": null,
       "numeros_locales": [],
-      "direccion_completa": "Hofer S/N (C73), Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "C73 · Hofer",
+      "direccion_completa": "Calle Dr. Hoeffer S/N (C73), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C73 · Dr. Hoeffer",
       "nombre_lugar": null,
       "es_hito": false,
       "confianza": "solo_esquina_o_sin_numero",
@@ -26392,12 +25940,12 @@
       "numero_provisional": null,
       "lng": -110.959169,
       "lat": 29.073949,
-      "calle": "Hofer",
-      "calle_corta": "Hofer",
+      "calle": "Calle Dr. Hoeffer",
+      "calle_corta": "Dr. Hoeffer",
       "numero_exterior": null,
       "numeros_locales": [],
-      "direccion_completa": "Hofer S/N (C73), Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "C73 · Hofer",
+      "direccion_completa": "Calle Dr. Hoeffer S/N (C73), Centro, C.P. 83000, Hermosillo, Son.",
+      "etiqueta_corta": "C73 · Dr. Hoeffer",
       "nombre_lugar": null,
       "es_hito": false,
       "confianza": "solo_esquina_o_sin_numero",
@@ -26727,15 +26275,16 @@
           "nombre": "Hotel Suites Kino",
           "categoria": "hotel",
           "verificacion_foto": "comprobado_foto",
-          "fuente_foto": "google_maps_foto",
-          "foto_evidencia": null,
+          "fuente_foto": "foto_repo",
+          "foto_evidencia": "levantamiento/evidence/D1-04/80-oeste-202601.jpg",
           "pano_id": "S0303",
-          "nota_visual": "Marcador de hospedaje (Hotel Kino) verificado entre Pino Suárez y Rosales al sur de Felipe Salido (captura Google Maps).",
+          "nota_visual": "Rótulo vertical 'HOTEL SUITES KINO' visible desde Pino Suárez (evidencia 80-oeste-202601) y Google Maps.",
           "fuentes": [
             "google_maps_foto",
             "arcgis_poi",
             "osm",
-            "denue_2026"
+            "denue_2026",
+            "foto_repo"
           ]
         }
       ],
@@ -27177,7 +26726,7 @@
         "36"
       ],
       "direccion_completa": "Calle Ignacio Allende 32–36, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Allende 32–36",
+      "etiqueta_corta": "Congreso del Estado · Allende 32–36",
       "nombre_lugar": "H. Congreso del Estado de Sonora",
       "es_hito": true,
       "confianza": "confirmada_multifuente",
@@ -27193,13 +26742,14 @@
       "negocios": [
         {
           "nombre": "Congreso del Estado",
-          "categoria": "servicios",
-          "verificacion_foto": "consolidado_multifuente",
-          "fuente_foto": null,
+          "categoria": "cultura_institucion",
+          "verificacion_foto": "comprobado_foto",
+          "fuente_foto": "street_view_pac",
           "foto_evidencia": null,
-          "pano_id": null,
-          "nota_visual": "Órganos legislativos",
+          "pano_id": "S0792",
+          "nota_visual": "S0792: sede legislativa y asta bandera del H. Congreso del Estado en Allende 32–36.",
           "fuentes": [
+            "street_view_pac",
             "denue_2026",
             "osm",
             "modelo_entorno"
@@ -27560,7 +27110,7 @@
         "32"
       ],
       "direccion_completa": "Calle Ignacio Allende 32, Centro, C.P. 83000, Hermosillo, Son.",
-      "etiqueta_corta": "Allende 32",
+      "etiqueta_corta": "Supremo Tribunal · Allende 32",
       "nombre_lugar": "Poder Judicial / Supremo Tribunal de Justicia del Estado",
       "es_hito": true,
       "confianza": "referencia_fuente_unica",

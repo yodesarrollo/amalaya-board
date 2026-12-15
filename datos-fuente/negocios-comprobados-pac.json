@@ -175,13 +175,13 @@
     },
     {
       "unidad_key": "N:SER-BLEY",
-      "cuadra_id": "C25",
+      "cuadra_id": "C31",
       "nombre": "Mueblería México (Edificio Bley)",
       "categoria": "comercio",
-      "foto_evidencia": "levantamiento/evidence/SER-BLEY/02-avance-calzada.png",
-      "pano_id": null,
+      "foto_evidencia": "recorrido/jq7F20HIPyBLBgfSjH6baQ.jpg",
+      "pano_id": "S0976",
       "fuente_foto": "foto_repo",
-      "nota_visual": "Documentado en ficha oficial del Edificio Bley (Aquiles Serdán 122-B)."
+      "nota_visual": "Rótulo vertical y fachada de Mueblería México en Edificio Bley (panorámica callejera Serdán y Yáñez)."
     },
     {
       "unidad_key": "N:SER-HSBC",
@@ -198,30 +198,30 @@
       "cuadra_id": "C25",
       "nombre": "Woolworth / Banorte Serdán",
       "categoria": "comercio",
-      "foto_evidencia": "levantamiento/evidence/A3-01/20261006-01-cierre.png",
+      "foto_evidencia": "recorrido/h7Ur5HsLG4Jz2V7_ePx7zQ.jpg",
       "pano_id": "S0026",
       "fuente_foto": "foto_repo",
-      "nota_visual": "Inmueble comercial ancla en Aquiles Serdán 98."
+      "nota_visual": "Letrero monumental 'Woolworth' visible sobre esquina Aquiles Serdán y Abasolo (panorámica callejera)."
     },
     {
       "unidad_key": "N:A3-06",
       "cuadra_id": "C24",
       "nombre": "Súper del Norte Express",
       "categoria": "comercio",
-      "foto_evidencia": "levantamiento/evidence/C24/20261110-modelado/foto-modelo.jpg",
+      "foto_evidencia": "recorrido/TgahlLYkg_dqqZBDqpEYNQ.jpg",
       "pano_id": "S0026",
       "fuente_foto": "foto_repo",
-      "nota_visual": "Acceso 'Súper del Norte EXPRESS' visible en fotografía TgahlL (foto-modelo C24)."
+      "nota_visual": "Acceso 'Súper del Norte EXPRESS' visible en panorámica callejera Aquiles Serdán 93."
     },
     {
       "unidad_key": "N:CH-GA-OXXO",
       "cuadra_id": "C24",
       "nombre": "OXXO Serdán y Garmendia",
       "categoria": "comercio",
-      "foto_evidencia": "levantamiento/evidence/CH-GA-OXXO/02-avance-calzada.png",
+      "foto_evidencia": "recorrido/Cf-Fao4eemggYJRuetSx3w.jpg",
       "pano_id": "S0027",
       "fuente_foto": "foto_repo",
-      "nota_visual": "Tienda OXXO en esquina Aquiles Serdán y Garmendia."
+      "nota_visual": "Tienda OXXO visible en esquina Aquiles Serdán y Garmendia (panorámica callejera)."
     },
     {
       "unidad_key": "N:A1-01",
@@ -258,10 +258,10 @@
       "cuadra_id": "C20",
       "nombre": "La Casona Obregón 55",
       "categoria": "alimentos",
-      "foto_evidencia": "levantamiento/evidence/C2-04/20261006-01-cierre.png",
+      "foto_evidencia": "recorrido/133OIriRrcYkbV0Y2VCPng.jpg",
       "pano_id": "S0166",
       "fuente_foto": "foto_repo",
-      "nota_visual": "Rótulo y marcador 'CASONA OBREGÓN 55' en Google Maps y ficha oficial."
+      "nota_visual": "Fachada neoclásica en Álvaro Obregón 55–59 visible en panorámica callejera y marcador Google Maps."
     },
     {
       "unidad_key": "E:OLA-A-C37-E01",
@@ -568,10 +568,10 @@
       "cuadra_id": "C74",
       "nombre": "Hotel Suites Kino",
       "categoria": "hotel",
-      "foto_evidencia": null,
+      "foto_evidencia": "levantamiento/evidence/D1-04/80-oeste-202601.jpg",
       "pano_id": "S0303",
-      "fuente_foto": "google_maps_foto",
-      "nota_visual": "Marcador de hospedaje (Hotel Kino) verificado entre Pino Suárez y Rosales al sur de Felipe Salido (captura Google Maps)."
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Rótulo vertical 'HOTEL SUITES KINO' visible desde Pino Suárez (evidencia 80-oeste-202601) y Google Maps."
     },
     {
       "unidad_key": "N:C1-11",
@@ -582,6 +582,326 @@
       "pano_id": "S0162",
       "fuente_foto": "google_maps_foto",
       "nota_visual": "Marcador de farmacia 'FARMASNTE' en esquina Obregón y Sufragio Efectivo / Yáñez (captura Google Maps)."
+    },
+    {
+      "unidad_key": "N:B1-06",
+      "cuadra_id": "C01",
+      "nombre": "Scotiabank",
+      "categoria": "financiero",
+      "foto_evidencia": null,
+      "pano_id": "S0977",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0977: fachada comercial con letrero rojo 'Scotiabank' en Av. Aquiles Serdán 143."
+    },
+    {
+      "unidad_key": "N:B1-05",
+      "cuadra_id": "C01",
+      "nombre": "Farmacias del Ahorro · Serdán / Pino Suárez",
+      "categoria": "salud",
+      "foto_evidencia": null,
+      "pano_id": "S0980",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0978 / S0977: fachada y rótulo 'Farmacias del Ahorro' en Av. Aquiles Serdán 7 esquina Pino Suárez."
+    },
+    {
+      "unidad_key": "N:D1-05",
+      "cuadra_id": "C13",
+      "nombre": "Escuela Primaria Profr. José Lafontaine",
+      "categoria": "educacion",
+      "foto_evidencia": "levantamiento/evidence/D1-05/d105-oeste-202312.jpg",
+      "pano_id": "S0349",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Arco de acceso rosa y letrero 'Escuela Primaria Profr. José Lafontaine' en Calle Pedro Moreno 35."
+    },
+    {
+      "unidad_key": "N:C2-12",
+      "cuadra_id": "C19",
+      "nombre": "El Mentidero",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0306",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'El Mentidero' en Google Maps y arcadas rosadas sobre Sufragio Efectivo 39–45."
+    },
+    {
+      "unidad_key": "N:C2-07",
+      "cuadra_id": "C20",
+      "nombre": "La Casa 43",
+      "categoria": "alimentos",
+      "foto_evidencia": "recorrido/mxEvNEtgLgOSxKsRFwCiHg.jpg",
+      "pano_id": "S0441",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Edificio azul de esquina con arcos y letrero luminoso 'Casa 43' en Obregón 49 esquina Garmendia."
+    },
+    {
+      "unidad_key": "N:C3-02",
+      "cuadra_id": "C22",
+      "nombre": "Kamy Sushi House",
+      "categoria": "alimentos",
+      "foto_evidencia": "recorrido/MtTpU1NWETczZgzdClblwg.jpg",
+      "pano_id": "S0148",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Puerta azul con rótulo circular luminoso 'Kamy Sushi House' en No Reelección 19–21."
+    },
+    {
+      "unidad_key": "N:EB-SE",
+      "cuadra_id": "C23",
+      "nombre": "Banco de Ropa de Hermosillo IAP",
+      "categoria": "servicios",
+      "foto_evidencia": "recorrido/c_zMMTJvaks8XyIRT6mJCQ.jpg",
+      "pano_id": "S0142",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Esquina blanca con mural pictórico y rótulo superior 'BANCO DE ROPA' en No Reelección 28."
+    },
+    {
+      "unidad_key": "N:A3-04",
+      "cuadra_id": "C24",
+      "nombre": "OXXO Manglar",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S0026",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Oxxo MANGLAAR' verificado en Google Maps sobre Av. Aquiles Serdán 105."
+    },
+    {
+      "unidad_key": "N:A3-04",
+      "cuadra_id": "C24",
+      "nombre": "Gorditas Doña María",
+      "categoria": "alimentos",
+      "foto_evidencia": "recorrido/tpv4y1ErCEndgDHFQBOV6w.jpg",
+      "pano_id": "S0026",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Local rojo con emblema 'DOÑA MIA / GORDITAS' en panorámica callejera sobre Av. Aquiles Serdán 105."
+    },
+    {
+      "unidad_key": "N:A3-04",
+      "cuadra_id": "C24",
+      "nombre": "Restaurante Mei Wei Express",
+      "categoria": "alimentos",
+      "foto_evidencia": "recorrido/tpv4y1ErCEndgDHFQBOV6w.jpg",
+      "pano_id": "S0026",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Local comercial de comida china con marquesina roja visible en panorámica sobre Av. Aquiles Serdán 105."
+    },
+    {
+      "unidad_key": "N:A3-04",
+      "cuadra_id": "C24",
+      "nombre": "Turqueza Bisutería",
+      "categoria": "comercio",
+      "foto_evidencia": "recorrido/hLX5pkq4RdjBOs5Vqpw-Fw.jpg",
+      "pano_id": "S0026",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Rótulo 'Turqueza' contiguo a Gorditas Doña María en panorámica sobre Av. Aquiles Serdán 105."
+    },
+    {
+      "unidad_key": "N:A3-07",
+      "cuadra_id": "C24",
+      "nombre": "Farmacias Benavides · Sucursal Serdán",
+      "categoria": "salud",
+      "foto_evidencia": "recorrido/Qr8oDbAjuVbJnIJg-alGgQ.jpg",
+      "pano_id": "S0133",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Letrero 'Farmacias Benavides' en esquina Aquiles Serdán y Abasolo (panorámica Qr8oDb)."
+    },
+    {
+      "unidad_key": "N:A3-08",
+      "cuadra_id": "C24",
+      "nombre": "Bar La Central Gandarita",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S0136",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'LA CENTRAL GANDARITA' verificado en Google Maps sobre Calle Abasolo 24."
+    },
+    {
+      "unidad_key": "N:A3-01",
+      "cuadra_id": "C25",
+      "nombre": "Finlag",
+      "categoria": "financiero",
+      "foto_evidencia": "recorrido/h7Ur5HsLG4Jz2V7_ePx7zQ.jpg",
+      "pano_id": "S0026",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Letrero 'Finlag' junto a Woolworth sobre Av. Aquiles Serdán 98 (panorámica callejera)."
+    },
+    {
+      "unidad_key": "N:A3-01",
+      "cuadra_id": "C25",
+      "nombre": "Helados Mamba",
+      "categoria": "alimentos",
+      "foto_evidencia": "recorrido/Qr8oDbAjuVbJnIJg-alGgQ.jpg",
+      "pano_id": "S0026",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Fachada con toldos verdes y rótulo 'Mamba HELADOS' en edificio Woolworth (panorámica Qr8oDb)."
+    },
+    {
+      "unidad_key": "E:PAC-C25-T02",
+      "cuadra_id": "C25",
+      "nombre": "Restaurante Las Humaredas",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S0041",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'LAS HUMAREDAS · Ensalada' en Google Maps y reflejo comercial en S0041."
+    },
+    {
+      "unidad_key": "E:PAC-C27-T01",
+      "cuadra_id": "C27",
+      "nombre": "Citibanamex · Sucursal Hermosillo",
+      "categoria": "financiero",
+      "foto_evidencia": "recorrido/Qr8oDbAjuVbJnIJg-alGgQ.jpg",
+      "pano_id": "S1156",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Sucursal bancaria visible en esquina Serdán y marcador 'Citibanamex Hermosillo Son' en Google Maps."
+    },
+    {
+      "unidad_key": "N:A3-09",
+      "cuadra_id": "C27",
+      "nombre": "La Michoacana",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S0020",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0020: emblema característico de 'La Michoacana' contiguo a Sandy Diseños en Av. Aquiles Serdán 71."
+    },
+    {
+      "unidad_key": "E:OLA-A-C40-E01",
+      "cuadra_id": "C40",
+      "nombre": "Coppel Canada Matamoros",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S0196",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0196: fachada amplia con rótulo azul y amarillo 'Coppel' en Mariano Matamoros / Elías Calles 22."
+    },
+    {
+      "unidad_key": "E:GRP-C42-ESCUELA",
+      "cuadra_id": "C42",
+      "nombre": "Escuela Primaria Leona Vicario",
+      "categoria": "educacion",
+      "foto_evidencia": null,
+      "pano_id": "S0054",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "Marcador escolar en Google Maps y fachadas frente a Yáñez 12 y Parque Leona Vicario."
+    },
+    {
+      "unidad_key": "E:OLA-A-C43-L02",
+      "cuadra_id": "C43",
+      "nombre": "Cerrajería Mosler",
+      "categoria": "servicios",
+      "foto_evidencia": null,
+      "pano_id": "S0054",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0054: letrero azul 'CERRAJERIA MOSLER' sobre Calle García Morales 157 frente a Leona Vicario."
+    },
+    {
+      "unidad_key": "E:GRP-C44-PARQUE",
+      "cuadra_id": "C44",
+      "nombre": "Parque Leona Vicario",
+      "categoria": "servicios",
+      "foto_evidencia": null,
+      "pano_id": "S0048",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Plaza arborizada, pérgola y cancha de basquetbol verificadas en Google Maps y recorrido S0973."
+    },
+    {
+      "unidad_key": "E:ola_c-C53-ed-13",
+      "cuadra_id": "C53",
+      "nombre": "Hotel San Alberto",
+      "categoria": "hotel",
+      "foto_evidencia": null,
+      "pano_id": "S1036",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S1036: edificio hotelero de tres niveles sobre Calle Rosales 116–119."
+    },
+    {
+      "unidad_key": "E:AER-C54-A03",
+      "cuadra_id": "C54",
+      "nombre": "Cineteca Sonora",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0938",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0938: rotonda acristalada de Cineteca Sonora verificada en Av. Dr. Ignacio Pesqueira 4."
+    },
+    {
+      "unidad_key": "E:PAC-C57-R01",
+      "cuadra_id": "C57",
+      "nombre": "ISSSTESON Oficinas Generales",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0843",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'ISSSTESON Oficinas generales' verificado en Google Maps sobre Blvd. Hidalgo."
+    },
+    {
+      "unidad_key": "E:ola_c-C58-osm-1-1",
+      "cuadra_id": "C58",
+      "nombre": "SIDUR",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0215",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador institucional 'SIDUR' verificado en Google Maps sobre Blvd. Hidalgo 35."
+    },
+    {
+      "unidad_key": "E:GRP-C64-PALACIO-MUN",
+      "cuadra_id": "C64",
+      "nombre": "Palacio Municipal de Hermosillo",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0369",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0369: portales y cuerpo superior del Palacio Municipal en Blvd. Miguel Hidalgo 14."
+    },
+    {
+      "unidad_key": "E:GRP-C65-KIOSCO",
+      "cuadra_id": "C65",
+      "nombre": "Kiosco · Plaza Zaragoza",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0493",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0493: basamento y escalinata de cantera rosa del Kiosco en Plaza Zaragoza frente a Catedral."
+    },
+    {
+      "unidad_key": "E:ola_c-C69-osm-1-1",
+      "cuadra_id": "C69",
+      "nombre": "Museo de Culturas Populares e Indígenas",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0620",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0620 y Google Maps: acceso de cantera 'Museo de Culturas Populares e Indígenas' en Dr. Hoeffer 18–22."
+    },
+    {
+      "unidad_key": "E:ola_c-C69-osm-2-1",
+      "cuadra_id": "C69",
+      "nombre": "La Terraza Allende",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S0623",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'La Terraza Allende' verificado en Google Maps sobre Dr. Hoeffer 19."
+    },
+    {
+      "unidad_key": "E:ola_c-C70-osm-2-1",
+      "cuadra_id": "C70",
+      "nombre": "Bendita Patria Café",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S0927",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0927: marquesina comercial con letrero 'BENDITA PATRIA' sobre Calle Ignacio Comonfort."
+    },
+    {
+      "unidad_key": "E:GRP-C76-CONGRESO",
+      "cuadra_id": "C76",
+      "nombre": "Congreso del Estado",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0792",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "S0792: sede legislativa y asta bandera del H. Congreso del Estado en Allende 32–36."
     }
   ]
 }

@@ -21,7 +21,18 @@ import { BACKEND_LISTO, BASE } from '../config.js'
 import { fechaHora, metros2, moneda, monedaCorta, numero, porcentaje } from '../formato.js'
 import { CUADRA_IDS, urlVisorCuadra } from '../ficha-cuadra.js'
 import { obtenerZonaPacDeCuadra, ZONAS_PAC_FILTRO } from '../cuadras-pac.js'
-import { buscarUnidadesPac, cargarUnidadesPac, resolverUnidadPorModeloId } from '../unidades-pac.js'
+import {
+  buscarUnidadesPac,
+  cargarUnidadesPac,
+  obtenerZonaPacAmpliada,
+  resolverUnidadPorModeloId,
+} from '../unidades-pac.js'
+
+function resolverZonaPac(cuadraId) {
+  const base = obtenerZonaPacDeCuadra(cuadraId)
+  if (base) return base
+  return typeof obtenerZonaPacAmpliada === 'function' ? obtenerZonaPacAmpliada(cuadraId) : null
+}
 import {
   DEFAULTS_RESIDUAL,
   ESTATUS_PREDIOS,
@@ -273,7 +284,7 @@ export default function Predios({ unidadInicial = null, onConsumirUnidad = null 
     const q = busqueda.trim().toLowerCase()
     return predios.filter((p) => {
       if (filtroCuadra && String(p.cuadra_id || '') !== filtroCuadra) return false
-      const infoPac = obtenerZonaPacDeCuadra(p.cuadra_id)
+      const infoPac = resolverZonaPac(p.cuadra_id)
       const { enRutaActiva, notasLimpias } = extraerMarcaRutaActiva(p.notas)
       if (filtroZonaPac) {
         const estadoPac = infoPac?.estado || 'sin_cuadra'
@@ -823,13 +834,13 @@ export default function Predios({ unidadInicial = null, onConsumirUnidad = null 
         </div>
       </article>
 
-      {/* Bloque 2: Padrón Privado por Cuadra (C01-C33) */}
+      {/* Bloque 2: Padrón Privado por Cuadra (C01-C80) */}
       <article className="tarjeta p-4 sm:p-6 text-marfil space-y-5">
         <div className="flex flex-wrap items-start gap-3">
           <div className="flex-1 min-w-[220px]">
             <div className="flex items-center gap-2 text-oro text-xs uppercase tracking-wider">
               <Building2 size={14} />
-              <span>Padrón privado por cuadra (C01–C33)</span>
+              <span>Padrón privado por cuadra (C01–C80)</span>
             </div>
             <h2 className="font-titulo text-2xl text-marfil mt-1">
               Seguimiento confidencial de predios
@@ -1206,8 +1217,14 @@ export default function Predios({ unidadInicial = null, onConsumirUnidad = null 
             </p>
           ) : (
             prediosFiltrados.map((p) => {
-              const visorUrl = p.cuadra_id ? urlVisorCuadra(p.cuadra_id, { base: BASE }) : null
-              const zonaPac = p.cuadra_id ? obtenerZonaPacDeCuadra(p.cuadra_id) : null
+              const cuadraTrim = String(p.cuadra_id || '').trim().toUpperCase()
+              const visorUrl = cuadraTrim
+                ? (urlVisorCuadra(cuadraTrim, { base: BASE }) ||
+                  (/^C(3[4-9]|[4-7]\d|80)$/.test(cuadraTrim)
+                    ? `${BASE}?seccion=mapa&pac=todo&cuadra=${encodeURIComponent(cuadraTrim)}`
+                    : null))
+                : null
+              const zonaPac = cuadraTrim ? resolverZonaPac(cuadraTrim) : null
               const badgeZona = zonaPac ? BADGE_ZONA_PAC[zonaPac.estado] : null
               const claseEstatus = BADGE_ESTATUS[p.estatus_negociacion] || 'border-linea text-arena'
               const { enRutaActiva, notasLimpias } = extraerMarcaRutaActiva(p.notas)
