@@ -21,7 +21,13 @@ Cada enlace abre el modelo en el ángulo de la prueba. Juan Álvarez muestra la 
 | Garmendia · macetas | R-002/P07a | [Ver](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=R-002&id=R-002%2FP07a&h=311&pitch=-9&fov=54&vista=modelo&version=calle) | [Ver](https://amalaya-board-746f2d.gitlab.io/amalaya-board/recorrido/comparar.html?grupo=R-002&id=R-002%2FP07a&h=311&pitch=-9&fov=54&vista=modelo&version=calle) |
 | Juan Álvarez · propuesta | S0247 | [Ver](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=sitios&id=S0247&h=110&pitch=-14&fov=42&vista=modelo&version=propuesta) | [Ver](https://amalaya-board-746f2d.gitlab.io/amalaya-board/recorrido/comparar.html?grupo=sitios&id=S0247&h=110&pitch=-14&fov=42&vista=modelo&version=propuesta) |
 
-## Criterio de representación
+## Ampliación al poniente de Hidalgo · C61 y C62
+
+Desde Ocampo se puede mirar [hacia Galeana](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=sitios&id=S0244&h=263&pitch=2&fov=77&vista=modelo&version=calle) o [hacia Comonfort](https://yodesarrollo.github.io/amalaya-board/recorrido/comparar.html?grupo=sitios&id=S0244&h=84&pitch=3&fov=77&vista=modelo&version=calle).
+
+La revisión visual del 14 de diciembre de 2026 en Google Maps muestra [dos franjas entre Galeana y Ocampo](https://www.google.com/maps/@29.07563,-110.95986,95m/data=!3m1!1e3), con la cancha al oeste de Galeana. [Hacia Comonfort](https://www.google.com/maps/@29.07574,-110.95903,110m/data=!3m1!1e3) se conservan los claros de los monumentos. La traza se ajusta a los polígonos locales del modelo. Los 27 árboles estimados de ambas cuadras reemplazan cinco ejemplares de la primera versión. La comprobación geométrica conserva el andador central y el margen de los polígonos. El código móvil crece 327 B gzip respecto a la tabla inicial. El binario móvil conserva su huella.
+
+## Criterio de representación de la primera entrega
 
 - **Hidalgo y plazas.** Se ajustaron cinco franjas y quince paños menores a siete polígonos del sector poniente. Hay 40 árboles y 112 grupos bajos repartidos entre C57, C59, C60, C61, C62, C65 y C72. La [revisión cenital](REVISION-CENITAL-PAC.md), la imagen aérea local, los contornos de la expansión y los ejes peatonales orientan la ubicación. En C62 la ortofoto local termina antes del remate de Ocampo. Allí se estimó un solo árbol y se dejó libre el área deportiva. El atrio de Catedral queda fuera de la intervención.
 - **Alcorques y arriates.** Se conservan las huellas de las ocho jardineras elevadas de Leona Vicario, los 21 cuadros al pie de árboles de Plaza Hidalgo y los tres arriates de las palmas de Serdán. Los macizos varían en altura y densidad. También se trabajaron los jardines escolares, el borde de Jesús García, el pasaje y las jardineras y macetas de C24.

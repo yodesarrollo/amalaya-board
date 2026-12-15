@@ -12,7 +12,7 @@ export function camellones(emitir,centro){
  // C59 y C60, Jardín Hidalgo. C61, tramo al oriente de Plaza #HMO.
  // La foto local se corta al poniente de X −432.77 m.
  for(const [id,x,z,n,paso] of [[59,-367,36,5,9],[59,-365,44.5,5,9],
-  [60,-308,30,5,8.45],[60,-306,38,5,8.45],[61,-424,44.5,4,8.3]]){
+  [60,-308,30,5,8.45],[60,-306,38,5,8.45]]){
   if(!cerca(x+(n-1)*paso/2,z-1.7))continue
   const tri=caras(id)
   const p=(u,v,y=.087)=>[x+u,y,z-.1*u+v]
@@ -38,13 +38,39 @@ export function camellones(emitir,centro){
   }
  }
 
- // C62, sin ortofoto local. Sólo se sugiere el arbolado del registro
- // cenital en el remate de Ocampo, sin extenderlo al área deportiva.
+ // Parque Lineal Hidalgo. Vista satelital del 14-dic-2026. Dos bandas
+ // entre Galeana y Ocampo. Al este se interrumpen junto a los monumentos.
+ // Ejes estimados sobre el polígono local. El andador y los cruces quedan libres.
+ for(const [id,x,z,largo,lado,pies] of [
+  [62,-518,54.55,38,-1,[12,19,24,29,34]],
+  [62,-517,61.1,38,1,[5,17,22,27,32]],
+  [61,-461,46.8,62,-1,[2,9,15,34,40,46,52,58]],
+  [61,-460,54.3,62,1,[2,12,18,24,31,38,44,51,58]]
+ ]){
+  if(!cerca(x+largo/2,z-3))continue
+  const tri=caras(id),p=(u,v,y=.085)=>[x+u,y,z-.108*u+v]
+  const tramos=id===62?[[0,largo]]:lado<0?[[0,17],[25,largo]]:[[0,4],[9,largo]]
+  for(const [a,b] of tramos){
+   const r=id===62?1.66:1.42
+   const borde=[p(a,-r+.55),p(a+.55,-r),p(b-.55,-r),p(b,-r+.55),
+    p(b,r-.55),p(b-.55,r),p(a+.55,r),p(a,r-.55)]
+   for(const [i,A] of borde.entries()){
+    const B=borde[(i+1)%8],C=[A[0],-.02,A[2]],D=[B[0],-.02,B[2]]
+    tri(A,B,p((a+b)/2,0),id===62?0x737649:0x848056)
+    tri(A,C,B,0x938669)
+    tri(C,D,B,0x938669)
+   }
+  }
+  for(const [i,u] of pies.entries()){
+   const semilla=5*x+i*11+lado,t=id===62&&u>16?1.13:.84+.13*Math.cos(semilla)
+   arbolBajo(tri,p(u,.18*Math.sin(semilla)),3.2*t,Math.max(6.78,6.5*t),semilla,8)
+   mata(tri,p(u+.84*lado,.38*Math.cos(i)),.69,.46+.13*Math.sin(i),semilla,9)
+  }
+ }
  // Alonso Vidal y Bicentenario conservan libres sus explanadas. En
  // Zaragoza las copas siguen los claros entre senderos OSM, sin tapar
  // el kiosco. No se extrapolan al atrio de Catedral fuera de la imagen.
  for(const [id,pies] of [
-  [62,[[-482,51]]],
   [57,[[-355,5]]],
   [72,[[-342,229],[-346,260]]],
   [65,[[-429,97],[-429,83],[-413,80],[-412,95],[-404,106],[-394,97],
