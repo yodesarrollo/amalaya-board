@@ -902,6 +902,56 @@
       "pano_id": "S0792",
       "fuente_foto": "street_view_pac",
       "nota_visual": "S0792: sede legislativa y asta bandera del H. Congreso del Estado en Allende 32–36."
+    },
+    {
+      "unidad_key": "E:OLA-A-C34-E01",
+      "cuadra_id": "C34",
+      "nombre": "Karesh",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_street_view",
+      "nota_visual": "Street View ene 2026 (80 C. Guerrero): fachada roja con rótulo 'Karesh · Siempre a tus pies · Zapatería Mayoreo y Menudeo' junto al número 72."
+    },
+    {
+      "unidad_key": "E:OLA-A-C34-E01",
+      "cuadra_id": "C34",
+      "nombre": "Ke & Company",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_street_view",
+      "nota_visual": "Street View ene 2026 (Guerrero 72): letrero superior gris oscuro 'KE & COMPANY · ROPA CASUAL' contiguo a Karesh."
+    },
+    {
+      "unidad_key": "E:REV-C35-01",
+      "cuadra_id": "C35",
+      "nombre": "Dportenis Dr. Noriega",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_street_view",
+      "nota_visual": "Street View ene 2026 (275 Av. Dr. Alberto G. Noriega): marquesina azul con rótulo blanco 'dportenis' en Dr. Noriega 68–70."
+    },
+    {
+      "unidad_key": "E:OLA-A-C36-L01",
+      "cuadra_id": "C36",
+      "nombre": "Sala de Belleza María del Carmen",
+      "categoria": "servicios",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_street_view",
+      "nota_visual": "Street View ene 2026 (2 Av. Morelia): toldo amarillo con rótulo 'SALA DE BELLEZA · María del Carmen' en Morelia 70–74."
+    },
+    {
+      "unidad_key": "E:OLA-A-C37-L07",
+      "cuadra_id": "C37",
+      "nombre": "Huarachería Ureña",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_street_view",
+      "nota_visual": "Street View ene 2026 (95 C. Guerrero): rótulo rojo 'Huarachería Ureña' sobre Guerrero 96–102."
     }
   ]
 }

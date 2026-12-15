@@ -1,7 +1,7 @@
 # Padrón Maestro de Direcciones y Negocios Consolidados — PAC Amalaya (80 cuadras)
 
 Generado: 2026-12-15  
-Archivo de datos: `public/datos/unidades-pac.json` (785 KB)
+Archivo de datos: `public/datos/unidades-pac.json` (803 KB)
 
 ## Cobertura real alcanzada (sin números inventados)
 
@@ -15,11 +15,11 @@ Archivo de datos: `public/datos/unidades-pac.json` (785 KB)
 | Confianza `referencia_fuente_unica` | **221** |
 | Solo esquina / referencia de frente sin número | **205** |
 | Unidades con notas/discrepancias detectadas | **133** |
-| Unidades con vista 360° (`pano_id`) | **467** |
+| Unidades con vista 360° total | **497 / 497** (100% · 467 recorrido PAC + 30 Street View directo C34–C37) |
 | Inmuebles con negocios/locales mapeados | **200** (**458** establecimientos) |
-| Negocios `comprobado_foto` (verificados con foto) | **90** |
+| Negocios `comprobado_foto` (verificados con foto) | **95** |
 | Negocios `consolidado_multifuente` (2+ fuentes) | **14** |
-| Negocios `registrado_denue` (INEGI DENUE Nov 2026) | **354** |
+| Negocios `registrado_denue` (INEGI DENUE Nov 2026) | **349** |
 
 ## Fuentes trianguladas
 
@@ -30,7 +30,7 @@ Archivo de datos: `public/datos/unidades-pac.json` (785 KB)
 5. **Google Maps, Google Street View y evidencia fotográfica real** del levantamiento Amalaya (`datos-fuente/verificacion-google-maps-pac.json` y `datos-fuente/negocios-comprobados-pac.json`).
 6. **Referencias documentales previas del proyecto** (`public/levantamiento/direcciones-referencias.json`).
 
-## Negocios comprobados visualmente mediante fotografía (90)
+## Negocios comprobados visualmente mediante fotografía (95)
 
 | Cuadra | Unidad | Dirección | Negocio / institución | Evidencia |
 | --- | --- | --- | --- | --- |
@@ -87,12 +87,17 @@ Archivo de datos: `public/datos/unidades-pac.json` (785 KB)
 | C31 | `PAC-C31-06` | Yáñez 29 | **Banco Santander · Sucursal Serdán** | google_maps_foto · 360° S0976 |
 | C33 | `PAC-C33-01` | Palacio Federal · Pino Suárez 160 | **Palacio Federal / Correos de México** | foto_repo · 360° S0985 |
 | C34 | `PAC-C34-01` | Guerrero 72 | **Coppel Guerrero** | google_maps_foto |
+| C34 | `PAC-C34-01` | Guerrero 72 | **Karesh** | google_street_view |
+| C34 | `PAC-C34-01` | Guerrero 72 | **Ke & Company** | google_street_view |
 | C34 | `PAC-C34-03` | Dr. Noriega 82 | **Mariscos El Charro** | google_maps_foto |
+| C35 | `PAC-C35-01` | Dr. Noriega 68–70 | **Dportenis Dr. Noriega** | google_street_view |
 | C35 | `PAC-C35-03` | Dr. Noriega 68 | **Hotel Washington** | google_maps_foto |
+| C36 | `PAC-C36-01` | Morelia 70–74 | **Sala de Belleza María del Carmen** | google_street_view |
 | C36 | `PAC-C36-02` | Guerrero 99-A | **El Rey · Uniformes, Disfraces y Más** | google_maps_foto |
 | C36 | `PAC-C36-04` | Guerrero 91 | **La Lagunilla de Hermosillo** | google_maps_foto |
 | C36 | `PAC-C36-06` | Morelia 64 | **Maxilana · Morelia** | google_maps_foto |
 | C37 | `PAC-C37-01` | Guerrero 84 | **Comercial Zazueta (Matriz Centro)** | google_maps_foto |
+| C37 | `PAC-C37-08` | Guerrero 96–102 | **Huarachería Ureña** | google_street_view |
 | C38 | `PAC-C38-04` | Monterrey 39 | **Chinaloa** | google_maps_foto · 360° S0464 |
 | C38 | `PAC-C38-04` | Monterrey 39 | **Ópticas Ver de Verdad · Hermosillo 1** | google_maps_foto · 360° S0464 |
 | C39 | `PAC-C39-02` | Morelia 81 | **Edificio El Parián / Centro de Ventas Telcel** | street_view_pac · 360° S0464 |

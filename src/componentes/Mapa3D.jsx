@@ -562,10 +562,27 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   }, [])
   // El monito: soltarlo en una calle abre el Street View de ese punto.
   const [monito, setMonito] = useState(false)          // esperando el clic
-  const [punto, setPunto] = useState(null)              // {lng, lat, heading}
+  const [punto, setPunto] = useState(null)              // {lng, lat, heading, etiqueta?}
   const monitoRef = useRef(null)
   const monitoActivo = useRef(false)
   useEffect(() => { monitoActivo.current = monito }, [monito])
+
+  function abrirVista360Unidad(u, panoForzado = null) {
+    const panoId = panoForzado || u?.pano_id
+    if (panoId) {
+      window.dispatchEvent(new CustomEvent('amalaya:abrir-pac', { detail: { id: panoId, vista: '360' } }))
+      return
+    }
+    if (u?.street_view && Number.isFinite(u.street_view.lat) && Number.isFinite(u.street_view.lng)) {
+      setMonito(false)
+      setPunto({
+        lat: u.street_view.lat,
+        lng: u.street_view.lng,
+        heading: u.street_view.heading || 0,
+        etiqueta: u.etiqueta_corta || u.unidad_id,
+      })
+    }
+  }
 
   // UX-07: si falla el 3D (sin WebGL o sin cartografía) se sigue trabajando
   // con la lista, las fichas, la lámina y las descargas.
@@ -2121,11 +2138,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                       {n.nota_visual ? ` · ${n.nota_visual}` : ''}
                     </span>
                     {n.verificacion_foto === 'comprobado_foto' && !n.foto_evidencia && (
-                      panoNeg ? (
+                      (panoNeg || unidadActiva.street_view) ? (
                         <button
                           type="button"
                           className="text-oro hover:underline inline-flex items-center gap-1"
-                          onClick={() => window.dispatchEvent(new CustomEvent('amalaya:abrir-pac', { detail: { id: panoNeg, vista: '360' } }))}
+                          onClick={() => abrirVista360Unidad(unidadActiva, panoNeg)}
                         >
                           <PersonStanding size={11} /> Ver 360°
                         </button>
@@ -2193,11 +2210,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
                 <Building2 size={13} /> Ver en 3D
               </button>
             )}
-            {unidadActiva.pano_id && (
+            {(unidadActiva.pano_id || unidadActiva.street_view) && (
               <button
                 type="button"
                 className="boton-secundario !py-1.5 !px-2.5 text-xs inline-flex items-center gap-1"
-                onClick={() => window.dispatchEvent(new CustomEvent('amalaya:abrir-pac', { detail: { id: unidadActiva.pano_id, vista: '360' } }))}
+                onClick={() => abrirVista360Unidad(unidadActiva)}
               >
                 <PersonStanding size={13} /> Fachada 360°
               </button>
@@ -2274,10 +2291,12 @@ function PanelStreetView({ punto, setPunto, rutas, puedeEditar, onGuardar, onCer
   }
 
   return (
-    <div className="absolute inset-x-3 bottom-16 sm:inset-x-auto sm:right-3 sm:top-14 sm:bottom-auto sm:w-[30rem] bg-elevada border border-oro rounded-xl overflow-hidden shadow-2xl z-10">
+    <div className="absolute inset-x-3 bottom-16 sm:inset-x-auto sm:right-3 sm:top-14 sm:bottom-auto sm:w-[30rem] bg-elevada border border-oro rounded-xl overflow-hidden shadow-2xl z-40">
       <div className="flex items-center gap-2 px-3 py-2 border-b border-linea">
         <PersonStanding size={15} className="text-oro" />
-        <span className="font-cartel uppercase tracking-wide text-sm">Street View · la calle hoy</span>
+        <span className="font-cartel uppercase tracking-wide text-sm">
+          {punto.etiqueta ? `Street View · ${punto.etiqueta}` : 'Street View · la calle hoy'}
+        </span>
         <span className="flex-1" />
         <button className="text-arena hover:text-marfil" onClick={onCerrar} aria-label="Cerrar"><X size={16} /></button>
       </div>
@@ -2295,7 +2314,7 @@ function PanelStreetView({ punto, setPunto, rutas, puedeEditar, onGuardar, onCer
       <div className="flex items-center gap-2 px-3 py-2 border-b border-linea text-xs text-terciario">
         <button className="boton-secundario !px-2 !py-1" onClick={() => girar(-45)} title="Girar a la izquierda">↺ 45°</button>
         <button className="boton-secundario !px-2 !py-1" onClick={() => girar(45)} title="Girar a la derecha">↻ 45°</button>
-        <span className="cifra">{punto.lat}, {punto.lng} · {punto.heading || 0}°</span>
+        <span className="cifra">{Number(punto.lat).toFixed(5)}, {Number(punto.lng).toFixed(5)} · {punto.heading || 0}°</span>
         <span className="flex-1" />
         <a className="inline-flex items-center gap-1 text-oro hover:text-ambar" href={urlStreetView(punto)} target="_blank" rel="noreferrer">
           Abrir en Google Maps <ExternalLink size={12} />

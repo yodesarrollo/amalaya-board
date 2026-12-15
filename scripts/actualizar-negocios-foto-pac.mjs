@@ -24,6 +24,53 @@ const REF_LAT = 29.0765
 const MX = 111320 * Math.cos((REF_LAT * Math.PI) / 180)
 const MZ = 111320
 
+const EJES_STREET_VIEW_C34_C37 = [
+  { id: 'guerrero_norte', cuadras: ['C34', 'C35'], calle: 'Guerrero', a: [-110.953471, 29.080151], b: [-110.953534, 29.080720] },
+  { id: 'guerrero_sur', cuadras: ['C36', 'C37'], calle: 'Guerrero', a: [-110.953354, 29.079269], b: [-110.953452, 29.080068] },
+  { id: 'noriega_oeste', cuadras: ['C34', 'C37'], calle: 'Dr. Noriega', a: [-110.953754, 29.080087], b: [-110.953498, 29.080105] },
+  { id: 'noriega_este', cuadras: ['C35', 'C36'], calle: 'Dr. Noriega', a: [-110.953425, 29.080114], b: [-110.952993, 29.080145] },
+  { id: 'morelia_oeste', cuadras: ['C37'], calle: 'Morelia', a: [-110.953711, 29.079197], b: [-110.953388, 29.079213] },
+  { id: 'morelia_este', cuadras: ['C36'], calle: 'Morelia', a: [-110.953320, 29.079215], b: [-110.952753, 29.079243] },
+]
+
+function calcularStreetViewDirecto(u) {
+  if (!Number.isFinite(u?.lng) || !Number.isFinite(u?.lat)) return null
+  const deCuadra = EJES_STREET_VIEW_C34_C37.filter((seg) => seg.cuadras.includes(u.cuadra_id))
+  if (!deCuadra.length) return null
+
+  const calleNorm = normalizarTextoDireccion(u.calle_corta || u.calle || '')
+  const porCalle = deCuadra.filter((seg) => normalizarTextoDireccion(seg.calle) === calleNorm)
+  const candidatos = porCalle.length ? porCalle : deCuadra
+
+  let mejor = null
+  for (const seg of candidatos) {
+    const abx = (seg.b[0] - seg.a[0]) * MX
+    const aby = (seg.b[1] - seg.a[1]) * MZ
+    const apx = (u.lng - seg.a[0]) * MX
+    const apy = (u.lat - seg.a[1]) * MZ
+    const denom = abx * abx + aby * aby || 1
+    const t = Math.max(0.04, Math.min(0.96, (apx * abx + apy * aby) / denom))
+    const svLng = seg.a[0] + t * (seg.b[0] - seg.a[0])
+    const svLat = seg.a[1] + t * (seg.b[1] - seg.a[1])
+    const d = distMetros(u.lng, u.lat, svLng, svLat)
+    if (!mejor || d < mejor.dist) {
+      mejor = { seg, svLng, svLat, dist: d }
+    }
+  }
+  if (!mejor) return null
+
+  const dx = (u.lng - mejor.svLng) * MX
+  const dy = (u.lat - mejor.svLat) * MZ
+  const heading = (Math.round((Math.atan2(dx, dy) * 180) / Math.PI) + 360) % 360
+  return {
+    lat: Number(mejor.svLat.toFixed(6)),
+    lng: Number(mejor.svLng.toFixed(6)),
+    heading,
+    calle: mejor.seg.calle,
+    fuente: 'street_view_directo',
+  }
+}
+
 function distMetros(lng1, lat1, lng2, lat2) {
   return Math.hypot((lng1 - lng2) * MX, (lat1 - lat2) * MZ)
 }
@@ -301,7 +348,7 @@ for (const u of padron.unidades || []) {
     }
   }
 
-  // 1c. Enlazar pano_id faltante hasta 80 m cuando exista en indice-pac
+  // 1c. Enlazar pano_id faltante hasta 80 m cuando exista en indice-pac, y street_view directo en C34-C37
   if (!u.pano_id && Number.isFinite(u.lng) && Number.isFinite(u.lat)) {
     let bestId = null
     let bestDist = Infinity
@@ -314,6 +361,7 @@ for (const u of padron.unidades || []) {
     }
     if (bestId && bestDist <= 80) u.pano_id = bestId
   }
+  u.street_view = u.pano_id ? null : calcularStreetViewDirecto(u)
 }
 
 // 2. Promover / fusionar negocios comprobados con foto desde datos-fuente/negocios-comprobados-pac.json
@@ -413,6 +461,8 @@ padron.resumen.referencia_fuente_unica = units.filter((u) => u.confianza === 're
 padron.resumen.solo_esquina_o_sin_numero = units.filter((u) => u.confianza === 'solo_esquina_o_sin_numero').length
 padron.resumen.con_discrepancias = units.filter((u) => (u.discrepancias_fuentes || []).length > 0).length
 padron.resumen.con_pano_360 = units.filter((u) => Boolean(u.pano_id)).length
+padron.resumen.con_street_view_directo = units.filter((u) => Boolean(!u.pano_id && u.street_view)).length
+padron.resumen.con_vista_360 = units.filter((u) => Boolean(u.pano_id || u.street_view)).length
 padron.resumen.negocios = resumenNeg
 
 fs.writeFileSync(rutaPadron, JSON.stringify(padron, null, 2))
@@ -440,7 +490,7 @@ Archivo de datos: \`public/datos/unidades-pac.json\` (${sizeKb} KB)
 | Confianza \`referencia_fuente_unica\` | **${resumen.referencia_fuente_unica}** |
 | Solo esquina / referencia de frente sin número | **${resumen.solo_esquina_o_sin_numero}** |
 | Unidades con notas/discrepancias detectadas | **${resumen.con_discrepancias}** |
-| Unidades con vista 360° (\`pano_id\`) | **${resumen.con_pano_360}** |
+| Unidades con vista 360° total | **${resumen.con_vista_360} / ${resumen.total_unidades}** (${Math.round((resumen.con_vista_360 / resumen.total_unidades) * 1000) / 10}% · ${resumen.con_pano_360} recorrido PAC + ${resumen.con_street_view_directo} Street View directo C34–C37) |
 | Inmuebles con negocios/locales mapeados | **${resumenNeg.unidades_con_negocio}** (**${resumenNeg.total_negocios}** establecimientos) |
 | Negocios \`comprobado_foto\` (verificados con foto) | **${resumenNeg.comprobado_foto}** |
 | Negocios \`consolidado_multifuente\` (2+ fuentes) | **${resumenNeg.consolidado_multifuente}** |
@@ -476,4 +526,4 @@ node scripts/conciliar-catastro-pac.mjs --entrada ruta/catastro.csv --aplicar
 `
 
 fs.writeFileSync(rutaDoc, docMd)
-console.log(JSON.stringify({ promovidos, ...resumenNeg, con_pano_360: resumen.con_pano_360, con_numero_exterior: resumen.con_numero_exterior, sizeKb }, null, 2))
+console.log(JSON.stringify({ promovidos, ...resumenNeg, con_pano_360: resumen.con_pano_360, con_street_view_directo: resumen.con_street_view_directo, con_vista_360: resumen.con_vista_360, con_numero_exterior: resumen.con_numero_exterior, sizeKb }, null, 2))

@@ -254,6 +254,7 @@ export function unidadesAGeoJSON(unidades) {
         tiene_negocio_foto: tieneFoto,
         total_negocios: negs.length,
         pano_id: u.pano_id || '',
+        tiene_360: Boolean(u.pano_id || u.street_view),
       },
       geometry: {
         type: 'Point',
