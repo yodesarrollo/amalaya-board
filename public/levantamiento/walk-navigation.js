@@ -1,3 +1,4 @@
+import {vestirVato,animarVato} from './el-vato.js'
 import {entorno,obstaculosUrbanos} from './urbano-estado.js'
 // Navigation works in model metres; the same routines are tested without a GPU.
 export function createCollisionIndex(boxes, cellSize = 8) {
@@ -68,13 +69,38 @@ export function installWalkingNavigation(Character,{colliders,bounds,notify=()=>
   const index={query(...args){
     const nearby=base.query(...args)
     if(entorno.visible){
-      extras??=createCollisionIndex(obstaculosUrbanos())
+      extras??=createCollisionIndex(entorno.obstaculos?.() ?? obstaculosUrbanos())
       for(const box of extras.query(...args))nearby.add(box)
     }
     return nearby
   }}
   const originalEnter=proto.enter,originalMove=proto.move;
+  const adjuntar=proto.attach, primera=proto.setFirstPerson
   proto.navigationSafe=true;
+  proto.attach=function(world){
+    if(this.actor.userData.character==='vaquero-sonorense-original'){
+      const rig=vestirVato(this.actor)
+      if(rig && typeof window!=='undefined' && window.parent!==window){
+        window.addEventListener('message',event=>{
+          const msg=event.data
+          if(event.source!==window.parent || event.origin!==location.origin ||
+            msg?.type!=='amalaya:camara-vato' || !['seguir','primera','frente'].includes(msg.camara))return
+          this._camaraFrente=msg.camara==='frente'
+          this.setFirstPerson(msg.camara==='primera')
+          this._corte=true
+        })
+      }
+    }
+    return adjuntar.call(this,world)
+  }
+  proto.setFirstPerson=function(value){
+    if(value)this._camaraFrente=false
+    primera.call(this,value)
+    const camara=value?'primera':this._camaraFrente?'frente':'seguir'
+    if(this._camara!==camara && this.actor.userData.vato && typeof window!=='undefined' && window.parent!==window)
+      window.parent.postMessage({type:'amalaya:camara-vato',camara},location.origin)
+    this._camara=camara
+  }
   proto.blocked=function(p){return blocked(index,p)};
   proto.enter=function(p,yaw){
     const safe=safeSpawn(index,{x:p.x,y:p.y,z:p.z},bounds);
@@ -86,13 +112,32 @@ export function installWalkingNavigation(Character,{colliders,bounds,notify=()=>
     // de dibujar evita ver su cara desde dentro al avanzar en primera persona.
     this.setFirstPerson(this.firstPerson);
     if(!this.firstPerson){this.camera.position.copy(this.cameraWanted);this.camera.lookAt(this.cameraTarget);}
+    this._propuesta=entorno.visible
     this._lastGround=this.actor.position.clone();
     return true;
   };
-  // Keep the existing character and gait; constrain each real movement step.
+  // Conservar la estación al cambiar de capa. Sólo apartarse cuando se
+  // materializa un obstáculo exactamente donde ya estaba el caminante.
   proto.move=function(dt,input,yaw,pitch){
     if(!this.ready)return;
-    const start=this.actor.position.clone(),length=Math.hypot(input.movement,input.strafe);
+    const pos=this.actor.position
+    if(this._propuesta!==entorno.visible){
+      this._propuesta=entorno.visible
+      if(blocked(index,pos)){
+        const libre=safeSpawn(index,{x:pos.x,y:pos.y,z:pos.z},bounds)
+        if(libre){
+          pos.set(libre.x,libre.y,libre.z)
+          notify('Ajustamos el paso para librar el mobiliario de la propuesta.')
+        }
+      }
+      this._lastGround=null
+    }
+    const start=pos.clone(),length=Math.hypot(input.movement,input.strafe);
+    if(length && this._camaraFrente){
+      this._camaraFrente=false
+      this.setFirstPerson(false)
+      this._corte=true
+    }
     const step=Math.min(Math.max(dt,0),.1);
     const distance=(input.fast?3.2:1.75)*step;
     const sinYaw=Math.sin(yaw),cosYaw=Math.cos(yaw);
@@ -110,23 +155,47 @@ export function installWalkingNavigation(Character,{colliders,bounds,notify=()=>
     }:input;
     originalMove.call(this,step,gaitInput,yaw,pitch);
     this.actor.position.set(next.x,start.y,next.z);
+    const rig=this.actor.userData.vato
+    if(rig && (length||rig.velocidad||rig.saludo!==Boolean(this._camaraFrente)))
+      animarVato(rig,Math.hypot(next.x-start.x,next.z-start.z),step,Boolean(this._camaraFrente))
     if(!this._lastGround||Math.hypot(next.x-this._lastGround.x,next.z-this._lastGround.z)>.4) {
       const height=this.groundHeight(this.actor.position);
       if(Math.abs(height-start.y)<=.28)this.actor.position.y=height;
       this._lastGround=this.actor.position.clone();
     }
-    this.shadow.position.set(next.x,this.actor.position.y+.105,next.z);
+    this.shadow.position.set(next.x,this.actor.position.y+(rig?.pelvis ? .012 : .105),next.z);
     this.updateCamera(yaw,pitch,dt);
   };
   proto.updateCamera=function(yaw,pitch,dt){
     const p=this.actor.position;
     if(this.firstPerson){this.camera.position.set(p.x,p.y+1.7,p.z);this.camera.rotation.set(pitch,yaw,0);return;}
+    if(this._camaraFrente){
+      // La cámara, no el peatón, cambia de lado. Buscar un ángulo libre
+      // delante del rostro cuando hay una pared o jardinera enfrente.
+      const origen={x:p.x,y:p.y+1.45,z:p.z}
+      const distancia=Math.max(1.24,.63/Math.tan(this.camera.fov*Math.PI/360),
+        .66/(this.camera.aspect*Math.tan(this.camera.fov*Math.PI/360)))
+      let encuadre,mejor=-1
+      for(const giro of [-.24,.24,0,-.65,.65,-1.15,1.15]){
+        const angulo=this.actor.rotation.y+giro
+        const q=clipCamera(index,origen,{x:p.x-Math.sin(angulo)*distancia,y:p.y+1.54,z:p.z-Math.cos(angulo)*distancia})
+        const espacio=Math.hypot(q.x-p.x,q.z-p.z)
+        if(espacio>mejor){mejor=espacio;encuadre=q}
+        if(espacio>=distancia-.01)break
+      }
+      this.cameraTarget.set(p.x,p.y+1.29,p.z)
+      this.cameraWanted.set(encuadre.x,encuadre.y,encuadre.z)
+      this.camera.position.copy(this.cameraWanted)
+      this.camera.lookAt(this.cameraTarget)
+      return
+    }
     this.cameraTarget.set(p.x,p.y+1.24,p.z);
     const origin={x:p.x,y:p.y+1.45,z:p.z};
     const wanted={x:p.x+Math.sin(yaw)*4.1+Math.cos(yaw)*.48,y:p.y+2.38+Math.max(-.5,pitch)*1.1,z:p.z+Math.cos(yaw)*4.1-Math.sin(yaw)*.48};
     const safe=clipCamera(index,origin,wanted);
     this.cameraWanted.set(safe.x,safe.y,safe.z);
-    this.camera.position.lerp(this.cameraWanted,Math.min(1,Math.max(0,dt)*6));
+    if(this._corte){this.camera.position.copy(this.cameraWanted);this._corte=false}
+    else this.camera.position.lerp(this.cameraWanted,Math.min(1,Math.max(0,dt)*6));
     const final=clipCamera(index,origin,this.camera.position);
     this.camera.position.set(final.x,final.y,final.z);this.camera.lookAt(this.cameraTarget);
   };

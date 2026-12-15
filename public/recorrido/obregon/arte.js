@@ -7,7 +7,7 @@ function lienzo(w, h) {
 }
 
 // Dos serigrafías originales del desierto, con paletas de tarde y de noche.
-function desierto(noche) {
+export function desierto(noche) {
   const g = lienzo(1536, 576)
   const tinta = noche ? '#102f3b' : '#173d39'
   const jade = noche ? '#348785' : '#417e6d'
@@ -101,7 +101,7 @@ function desierto(noche) {
   return g.canvas
 }
 
-function lamina(imagen, noche) {
+export function lamina(imagen, noche) {
   const g = lienzo(512, 832)
   g.fillStyle = '#fbefd5'
   g.fillRect(0, 0, 512, 832)
@@ -119,7 +119,7 @@ function lamina(imagen, noche) {
   return g.canvas
 }
 
-function medallon() {
+export function medallon() {
   const g = lienzo(384, 384)
   g.translate(192,192)
   for(const [r, color] of [[191,'#453329'],[184,'#d2a361'],[175,'#725539'],[170,'#b7894c'],[140,'#584934'],[136,'#c8995b']]) {

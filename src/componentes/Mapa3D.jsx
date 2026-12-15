@@ -2244,6 +2244,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
               </div>
             ) : opciones}
             <div className="mapa-paneles__contenido">
+              {controles && interruptorExtra('Amalaya en 3D', escenario === 'amalaya',
+                () => setEscenario(escenario === 'amalaya' ? 'actual' : 'amalaya'))}
               {controles && <div role="group" aria-label="Detalle del mapa" className="detalle-mapa">
                 <button type="button" aria-pressed={nivelDatos === 'esencial'} onClick={() => cambiarDetalle(false)}>Esencial</button>
                 <button type="button" aria-pressed={nivelDatos === 'completo'} onClick={() => cambiarDetalle(true)}>Completo</button>

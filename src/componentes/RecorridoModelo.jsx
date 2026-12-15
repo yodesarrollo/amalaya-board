@@ -35,16 +35,19 @@ const focoCoordenada = (point, heading, view) => {
   }))
 }
 
-const ACCIONES = [
-  ['vista', Eye, 'Vista'],
-  ['escenario', Blend, 'Escenario'],
-  ['capas', Layers, 'Capas'],
-  ['buscar', Search, 'Buscar'],
-]
+const CAMARAS = [['seguir', 'Seguir'], ['frente', 'De frente'], ['primera', 'Primera persona']]
 
-function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion, volverAlMapa, enMapa, version, setVersion }) {
+function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion, volverAlMapa, enMapa, version, elegirVersion, camaras }) {
   const { panel, abrir, cerrar, comparar } = tablero
-  const abierto = panel === 'vista' || panel === 'escenario'
+  // La caminata y el mapa comparten la selección, pero sus paneles de capas
+  // son distintos. Abrir el del mapa desmontaría el visor y borraría la marcha.
+  const acciones = [
+    ['vista', Eye, 'Vista'],
+    ['escenario', Blend, 'Escenario'],
+    [camaras ? 'capas-caminata' : 'capas', Layers, 'Capas'],
+    ['buscar', Search, 'Buscar'],
+  ]
+  const panelPropio = id => id === 'vista' || id === 'escenario' || (camaras && id === 'capas-caminata')
 
   function alternar(id) {
     if (id === panel) return cerrar()
@@ -53,8 +56,7 @@ function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion,
   }
 
   function verConjunto() {
-    cerrar()
-    setVersion('amalaya')
+    elegirVersion('amalaya')
     window.dispatchEvent(new CustomEvent('amalaya:map-view', {
       detail: { view: 'modelo', encuadrarPropuesta: true },
     }))
@@ -64,16 +66,16 @@ function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion,
   // El acceso PAC permanece montado para que los puntos del mapa también
   // puedan abrir su diálogo sin tener que desplegar antes el menú Vista.
   return <div className="barra-vista">
-    {abierto && <div className="barra-vista__fondo" aria-hidden="true" onClick={cerrar} />}
+    {panelPropio(panel) && <div className="barra-vista__fondo" aria-hidden="true" onClick={cerrar} />}
     <div className="barra-vista__acciones" role="group" aria-label="Herramientas del mapa">
-      {ACCIONES.map(([id, Icon, label]) => id === 'escenario' && enMapa ? (
+      {acciones.map(([id, Icon, label]) => id === 'escenario' && (enMapa || camaras) ? (
         <div key={id} className="barra-vista__escenario">
           <button type="button" role="switch" aria-label="Propuesta Amalaya" aria-checked={version === 'amalaya'}
             title={version === 'amalaya' ? 'Volver a la ciudad actual' : 'Ver la propuesta en este encuadre'}
-            onClick={() => { cerrar(); setVersion(version === 'amalaya' ? 'actual' : 'amalaya') }}>
+            onClick={() => elegirVersion(version === 'amalaya' ? 'actual' : 'amalaya')}>
             <i aria-hidden="true" />Amalaya
           </button>
-          <button type="button" aria-label="Escenario" title="Ver el conjunto o comparar una calle"
+          <button type="button" aria-label="Escenario" title={enMapa ? 'Ver el conjunto o comparar una calle' : 'Elegir escenario o comparar una calle'}
             aria-expanded={panel === id} aria-controls="panel-escenario" onClick={() => alternar(id)}>
             <ChevronDown size={16} aria-hidden="true" />
           </button>
@@ -81,7 +83,7 @@ function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion,
       ) : (
         <button key={id} type="button" aria-expanded={panel === id}
           title={id === 'buscar' ? 'Lista y buscador de espacios' : undefined}
-          aria-controls={id === 'vista' || id === 'escenario' ? 'panel-' + id : undefined}
+          aria-controls={panelPropio(id) ? 'panel-' + id : undefined}
           onClick={() => alternar(id)}>
           <Icon size={17} aria-hidden="true" /><span>{label}</span>
         </button>
@@ -95,8 +97,18 @@ function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion,
       </div>
       {recorrido}
     </section>
+    {camaras && <section className="barra-vista__panel" id="panel-capas-caminata" aria-label="Capas de la caminata" hidden={panel !== 'capas-caminata'}>
+      <h3>Mundo 3D</h3>
+      {panel === 'capas-caminata' && escenario}
+      <p className="barra-vista__nota">Propuesta de PG · 17 tramos en 10 calles</p>
+      <h3>El Vato</h3>
+      {camaras}
+      <button type="button" className="recorrido-comparar" data-secundario="true" onClick={() => alternar('capas')}>
+        <Map size={16} aria-hidden="true" /> Volver a las capas del mapa
+      </button>
+    </section>}
     <section className="barra-vista__panel" id="panel-escenario" aria-label="Escenario" hidden={panel !== 'escenario'}>
-      {escenario}
+      {panel === 'escenario' && escenario}
       {enMapa && <>
         <p className="barra-vista__nota">Propuesta de PG · 17 tramos en 10 calles</p>
         <button type="button" className="recorrido-comparar" onClick={verConjunto}>
@@ -126,6 +138,7 @@ export default function RecorridoModelo() {
   const [rutaId, setRutaId] = useState('R-001')
   const [indice, setIndice] = useState(2)
   const caminata = useRef(null)
+  const [camara, setCamara] = useState('seguir')
   const [intentoCaminata,setIntentoCaminata] = useState(0)
   const estadoCaminata = usarEstadoCaminata(caminata,modo === 'caminar' && !pacAbierto,intentoCaminata)
   const streetView = useRef(null)
@@ -143,7 +156,7 @@ export default function RecorridoModelo() {
   const ruta = rutas.find(item => item.id === rutaId) || rutas[0]
   const punto = ruta?.puntos?.[indice]
   const rumbo = rumboConsulta(ruta, indice)
-  estado.current = { modo, version, ruta, punto, rumbo, vistaMapa, indice }
+  estado.current = { modo, version, ruta, punto, rumbo, vistaMapa, indice, estadoCaminata }
 
   useEffect(() => {
     const seleccion = punto ? { ruta: ruta.id, punto: punto.id, version } : { version }
@@ -200,10 +213,12 @@ export default function RecorridoModelo() {
     const s = estado.current
     if (!s?.punto) return
     if (s.modo === 'caminar') {
-      caminata.current?.contentWindow?.postMessage({
-        type: versionOnly ? 'amalaya:version' : 'amalaya:navigate', lat: s.punto.lat, lng: s.punto.lng,
-        heading: s.rumbo, version: s.version,
-      }, location.origin)
+      // Al terminar la carga, scene-ready enviará el escenario elegido.
+      if (versionOnly && s.estadoCaminata !== 'ready') return
+      const mensaje = versionOnly
+        ? { type: 'amalaya:version', version: s.version }
+        : { type: 'amalaya:navigate', lat: s.punto.lat, lng: s.punto.lng, heading: s.rumbo, version: s.version }
+      caminata.current?.contentWindow?.postMessage(mensaje, location.origin)
     }
     if (s.modo === 'streetview') {
       if (!streetViewReady.current) return
@@ -304,9 +319,13 @@ export default function RecorridoModelo() {
   useEffect(() => {
     const recibir = event => {
       if (event.origin !== location.origin) return
-      if (event.source === caminata.current?.contentWindow &&
-        event.data?.type === 'amalaya:scene-ready') {
-        sincronizarVisor()
+      if (caminata.current && event.source === caminata.current.contentWindow) {
+        if (event.data?.type === 'amalaya:scene-ready') {
+          setCamara('seguir')
+          sincronizarVisor()
+        } else if (event.data?.type === 'amalaya:camara-vato' && CAMARAS.some(([id]) => id === event.data.camara)) {
+          setCamara(event.data.camara)
+        }
         return
       }
       if (event.source !== streetView.current?.contentWindow) return
@@ -421,10 +440,30 @@ export default function RecorridoModelo() {
   )
   const accesoPAC = punto && <SitiosPAC ruta={ruta.id} punto={punto.id} className={tablero ? 'barra-vista__pac' : 'recorrido-toggle'}
     alAbrir={abrirPAC} alVolver={volverDelPAC} />
+  function cerrarYContinuar() {
+    tablero?.cerrar()
+    if (estadoCaminata === 'ready') caminata.current?.focus({ preventScroll: true })
+  }
+  function elegirVersion(id) {
+    setVersion(id)
+    cerrarYContinuar()
+  }
+  function elegirCamara(id) {
+    if (estadoCaminata !== 'ready') return
+    caminata.current?.contentWindow?.postMessage({ type: 'amalaya:camara-vato', camara: id }, location.origin)
+    cerrarYContinuar()
+  }
+  const camaras = modo === 'caminar' && !pacAbierto && estadoCaminata !== 'light' && (
+    <div className="recorrido-unico__version" role="group" aria-label="Cámara de El Vato">
+      {CAMARAS.map(([id, label]) => (
+        <button key={id} type="button" aria-pressed={camara === id} disabled={estadoCaminata !== 'ready'} onClick={() => elegirCamara(id)}>{label}</button>
+      ))}
+    </div>
+  )
   const escenario = (
     <div className="recorrido-unico__version" role="group" aria-label="Escenario del modelo">
       {[["actual", 'Actual'], ['amalaya', 'Amalaya']].map(([id, label]) => (
-        <button key={id} type="button" aria-pressed={version === id} className={version === id ? 'activo' : ''} onClick={() => { setVersion(id); tablero?.cerrar() }}>{label}</button>
+        <button key={id} type="button" aria-pressed={version === id} className={version === id ? 'activo' : ''} onClick={() => elegirVersion(id)}>{label}</button>
       ))}
     </div>
   )
@@ -467,6 +506,9 @@ export default function RecorridoModelo() {
     </div>
   )
   const estacion = modo === 'streetview' && !pacAbierto && punto?.clave ? ruta.id + '/' + punto.clave : null
+  const ayudaCaminata = estadoCaminata === 'light' ? 'Vista ligera · elige un edificio, gira o acerca el modelo'
+    : camara === 'frente' ? 'Camina para volver a seguir a El Vato'
+    : 'WASD / flechas · Shift para correr · clic y ratón para mirar'
 
   return (
     <div className="recorrido-unico" aria-label="Controles del mapa y recorrido Amalaya">
@@ -474,7 +516,7 @@ export default function RecorridoModelo() {
         <iframe
           ref={caminata}
           key={`caminata-amalaya-${intentoCaminata}`}
-          title="Caminar por Amalaya en 3D con vaquero sonorense"
+          title="Caminar por Amalaya en 3D con El Vato"
           src={URL_CAMINATA}
           className="recorrido-unico__visor"
           allow="fullscreen; pointer-lock"
@@ -512,7 +554,7 @@ export default function RecorridoModelo() {
       )}
 
       {tablero ? (
-        <BarraVista tablero={tablero} enMapa={modo === 'modelo' || modo === 'planta'} version={version} setVersion={setVersion}
+        <BarraVista tablero={tablero} enMapa={modo === 'modelo' || modo === 'planta'} version={version} elegirVersion={elegirVersion} camaras={camaras}
           modos={modos} escenario={escenario} recorrido={recorrido} accesoPAC={accesoPAC}
           estacion={estacion} volverAlMapa={() => {
             if (modo === 'streetview' || modo === 'caminar') cambiarModo(vistaMapa)
@@ -529,7 +571,7 @@ export default function RecorridoModelo() {
       {(modo === 'caminar' || modo === 'streetview') && (
         <div className={`recorrido-unico__ayuda recorrido-unico__ayuda--${modo}`}>
           <span role="status">
-          {modo === 'caminar' && estadoCaminata === 'light' ? 'Vista ligera · elige un edificio, gira o acerca el modelo' : modo === 'caminar' ? 'WASD / flechas · Shift para correr · clic y ratón para mirar' : `Punto ${indice + 1} de ${ruta?.puntos?.length || 1} · arrastra para mirar`}
+          {modo === 'caminar' ? ayudaCaminata : `Punto ${indice + 1} de ${ruta?.puntos?.length || 1} · arrastra para mirar`}
           </span>
           {estacion && !tablero?.panel && <CompararCalle estacion={estacion} />}
         </div>

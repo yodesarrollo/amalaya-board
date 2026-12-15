@@ -224,6 +224,14 @@
 .barra-vista__escenario [aria-checked=true] i { background: #af441d; }
 .barra-vista__escenario [aria-checked=true] i::after { transform: translateX(10px); }
 .barra-vista__nota { margin: 11px 0 2px; text-align: center; font-size: 12px; color: #675244; }
+#panel-capas-caminata h3 { margin: 2px 0 8px; font-size: 14px; font-weight: 600; }
+#panel-capas-caminata .barra-vista__nota {
+  margin: 8px 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--amalaya-line);
+}
+#panel-capas-caminata .recorrido-unico__version button { min-width: 0; white-space: normal; }
+#panel-capas-caminata button:disabled { opacity: .5; cursor: wait; }
 .barra-vista__panel .recorrido-comparar[data-secundario=true] {
   background: var(--amalaya-cream);
   color: #873419;

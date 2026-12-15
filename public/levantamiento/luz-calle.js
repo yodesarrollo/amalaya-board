@@ -6,6 +6,7 @@ import {loteWebGL} from './lote50.js'
 import {montarArquitectura} from './arquitectura-pac.js'
 import {cerrarBanquetasWebGL,ejeAndador,ejeLosa,losa,largo,ancho,tapaP14} from './suelo-pac.js'
 import {montarEntorno} from './urbano.js'
+import {prepararPasajesCalle} from './pasajes-calle.js'
 
 // Visualización orientativa. La fecha y dirección solar no son un estudio de asoleamiento.
 export function iluminarCalle(scene, R, query) {
@@ -16,7 +17,7 @@ export function iluminarCalle(scene, R, query) {
   if (!sun || !skyLight) return
 
   const previa=query.get('luz')==='previa'
-  const conEntorno=!previa&&escucharEntorno(query)
+  const conEntorno=!previa&&escucharEntorno(query,()=>prepararPasajesCalle(scene,R))
   let lotes,visible=false
   const previous = scene.onBeforeRender
   let ready = false, x = Infinity, z = Infinity
@@ -116,7 +117,9 @@ export function iluminarCalle(scene, R, query) {
     }
     if(conEntorno&&visible!==entorno.visible){
       visible=entorno.visible
-      if(visible)lotes??=montarEntorno(scene,R)
+      // El comparador PAC permite activar sólo mobiliario y vegetación.
+      // En Caminar, la capa completa se montó al recibir la versión.
+      if(visible&&query.has('paisaje'))lotes??=montarEntorno(scene,R)
       for(const m of lotes||[])m.visible=visible
       renderer.shadowMap.needsUpdate=renderer.shadowMap.enabled
     }
