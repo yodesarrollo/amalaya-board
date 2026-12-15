@@ -1,3 +1,4 @@
+import {mata,mataFlor} from './arriates.js'
 // R-002 / P05–P09 · Chihuahua, Garmendia y desembocadura en la plaza.
 // Acabados y elementos de calle a partir de las vistas consecutivas.
 // Las posiciones en los frentes son las del modelo. Los demás espesores,
@@ -113,7 +114,7 @@ function chihuahua(g){
  r.losa(.265,10.97,7.515,-.79,.049,0x583e36)
  for(const x of [2.64,3.12,5.98,8.78]){
   r.panel(x-.18,x+.18,4.86,5.109,-.39,0x934936)
-  g.elipse(r.p(x,5.17,-.44),.261,.23,.21,colorFollaje(2,1.04),5,2)
+  mataFlor(g.tri,r.p(x,5.096,-.44),.207,.32,Math.round(x*10))
  }
  for(const x of [2.58,6.14,9.44])r.linea(x-.85,3.917,x+.81,3.905,.109,.018,0x9a493f)
  r.caja(7.12,7.28,1.32,1.48,.015,.145,cantera)
@@ -197,7 +198,13 @@ function solar(g,m){
   a.caja(.003,2.73,.043,.776,-.29,.021,0xa8745c)
   a.caja(.01,2.731,.775,.864,-.309,.048,0xcfc7b8)
   for(let j=1;j<7;j++)a.linea(.01,.066+.099*j,2.71,.066+.099*j,.031,.018,0x705e55)
-  for(let j=0;j<16;j++)g.tri(a.p(j*.14+.23,.82,-.2),a.p(j*.14+.31,.82,-.195),a.p(j*.14+.33,1.02+.19*Math.cos(j*3),-.22),j%2?0x51613d:0x6c764b)
+  a.losa(.17,2.65,.869,-.28,-.041,0x624b37)
+  for(let j=0;j<9;j++){
+   const pie=a.p(.292+j*.278,.868,-.169)
+   const n=j+(a===r?9:0)
+   if(n%3===1)mataFlor(g.tri,pie,.185,.404,n,12)
+   else mata(g.tri,pie,.19,.294+.086*Math.cos(n*1.67),n,13)
+  }
  }
  f.caja(.75,1.286,.02,3.14,-1.53,-.98,0xb78062)
  for(let j=0;j<21;j++)f.linea(.75,.98+.101*j,1.28,.98+.101*j,-.955,.014,0x825640)
@@ -345,7 +352,7 @@ function garmendia(g,m){
   t.marco(x,.969,.81,3.134,.222,.11,cal)
   for(let i=0;i<7;i++){
    const u=x+(i-3)*.542
-   g.elipse(t.p(u,.228,.206),.345,.231+.05*Math.sin(i*4.7),.29,colorFollaje(2,i%2?1.21:.95),5,2)
+   mata(g.tri,t.p(u,.073,.255),.29,.379+.095*Math.sin(i*4.7),i+Math.floor(x),16)
   }
  }
  const x=7.443
@@ -364,7 +371,7 @@ function garmendia(g,m){
    t.linea(c,1.04,c+.229*k,1.351,.121,.064,hierro)
   }
   t.caja(x+1.57*s,x+2.02*s,.061,.569,.062,.507,cantera)
-  g.elipse(t.p(x+1.783*s,.954,.28),.279,.617,.271,colorFollaje(3,.93),5,3)
+  mata(g.tri,t.p(x+1.783*s,.566,.28),.27,.96,4+s,22)
  }
  // Cartela del comercio sin reproducir marcas ni texto.
  const placa=(a,x,h)=>{

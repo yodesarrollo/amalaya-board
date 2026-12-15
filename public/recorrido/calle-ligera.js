@@ -143,6 +143,15 @@ function material(t,rgb,wx,y,wz,q,moving,previa,actual){
   const terreno=actual&&!t
   const detalle=irregular*(asfalto ? .00059 : terreno ? .00072 : .00034)+fino*(asfalto||terreno ? (moving ? .0004 : .001) : .00042)*unit(1-q/14)
   let grade=1+detalle*unit(2-q/22)
+  // Grava y parches de cubresuelo con el mismo ruido en coordenadas
+  // de mundo que el pavimento. Sin muestreo adicional durante el giro.
+  if(plano&&actual&&y<.9&&(rgb===0x76604a||rgb===0x624b37||rgb===0x886e50||
+    rgb===0x746454||rgb===0xa69772||rgb===0x827d57||rgb===0x797653||
+    rgb===0x77744d||rgb===0x86805a||rgb===0x868553||rgb===0x737649||
+    rgb===0x848056||rgb===0x787c50)){
+    grade+=.0013*irregular+.0021*fino*unit(1-q/9)
+    if(!moving&&q<14)grade+=noise(u*31,v*31)*.0025*unit(1-q/14)
+  }
   if(!plano)grade*=.71+.29*unit((y-.09)/.8)
   if(asfalto)grade*=(.92+.18*unit((q-3)/27))*calzada(u,v,q,moving,irregular)
   // Sólo el material de banqueta del LOD recibe juntas de dilatación.
@@ -393,7 +402,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
               const v=noise(u*8,y*3)
               const veta=rgb===0x80694d?noise(u*3,y*14+v*.002):noise(u*27+v*.006,y*2)
               lum*=1+(.0026*veta+.0011*v)*unit((21-dist)/9)
-            }else if(!t?.urbano)lum*=material(t,rgb,wx,y,wz,dist,moving,previa,actual)
+            }else if(!t?.urbano||rgb===0x624b37)lum*=material(t,rgb,wx,y,wz,dist,moving,previa,actual)
             if(actual&&dist<30&&y<.32&&(!t||t.plano)){
               const sombra=apoyo(contactos,256+(wx-tile[0])*6,256+(wz-tile[1])*6)
               lum*=1-.0015*unit((30-dist)/6)*sombra

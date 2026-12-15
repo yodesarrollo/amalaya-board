@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {createDepthFrame,drawDepthFrame} from '../public/levantamiento/depth-raster.js'
 import {atlasFollaje,esFollaje,ramaCalle,ramaPlanta} from '../public/levantamiento/follaje.js'
+import {mueble} from '../public/levantamiento/urbano-muebles.js'
 import {verde,esTronco} from '../public/levantamiento/urbano-verde.js'
 
 const mapa=atlasFollaje()
@@ -38,6 +39,12 @@ for(const reverso of [false,true]){
 }
 
 for(const ligero of [true,false]){
+  for(const semilla of [0,1,3,5]){
+    const hojas=[]
+    mueble('farola',semilla,(a,b,c,k)=>{if(esFollaje(k))hojas.push(a,b,c)},ligero)
+    assert.equal(hojas.length,semilla%3?0:3*(ligero?33:40))
+    assert(hojas.every(([x,y,z])=>y>2.8&&y<3.4&&Math.hypot(x,z-.44)<.33))
+  }
   for(const tipo of ['arbol','jardinera']){
     const generar=semilla=>{
       const caras=[]
@@ -48,7 +55,7 @@ for(const ligero of [true,false]){
     for(let i=0;i<32;i++){
       const caras=generar(i)
       assert.ok(caras.length<=(ligero?265:420),tipo+' excede presupuesto')
-      assert.equal(caras.filter(t=>esFollaje(t[3])).length,arbol?(ligero?125:200):18)
+      assert.equal(caras.filter(t=>esFollaje(t[3])).length,arbol?(ligero?125:200):(ligero?66:82))
       assert.ok(caras.every(t=>!(esFollaje(t[3])&&esTronco(t[3]))))
     }
     assert.deepEqual(generar(1),generar(1))

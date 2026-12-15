@@ -1,3 +1,4 @@
+import {jardinEscuela} from './arriates.js'
 // Yáñez, S0031. Dimensiones y vegetación estimadas.
 import {verde} from './urbano-verde.js'
 export function accesoLeona({quad,rect,caja,tri,ancho,ligero}){
@@ -33,8 +34,8 @@ export function accesoLeona({quad,rect,caja,tri,ancho,ligero}){
  }
  pieza(6.15,9.85,2.65,2.92,.11,rojo)
  rotulo(quad,d+.255)
- // Reutilizar el árbol de calle, con raíz al ras del jardín.
- // Podar el último brote bajo el nivel original de esta copa (6.85 m).
+ jardinEscuela(tri,ancho)
+ // Podar a 6.85 m.
  const local=([x,y,z])=>[13.9+x*1.86,Math.min(6.85,.056+y*1.28),7+z*1.68]
  verde('arbol',42,(a,b,c,k)=>tri(local(a),local(b),local(c),k),ligero)
 }

@@ -1,8 +1,9 @@
+import {cajete,mata} from './arriates.js'
 // Parque Leona Vicario. S0046, S0050, S0970, S0973, S0029 y S0031.
 // Ejes INEGI y cubiertas locales. Acabados, árboles, cotas y trazado estimados.
 import {colorFollaje} from './follaje.js'
 import {verde} from './urbano-verde.js'
-export function plaza(emitir){
+export function plaza(emitir,brotes=emitir){
  const p=(x,z,y)=>[-171+.995*x-.123*z,y,-180-.098*x-.993*z]
  const cara=(a,b,c,d,k)=>{emitir(a,b,c,k);emitir(a,c,d,k)}
  const suelo=(x,z,X,Z,h,k)=>cara(p(x,z,h),p(X,z,h),p(X,Z,h),p(x,Z,h),k)
@@ -136,6 +137,7 @@ export function plaza(emitir){
  }
  // Brotes bajos que dejan entrever el suelo y la reja.
  for(const [x,z,r]of [[36.5,5.3,1.31],[43.2,6.7,.91],[50.3,8.4,1.32]]){
+  for(const l of [-1,1])mata(brotes,p(x+.64*l*r,z-.51*r,.06),.48*r,.51*r,Math.floor(x)+l)
   for(let i=0;i<36;i++){
    const t=i*2.4,f=(i+.5)/36,u=r*(.96-.85*f)
    const y=.06+(.48+.74*f+.14*Math.cos(i*5))*r
@@ -157,6 +159,7 @@ export function plaza(emitir){
    caja(x-1,z-1,x+1,z+1,.06,.44,piedra)
    caja(x-1.05,z-1.05,x+1.05,z+1.05,.44,.54,gris)
    suelo(x-.87,z-.87,x+.87,z+.87,.555,0x886e50)
+   cajete(brotes,p(x,z,.555),s)
   }
   const mundo=([a,b,c])=>p(x+a*r,z+c*r,(t?.55:.06)+h*b)
   verde('arbol',s,(a,b,c,k)=>{

@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
 import {cuerpos} from '../public/levantamiento/entorno-datos.js'
 import {emitirEntorno} from '../public/levantamiento/entorno-pac.js'
+import {camellones} from '../public/levantamiento/camellones.js'
 import {emitirFrentes} from '../public/levantamiento/calle-frentes.js'
 import {vistasFachada,referenciasGuerrero} from '../public/recorrido/fachadas-pac.js'
 
@@ -125,6 +126,28 @@ function margen(x,z,xy){
  }
  return dentro?-d:d
 }
+// Las copas, los bordes y las matas deben caber en su propia plaza,
+// incluida la separación entre Zaragoza y el atrio de Catedral.
+const plazas=new Map()
+const poniente=JSON.parse(await readFile('public/expansion-pac/ola-c-poniente.geojson','utf8'))
+for(const {properties:p,geometry:g} of poniente.features){
+ if(p.tipo!=='plaza'||p.id.endsWith('catedral'))continue
+ const cm=g.coordinates[0].slice(0,-1).flatMap(([x,y])=>[(x+110.9547151)*9720000,(29.076115-y)*11095000])
+ plazas.set(p.cuadra+'-verde',cm)
+}
+const ajardinadas=new Set()
+let carasPlaza=0
+camellones((a,b,c,k,id)=>{
+ const xy=plazas.get(id)
+ assert(xy,id)
+ for(const [x,,z] of [a,b,c])assert(margen(x,z,xy)<-1.5,'Margen de '+id)
+ ajardinadas.add(id)
+ carasPlaza++
+})
+assert.deepEqual([...ajardinadas].sort(),[57,59,60,61,62,65,72].map(n=>'C'+n+'-verde'))
+assert(carasPlaza<5300)
+camellones(()=>assert.fail('Se generó vegetación fuera de alcance'),[0,-400])
+
 // Patios y pasos de servicio contrastados en ortofoto y desde la calle.
 // Guardar además el espacio libre delante de la reja y al pie del árbol.
 for(const [cuadra,centros] of [
@@ -225,10 +248,20 @@ for(const cables of [false,true]){
  assert(calles.get('C08-calle')>=90)
  assert(calles.get('C41-calle')>100&&calles.get('C47-calle')>1000)
  assert.equal(hilos>0,cables)
- const patios=new Map()
+ const patios=new Map(),verdes=new Map()
  emitirEntorno((a,b,c,k,id)=>{
+  if(id.endsWith('-verde'))verdes.set(id,(verdes.get(id)||0)+1)
   if(id.endsWith('-calle')||id.endsWith('-piso'))patios.set(id,(patios.get(id)||0)+1)
  },{ligero:true,incluirPatios:true})
+ // Las áreas verdes comparten geometría. El frente de Jesús García sólo
+ // se dibuja desde la calle. Mantener intactos los topes de pisos y fachadas.
+ assert.equal(verdes.size,17)
+ for(const [id,n] of verdes)assert.equal(calles.get(id),n,id)
+ assert(!verdes.has('C47-verde'))
+ assert(calles.get('C47-verde')>0&&calles.get('C47-verde')<500)
+ verdes.set('C47-verde',calles.get('C47-verde'))
+ assert([...verdes.values()].reduce((a,b)=>a+b,0)<8200)
+ for(const id of verdes.keys())calles.delete(id)
  assert.equal(patios.size,7)
  for(const [id,limite] of [['C35-piso',170],['C45-piso',340],['C44-calle',4500],['C70-calle',260],['C73-calle',520]]){
   assert(patios.get(id)>100&&patios.get(id)<limite,id)

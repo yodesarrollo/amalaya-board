@@ -1,3 +1,4 @@
+import {piePalma} from './arriates.js'
 // Serdán, R-000/P04–P06. Parámetros en metros del modelo de referencia.
 // Despieces, alturas de rótulos, mobiliario y fondos son estimaciones visuales.
 // Cada eje toma el borde existente de SHEET_PLANS, de oeste a este.
@@ -438,9 +439,10 @@ function calle(g,movil){
  // a cada lado del paso norte. El árbol festivo es temporal.
  function palma(x,z,H,t){
   const pie=[x,.05,z],cima=[x+t,H,z],ramas=movil?16:22
-  g.tubo(pie,cima,.218,0x805837,movil?6:10,.148)
+  g.tubo(pie,cima,.218,0x80694d,movil?8:10,.148)
   g.tubo(pie,[x+.04,.58,z],.31,0x68503c,movil?5:9,.207)
   g.caja([x,.112,z],1.12,.014,1.02,0x76604a,-.19)
+  piePalma(g,x,z,Math.floor(x))
   for(let i=0;i<ramas;i++){
    const ang=i*2.4+i*.049,u=Math.cos(ang),v=Math.sin(ang),
     a=.78+(i%4)*.11,r=i%2?1.6:1.13,h=i%2?.47:1.05

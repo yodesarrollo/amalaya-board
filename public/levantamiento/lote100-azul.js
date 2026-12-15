@@ -1,3 +1,4 @@
+import {mata} from './arriates.js'
 // EB-SW, R-001 P07a–P11. Ejes de los huecos y rasantes de
 // paramento-data.js. Los espesores y perfiles son interpretación visual.
 // Las dos versiones usan el mismo trazado en planta.
@@ -346,11 +347,23 @@ function pasaje(g,movil){
  }
  // Jardinera al pie de la barda, fuera del paso.
  const origen=[123.227,.38,2.699]
- g.tubo([origen[0],.096,origen[2]],origen,.576,0x986c4d,7)
+ g.tubo([origen[0],.096,origen[2]],origen,.582,0x986c4d,10)
+ g.tubo([origen[0],.329,origen[2]],origen,.594,0xc38b63,10)
+ g.tubo(origen,[origen[0],.391,origen[2]],.515,0x624b37,10)
+ for(let i=0;i<7;i++){
+  const t=i*.8976
+  mata(g.tri,[origen[0]+.364*Math.sin(t),.39,origen[2]+.364*Math.cos(t)],.202,.25+.088*Math.sin(i*5),i,12)
+ }
  for(let i=0;i<28;i++){
   const t=i*2.4,k=.17+.56*(i%8)/7,j=.38+1.3*(1-k),y=i<6?2.63:j
   const q=(s,d,Y)=>[origen[0]+s*Math.sin(t)+d*Math.cos(t),Y,origen[2]+s*Math.cos(t)-d*Math.sin(t)]
-  g.tri(q(-.116,.043,.366),q(.116,.043,.366),q(0,k,y),[0x465940,0x586b49,0x728154][i%3])
+  const pie=q(0,.035,.39),punta=q(.052,k,y),m=q(0,k*.396,.38+(y-.38)*.57)
+  for(const l of [-1,1]){
+   const ala=q(l*.091,k*.46,m[1])
+   const c=l>0?0x819556:0x435e3b
+   g.tri(ala,pie,m,c)
+   g.tri(m,punta,ala,c)
+  }
  }
 }
 
