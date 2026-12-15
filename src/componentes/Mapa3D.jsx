@@ -10,7 +10,7 @@ import { calles } from '../../public/recorrido/obregon/tramos.js'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Layers, Box, Map as MapIcon, Image as ImageIcon, Crosshair, Check, X, RotateCw, PersonStanding, ExternalLink, Footprints, Search, List, MoreHorizontal, Info, MapPin, Store, Building2 } from 'lucide-react'
+import { Layers, Box, Map as MapIcon, Image as ImageIcon, Crosshair, Check, X, RotateCw, PersonStanding, ExternalLink, Footprints, Search, List, MoreHorizontal, Info, MapPin, Store, Building2, Briefcase, ClipboardList, Lock } from 'lucide-react'
 import { PRESETS_MAPA_3D, CAPAS_MAPA_DEF, aplicarPresetMapa, leerCamaraGuardada, guardarCamara } from '../ux-p1.js'
 import { LEYENDA_SEMANTICA, esEstadoPropuesta, estadoMetaDe, preferenciaEntradaAnimada, guardarEntradaAnimada, debeAnimarEntrada, fueGuiaVistaMemoria, marcarGuiaVistaMemoria } from '../ux-visual.js'
 import { usarDatos } from '../datos.jsx'
@@ -24,7 +24,7 @@ import { m2Construidos } from '../calc.js'
 import { recuperarCartografia } from '../mapa-recuperacion.js'
 import referenciaSuelo from '../../public/levantamiento/ground-reference.json'
 import { montarLevantamiento, precargarMundoMapa } from '../levantamiento-mapa.js'
-import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, clasificarCuadraEnPac } from '../territorio.js'
+import { ZONAS, MODULOS, zonasDeEspacio, centroDeZonas, filasModelos, CONTORNO_PAC, CONTORNO_ZONA_NUCLEO, clasificarCuadraEnPac, puntoEnAnillo } from '../territorio.js'
 import { TOTALES_PAC } from '../cuadras-pac.js'
 import { pixelToGeo } from '../calco2d-model.js'
 import { registrarContextoChinche, describirToqueMapa } from '../chinche-contexto.js'
@@ -379,6 +379,75 @@ const nombresCortos = {
 }
 const AVANZADAS = new Set(['catalogoPac', 'auditoriaPac', 'calco', 'lamina', 'expansionPac', 'ciudad'])
 
+const CUADRA_POR_ZONA_ESPACIO = Object.freeze({
+  Z01: 'C21',
+  Z03: 'C08',
+  Z07: 'C19',
+  Z08: 'C23',
+  Z10: 'C24',
+})
+
+function estaEnAnilloSeguro(pt, anillo) {
+  if (!Array.isArray(anillo) || anillo.length < 3) return false
+  if (typeof puntoEnAnillo === 'function') return puntoEnAnillo(pt, anillo)
+  const [x, y] = pt
+  let dentro = false
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i]
+    const [xj, yj] = anillo[j]
+    if (((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)) dentro = !dentro
+  }
+  return dentro
+}
+
+export function buscarEspacioVinculadoUnidad(unidad, espacios = []) {
+  if (!unidad || !Array.isArray(espacios) || espacios.length === 0) return null
+  const unidadCuadra = String(unidad.cuadra_id || '').trim().toUpperCase()
+  const unidadId = String(unidad.unidad_id || '').trim().toUpperCase()
+  const modeloIds = new Set(
+    (Array.isArray(unidad.modelo_ids) ? unidad.modelo_ids : [])
+      .map((m) => String(m || '').trim().toUpperCase())
+      .filter(Boolean),
+  )
+  const tieneCoords = Number.isFinite(unidad.lng) && Number.isFinite(unidad.lat)
+
+  // 1) Coincidencia explícita por edificio_id / modelo_id
+  for (const e of espacios) {
+    if (!e || typeof e !== 'object') continue
+    const edifEsp = String(e.edificio_id || e.edificioId || e.inmueble_id || e.inmuebleId || '').trim().toUpperCase()
+    if (edifEsp && (edifEsp === unidadId || modeloIds.has(edifEsp))) return e
+  }
+
+  // 2) Coincidencia explícita por cuadra_id en la fila de Espacios
+  if (unidadCuadra) {
+    for (const e of espacios) {
+      if (!e || typeof e !== 'object') continue
+      const edifEsp = String(e.edificio_id || e.edificioId || e.inmueble_id || e.inmuebleId || '').trim()
+      if (edifEsp) continue
+      const cuadraEsp = String(e.cuadra_id || e.cuadraId || e.cuadra || '').trim().toUpperCase()
+      if (cuadraEsp && cuadraEsp === unidadCuadra) return e
+    }
+  }
+
+  // 3) Coincidencia territorial por zonas de la lámina (solo si no fija otro cuadra_id/edificio_id)
+  for (const e of espacios) {
+    if (!e || typeof e !== 'object') continue
+    const edifEsp = String(e.edificio_id || e.edificioId || e.inmueble_id || e.inmuebleId || '').trim()
+    const cuadraEsp = String(e.cuadra_id || e.cuadraId || e.cuadra || '').trim()
+    if (edifEsp || cuadraEsp) continue
+    const zonas = typeof zonasDeEspacio === 'function' ? zonasDeEspacio(e) : []
+    if (!zonas.length) continue
+    if (tieneCoords && zonas.some((z) => ZONAS?.[z]?.anillo && estaEnAnilloSeguro([unidad.lng, unidad.lat], ZONAS[z].anillo))) {
+      return e
+    }
+    if (unidadCuadra && zonas.some((z) => CUADRA_POR_ZONA_ESPACIO[z] === unidadCuadra)) {
+      return e
+    }
+  }
+
+  return null
+}
+
 
 export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, onNuevo, onFalla, edicion = {}, enfocado = null, onIrPredioConUnidad = null }) {
   // edicion: { modoEdicion, editandoPuntos, rutaSel, onMoverEspacio(id, pctCentroX, pctCentroY), onAgregarPunto(pctX, pctY) }
@@ -439,6 +508,18 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [unidadActiva, setUnidadActiva] = useState(null)
   const unidadesPacRef = useRef([])
   useEffect(() => { unidadesPacRef.current = unidadesPac }, [unidadesPac])
+  const espacioVinculado = useMemo(
+    () => buscarEspacioVinculadoUnidad(unidadActiva, espacios),
+    [unidadActiva, espacios],
+  )
+  const tareasAbiertasEspacio = useMemo(() => {
+    if (!espacioVinculado || !Array.isArray(datos?.Tareas)) return null
+    return datos.Tareas.filter(
+      (t) =>
+        String(t?.espacio_id || '') === String(espacioVinculado.id) &&
+        !['si', 'sí', 'true', '1'].includes(String(t?.hecho ?? '').trim().toLowerCase()),
+    ).length
+  }, [espacioVinculado, datos?.Tareas])
   // Entrada por capas: 0 satélite · 1 lámina · 2 rutas · 3 puntos · 4 fin
   const reducido = useMemo(() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }, [])
   const entradaPrevia = useMemo(() => { try { return sessionStorage.getItem('amalaya_entrada') === VERSION_ENTRADA } catch { return false } }, [])
@@ -2427,6 +2508,78 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
             )
           })()}
 
+          <div className="space-y-2 border-t border-linea pt-2" data-gabinete="domicilio">
+            <div className="text-[11px] uppercase tracking-wide text-oro flex items-center gap-1.5">
+              <Briefcase size={12} /> Gabinete del domicilio · 1 clave ≈ 1 decisor
+            </div>
+            {espacioVinculado ? (
+              <div className="rounded-lg bg-noche/60 border border-oro/40 p-2.5 space-y-1.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-medium text-marfil leading-snug">{espacioVinculado.nombre}</div>
+                    <div className="text-[11px] text-arena">
+                      {[
+                        NOMBRE_TIPO[String(espacioVinculado.tipo || '').toLowerCase()] || espacioVinculado.tipo,
+                        espacioVinculado.estado_desarrollo,
+                        espacioVinculado.m2 ? `${Number(espacioVinculado.m2).toLocaleString('es-MX')} m²` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
+                  </div>
+                  {tareasAbiertasEspacio !== null && (
+                    <span className="shrink-0 rounded-full border border-linea bg-elevada px-2 py-0.5 text-[10px] cifra text-oro">
+                      {tareasAbiertasEspacio} {tareasAbiertasEspacio === 1 ? 'tarea abierta' : 'tareas abiertas'}
+                    </span>
+                  )}
+                </div>
+                {espacioVinculado.descripcion && (
+                  <p className="text-[11px] text-arena leading-snug line-clamp-3">
+                    {espacioVinculado.descripcion}
+                  </p>
+                )}
+                {typeof onAbrir === 'function' && (
+                  <button
+                    type="button"
+                    className="boton-primario w-full !py-1.5 !px-2.5 text-xs inline-flex items-center justify-center gap-1.5"
+                    onClick={() => onAbrir?.(espacioVinculado.id)}
+                  >
+                    <ClipboardList size={13} /> Abrir ficha de negocio y tareas
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="text-[11px] text-arena bg-noche/50 border border-linea rounded-lg px-2.5 py-2 leading-snug">
+                Domicilio sin recinto estratégico vinculado en este polígono. Operación bajo regla 1 clave catastral ≈ 1 decisor (correo oficial + minutas grabadas).
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5 border-t border-linea pt-2" data-gabinete="patrimonial">
+            <div className="text-[11px] uppercase tracking-wide text-terciario">
+              Expediente patrimonial y negociación
+            </div>
+            {modo !== 'demo' && ['admin', 'master'].includes(sesion?.rol) && typeof onIrPredioConUnidad === 'function' ? (
+              <button
+                type="button"
+                className="boton-primario w-full !py-2 !px-3 text-xs inline-flex items-center justify-center gap-1.5"
+                onClick={() => onIrPredioConUnidad(unidadActiva)}
+              >
+                Abrir expediente en Predios (avalúo, decisor y minutas)
+              </button>
+            ) : (
+              <div
+                className="rounded-lg bg-noche/60 border border-linea px-2.5 py-2 text-[11px] text-arena flex items-start gap-2"
+                role="note"
+              >
+                <Lock size={13} className="text-oro shrink-0 mt-0.5" />
+                <span>
+                  Avalúo de suelo, renta de zona, negociación, directorio de decisores, votaciones, correo oficial y minutas grabadas visibles solo con usuario y rol autorizados.
+                </span>
+              </div>
+            )}
+          </div>
+
           <div className="flex flex-wrap gap-1.5 pt-1 border-t border-linea">
             {unidadActiva.zona === 'zona_nucleo' && unidadActiva.modelo_ids?.[0] && (
               <button
@@ -2461,15 +2614,6 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
             >
               Google Maps <ExternalLink size={12} />
             </a>
-            {modo !== 'demo' && ['admin', 'master'].includes(sesion?.rol) && typeof onIrPredioConUnidad === 'function' && (
-              <button
-                type="button"
-                className="boton-primario !py-1.5 !px-2.5 text-xs inline-flex items-center gap-1 ml-auto"
-                onClick={() => onIrPredioConUnidad(unidadActiva)}
-              >
-                Usar en Predios
-              </button>
-            )}
           </div>
         </aside>
       )}

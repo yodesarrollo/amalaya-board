@@ -1,7 +1,9 @@
-import { useMemo } from 'react'
-import { Map as MapIcon, ListChecks, History, Target, Search, ArrowRight, CircleAlert, CheckCircle2 } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Map as MapIcon, ListChecks, History, Target, Search, ArrowRight, CircleAlert, CheckCircle2, Building2, ShieldCheck } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { construirResumenProyecto } from '../ux-p1.js'
+import * as configMod from '../config.js'
+import * as unidadesPac from '../unidades-pac.js'
 import * as modeloInstitucional from '../modelo-institucional.js'
 import { semaforo } from '../moac.js'
 import { fechaHora } from '../formato.js'
@@ -78,6 +80,231 @@ function PulsoInstitucionalResumen() {
         <p className="text-xs text-arena">
           5 recintos integrados con corrida 70/30 EDGE, doble flujo Defensivo/Dinámico, cascada LP/GP y piloto urbano CAM 200 m.
         </p>
+      )}
+    </section>
+  )
+}
+
+function calcularUniversoLocalFallback(padron) {
+  const cuadras = Array.isArray(padron?.cuadras) ? padron.cuadras : []
+  const unidades = Array.isArray(padron?.unidades) ? padron.unidades : []
+  const orden = [
+    { id: 'comercio', etiqueta: 'Comercio' },
+    { id: 'servicios', etiqueta: 'Servicios' },
+    { id: 'alimentos', etiqueta: 'Alimentos' },
+    { id: 'cultura_institucion', etiqueta: 'Cultura/Inst.' },
+    { id: 'salud', etiqueta: 'Salud' },
+    { id: 'financiero', etiqueta: 'Financiero' },
+    { id: 'educacion', etiqueta: 'Educación' },
+    { id: 'hotel', etiqueta: 'Hoteles' },
+  ]
+  const cuadrasZonaNucleo = cuadras.filter((c) => c?.zona === 'zona_nucleo').length
+  let unidadesZonaNucleo = 0
+  let unidadesEntornoPac = 0
+  let conVista360Total = 0
+  let conNumeroExterior = 0
+  let totalNumerosLocales = 0
+  let unidadesConNegocioActivo = 0
+  let totalNegociosCensados = 0
+  let sinNegocioNucleo = 0
+  let sinNegocioEntorno = 0
+  const cats = {}
+  for (const u of unidades) {
+    const esNuc = u?.zona === 'zona_nucleo'
+    if (esNuc) unidadesZonaNucleo++
+    else unidadesEntornoPac++
+    if (u?.pano_id || u?.street_view) conVista360Total++
+    if (u?.numero_exterior) conNumeroExterior++
+    if (Array.isArray(u?.numeros_locales)) totalNumerosLocales += u.numeros_locales.length
+    const negs = Array.isArray(u?.negocios) ? u.negocios : []
+    if (negs.length > 0) {
+      unidadesConNegocioActivo++
+      for (const n of negs) {
+        totalNegociosCensados++
+        const c = n?.categoria || 'servicios'
+        cats[c] = (cats[c] || 0) + 1
+      }
+    } else if (esNuc) sinNegocioNucleo++
+    else sinNegocioEntorno++
+  }
+  return {
+    totalCuadras: cuadras.length,
+    cuadrasZonaNucleo,
+    cuadrasEntornoPac: Math.max(0, cuadras.length - cuadrasZonaNucleo),
+    totalUnidades: unidades.length,
+    unidadesZonaNucleo,
+    unidadesEntornoPac,
+    conVista360Total,
+    conNumeroExterior,
+    totalNumerosLocales,
+    unidadesConNegocioActivo,
+    totalNegociosCensados,
+    unidadesSinNegocioVivLote: sinNegocioNucleo + sinNegocioEntorno,
+    sinNegocioNucleo,
+    sinNegocioEntorno,
+    rubros: orden.map((r) => ({
+      ...r,
+      total: cats[r.id] || 0,
+      porcentaje: totalNegociosCensados > 0 ? Math.round(((cats[r.id] || 0) / totalNegociosCensados) * 1000) / 10 : 0,
+    })),
+  }
+}
+
+function UniversoFinitoResumen({ secciones = [], onNavegar }) {
+  const [padron, setPadron] = useState(null)
+  const [sinFetchOError, setSinFetchOError] = useState(false)
+
+  useEffect(() => {
+    let cancelado = false
+    const cargarFn = unidadesPac?.cargarUnidadesPac
+    const baseUrl = configMod?.BASE || './'
+    if (typeof cargarFn !== 'function' || typeof fetch !== 'function') {
+      setSinFetchOError(true)
+      return undefined
+    }
+    cargarFn(baseUrl)
+      .then((json) => {
+        if (!cancelado && json && Array.isArray(json.unidades)) {
+          setPadron(json)
+        } else if (!cancelado) {
+          setSinFetchOError(true)
+        }
+      })
+      .catch(() => {
+        if (!cancelado) setSinFetchOError(true)
+      })
+    return () => { cancelado = true }
+  }, [])
+
+  const stats = useMemo(() => {
+    if (!padron) return null
+    return typeof unidadesPac?.resumirUniversoPac === 'function'
+      ? unidadesPac.resumirUniversoPac(padron)
+      : calcularUniversoLocalFallback(padron)
+  }, [padron])
+
+  const puedeMapa = secciones.some((s) => s.id === 'mapa')
+  const puedePredios = secciones.some((s) => s.id === 'predios')
+  const maxRubro = stats ? Math.max(1, ...stats.rubros.map((r) => r.total)) : 1
+
+  return (
+    <section
+      aria-label="Universo Finito del PAC (36.6 ha)"
+      className="tarjeta p-4 sm:p-5 space-y-4"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-salvia/15 border border-salvia/40 px-2.5 py-0.5 text-[10px] font-medium text-salvia">
+            <Building2 size={11} /> Universo Finito del PAC (36.6 ha)
+          </span>
+          <h3 className="mt-1.5 text-base font-semibold text-marfil">
+            Censo territorial completo por manzana, domicilio y giro
+          </h3>
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-oro/15 border border-oro/40 px-3 py-1 text-[11px] font-medium text-oro">
+          Regla 1 clave catastral ≈ 1 decisor responsable · Gabinete por domicilio (correo oficial + minutas grabadas)
+        </span>
+      </div>
+
+      {stats ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div className="rounded-xl bg-noche/60 border border-linea p-3 space-y-1">
+              <div className="text-[10px] uppercase tracking-wide text-terciario">Manzanas del polígono</div>
+              <div className="cifra text-xl font-semibold text-marfil">{stats.totalCuadras} manzanas</div>
+              <div className="text-[11px] text-arena">
+                <strong className="cifra text-marfil">{stats.cuadrasZonaNucleo}</strong> Zona Núcleo +{' '}
+                <strong className="cifra text-marfil">{stats.cuadrasEntornoPac}</strong> Entorno PAC
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-noche/60 border border-linea p-3 space-y-1">
+              <div className="text-[10px] uppercase tracking-wide text-terciario">Inmuebles / propiedades</div>
+              <div className="cifra text-xl font-semibold text-marfil">{stats.totalUnidades} inmuebles / propiedades</div>
+              <div className="text-[11px] text-arena leading-snug">
+                <strong className="cifra text-marfil">{stats.unidadesZonaNucleo}</strong> Zona Núcleo +{' '}
+                <strong className="cifra text-marfil">{stats.unidadesEntornoPac}</strong> Entorno PAC ·{' '}
+                <strong className="cifra text-salvia">{stats.conVista360Total}/{stats.totalUnidades}</strong> vista 360° ·{' '}
+                <strong className="cifra text-marfil">{stats.conNumeroExterior}</strong> con domicilio numerado y{' '}
+                <strong className="cifra text-marfil">{stats.totalNumerosLocales}</strong> números locales
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-noche/60 border border-linea p-3 space-y-1">
+              <div className="text-[10px] uppercase tracking-wide text-terciario">Actividad económica censada</div>
+              <div className="cifra text-base font-semibold text-oro leading-snug">
+                {stats.unidadesConNegocioActivo} inmuebles comerciales · {stats.totalNegociosCensados} negocios censados
+              </div>
+              <div className="text-[11px] text-arena">
+                8 rubros clasificados (DENUE + foto de fachada)
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-noche/60 border border-linea p-3 space-y-1">
+              <div className="text-[10px] uppercase tracking-wide text-terciario">Vivienda, uso privado y lotes</div>
+              <div className="cifra text-base font-semibold text-marfil leading-snug">
+                {stats.unidadesSinNegocioVivLote} inmuebles vivienda / uso privado / lotes
+              </div>
+              <div className="text-[11px] text-arena">
+                <strong className="cifra text-marfil">{stats.sinNegocioNucleo}</strong> en Zona Núcleo +{' '}
+                <strong className="cifra text-marfil">{stats.sinNegocioEntorno}</strong> en Entorno PAC
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-noche/50 border border-linea p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-arena">
+              <span className="uppercase tracking-wide text-terciario">Distribución de {stats.totalNegociosCensados} negocios por rubro</span>
+              <span className="cifra text-marfil">{stats.rubros.length} rubros</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              {stats.rubros.map((r) => (
+                <div key={r.id} className="rounded-lg border border-linea/80 bg-elevada/50 px-2.5 py-2 space-y-1">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-arena truncate">{r.etiqueta}</span>
+                    <strong className="cifra text-marfil">{r.total}</strong>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-noche overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-oro"
+                      style={{ width: `${Math.max(4, Math.round((r.total / maxRubro) * 100))}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        <p className="text-xs text-arena">
+          {sinFetchOError
+            ? 'Padrón territorial del PAC (36.6 ha): 80 manzanas, 497 inmuebles y censo comercial disponible en navegación activa.'
+            : 'Cargando universo finito del PAC (36.6 ha)…'}
+        </p>
+      )}
+
+      {(puedeMapa || puedePredios) && (
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {puedeMapa && (
+            <button
+              type="button"
+              className="boton-primario !px-3.5 !py-2 text-xs inline-flex items-center gap-1.5"
+              onClick={() => onNavegar?.('mapa')}
+            >
+              <MapIcon size={14} /> Explorar gabinete en Mapa 3D
+            </button>
+          )}
+          {puedePredios && (
+            <button
+              type="button"
+              className="boton-secundario !px-3.5 !py-2 text-xs inline-flex items-center gap-1.5"
+              onClick={() => onNavegar?.('predios')}
+            >
+              <ShieldCheck size={14} /> Padrón de predios y avalúos
+            </button>
+          )}
+        </div>
       )}
     </section>
   )
@@ -164,6 +391,8 @@ export default function ResumenProyecto({ secciones = [], onNavegar, onAbrirEspa
       )}
 
       <PulsoInstitucionalResumen />
+
+      <UniversoFinitoResumen secciones={secciones} onNavegar={irASeccion} />
 
       {/* Tus pendientes (solo si existe pestaña Tareas) */}
       {resumen.disponible.tareas && (

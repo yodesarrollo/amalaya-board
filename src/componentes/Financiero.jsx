@@ -32,7 +32,12 @@ function fmtPctInst(n, dec = 1) {
   return `${Number(n || 0).toFixed(dec)}%`
 }
 
-function PanelInstitucional({ datos }) {
+function fmtTicketMxn(n) {
+  if (n >= 1e6) return `$${(n / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 1 })}M`
+  return `$${Math.round(n / 1e3)}k`
+}
+
+function PanelInstitucional({ datos, valorClasicoPorAccion = null }) {
   const [alcance, setAlcance] = useState('zona_nucleo')
   const [usarDeudaVerdeEdge, setUsarDeudaVerdeEdge] = useState(true)
   const [preventaLoftsN3, setPreventaLoftsN3] = useState(false)
@@ -40,8 +45,10 @@ function PanelInstitucional({ datos }) {
   const [lpSharePct, setLpSharePct] = useState(80)
   const [tasaPreferenteLpPct, setTasaPreferenteLpPct] = useState(9.0)
   const [mostrarLineamientos, setMostrarLineamientos] = useState(false)
+  const [montoAportacion, setMontoAportacion] = useState(1000000)
 
   const calcFn = modeloInstitucional?.calcularModeloInstitucional
+  const simularAccFn = modeloInstitucional?.simularAportacionAcciones
   const metas = modeloInstitucional?.METAS_TESIS_PG_LUIS || {
     yocMinPct: 9.5,
     yocMaxPct: 10.5,
@@ -66,6 +73,11 @@ function PanelInstitucional({ datos }) {
       tasaPreferenteLpPct,
     })
   }, [calcFn, datos, alcance, usarDeudaVerdeEdge, preventaLoftsN3, capRateSalidaPct, lpSharePct, tasaPreferenteLpPct])
+
+  const simAcciones = useMemo(() => {
+    if (!modelo || typeof simularAccFn !== 'function') return null
+    return simularAccFn(modelo)
+  }, [simularAccFn, modelo])
 
   if (!modelo) return null
 
@@ -386,6 +398,163 @@ function PanelInstitucional({ datos }) {
           </p>
         </div>
       </div>
+
+      {/* Valor de 1 Acción Amalaya y Multiplicación de Rendimiento */}
+      {simAcciones && (
+        <div className="rounded-xl bg-noche/60 border border-oro/40 p-4 space-y-4" data-accion-amalaya="simulador">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h4 className="text-sm font-semibold text-marfil">
+                Valor de 1 Acción Amalaya y Multiplicación de Rendimiento
+              </h4>
+              <p className="text-[11px] text-arena mt-0.5">
+                Simulación en vivo por acción (<span className="cifra text-marfil">{simAcciones.accionesEmitidas.toLocaleString('es-MX')}</span> acciones emitidas · Equity requerido <span className="cifra text-marfil">{fmtMdpInst(simAcciones.equityTotal)}</span>).
+              </p>
+            </div>
+            {Number.isFinite(Number(valorClasicoPorAccion)) && Number(valorClasicoPorAccion) > 0 && (
+              <span className="rounded-full bg-elevada border border-linea px-2.5 py-1 text-[11px] text-arena">
+                Ref. patrimonial clásica: <strong className="cifra text-marfil">{fmtPesosInst(valorClasicoPorAccion)}</strong> / acción
+              </span>
+            )}
+          </div>
+
+          {simAcciones.accionesEmitidas > 0 ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="rounded-xl bg-elevada/70 border border-linea p-3">
+                  <div className="text-[10px] uppercase tracking-wide text-terciario">Valor entrada / acción</div>
+                  <div className="cifra mt-1 text-lg font-semibold text-marfil">
+                    {fmtPesosInst(simAcciones.valorEntradaPorAccion)}
+                  </div>
+                  <div className="text-[11px] text-arena">
+                    Equity inicial {fmtMdpInst(simAcciones.equityTotal)} ÷ {simAcciones.accionesEmitidas.toLocaleString('es-MX')} acc.
+                  </div>
+                </div>
+                <div className="rounded-xl bg-elevada/70 border border-linea p-3">
+                  <div className="text-[10px] uppercase tracking-wide text-terciario">Retorno total Año 6 / acción (Pool Cascada)</div>
+                  <div className="cifra mt-1 text-lg font-semibold text-salvia">
+                    {fmtPesosInst(simAcciones.retornoTotalPorAccion)}
+                  </div>
+                  <div className="text-[11px] text-arena">
+                    Equity en salida {fmtPesosInst(simAcciones.valorEquitySalidaPorAccion)} / acción
+                  </div>
+                </div>
+                <div className="rounded-xl bg-elevada/70 border border-linea p-3">
+                  <div className="text-[10px] uppercase tracking-wide text-terciario">Multiplicador MOIC + TIR</div>
+                  <div className="cifra mt-1 text-lg font-semibold text-oro">
+                    {Number(simAcciones.moicPoolCascada || 0).toFixed(2)}x · {fmtPctInst(simAcciones.tirApalancadaPct)} TIR
+                  </div>
+                  <div className="text-[11px] text-arena">
+                    MOIC proyecto {Number(simAcciones.moicProyecto || 0).toFixed(2)}x (horizonte 6 años)
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-marfil">Selector rápido de aportación</span>
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Monto de aportación simulado">
+                    {simAcciones.simulacionMontos.map((row) => {
+                      const sel = row.monto === montoAportacion
+                      return (
+                        <button
+                          key={row.monto}
+                          type="button"
+                          aria-pressed={sel}
+                          onClick={() => setMontoAportacion(row.monto)}
+                          className={`rounded-lg px-2.5 py-1 text-xs font-medium cifra border transition-colors duration-micro ease-casa ${
+                            sel
+                              ? 'bg-oro text-noche border-oro font-semibold'
+                              : 'bg-elevada text-arena border-linea hover:text-marfil hover:border-oro/50'
+                          }`}
+                        >
+                          {fmtTicketMxn(row.monto)}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {(() => {
+                  const activa =
+                    simAcciones.simulacionMontos.find((r) => r.monto === montoAportacion) ||
+                    simAcciones.simulacionMontos[1] ||
+                    simAcciones.simulacionMontos[0]
+                  if (!activa) return null
+                  return (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl bg-elevada/80 border border-oro/35 p-3 text-xs">
+                      <div>
+                        <div className="text-[10px] uppercase text-terciario">Acciones equivalentes</div>
+                        <div className="cifra text-sm font-semibold text-marfil">
+                          {Number(activa.accionesEquivalentes || 0).toFixed(2)} acc.
+                        </div>
+                        <div className="text-[10px] text-arena">{Number(activa.participacionPct || 0).toFixed(2)}% del fideicomiso</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase text-terciario">Equity en salida</div>
+                        <div className="cifra text-sm font-semibold text-marfil">
+                          {fmtPesosInst(activa.valorEquitySalida)}
+                        </div>
+                        <div className="text-[10px] text-arena">Sobre {fmtTicketMxn(activa.monto)} aportados</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase text-terciario">Retorno total Año 6</div>
+                        <div className="cifra text-sm font-semibold text-salvia">
+                          {fmtPesosInst(activa.retornoTotalEstimado)}
+                        </div>
+                        <div className="text-[10px] text-arena">Pool cascada acumulado</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase text-terciario">Ganancia neta estimada</div>
+                        <div className="cifra text-sm font-semibold text-oro">
+                          +{fmtPesosInst(activa.gananciaNeta)}
+                        </div>
+                        <div className="text-[10px] text-arena">{Number(activa.moicEfectivo || 0).toFixed(2)}x efectivo</div>
+                      </div>
+                    </div>
+                  )
+                })()}
+              </div>
+
+              <div className="overflow-x-auto rounded-lg border border-linea">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-elevada text-terciario border-b border-linea">
+                    <tr>
+                      <th className="py-1.5 px-2.5 font-medium">Aportación</th>
+                      <th className="py-1.5 px-2 font-medium text-right">Acciones</th>
+                      <th className="py-1.5 px-2 font-medium text-right">% Part.</th>
+                      <th className="py-1.5 px-2 font-medium text-right">Equity salida</th>
+                      <th className="py-1.5 px-2 font-medium text-right">Retorno Año 6</th>
+                      <th className="py-1.5 px-2 font-medium text-right">Ganancia neta</th>
+                      <th className="py-1.5 px-2.5 font-medium text-right">MOIC</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-linea">
+                    {simAcciones.simulacionMontos.map((row) => {
+                      const sel = row.monto === montoAportacion
+                      return (
+                        <tr key={row.monto} className={sel ? 'bg-oro/15 font-semibold text-marfil' : 'text-arena hover:bg-oro/5'}>
+                          <td className="py-1.5 px-2.5 cifra text-marfil">{fmtPesosInst(row.monto)}</td>
+                          <td className="py-1.5 px-2 text-right cifra">{Number(row.accionesEquivalentes || 0).toFixed(2)}</td>
+                          <td className="py-1.5 px-2 text-right cifra">{Number(row.participacionPct || 0).toFixed(2)}%</td>
+                          <td className="py-1.5 px-2 text-right cifra">{fmtPesosInst(row.valorEquitySalida)}</td>
+                          <td className="py-1.5 px-2 text-right cifra text-salvia">{fmtPesosInst(row.retornoTotalEstimado)}</td>
+                          <td className="py-1.5 px-2 text-right cifra text-oro">+{fmtPesosInst(row.gananciaNeta)}</td>
+                          <td className="py-1.5 px-2.5 text-right cifra">{Number(row.moicEfectivo || 0).toFixed(2)}x</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-arena">
+              Configura <span className="cifra">acciones_emitidas</span> en parámetros globales para activar la simulación por acción.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Lineamientos mínimos por recinto */}
       {lineamientos.length > 0 && (
@@ -1447,7 +1616,7 @@ export default function Financiero() {
           simulacionActiva={simulacionActiva}
           onRestablecer={restablecerSimulacion}
         />
-        <PanelInstitucional datos={datos} />
+        <PanelInstitucional datos={datos} valorClasicoPorAccion={g?.valorPorAccion?.porAccion ?? null} />
         {espacios.length === 0 && (
           <div className="tarjeta p-8 text-center">
             <p className="text-marfil font-medium">Aún no hay espacios.</p>
