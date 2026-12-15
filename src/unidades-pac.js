@@ -294,6 +294,94 @@ export function resumirNegociosPac(unidades) {
   }
 }
 
+export const ORDEN_RUBROS_UNIVERSO_PAC = Object.freeze([
+  { id: 'comercio', etiqueta: 'Comercio' },
+  { id: 'servicios', etiqueta: 'Servicios' },
+  { id: 'alimentos', etiqueta: 'Alimentos' },
+  { id: 'cultura_institucion', etiqueta: 'Cultura/Inst.' },
+  { id: 'salud', etiqueta: 'Salud' },
+  { id: 'financiero', etiqueta: 'Financiero' },
+  { id: 'educacion', etiqueta: 'Educación' },
+  { id: 'hotel', etiqueta: 'Hoteles' },
+])
+
+export function resumirUniversoPac(padron) {
+  const cuadras = Array.isArray(padron?.cuadras) ? padron.cuadras : []
+  const unidades = Array.isArray(padron?.unidades) ? padron.unidades : []
+  const cuadrasZonaNucleo = cuadras.filter((c) => c?.zona === 'zona_nucleo').length
+  const cuadrasEntornoPac = Math.max(0, cuadras.length - cuadrasZonaNucleo)
+
+  let unidadesZonaNucleo = 0
+  let unidadesEntornoPac = 0
+  let conVista360Total = 0
+  let conNumeroExterior = 0
+  let totalNumerosLocales = 0
+  let unidadesConNegocioActivo = 0
+  let totalNegociosCensados = 0
+  let sinNegocioNucleo = 0
+  let sinNegocioEntorno = 0
+  const porCategoria = {
+    comercio: 0,
+    servicios: 0,
+    alimentos: 0,
+    cultura_institucion: 0,
+    salud: 0,
+    financiero: 0,
+    educacion: 0,
+    hotel: 0,
+  }
+
+  for (const u of unidades) {
+    const esNucleo = u?.zona === 'zona_nucleo'
+    if (esNucleo) unidadesZonaNucleo++
+    else unidadesEntornoPac++
+    if (u?.pano_id || u?.street_view) conVista360Total++
+    if (u?.numero_exterior) conNumeroExterior++
+    if (Array.isArray(u?.numeros_locales)) totalNumerosLocales += u.numeros_locales.length
+
+    const negs = Array.isArray(u?.negocios) ? u.negocios : []
+    if (negs.length > 0) {
+      unidadesConNegocioActivo++
+      for (const n of negs) {
+        totalNegociosCensados++
+        const cat = n?.categoria || 'servicios'
+        porCategoria[cat] = (porCategoria[cat] || 0) + 1
+      }
+    } else if (esNucleo) {
+      sinNegocioNucleo++
+    } else {
+      sinNegocioEntorno++
+    }
+  }
+
+  const rubros = ORDEN_RUBROS_UNIVERSO_PAC.map((r) => ({
+    ...r,
+    total: porCategoria[r.id] || 0,
+    porcentaje: totalNegociosCensados > 0
+      ? Math.round(((porCategoria[r.id] || 0) / totalNegociosCensados) * 1000) / 10
+      : 0,
+  }))
+
+  return {
+    totalCuadras: cuadras.length,
+    cuadrasZonaNucleo,
+    cuadrasEntornoPac,
+    totalUnidades: unidades.length,
+    unidadesZonaNucleo,
+    unidadesEntornoPac,
+    conVista360Total,
+    conNumeroExterior,
+    totalNumerosLocales,
+    unidadesConNegocioActivo,
+    totalNegociosCensados,
+    unidadesSinNegocioVivLote: sinNegocioNucleo + sinNegocioEntorno,
+    sinNegocioNucleo,
+    sinNegocioEntorno,
+    negociosPorCategoria: porCategoria,
+    rubros,
+  }
+}
+
 function parseNumCatastro(raw) {
   return String(raw || '')
     .trim()

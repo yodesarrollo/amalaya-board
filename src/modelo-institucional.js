@@ -576,3 +576,82 @@ export function calcularModeloInstitucional(datos = {}, opciones = {}) {
     parametros: opts,
   }
 }
+
+export const MONTOS_SIMULACION_ACCIONES_DEFECTO = Object.freeze([
+  500000,
+  1000000,
+  5000000,
+  10000000,
+  25000000,
+])
+
+/**
+ * Simula el valor de 1 acción institucional (entrada, salida y pool distribuible
+ * Año 6) y la multiplicación de rendimiento para distintos tickets de aportación.
+ */
+export function simularAportacionAcciones(
+  modelo,
+  montosMxn = MONTOS_SIMULACION_ACCIONES_DEFECTO,
+) {
+  const accionesEmitidas = Math.max(0, Number(modelo?.accionesEmitidas) || 0)
+  const equityTotal = Math.max(0, Number(modelo?.equityTotal) || 0)
+  const poolDistribuible = Math.max(0, Number(modelo?.cascada?.poolDistribuible) || 0)
+  const equityNetoSalida = Math.max(0, Number(modelo?.equityNetoSalida) || 0)
+  const moicProyecto = redondear(Number(modelo?.moic) || 0, 2)
+  const tirApalancadaPct = redondear(Number(modelo?.tirApalancadaPct) || 0, 1)
+  const montos = Array.isArray(montosMxn) ? montosMxn : MONTOS_SIMULACION_ACCIONES_DEFECTO
+
+  const valido = accionesEmitidas > 0 && equityTotal > 0
+  const valorEntradaRaw = valido ? equityTotal / accionesEmitidas : 0
+  const valorEquitySalidaRaw = valido
+    ? (Number.isFinite(Number(modelo?.valorEquityPorAccion))
+        ? Number(modelo.valorEquityPorAccion)
+        : equityNetoSalida / accionesEmitidas)
+    : 0
+  const retornoTotalRaw = valido ? poolDistribuible / accionesEmitidas : 0
+
+  const valorEntradaPorAccion = redondear(valorEntradaRaw, 0)
+  const valorEquitySalidaPorAccion = redondear(valorEquitySalidaRaw, 0)
+  const retornoTotalPorAccion = redondear(retornoTotalRaw, 0)
+  const moicPoolCascada = valido ? redondear(poolDistribuible / equityTotal, 2) : 0
+
+  const simulacionMontos = montos.map((raw) => {
+    const monto = Math.max(0, Number(raw) || 0)
+    if (!valido || valorEntradaRaw <= 0 || monto <= 0) {
+      return {
+        monto,
+        accionesEquivalentes: 0,
+        participacionPct: 0,
+        valorEquitySalida: 0,
+        retornoTotalEstimado: 0,
+        gananciaNeta: 0,
+        moicEfectivo: 0,
+      }
+    }
+    const accExactas = monto / valorEntradaRaw
+    const valorEquitySalida = redondear(accExactas * valorEquitySalidaRaw, 0)
+    const retornoTotalEstimado = redondear(accExactas * retornoTotalRaw, 0)
+    const gananciaNeta = redondear(retornoTotalEstimado - monto, 0)
+    return {
+      monto,
+      accionesEquivalentes: redondear(accExactas, 2),
+      participacionPct: redondear((accExactas / accionesEmitidas) * 100, 2),
+      valorEquitySalida,
+      retornoTotalEstimado,
+      gananciaNeta,
+      moicEfectivo: redondear(retornoTotalEstimado / monto, 2),
+    }
+  })
+
+  return {
+    accionesEmitidas,
+    equityTotal: redondear(equityTotal, 0),
+    valorEntradaPorAccion,
+    valorEquitySalidaPorAccion,
+    retornoTotalPorAccion,
+    moicProyecto,
+    moicPoolCascada,
+    tirApalancadaPct,
+    simulacionMontos,
+  }
+}

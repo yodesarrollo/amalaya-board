@@ -463,6 +463,19 @@ export default function Predios({ unidadInicial = null, onConsumirUnidad = null 
         </span>
       </div>
 
+      {/* Aviso de gobernanza catastral y trazabilidad */}
+      <div
+        role="note"
+        className="tarjeta p-3.5 border-linea text-marfil flex flex-wrap items-center gap-2.5 text-xs"
+      >
+        <span className="rounded-full bg-oro/15 border border-oro/40 px-2.5 py-0.5 text-[11px] font-medium text-oro shrink-0">
+          Gobernanza por domicilio
+        </span>
+        <p className="text-arena flex-1 min-w-[220px]">
+          <strong className="text-marfil">Regla operativa: 1 Clave Catastral = 1 Decisor Responsable</strong> · Todo contacto y acuerdo se respalda por correo oficial + minutas de reuniones/videollamadas grabadas (toma de decisiones y votaciones).
+        </p>
+      </div>
+
       {/* Aviso si el backend aún no tiene desplegado listarPredios */}
       {avisoBackend && (
         <div
@@ -1188,12 +1201,16 @@ export default function Predios({ unidadInicial = null, onConsumirUnidad = null 
               </span>
             </label>
 
+            <div className="sm:col-span-2 lg:col-span-3 rounded-xl bg-noche/60 border border-oro/30 px-3 py-2 text-xs text-arena">
+              <strong className="text-oro">Regla operativa: 1 Clave Catastral = 1 Decisor Responsable</strong> · Todo contacto y acuerdo se respalda por correo oficial + minutas de reuniones/videollamadas grabadas (toma de decisiones y votaciones).
+            </div>
+
             <label className="block space-y-1 sm:col-span-2 lg:col-span-3">
               <span className="text-xs text-arena">Notas privadas de negociación</span>
               <textarea
                 rows={2}
                 className="campo !py-2 !px-3 text-sm"
-                placeholder="Acuerdos preliminares, condiciones de fideicomiso o pendientes…"
+                placeholder="Correo oficial del decisor, liga a minuta grabada, votaciones, acuerdos preliminares o condiciones de fideicomiso…"
                 value={form.notas}
                 onChange={(e) => setForm((f) => ({ ...f, notas: e.target.value }))}
               />

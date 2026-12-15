@@ -49,6 +49,7 @@ function SeccionInstitucionalReporte({ datos }) {
   const [capRateSalidaPct, setCapRateSalidaPct] = useState(9.0)
 
   const calcFn = modeloInstitucional?.calcularModeloInstitucional
+  const simularAccFn = modeloInstitucional?.simularAportacionAcciones
   const activosVisuales = Array.isArray(foroFicha?.ACTIVOS_VISUALES_FORO)
     ? foroFicha.ACTIVOS_VISUALES_FORO
     : []
@@ -62,6 +63,11 @@ function SeccionInstitucionalReporte({ datos }) {
       capRateSalidaPct,
     })
   }, [calcFn, datos, alcance, usarDeudaVerdeEdge, preventaLoftsN3, capRateSalidaPct])
+
+  const simAcciones = useMemo(() => {
+    if (!modelo || typeof simularAccFn !== 'function') return null
+    return simularAccFn(modelo, [1000000, 5000000, 10000000])
+  }, [simularAccFn, modelo])
 
   if (!modelo && activosVisuales.length === 0) return null
 
@@ -242,6 +248,66 @@ function SeccionInstitucionalReporte({ datos }) {
               </table>
             </div>
           </div>
+
+          {simAcciones && simAcciones.accionesEmitidas > 0 && (
+            <div className="rounded-xl bg-noche/60 border border-linea p-4 space-y-3 imp-seccion">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-semibold text-marfil">
+                  Valor de 1 Acción Amalaya y Multiplicación de Rendimiento
+                </h3>
+                <span className="text-[11px] text-arena cifra">
+                  {simAcciones.accionesEmitidas.toLocaleString('es-MX')} acciones emitidas · Equity {fmtRepMdp(simAcciones.equityTotal)}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="rounded-lg border border-linea p-2.5">
+                  <div className="text-[10px] uppercase text-terciario">Valor entrada / acción</div>
+                  <div className="cifra text-base font-semibold text-marfil">{fmtRepPesos(simAcciones.valorEntradaPorAccion)}</div>
+                </div>
+                <div className="rounded-lg border border-linea p-2.5">
+                  <div className="text-[10px] uppercase text-terciario">Retorno total Año 6 / acción</div>
+                  <div className="cifra text-base font-semibold text-salvia imp-oro">{fmtRepPesos(simAcciones.retornoTotalPorAccion)}</div>
+                  <div className="text-[10px] text-arena">Equity salida {fmtRepPesos(simAcciones.valorEquitySalidaPorAccion)}</div>
+                </div>
+                <div className="rounded-lg border border-linea p-2.5">
+                  <div className="text-[10px] uppercase text-terciario">Multiplicador Pool + TIR</div>
+                  <div className="cifra text-base font-semibold text-oro imp-oro">
+                    {Number(simAcciones.moicPoolCascada || 0).toFixed(2)}x · {Number(simAcciones.tirApalancadaPct || 0).toFixed(1)}% TIR
+                  </div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="text-terciario border-b border-linea">
+                    <tr>
+                      <th className="py-1.5">Aportación</th>
+                      <th className="py-1.5 text-right">Acciones equiv.</th>
+                      <th className="py-1.5 text-right">% Part.</th>
+                      <th className="py-1.5 text-right">Equity salida</th>
+                      <th className="py-1.5 text-right">Retorno Año 6</th>
+                      <th className="py-1.5 text-right">Ganancia neta</th>
+                      <th className="py-1.5 text-right">MOIC</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-linea">
+                    {simAcciones.simulacionMontos.map((row) => (
+                      <tr key={row.monto} className="text-arena">
+                        <td className="py-1.5 cifra font-medium text-marfil">{fmtRepPesos(row.monto)}</td>
+                        <td className="py-1.5 text-right cifra">{Number(row.accionesEquivalentes || 0).toFixed(2)}</td>
+                        <td className="py-1.5 text-right cifra">{Number(row.participacionPct || 0).toFixed(2)}%</td>
+                        <td className="py-1.5 text-right cifra">{fmtRepPesos(row.valorEquitySalida)}</td>
+                        <td className="py-1.5 text-right cifra text-salvia">{fmtRepPesos(row.retornoTotalEstimado)}</td>
+                        <td className="py-1.5 text-right cifra text-oro imp-oro">+{fmtRepPesos(row.gananciaNeta)}</td>
+                        <td className="py-1.5 text-right cifra">{Number(row.moicEfectivo || 0).toFixed(2)}x</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </>
       )}
     </section>
