@@ -48,8 +48,17 @@ async function prueba(visor) {
     assert(await abrir.evaluate(el => document.activeElement === el), 'Foco devuelto al acceso PAC')
     assert.equal(pagina.context().pages().length, 1, 'El recorrido sigue en la misma pestaña')
   }
+  const vista = pagina.getByRole('button', { name: 'Vista', exact: true })
+  if (mapa) {
+    await vista.click()
+    assert.equal(await vista.getAttribute('aria-expanded'), 'true')
+  }
   await comprobarEnlace('R-001', inicio.id)
-  if (mapa) await pagina.getByRole('button', { name: 'Street View', exact: true }).click()
+  if (mapa) {
+    await pagina.getByRole('button', { name: 'Street View', exact: true }).click()
+    assert.equal(await vista.getAttribute('aria-expanded'), 'false')
+    await vista.click()
+  }
   const visorActivo = pagina.locator(mapa ? '.recorrido-unico__visor' : '.tour-frame')
   await visorActivo.waitFor()
   await abrir.click()

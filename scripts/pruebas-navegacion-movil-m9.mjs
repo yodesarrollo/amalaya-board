@@ -4,6 +4,10 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
+import { areasDisponibles } from '../src/areas-tablero.js'
+import { availableSections, SECTIONS } from '../src/portal-model.js'
+import { accesos } from '../src/accesos-calles.js'
+import { calles } from '../public/recorrido/obregon/tramos.js'
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..')
 const leer = (ruta) => readFileSync(join(raiz, ruta), 'utf8')
@@ -102,42 +106,43 @@ verificar('public/recorrido/index.html adapta .slider en @media (max-width:760px
   comprobar(panoramaLigero.includes('export async function iniciarPanoramaLigero'), 'panorama-ligero.js debe exportar iniciarPanoramaLigero')
 })
 
-// 4. PortalShell.jsx, Acceso.jsx, PortalRecorrido.jsx y preview-recorrido.jsx
+// 4. Mismas cuatro áreas, controles y permisos en escritorio y móvil.
 const portalShell = leer('src/componentes/PortalShell.jsx')
 const acceso = leer('src/componentes/Acceso.jsx')
-const portalRecorrido = leer('src/componentes/PortalRecorrido.jsx')
+const barra = leer('src/componentes/RecorridoModelo.jsx')
 const brandCss = leer('src/brand.css')
 const previewRecorrido = leer('src/preview-recorrido.jsx')
 const usePortalNav = leer('src/usePortalNavigation.js')
-
-verificar('PortalShell.jsx expone entrada móvil y escritorio (Mapa 3D, Por capas, Sistema)', () => {
-  const escritorio = portalShell.match(/<nav aria-label="Vistas del tablero">([\s\S]*?)<\/nav>/)
-  comprobar(Boolean(escritorio), 'PortalShell.jsx debe renderizar la barra de escritorio')
-  comprobar(escritorio[1].includes("go('mapa')") && escritorio[1].includes('Mapa 3D'), 'Barra escritorio debe incluir Mapa 3D')
-  comprobar(escritorio[1].includes("go('capas')") && escritorio[1].includes('Por capas'), 'Barra escritorio debe incluir Por capas')
-  comprobar(escritorio[1].includes("go('sistema')") && escritorio[1].includes('Mapa del sistema'), 'Barra escritorio debe incluir acceso a Sistema')
-
-  const movil = portalShell.match(/<nav className="portal-mobile-nav[^"]*" aria-label="Navegación principal">([\s\S]*?)<\/nav>/)
-  comprobar(Boolean(movil), 'PortalShell.jsx debe renderizar la barra inferior móvil')
-  comprobar(movil[1].includes("['mapa','Mapa 3D'"), 'Barra móvil debe incluir Mapa 3D')
-  comprobar(movil[1].includes("['capas','Por capas'"), 'Barra móvil debe incluir Por capas')
-  comprobar(movil[1].includes("['sistema','Sistema'"), 'Barra móvil debe incluir Sistema')
+verificar('Las áreas se adaptan al rol y se comparten en ambas barras', () => {
+  const publicas = availableSections({publicMode:true})
+  const grupos = areasDisponibles(publicas)
+  assert.deepEqual(grupos.map(g=>g.titulo), ['Explorar','Amalaya','Proyecto','Gestión'])
+  assert.deepEqual(grupos[1].opciones.map(s=>s.id), ['calles','capas'])
+  assert.deepEqual(grupos.flatMap(a=>a.opciones.map(s=>s.id)).sort(), [...publicas.map(s=>s.id),'calles'].sort())
+  assert.deepEqual(areasDisponibles(SECTIONS).flatMap(a=>a.opciones.map(s=>s.id)).sort(), [...SECTIONS.map(s=>s.id),'calles'].sort())
+  assert.deepEqual(areasDisponibles(availableSections({role:'inversionista'})).flatMap(a=>a.opciones.map(s=>s.id)),['reporte'])
+  comprobar(portalShell.includes('aria-label="Vistas del tablero">{botones}</nav>'), 'Barra de escritorio compartida')
+  comprobar(portalShell.includes('aria-label="Navegación principal">{botones}</nav>'), 'Barra inferior móvil compartida')
+  comprobar(leer('src/tablero-simple.css').includes('repeat(4,minmax(0,1fr))'),'La barra móvil reparte las cuatro áreas')
+  comprobar(portalShell.includes('Presentar') && portalShell.includes('Trabajar'), 'Ambos modos disponibles')
+  comprobar(leer('src/App.jsx').includes('<DatosPublicos><Acceso'), 'Presentar dentro de una sesión usa los datos públicos')
 })
-
-verificar('Acceso.jsx + PortalRecorrido.jsx permiten ir al recorrido 3D y volver en <= 2 clics', () => {
-  comprobar(usePortalNav.includes("||'mapa'"), 'La navegación del portal debe abrir por defecto en Mapa 3D (0 clics al mapa)')
-  comprobar(acceso.includes('<PortalRecorrido'), 'Acceso.jsx debe montar PortalRecorrido en el encabezado público')
-  comprobar(acceso.includes('<PortalShell'), 'Acceso.jsx debe montar PortalShell')
-  comprobar(acceso.includes("section==='mapa'") && acceso.includes('<Mapa />'), 'Acceso.jsx debe renderizar Mapa en la sección mapa')
-
-  comprobar(portalRecorrido.includes('`${BASE}explorar.html`'), 'PortalRecorrido.jsx debe apuntar a explorar.html')
-  comprobar(portalRecorrido.includes('Recorrido 3D'), 'PortalRecorrido.jsx debe mostrar el botón/enlace Recorrido 3D')
-  comprobar(portalRecorrido.includes('showModal') && portalRecorrido.includes('dialogo.current.close()'), 'PortalRecorrido.jsx debe abrir diálogo en 1 clic y regresar al portal en 1 clic')
-  comprobar(portalRecorrido.includes('Volver al portal'), 'El diálogo de Recorrido 3D debe incluir el botón Volver al portal')
-
-  const mediaMovilBrand = brandCss.match(/@media\(max-width:560px\)\s*\{([^}]+)\}/)
-  comprobar(Boolean(mediaMovilBrand), 'brand.css debe definir estilos compactos <= 560 px')
-  comprobar(!/\.portal-recorrido-enlace[^{]*\{[^}]*display\s*:\s*none/.test(mediaMovilBrand[1]), 'Recorrido 3D no debe ocultarse en móvil <= 560 px')
+verificar('Acceso integrado a las vistas del mapa sin segundo portal', () => {
+  comprobar(usePortalNav.includes("||'mapa'"), 'La navegación debe abrir por defecto en el mapa')
+  comprobar(acceso.includes('<PortalShell') && acceso.includes("section==='mapa'") && acceso.includes('<Mapa />'), 'Acceso debe montar el mapa del tablero')
+  comprobar(!acceso.includes('<PortalRecorrido') && !leer('src/App.jsx').includes('<PortalRecorrido'), 'El recorrido no debe sustituir el tablero')
+  for (const label of ['Vista','Escenario','Capas','Buscar','Caminar','Street View','Comparar una calle']) comprobar(barra.includes(label),'Acción en el mapa: '+label)
+  comprobar(barra.includes('cambiarModo('), 'El menú de vista cambia de modo dentro del mapa')
+  comprobar(brandCss.includes('@media(max-width:560px)'),'Encabezado compacto en teléfonos')
+})
+verificar('Cada acceso de calle abre su estación real del catálogo', () => {
+  const indice = new Map(JSON.parse(leer('public/recorrido/camaras-pac.json')).camaras.map(c=>[c.id,c]))
+  assert.deepEqual(accesos.map(a=>a.calle).sort(),calles.map(c=>c.id).sort())
+  for (const a of accesos) {
+    const t = calles.find(c=>c.id===a.calle).tramos.find(t=>t.id===a.tramo)
+    const {lng,lat} = indice.get(t.ids[t.inicial])
+    assert.deepEqual(a.pos,[lng,lat])
+  }
 })
 
 verificar('src/preview-recorrido.jsx sigue sin importar datos.jsx y mantiene regreso al portal', () => {

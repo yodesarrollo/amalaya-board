@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { RefreshCw, LogOut, Settings, X, FileEdit, Search } from 'lucide-react'
+import { RefreshCw, LogOut, Settings, X, FileEdit, Search, UserRound } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { fechaHora } from '../formato.js'
 import { NOMBRE_ROL } from '../roles.js'
@@ -13,7 +13,7 @@ import { usarDialogo } from '../usarDialogo.js'
 // Encabezado sobrio: sello, nombre, estado de sincronización,
 // Actualizar y salir. La pastilla DEMOSTRACIÓN o "copia local"
 // aparece junto al logo — discreta, nunca un banner.
-export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva, onAbrirBuscador, children }) {
+export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva, onAbrirBuscador, children, navegacion, ayuda }) {
   const { sesion, modo, sincronizando, ultimaSync, errorSync, copiaTs, actualizar, salir, guardados, reintentarTodo } = usarDatos()
   // El engrane ⚙️ (solo admin) abre los accesos como ventana lateral.
   const [accesos, setAccesos] = useState(false)
@@ -25,7 +25,7 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
 
   return (
     <header className="portal-account-header no-imprimir sticky top-0 z-40 bg-noche/95 backdrop-blur border-b border-linea">
-      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+      <div className={navegacion ? "cabecera-trabajo" : "mx-auto px-4 py-3 flex flex-wrap items-center gap-3"}>
 
         <div className="flex items-center gap-2 min-w-0">
           <button type="button" onClick={onInicio} disabled={!onInicio} className="portal-brand-button" aria-label="Inicio de Amalaya"><MarcaAmalaya/></button>
@@ -43,40 +43,33 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
           )}
         </div>
 
-        <div className="flex-1" />
-
-        {(children || onAbrirBuscador) && (
-          <div className="accion-principal-grupo" role="group" aria-label="Acción principal y búsqueda">
-            {children}
-            {onAbrirBuscador && (
-              <button
-                type="button"
-                onClick={onAbrirBuscador}
-                className="flex items-center gap-1.5 text-sm text-arena hover:text-marfil transition-colors duration-micro ease-casa px-2.5 py-2 rounded-lg border border-[var(--portal-line)]"
-                title="Buscar en el tablero (Ctrl+K / Cmd+K)"
-                aria-label="Buscar"
-              >
-                <Search size={15} />
-                <span className="hidden sm:inline etiqueta-legible">Buscar</span>
-              </button>
-            )}
-          </div>
-        )}
-        {sesion?.rol === 'inversionista' && (
-          <nav className="flex items-center gap-1 sm:gap-2 flex-wrap" aria-label="Vistas públicas de solo lectura">
-            <a href="/amalaya-board/observatorio.html" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Publicaciones y red de comunicación">Observatorio</a>
-            <a href="/amalaya-board/explorar.html?ruta=R-001&punto=Apyr0uKeZr_XWmfLfLeBjQ&version=actual" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Recorrido 3D público">Recorrido 3D</a>
-            <a href="/amalaya-board/?seccion=capas" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Amalaya por capas">Por capas</a>
-          </nav>
-        )}
-
+        {navegacion}
+        <div className="accion-principal-grupo">
+          {children}
         {modo !== 'demo' && <EstadoGuardado guardados={guardados} ultimaSync={ultimaSync} modo={modo} onReintentar={reintentarTodo} />}
 
-        <div className="text-right hidden sm:block">
+          <details className="cuenta-tablero" onKeyDown={e => {
+            if (e.key === 'Escape') {
+              e.currentTarget.open = false
+              e.currentTarget.querySelector('summary').focus()
+            }
+          }} onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+          }}>
+            <summary aria-label="Mi cuenta y herramientas" title="Mi cuenta y herramientas"><UserRound size={18}/></summary>
+            <div className="cuenta-panel" onClick={e=>{
+              if(e.target.closest('button'))e.currentTarget.parentElement.open=false
+            }}>
+        <div className="cuenta-identidad">
           <div className="text-sm text-marfil truncate max-w-[10rem]">{sesion?.nombre}</div>
           <div className="etiqueta-legible text-terciario">{NOMBRE_ROL[sesion?.rol] || sesion?.rol}</div>
         </div>
 
+
+              {onAbrirBuscador && <button type="button" onClick={onAbrirBuscador} title="Buscar en el tablero (Ctrl+K / Cmd+K)">
+                <Search size={16}/>Buscar en el tablero
+              </button>}
+              {ayuda}
         <div className="flex items-center gap-1 sm:border-l sm:border-linea/60 sm:pl-2" role="group" aria-label="Herramientas secundarias">
           {modo !== 'demo' && (
             <button
@@ -87,7 +80,7 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
               title={ultimaSync ? `Última sincronización: ${fechaHora(ultimaSync)}` : 'Actualizar'}
             >
               <RefreshCw size={16} className={sincronizando ? 'animate-spin' : ''} />
-              <span className="hidden sm:inline etiqueta-legible">{sincronizando ? 'Actualizando…' : 'Actualizar'}</span>
+              <span className="etiqueta-legible">{sincronizando ? 'Actualizando…' : 'Actualizar'}</span>
             </button>
           )}
 
@@ -100,7 +93,7 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
               aria-label="Editor del portal"
             >
               <FileEdit size={15} />
-              <span className="hidden sm:inline etiqueta-legible">Editor del portal</span>
+              <span className="etiqueta-legible">Editor del portal</span>
             </button>
           )}
 
@@ -111,7 +104,7 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
               title="Accesos: quién entra y con qué rol"
               aria-label="Accesos"
             >
-              <Settings size={16} />
+              <Settings size={16} />Accesos
             </button>
           )}
 
@@ -121,9 +114,21 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
             title="Salir"
             aria-label="Salir"
           >
-            <LogOut size={16} />
+            <LogOut size={16} />Salir
           </button>
         </div>
+
+            </div>
+          </details>
+        </div>
+        {sesion?.rol === 'inversionista' && (
+          <nav className="flex items-center gap-1 sm:gap-2 flex-wrap" aria-label="Vistas públicas de solo lectura">
+            <a href="/amalaya-board/observatorio.html" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Publicaciones y red de comunicación">Observatorio</a>
+            <a href="/amalaya-board/explorar.html?ruta=R-001&punto=Apyr0uKeZr_XWmfLfLeBjQ&version=actual" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Recorrido 3D público">Recorrido 3D</a>
+            <a href="/amalaya-board/?seccion=capas" className="etiqueta-legible text-oro hover:text-ambar px-2 py-1.5 whitespace-nowrap" title="Amalaya por capas">Por capas</a>
+          </nav>
+        )}
+
       </div>
       {errorSync && modo !== 'demo' && (
         <div className="bg-superficie border-t border-linea">

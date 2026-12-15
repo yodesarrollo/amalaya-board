@@ -21,6 +21,13 @@ import { REFRESH_MS, SESION_DIAS, LLAVE_SESION, LLAVE_DATOS } from './config.js'
 const Ctx = createContext(null)
 export const usarDatos = () => useContext(Ctx)
 
+// Presentar dentro de una sesión reutiliza la vista pública. Ninguna fila,
+// método de edición o credencial de la sesión entra en ese subárbol.
+const publico = Object.freeze({ sesion: null, datos: null, modo: 'vivo' })
+export function DatosPublicos({ children }) {
+  return <Ctx.Provider value={publico}>{children}</Ctx.Provider>
+}
+
 // --- almacenamiento con guardas -----------------------------
 function leerLocal(llave) {
   try {

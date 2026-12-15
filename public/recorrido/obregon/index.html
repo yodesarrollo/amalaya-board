@@ -7,13 +7,13 @@
   <meta name="referrer" content="origin">
   <title>Calles en 3D · Amalaya Tierra Sonora</title>
   <link rel="stylesheet" href="../../brand/brand.css">
-  <link rel="stylesheet" href="calle.css?v=3">
-  <script type="module" src="calle.js?v=3"></script>
+  <link rel="stylesheet" href="calle.css?v=4">
+  <script type="module" src="calle.js?v=4"></script>
 </head>
 <body>
 <header>
-  <a id="mapaTablero" href="../../?seccion=mapa" target="_top" title="Volver al mapa">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Mapa
+  <a id="mapaTablero" href="../../?seccion=mapa" target="_top" title="Volver al mapa" aria-label="Volver al mapa">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Mapa</span>
   </a>
   <div class="lugar">
     <label for="elegirCalle">Calle</label>
@@ -45,13 +45,23 @@
     <div id="estado">Propuesta conceptual</div>
     <a id="google" rel="noopener noreferrer" target="_blank" hidden>Google Street View</a>
   </div>
-  <button id="abrir" class="flota" aria-controls="panel" aria-expanded="false">
-    <svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
-    Capas <span id="n"></span>
+  <button id="abrir" class="flota" aria-controls="panel" aria-expanded="false" title="Elegir intervenciones">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+    Intervenciones <span id="n"></span>
   </button>
   <aside id="panel" hidden aria-label="Leyenda de intervenciones">
-    <div class="titulo"><h2>Intervenciones</h2><span id="cantidad"></span><button id="cerrar" aria-label="Ocultar leyenda">×</button></div>
-    <div class="fondo"><label for="opacidad">Fondo de la leyenda</label><input type="range" id="opacidad" min="0" max="100" value="93" aria-label="Opacidad del fondo de la leyenda"></div>
+    <div class="titulo">
+      <h2>Intervenciones</h2>
+      <span id="cantidad"></span>
+      <button id="cerrar" aria-label="Ocultar leyenda" title="Ocultar leyenda">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+    </div>
+    <div class="fondo">
+      <label for="opacidad">Opacidad</label>
+      <input type="range" id="opacidad" min="0" max="100" value="93" aria-label="Opacidad del fondo de la leyenda">
+      <output id="porcentaje" for="opacidad" aria-hidden="true">93 %</output>
+    </div>
     <div class="atajos">
       <button id="todas">Todas</button><button id="sombra">Solo sombra</button><button id="ninguna">Ninguna</button>
     </div>

@@ -1,22 +1,42 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ControlesMapa } from '../controles-mapa.js'
 import { BASE } from '../config.js'
 import { actualizarEnlace, origenVisor, vistaActual } from '../rutasTerritorio.js'
 
-export default function TerritorioTablero({ entrada, onNavigate, children }) {
+export default function TerritorioTablero({ entrada, onNavigate, trabajo = false, children }) {
   const marco = useRef(null)
   const vista = vistaActual(new URL(entrada))
   const mapa = vista !== 'calles' && vista !== 'capas'
   const [visitado, setVisitado] = useState(mapa)
+  const [panel, abrir] = useState(null)
+  const cerrar = useCallback(() => abrir(null), [])
+  const comparar = useCallback((punto = {}) => {
+    cerrar()
+    const {calle, tramo, p} = punto
+    const seleccion = {vista:'doble'}
+    if (calle) seleccion.calle = calle
+    if (tramo) seleccion.tramo = tramo
+    if (p) seleccion.p = p
+    onNavigate('calles', { punto: seleccion })
+  }, [cerrar, onNavigate])
+  const controles = useMemo(() => ({panel, abrir, cerrar, comparar, trabajo}), [panel,cerrar,comparar,trabajo])
   useEffect(() => {
+    if (!mapa || !panel) return
+    const escape = e => {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open], [aria-modal="true"]')) cerrar()
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [mapa, panel, cerrar])
+  useEffect(() => {
+    cerrar()
     if (mapa) {
       setVisitado(true)
-      const comparar = ({detail}) => {
-        if (!detail?.calle || !detail.tramo || !detail.p) return
-        const {calle,tramo,p} = detail
-        onNavigate('calles', {punto: {calle,tramo,p,vista:'doble'}})
+      const desdePunto = ({detail}) => {
+        if (detail?.calle && detail.tramo && detail.p) comparar(detail)
       }
-      window.addEventListener('amalaya:comparar-calle', comparar)
-      return () => window.removeEventListener('amalaya:comparar-calle', comparar)
+      window.addEventListener('amalaya:comparar-calle', desdePunto)
+      return () => window.removeEventListener('amalaya:comparar-calle', desdePunto)
     }
     const recibir = ({origin, source, data}) => {
       if (origin !== location.origin || !source || source !== marco.current?.contentWindow || !data) return
@@ -30,11 +50,11 @@ export default function TerritorioTablero({ entrada, onNavigate, children }) {
     }
     window.addEventListener('message', recibir)
     return () => window.removeEventListener('message', recibir)
-  }, [mapa, vista, onNavigate])
+  }, [mapa, vista, onNavigate, cerrar, comparar])
 
   return <div className="territorio-tablero">
     {(visitado || mapa) && <div className={mapa ? undefined : 'mapa-en-espera'} inert={mapa ? undefined : ''} aria-hidden={!mapa}>
-      {children}
+      <ControlesMapa.Provider value={controles}>{children}</ControlesMapa.Provider>
     </div>}
     {!mapa && <div className="mapa-workspace visor-territorio"><div className="mapa-stage-wrap">
       <iframe className="mapa-stage" key={vista} ref={marco}
