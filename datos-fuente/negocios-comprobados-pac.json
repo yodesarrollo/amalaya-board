@@ -372,6 +372,216 @@
       "pano_id": "S1114",
       "fuente_foto": "google_maps_foto",
       "nota_visual": "Marcador 'HUUPA Coffee' en Pino Suárez 90 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "N:C1-02",
+      "cuadra_id": "C05",
+      "nombre": "Enquetucchi · Carne Asada y Mariscos",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-N2-oKG8-150.jpg",
+      "pano_id": "S0966",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Fachada negra con letrero 'CARNE ASADA | MARISCOS' y rótulo Enquetucchi junto al patio sobre Obregón (foto N2)."
+    },
+    {
+      "unidad_key": "N:C1-05",
+      "cuadra_id": "C05",
+      "nombre": "La Terraza de Enquetucchi",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-W3-zkr1-080.jpg",
+      "pano_id": "S0871",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Marquesina con rótulo 'La Terraza de ¡ENQUETUCCHI!' sobre calle Rosales 115 (fotos W3 y W4)."
+    },
+    {
+      "unidad_key": "N:C1-04",
+      "cuadra_id": "C05",
+      "nombre": "By Lord Black",
+      "categoria": "servicios",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-E3-2sN0-262.jpg",
+      "pano_id": "S0958",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Toldo negro con rótulo 'By Lord Black' en el edificio de 1912 sobre Pino Suárez (foto E3)."
+    },
+    {
+      "unidad_key": "N:A2-05",
+      "cuadra_id": "C30",
+      "nombre": "Senda 2000 / Ferretería y Novedades (123 Serdán)",
+      "categoria": "educacion",
+      "foto_evidencia": "levantamiento/evidence/c30-cierre-20261008/c30-serdan-centro-20261008.jpg",
+      "pano_id": "S0773",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Fachada histórica con letreros 'SENDA 2000' y 'FERRETERÍA Y NOVEDADES' en Av. Aquiles Serdán 123 (en remodelación)."
+    },
+    {
+      "unidad_key": "N:SER-SANT",
+      "cuadra_id": "C31",
+      "nombre": "Banco Santander · Sucursal Serdán",
+      "categoria": "financiero",
+      "foto_evidencia": null,
+      "pano_id": "S0976",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Banco Santander Serdán' verificado en esquina Aquiles Serdán y Yáñez (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:PAC-C26-R04",
+      "cuadra_id": "C26",
+      "nombre": "Cetec Hermosillo Sonora",
+      "categoria": "educacion",
+      "foto_evidencia": null,
+      "pano_id": "S0020",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Cetec Hermosillo Sonora' en Av. Aquiles Serdán 54 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C34-E01",
+      "cuadra_id": "C34",
+      "nombre": "Coppel Guerrero",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Coppel Guerrero' en Calle Vicente Guerrero 72 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:PAC-C27-T01",
+      "cuadra_id": "C27",
+      "nombre": "Casa Arias",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S1156",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Casa Arias' verificado sobre Av. Aquiles Serdán 39 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:C46-04",
+      "cuadra_id": "C46",
+      "nombre": "La Gran Casona HMO",
+      "categoria": "servicios",
+      "foto_evidencia": null,
+      "pano_id": "S1142",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'La Gran Casona Hermosillo' en Benito Juárez 165 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:C46-13",
+      "cuadra_id": "C46",
+      "nombre": "Banco del Bienestar · Sucursal Hermosillo",
+      "categoria": "financiero",
+      "foto_evidencia": null,
+      "pano_id": "S1148",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Banco del Bienestar' sobre Av. Aquiles Serdán 20–24 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C36-L06",
+      "cuadra_id": "C36",
+      "nombre": "Maxilana · Morelia",
+      "categoria": "financiero",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Maxilana Morelia' verificado en esquina Guerrero y Morelia 64 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C38-L03",
+      "cuadra_id": "C38",
+      "nombre": "Ópticas Ver de Verdad · Hermosillo 1",
+      "categoria": "salud",
+      "foto_evidencia": null,
+      "pano_id": "S0464",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Ópticas Ver de Verdad - Hermosillo 1' frente a Monterrey 39 y Guerrero (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:ola_c-C56-ed-03",
+      "cuadra_id": "C56",
+      "nombre": "Mulato Café",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S0218",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Mulato Café' verificado en Dr. Aguilar 15 esquina Comonfort (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:ola_c-C55-ed-08",
+      "cuadra_id": "C55",
+      "nombre": "Colibrí Café Bistro",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S0844",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Colibrí Café' en Obregón 132–136 esquina Pedro Moreno (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:ola_c-C53-ed-13",
+      "cuadra_id": "C53",
+      "nombre": "Carne Mart",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S1036",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Carne Mart · Carnemart Para Pizzerías' en Rosales y Monterrey (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:GRP-C65-CATEDRAL",
+      "cuadra_id": "C65",
+      "nombre": "Catedral Metropolitana de Hermosillo",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0509",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Catedral Metropolitana de Hermosillo (Nuestra Señora de la Asunción) verificada en Plaza Zaragoza."
+    },
+    {
+      "unidad_key": "E:GRP-C67-PALACIO-GOB",
+      "cuadra_id": "C67",
+      "nombre": "Palacio de Gobierno del Estado de Sonora",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0606",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Sede del Poder Ejecutivo verificada visualmente en Comonfort y Dr. Paliza."
+    },
+    {
+      "unidad_key": "E:ola_c-C80-osm-1-1",
+      "cuadra_id": "C80",
+      "nombre": "Poder Judicial / Supremo Tribunal de Justicia del Estado",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0400",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Poder Judicial del Estado de Sonora' verificado al sur de Plaza Bicentenario en C80."
+    },
+    {
+      "unidad_key": "E:AER-C77-A01",
+      "cuadra_id": "C77",
+      "nombre": "Auditorio Cívico del Estado",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0859",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador de recinto cultural Auditorio Cívico en Tehuantepec y Pedro Moreno (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:REV-C74-04",
+      "cuadra_id": "C74",
+      "nombre": "Hotel Suites Kino",
+      "categoria": "hotel",
+      "foto_evidencia": null,
+      "pano_id": "S0303",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador de hospedaje (Hotel Kino) verificado entre Pino Suárez y Rosales al sur de Felipe Salido (captura Google Maps)."
+    },
+    {
+      "unidad_key": "N:C1-11",
+      "cuadra_id": "C07",
+      "nombre": "Farmacente",
+      "categoria": "salud",
+      "foto_evidencia": null,
+      "pano_id": "S0162",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador de farmacia 'FARMASNTE' en esquina Obregón y Sufragio Efectivo / Yáñez (captura Google Maps)."
     }
   ]
 }
