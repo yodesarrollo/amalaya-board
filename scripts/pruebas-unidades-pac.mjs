@@ -253,3 +253,36 @@ test('6. Higiene estricta, correcciones off-block, cobertura PAC C34–C80 y cer
   assert.equal(obtenerZonaPacAmpliada('C80')?.estado, 'pac')
   assert.equal(obtenerZonaPacAmpliada('C99'), null)
 })
+
+test('7. Cobertura 360° total (497/497) con calibración Street View directa en C34–C37', () => {
+  const MX = 111320 * Math.cos((29.0765 * Math.PI) / 180)
+  const MZ = 111320
+  assert.equal(padron.resumen.con_vista_360, padron.unidades.length, 'Todas las unidades deben tener vista 360°')
+  assert.equal(
+    padron.resumen.con_pano_360 + padron.resumen.con_street_view_directo,
+    padron.unidades.length,
+    'Suma pano_360 + street_view_directo debe igualar el total de unidades',
+  )
+
+  let countSvDirecto = 0
+  for (const u of padron.unidades) {
+    assert.ok(Boolean(u.pano_id || u.street_view), `Unidad sin vista 360°: ${u.unidad_id}`)
+    if (u.street_view) {
+      countSvDirecto++
+      assert.equal(u.street_view.fuente, 'street_view_directo', `Fuente inválida en ${u.unidad_id}`)
+      assert.ok(u.street_view.calle && typeof u.street_view.calle === 'string', `Falta calle en street_view de ${u.unidad_id}`)
+      assert.ok(Number.isFinite(u.street_view.lat) && u.street_view.lat >= 29.06 && u.street_view.lat <= 29.09, `lat street_view fuera de rango en ${u.unidad_id}`)
+      assert.ok(Number.isFinite(u.street_view.lng) && u.street_view.lng >= -110.97 && u.street_view.lng <= -110.94, `lng street_view fuera de rango en ${u.unidad_id}`)
+      assert.ok(
+        Number.isInteger(u.street_view.heading) && u.street_view.heading >= 0 && u.street_view.heading < 360,
+        `heading street_view inválido en ${u.unidad_id}: ${u.street_view.heading}`,
+      )
+      const dist = Math.hypot((u.lng - u.street_view.lng) * MX, (u.lat - u.street_view.lat) * MZ)
+      assert.ok(dist <= 40, `street_view a más de 40 m del inmueble ${u.unidad_id}: ${dist.toFixed(1)} m`)
+    }
+  }
+  assert.equal(countSvDirecto, padron.resumen.con_street_view_directo)
+
+  const geojson = unidadesAGeoJSON(padron.unidades)
+  assert.ok(geojson.features.every((f) => f.properties.tiene_360 === true), 'Todo feature GeoJSON debe marcar tiene_360')
+})
