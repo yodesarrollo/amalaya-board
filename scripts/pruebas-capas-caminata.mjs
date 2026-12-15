@@ -53,9 +53,11 @@ function h(type, props, ...children) {
   nodos.push(nodo)
   return nodo
 }
-const modulo = {}
+const modulo = {}, ubicacion = { origin: origen, search: '' }
+const modos = []
+ventana.addEventListener('amalaya:recorrido-mode', e => modos.push(e.detail.mode))
 new Function('module','require','h','fragment','window','location','AbortController','CustomEvent',code)(
-  modulo, id => servicios[id] || {}, h, 'fragment', ventana, { origin: origen }, AbortController,
+  modulo, id => servicios[id] || {}, h, 'fragment', ventana, ubicacion, AbortController,
   class extends Event { constructor(tipo, datos) { super(tipo); this.detail = datos.detail } })
 function pintar() {
   i = 0
@@ -105,3 +107,14 @@ pulsar('Volver a las capas del mapa')
 assert.equal(tablero.panel, 'capas')
 assert.equal(visor(), undefined)
 console.log('Caminata · Capas en el mismo visor, escenarios sin reposicionar, tres cámaras, origen y foco verificados.')
+
+assert.deepEqual(modos, ['modelo', 'caminar', 'modelo'])
+// El enlace directo debe preparar primero la calle sin reservar las mallas
+// aéreas. Un enlace a un espacio o al PAC conserva la entrada original.
+for (const [search, directo] of [['?caminar=1&propuesta=amalaya',true],['?caminar=1&espacio=ABC',false],['?caminar=1&pac=S0246',false]]) {
+  ubicacion.search=search
+  hooks.length=0
+  pintar()
+  assert.equal(Boolean(visor()),directo)
+  assert.equal(modos.at(-1),directo?'caminar':'modelo')
+}

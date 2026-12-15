@@ -131,8 +131,14 @@ export default function RecorridoModelo() {
   const puedeEditar = modoDatos !== 'demo' && puedeEditarRol(sesion?.rol)
   const [controles, setControles] = useState(false)
   const [pacAbierto, setPacAbierto] = useState(false)
-  const [modo, setModo] = useState('modelo')
+  const [modo, setModo] = useState(() => {
+    const q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '')
+    return q.get('caminar') === '1' && !q.has('espacio') && !q.has('pac') && !q.has('pasaje') ? 'caminar' : 'modelo'
+  })
   const [vistaMapa, setVistaMapa] = useState('modelo')
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('amalaya:recorrido-mode', { detail: { mode: modo } }))
+  }, [modo])
   const [version, setVersion] = useState(escenarioDeEntrada)
   const [rutas, setRutas] = useState([])
   const [rutaId, setRutaId] = useState('R-001')
@@ -285,7 +291,6 @@ export default function RecorridoModelo() {
         destinoStreetView.current = ''
         setUrlStreetView(urlPanorama(BASE, rutaDestino, rutaDestino.puntos[destino.index]))
         setModo('streetview')
-        window.dispatchEvent(new CustomEvent('amalaya:recorrido-mode', { detail: { mode: 'streetview' } }))
       }
     }
     window.addEventListener('amalaya:study-focused', enfocarEdificio)
@@ -313,7 +318,7 @@ export default function RecorridoModelo() {
     // Al cargar el índice se conserva la vista general. Los cambios que hace
     // el usuario sí llevan el mapa al punto seleccionado.
     if (!puntoInicializado.current) { puntoInicializado.current = true; return }
-    focoCoordenada(punto, rumbo, estado.current?.vistaMapa || 'modelo')
+    if (estado.current?.modo !== 'caminar') focoCoordenada(punto, rumbo, estado.current?.vistaMapa || 'modelo')
   }, [rutaId, punto?.id, rumbo, sincronizarVisor])
 
   useEffect(() => {
@@ -368,14 +373,12 @@ export default function RecorridoModelo() {
         detail: { view: modoNuevo, ...(punto && (modo === 'caminar' || modo === 'streetview')
           ? { lat: punto.lat, lng: punto.lng, heading: rumbo } : {}) },
       }))
-      window.dispatchEvent(new CustomEvent('amalaya:recorrido-mode', { detail: { mode: modoNuevo } }))
       return
     }
     if (!punto) return
     if (modoNuevo === 'streetview') setUrlStreetView(urlPanorama(BASE, ruta, punto))
     setModo(modoNuevo)
-    window.dispatchEvent(new CustomEvent('amalaya:recorrido-mode', { detail: { mode: modoNuevo } }))
-    focoCoordenada(punto, rumbo, vistaMapa)
+    if (modoNuevo !== 'caminar') focoCoordenada(punto, rumbo, vistaMapa)
   }
 
   const seleccionarRuta = event => {
@@ -506,7 +509,8 @@ export default function RecorridoModelo() {
     </div>
   )
   const estacion = modo === 'streetview' && !pacAbierto && punto?.clave ? ruta.id + '/' + punto.clave : null
-  const ayudaCaminata = estadoCaminata === 'light' ? 'Vista ligera · elige un edificio, gira o acerca el modelo'
+  const ayudaCaminata = estadoCaminata === 'failed' ? 'Puedes reintentar o volver a Vista para elegir el mapa'
+    : estadoCaminata === 'light' ? 'Vista ligera · elige un edificio, gira o acerca el modelo'
     : camara === 'frente' ? 'Camina para volver a seguir a El Vato'
     : 'WASD / flechas · Shift para correr · clic y ratón para mirar'
 
@@ -517,7 +521,7 @@ export default function RecorridoModelo() {
           ref={caminata}
           key={`caminata-amalaya-${intentoCaminata}`}
           title="Caminar por Amalaya en 3D con El Vato"
-          src={URL_CAMINATA}
+          src={intentoCaminata ? URL_CAMINATA + '&luz=ligera' : URL_CAMINATA}
           className="recorrido-unico__visor"
           allow="fullscreen; pointer-lock"
         />
