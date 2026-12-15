@@ -3,7 +3,7 @@ import { VERSION_LEVANTAMIENTO } from './levantamiento-version.js'
 import { VERSION_CAMINATA } from './caminata-version.js'
 import { ajustarSombrasEscena, homologarAzoteasCrema } from './homologar-maqueta3d.js'
 
-const versionMapa = VERSION_LEVANTAMIENTO + '-' + VERSION_CAMINATA + '-pac195'
+const versionMapa = VERSION_LEVANTAMIENTO + '-' + VERSION_CAMINATA + '-calles-pg1'
 const fallos = new Map()
 
 // El navegador conserva también los errores de importación de módulos.
@@ -122,24 +122,48 @@ function primerDibujo(map, signal) {
   })
 }
 
-export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, onError, load = importarMundoMapa }) {
+export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, onError, onPropuesta, escenarioInicial = 'actual', load = importarMundoMapa }) {
   const abort = new AbortController()
-  let active = true, api, world, layer, nucleo, attached = false, scenario = 'actual'
+  let active = true, api, world, layer, nucleo, attached = false, scenario = escenarioInicial
   const events = typeof window === 'undefined' ? null : window
+  let preparada = false, preparando = false, soloEntorno = false
+  // El entorno aparece antes que el núcleo. No construir ni duplicar los
+  // pasajes hasta que la escena de calles y sus materiales estén disponibles.
   const escenario = () => {
-    layer?.setScenario(scenario)
-    const grupo = nucleo || (!api?.crearEntornoMapa && world)
-    if (!grupo?.children) return
+    if (soloEntorno && !nucleo) return
+    const grupo = nucleo || world
     const propuesta = scenario === 'amalaya'
-    if (propuesta) {
-      grupo.userData?.prepararPropuesta?.()
-      homologarAzoteasCrema(grupo)
+    if (!grupo?.isGroup) { layer?.setScenario(scenario); return }
+    if (!propuesta || preparada) {
+      layer?.setScenario(scenario)
+      for (const o of grupo.children) if (o.userData?.propuestaUrbana) o.visible = propuesta
+      if (propuesta) onPropuesta?.('lista')
+      return
     }
-    for (const o of grupo.children) if (o.userData?.propuestaUrbana) o.visible = propuesta
+    if (preparando) return
+    preparando = true
+    onPropuesta?.('cargando')
+    import('./propuesta-mapa.js').then(({ montarPropuestaMapa }) => {
+      if (!active || scenario !== 'amalaya') return
+      montarPropuestaMapa(grupo)
+      homologarAzoteasCrema(grupo)
+      preparada = true
+      layer.setScenario('amalaya')
+      layer.actualizarSombras?.()
+      map.triggerRepaint()
+      onPropuesta?.('lista')
+    }).catch(error => {
+      if (!active || scenario !== 'amalaya') return
+      console.warn('No se pudo montar la propuesta de calles.', error)
+      layer?.setScenario('actual')
+      onPropuesta?.('error')
+      map.triggerRepaint()
+    }).finally(() => { preparando = false })
   }
   const alCambiarEscenario = event => {
     const value = event.detail?.version
     if (value !== 'actual' && value !== 'amalaya') return
+    if (scenario === value) return
     scenario = value
     escenario()
     layer?.actualizarSombras?.()
@@ -172,6 +196,7 @@ export function montarLevantamiento({ map, mercator, base, onReady, onEntorno, o
         try { world = api.crearEntornoMapa() }
         catch (error) { console.warn('Se usará el montaje completo del mapa.', error) }
         if (world) {
+          soloEntorno = true
           activar = montar()
           onEntorno(activar)
           if (!active) return

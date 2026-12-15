@@ -1,3 +1,4 @@
+import { jardineras } from './modulos-pg.js'
 // Ensayo de arbolado alternado en Obregón. Las copas y especies son ilustrativas.
 // En el eje peatonal sólo hay follaje alto. Los asientos tienen estructura propia.
 export function jardin(capas) {
@@ -170,7 +171,7 @@ export function jardin(capas) {
     for(let i=-2;i<=2;i++) caja(muebles,madera(),x,piso+.449,centro+s*i*.098,1.92,.046,.088)
     for(let i=0;i<3;i++) caja(muebles,madera(),x,piso+.613+.107*i,centro+s*(.17+.012*i),1.92,.097,.037,.106*s)
   }
-  for(const [x,z] of [[-23,2.5],[-13,-3.25],[-3,2.5],[2,-3.25],[17,2.5],[22,-3.25],[37,2.5],[42,-3.25]]) {
+  for(const [x,z] of jardineras) {
     arbol(x,z)
     jardinera(x,z)
     banca(x,z)

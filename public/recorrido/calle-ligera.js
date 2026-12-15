@@ -1,6 +1,6 @@
 import {esFollaje,ramaPlanta,ramaCalle} from '../levantamiento/follaje.js'
 import {esTronco} from '../levantamiento/urbano-verde.js'
-import {emitirPisoExterior} from '../levantamiento/piso-exterior.js'
+import {emitirVialidad} from '../levantamiento/vialidad-pac.js'
 import {emitirFrentes} from '../levantamiento/calle-frentes.js'
 import {completarMovil} from '../levantamiento/lote253.js'
 import {emitirEntorno} from '../levantamiento/entorno-pac.js'
@@ -211,7 +211,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
   const hilos=[]
   let grupos=null,faces=[],cantidadBase=0,mejorada,entorno=false,centro=null
   const horizonte=400,pasoEntorno=32
-  let finNucleo=0,centroPac=null,exterior=false,hilosBase=0
+  let finNucleo=0,centroPac=null,hilosBase=0
   function prepararModelo(){
     const aplicar=control.value!=='base'&&control.value!=='previa'
     const edicion=aplicar?control.value==='v186'?1:control.value==='v188'?2:control.value==='v189'?3:control.value==='v191'?4:5:0
@@ -239,8 +239,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
   // Los edificios existentes siguen en pantalla aunque el usuario apague
   // el mobiliario propuesto. Reutilizar el sector al girar y al dar pasos.
   function actualizarEdificios(x,z){
-    const fija=Boolean(compartida&&origin.fija)
-    if(mejorada!==5||centroPac&&exterior===fija&&Math.hypot(x-centroPac[0],z-centroPac[1])<pasoEntorno)return
+    if(mejorada!==5||centroPac&&Math.hypot(x-centroPac[0],z-centroPac[1])<pasoEntorno)return
     faces.length=finNucleo
     centroPac=[x,z]
     const agregar=(a,b,d,hex,id)=>{
@@ -252,8 +251,7 @@ export async function iniciarLigera(c,control,parar,signal,compartida=false){
     emitirEntorno(agregar,{ligero:true,incluirCatedral:true,incluirMercado:true,centro:centroPac,radio:horizonte+pasoEntorno})
     hilos.length=hilosBase
     emitirFrentes(agregar,centroPac,(...tramo)=>hilos.push(tramo))
-    exterior=fija
-    if(exterior)emitirPisoExterior(agregar,centroPac)
+    emitirVialidad(agregar,centroPac)
     cantidadBase=faces.length
     centro=tile=grupos=null
   }

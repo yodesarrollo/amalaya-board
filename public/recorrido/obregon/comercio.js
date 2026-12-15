@@ -1,3 +1,4 @@
+import { terrazas } from './modulos-pg.js'
 // Avenida Obregón. Las tres instalaciones son independientes y desmontables.
 // Coordenadas del piloto en metros. Las alturas aquí se miden desde la banqueta.
 export function comercio(capas) {
@@ -125,7 +126,7 @@ export function comercio(capas) {
     }
   }
 
-  for (const [a, b, n, tono] of [[-6, -1, 2, barro], [1, 6.7, 2, barro], [22, 28, 3, 0x914e34]]) {
+  for (const [a, b, n, tono] of terrazas) {
     const centro = (a + b) / 2, ancho = b - a, z = eje - 0.18
     toldo(cafe, centro, z, ancho, 1.90, 2.51, 0.46, 2 * Math.floor(ancho / 0.55) + 1, tono)
     for (const x of [a + 0.16, b - 0.16]) {

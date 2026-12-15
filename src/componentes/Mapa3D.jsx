@@ -1,10 +1,10 @@
 import { acomodarTablero } from '../rotulos-mapa.js'
 import { cargarRed } from '../red-recorrido.js'
 import { montarConjuntoPac, encuadrarPac, puntoCercanoPac, montarExpansionPac } from '../mapa-conjunto-pac.js'
-import { IDS_CUADRAS, encuadrarCuadra, enlaceEarth } from '../encuadres-cuadras.js'
+import { IDS_CUADRAS, encuadrarCuadra, enlaceEarth, limitesPasajes } from '../encuadres-cuadras.js'
 import '../mapa-conjunto-pac.css'
 import '../paneles-mapa.css'
-import { useControlesMapa } from '../controles-mapa.js'
+import { useControlesMapa, escenarioDeEntrada } from '../controles-mapa.js'
 import CallesDelPlano from './CallesDelPlano.jsx'
 import { calles } from '../../public/recorrido/obregon/tramos.js'
 import { useEffect, useRef, useState, useMemo } from 'react'
@@ -461,7 +461,8 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const controles = useControlesMapa()
   const baseCalles = useRef(null)
   const estudios = useRef([])
-  const [rotulos, setRotulos] = useState(true)
+  const [rotulosActual, setRotulosActual] = useState(true)
+  const [rotulosPropuesta, setRotulosPropuesta] = useState(false)
   const mostrarNombres = useRef(true)
   const cont = useRef(null)
   const mapa = useRef(null)
@@ -529,6 +530,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const params = new URLSearchParams(window.location?.search)
     return !enfocado && !params.has('espacio') && params.get('pac') === 'todo'
   }, [])
+  const [entrada] = useState(escenarioDeEntrada)
   const fachadaInicial = useMemo(() => {
     if (!abrirTodo) return null
     const id = new URLSearchParams(window.location?.search).get('fachada')
@@ -536,8 +538,9 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   }, [abrirTodo])
   const [frenteComparado, setFrenteComparado] = useState(fachadaInicial)
   const cuadraInicial = useMemo(() => {
-    if (!abrirTodo || fachadaInicial) return ''
-    const id = new URLSearchParams(window.location?.search).get('cuadra')?.toUpperCase()
+    const params = new URLSearchParams(window.location?.search)
+    if (fachadaInicial || enfocado || params.has('espacio')) return ''
+    const id = params.get('cuadra')?.toUpperCase()
     return IDS_CUADRAS.includes(id) ? id : ''
   }, [abrirTodo, fachadaInicial])
   const [cuadraElegida, setCuadraElegida] = useState(cuadraInicial)
@@ -550,11 +553,12 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   const [entradaAnimadaPref, setEntradaAnimadaPref] = useState(() =>
     debeAnimarEntrada({ reducido: false, guardado: guardadoEntradaInicial, primeraVez: !controles && !entradaVistaPreviaLocal }),
   )
-  const camGuardadaRef = useRef(entradaPrevia && !abrirTodo ? leerCamaraGuardada() : null)
+  const entradaDirigida = abrirTodo || cuadraInicial || entrada === 'amalaya'
+  const camGuardadaRef = useRef(entradaPrevia && !entradaDirigida ? leerCamaraGuardada() : null)
   const enfocadoRef = useRef(enfocado)
   useEffect(() => { enfocadoRef.current = enfocado }, [enfocado])
   // Recuperar el vuelo de entrada al abrir el mapa; respetar movimiento reducido, preferencia y regreso de sección.
-  const animarEntradaInicial = !abrirTodo && !entradaPrevia && debeAnimarEntrada({
+  const animarEntradaInicial = !entradaDirigida && !entradaPrevia && debeAnimarEntrada({
     reducido,
     guardado: guardadoEntradaInicial,
     primeraVez: !controles && !entradaVistaPreviaLocal,
@@ -641,7 +645,13 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     return c
   }, [espacios])
   const [tema, setTema] = useState('lamina')
-  const [escenario, setEscenario] = useState('actual')
+  const [escenario, setEscenario] = useState(entrada)
+  // Recordar la preferencia por escenario sin tapar los paneles al comparar.
+  const rotulos = escenario === 'amalaya' ? rotulosPropuesta : rotulosActual
+  const setRotulos = escenario === 'amalaya' ? setRotulosPropuesta : setRotulosActual
+  const [estadoPropuesta, setEstadoPropuesta] = useState('cargando')
+  const escenarioRef = useRef(escenario)
+  escenarioRef.current = escenario
   const temaRef = useRef('lamina')
   useEffect(() => { temaRef.current = tema; if (mapa.current && listo) vestir(mapa.current, TEMAS[tema]) }, [tema, listo])
   const [opacidadCalco, setOpacidadCalco] = useState(0.55)
@@ -675,7 +685,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     return { ancho, fondo, ha: (ancho * fondo) / 10000, n: (espacios || []).length, m2c, conteo }
   }, [geo, espacios, datos?.Factores])
   useEffect(() => { geoRef.current = geo }, [geo])
-  useEffect(() => { window.dispatchEvent(new CustomEvent('amalaya:scenario', { detail: { version: escenario } })) }, [escenario])
+  useEffect(() => {
+    if (escenario === 'amalaya') setCapas(c => c.modelos ? c : { ...c, modelos: true })
+    window.dispatchEvent(new CustomEvent('amalaya:scenario', { detail: { version: escenario } }))
+  }, [escenario])
   useEffect(() => {
     const sync = event => { if (event.detail?.version === 'actual' || event.detail?.version === 'amalaya') setEscenario(event.detail.version) }
     window.addEventListener('amalaya:scenario', sync)
@@ -763,6 +776,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     const alCambiarVistaMapa = (event) => {
       const view = event.detail?.view
       if (!m || (view !== 'planta' && view !== 'modelo')) return
+      if (event.detail.encuadrarPropuesta) {
+        verPropuesta(m, reducido ? 0 : 520)
+        return
+      }
       const inclinada = view === 'modelo'
       const rumboElegido = inclinada && Number.isFinite(event.detail?.heading) ? event.detail.heading : 0
       setInclinado(inclinada)
@@ -1120,6 +1137,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       // Misma maqueta y controles: sustituir únicamente la representación 3D.
       desmontarLevantamiento = montarLevantamiento({
         map: m, mercator: maplibregl.MercatorCoordinate, base: `${BASE}levantamiento/`, load: cargarMundo,
+        escenarioInicial: escenarioRef.current, onPropuesta: setEstadoPropuesta,
         onEntorno: activar => { alzadosPac.current = activar; setEntornoListo(true) },
         onReady: activar => { alzadosPac.current = activar; setModelosListos(true) },
         onError: err => {
@@ -1139,6 +1157,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         }
         if (fachadaInicial) verFachada(m, fachadaInicial, 0)
         else if (cuadraInicial) encuadrarCuadra(m, cuadraInicial, 0, false)
+        else if (entrada === 'amalaya') verPropuesta(m, 0)
         else volar(m, 0)
         return
       }
@@ -1194,6 +1213,13 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
   function margenesMapa(m) {
     if (controles) return { top: 76, bottom: 44 }
     return { top: m.getContainer().clientWidth < 900 ? 146 : 112, bottom: 125 }
+  }
+  function verPropuesta(m, duration) {
+    setCuadraElegida('')
+    setCapas(c => c.modelos ? c : { ...c, modelos: true })
+    encuadrarPac(m, { limites: limitesPasajes(calles), pitch: 40, duration, ...margenesMapa(m) })
+    setInclinado(true)
+    setCara(0)
   }
   function volar(m, duracion) {
     encuadrarPac(m, { duration: duracion, ...margenesMapa(m) })
@@ -1489,6 +1515,16 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
       }).catch(() => { if (!carga.signal.aborted) redMontada.current = null })
   }, [listo, capas.recorrido])
 
+  // Conservar las referencias territoriales, atenuadas sobre la propuesta.
+  useEffect(() => {
+    const m = mapa.current
+    if (!listo || !m || !controles) return
+    const factor = escenario === 'amalaya' ? .30 : 1
+    for (const [id, opacidad] of [['pac-halo',.62],['pac-linea',.96],['nucleo-halo',.8],['nucleo-linea',.95]]) {
+      if (m.getLayer(id)) m.setPaintProperty(id, 'line-opacity', opacidad * factor)
+    }
+  }, [listo, escenario])
+
   // --- visibilidad de capas ---------------------------------------
   useEffect(() => {
     const m = mapa.current
@@ -1729,6 +1765,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     : `${BASE}modelo-completo.html?embed=1&vista=volumen&host=1&identificar=1${ancla ? '&' + new URLSearchParams({ cuadra: ancla.cuadra, edificio: ancla.edificio }) : ''}`
 
   const falloMundo = errorModelo && capas.modelos
+  const avisoPropuesta = escenario === 'amalaya' && !falloMundo && estadoPropuesta !== 'lista'
   const falloExpansion = expansionIncompleta && capas.expansionPac
   const datosMapa = [capas.recorrido, capas.rutas, verEdificios, verDirecciones, verNegocios]
   const nivelDatos = !datosMapa.some(Boolean) ? 'esencial' : datosMapa.every(Boolean) ? 'completo' : 'personalizado'
@@ -1747,7 +1784,10 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
     </button>
   )
   const interruptorCapa = ([k, titulo]) => (
-    <button key={k} type="button" role="switch" aria-checked={!!capas[k]} className="fila-capa" onClick={() => setCapas({ ...capas, [k]: !capas[k] })}>
+    <button key={k} type="button" role="switch" aria-checked={!!capas[k]} className="fila-capa" onClick={() => {
+      if (k === 'modelos' && capas.modelos) setEscenario('actual')
+      setCapas({ ...capas, [k]: !capas[k] })
+    }}>
       <span className="sw" data-on={!!capas[k]}><i /></span>
       <span className="txt">{controles ? nombresCortos[k] || titulo : titulo}</span>
     </button>
@@ -1911,7 +1951,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           <a className="pac-cotejar" href={BASE + 'recorrido/comparar.html?grupo=fachadas&id=' + (frenteComparado?.sitio || 'S1089') + '&vista=doble&fuente=google'} target="_blank" rel="noopener noreferrer">
             Comparar {frenteComparado?.sitio ? frenteComparado.nombre : 'fachadas'} con Street View ↗
           </a>
-          <span>Elige Amalaya para ver la propuesta de arbolado y mobiliario.</span>
+          <span>Activa Amalaya para ver los pasajes, paneles y jardines de la propuesta.</span>
           <span>Los puntos de colores siguen las rutas del archivo.</span>
         </div>
       )}
@@ -2030,7 +2070,7 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
           <button key={id} type="button" aria-pressed={escenario === id} className={escenario === id ? 'on' : ''} onClick={() => setEscenario(id)}>{title}</button>
         ))}
       </div>
-      {escenario === 'amalaya' && <p className="panel-nota">Estudio de sombra y estancia; conceptual, pendiente de aprobación.</p>}
+      {escenario === 'amalaya' && <p className="panel-nota">Propuesta conceptual de PG · 17 tramos en 10 calles.</p>}
       </>}
     </>
   )
@@ -2158,8 +2198,11 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
         </div>
       )}
 
-      {(falloMundo || falloExpansion || indicePac?.error) && (
+      {(falloMundo || falloExpansion || indicePac?.error || avisoPropuesta) && (
         <div role="status" className="mapa-pac-aviso">
+          {avisoPropuesta && (estadoPropuesta === 'error'
+            ? <button type="button" onClick={() => setEscenario('actual')}>No se cargó la propuesta · <u>Volver a Actual</u></button>
+            : <span>Preparando los pasajes de Amalaya…</span>)}
           {falloMundo && <button type="button" onClick={() => setIdentificarCuadras(true)}>No cargó el modelo detallado · <u>Abrir 3D ligero</u></button>}
           {falloExpansion && <span>Faltan sectores de la ampliación.</span>}
           {indicePac?.error && <a href={`${BASE}recorrido/sitios.html?mapa=todo`}>No cargaron los puntos · <u>Abrir el plano</u></a>}

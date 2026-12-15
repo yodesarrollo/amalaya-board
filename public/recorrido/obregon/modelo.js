@@ -1,8 +1,9 @@
+import { situarPasaje, panelLibre } from './modulos-pg.js'
 import {caras} from '../calle-ligera.js'
-import {pasaje} from './pasaje.js'
+import {pasaje} from './pasaje.js?v=3'
 import {arte} from './arte.js'
-import {comercio} from './comercio.js'
-import {jardin} from './jardin.js'
+import {comercio} from './comercio.js?v=3'
+import {jardin} from './jardin.js?v=3'
 import {servicios} from './servicios.js'
 
 const T=globalThis.THREE
@@ -98,9 +99,10 @@ export async function maqueta(canvas,ids){
     if(tramo!==p.tramo){
       tramo=p.tramo
       dibujarCerca(tramo.centro)
-      propuesta.position.set(tramo.centro[0],0,tramo.centro[1])
-      propuesta.rotation.y=tramo.giro
-      propuesta.scale.set(tramo.largo/76,1,tramo.ancho/10.6)
+      situarPasaje(propuesta,tramo)
+      for (const o of capas.solar.children) {
+        if (o.userData.fotovoltaico) o.visible=panelLibre(tramo,o.position.x,o.position.z)
+      }
       ultima=anterior=''
     }
     const estado=p.id+'|'+noche+'|'+[...activos].join(',')

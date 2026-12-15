@@ -1,3 +1,4 @@
+import {montarVialidad} from './vialidad-pac.js'
 import {esFollaje,materialConHojas,clonarBase} from './follaje-webgl.js'
 import {emitirFrentes} from './calle-frentes.js'
 import {emitirEntorno} from './entorno-pac.js'
@@ -149,6 +150,8 @@ export function montarAlzados(scene,{incluirCatedral=false,plantilla,DataTexture
   mercado.material.dispose()
  }
  scene.add(...mallas)
+ // En la caminata el suelo ya está disponible. El mapa lo carga después.
+ if(!incluirCatedral)montarVialidad(scene)
  scene.userData.entornoPAC=true
  return true
 }

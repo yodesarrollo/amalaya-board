@@ -87,6 +87,17 @@ export const IDS_CUADRAS = Object.keys(cuadros)
 
 const geo = (x, z) => [-110.9547151 + x / 97200, 29.076115 - z / 110950]
 
+// El eje del módulo de PG va de −27 a +49 en la plantilla de 76 m.
+// Incluir los dos extremos de cada tramo, con espacio para las cubiertas.
+export function limitesPasajes(calles) {
+  const puntos = calles.flatMap(c => c.tramos.flatMap(t => [-27, 49].map(u => {
+    const d = u * t.largo / 76
+    return [t.centro[0] + d * Math.cos(t.giro), t.centro[1] - d * Math.sin(t.giro)]
+  })))
+  const xs = puntos.map(p => p[0]), zs = puntos.map(p => p[1])
+  return [geo(Math.min(...xs) - 14, Math.max(...zs) + 14), geo(Math.max(...xs) + 14, Math.min(...zs) - 14)]
+}
+
 export function enlaceEarth(id) {
   const [x, z, ancho, fondo] = cuadros[id]
   const [lng, lat] = geo(x, z)
@@ -110,8 +121,11 @@ export function encuadrarCuadra(mapa, id, duracion, conLeyenda) {
     bearing: 0, padding: { left: lateral, right: lateral, top: vertical, bottom: vertical },
   })
   if (!camara) return
+  // Las franjas de un solo frente al sur de Chihuahua se leen con su calle
+  // y la fachada opuesta. Evitar que la perspectiva centre el reverso del predio.
+  const frente = ['C48','C49','C50'].includes(id)
   mapa.easeTo({
-    center: geo(x, z), zoom: Math.min(20.4, camara.zoom - .24),
+    center: geo(x, frente ? z - fondo / 2 - 8 : z), zoom: Math.min(frente ? 19.7 : 20.4, camara.zoom - .24),
     pitch: 42, bearing: 0, duration: duracion,
   })
 }

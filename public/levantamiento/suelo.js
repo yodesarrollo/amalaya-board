@@ -79,23 +79,16 @@ export function suelo(emitir,centro){
   const o=[606,-161.49,606,-156.65]
   paño(o.slice(0,2),h.slice(0,2),j.slice(0,2),[606,-159.7])
   paño([606,-159.7],j.slice(0,2),[608.36,-156.5],o.slice(2))
-  if(centro){
-   // El visor de calle ya dibuja la mayor parte de Arista.
-   tramo([...c.slice(2),...d.slice(2)],[505.7,-173.5,505.2,-167.5])
-   paño([599.84,-162.25],o.slice(0,2),o.slice(2),[599.91,-158.14])
-   paño([599.84,-162.25],[599.91,-158.14],[599.3,-158.2],[599.3,-158.2])
-  }else{
-   // Ajustar la sección de Arista a la angostura C45–C47. Bajar la
-   // guarnición junto al acceso de servicio OSM 676507740.
-   const i=[519.92,-172.98,519.92,-168.08],m=[561.45,-167.45,561.45,-162.54]
-   const n=[565.43,-166.9,565.43,-161.98]
-   const w=[510.5,-174.26,510.5,-169.31]
-   tramo([...c.slice(2),...d.slice(2)],w,.93,.4)
-   tramo(w,i,.93,.4,.93,.88)
-   tramo(i,m,.93,.88)
-   tramo(m,n,.93,0)
-   tramo(n,o,.93,.88,.67,.88)
-  }
+  // Ajustar la sección de Arista a la angostura C45–C47. Bajar la
+  // guarnición junto al acceso de servicio OSM 676507740.
+  const i=[519.92,-172.98,519.92,-168.08],m=[561.45,-167.45,561.45,-162.54]
+  const n=[565.43,-166.9,565.43,-161.98]
+  const w=[510.5,-174.26,510.5,-169.31]
+  tramo([...c.slice(2),...d.slice(2)],w,.93,.4)
+  tramo(w,i,.93,.4,.93,.88)
+  tramo(i,m,.93,.88)
+  tramo(m,n,.93,0)
+  tramo(n,o,.93,.88,.67,.88)
  }
  for(const [a,b,h,y,nombre]of cantos.values()){
   const p=punto(a,h),q=punto(b,h),r=punto(b,y),s=punto(a,y)

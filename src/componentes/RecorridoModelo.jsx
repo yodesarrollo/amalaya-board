@@ -3,14 +3,14 @@ import {VERSION_CAMINATA} from '../caminata-version.js'
 import {usarEstadoCaminata} from '../usarEstadoCaminata.js'
 import { CambioSeleccionRecorrido } from '../seleccion-recorrido.js'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { Blend, Box, ChevronLeft, ChevronRight, Columns2, Eye, Footprints, Images, Layers, Map, Maximize2, Search, Upload } from 'lucide-react'
+import { Blend, Box, ChevronDown, ChevronLeft, ChevronRight, Columns2, Eye, Footprints, Images, Layers, Map, Maximize2, Search, Upload } from 'lucide-react'
 import { BASE } from '../config.js'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { buscarPunto, mensajeRecorrido, rumboConsulta, urlPanorama, vecinoRecorrido } from '../recorrido-state.js'
 import { registrarContextoChinche, registrarRepintadoChinche, describirVisorRecorrido } from '../chinche-contexto.js'
 import SitiosPAC, { CompararCalle } from './SitiosPAC.jsx'
-import { useControlesMapa } from '../controles-mapa.js'
+import { useControlesMapa, escenarioDeEntrada } from '../controles-mapa.js'
 import '../barra-vista.css'
 
 const REFERENCIAS = {
@@ -42,7 +42,7 @@ const ACCIONES = [
   ['buscar', Search, 'Buscar'],
 ]
 
-function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion, volverAlMapa }) {
+function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion, volverAlMapa, enMapa, version, setVersion }) {
   const { panel, abrir, cerrar, comparar } = tablero
   const abierto = panel === 'vista' || panel === 'escenario'
 
@@ -52,12 +52,33 @@ function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion,
     abrir(id)
   }
 
+  function verConjunto() {
+    cerrar()
+    setVersion('amalaya')
+    window.dispatchEvent(new CustomEvent('amalaya:map-view', {
+      detail: { view: 'modelo', encuadrarPropuesta: true },
+    }))
+    window.dispatchEvent(new CustomEvent('amalaya:map-view-changed', { detail: { view: 'modelo' } }))
+  }
+
   // El acceso PAC permanece montado para que los puntos del mapa también
   // puedan abrir su diálogo sin tener que desplegar antes el menú Vista.
   return <div className="barra-vista">
     {abierto && <div className="barra-vista__fondo" aria-hidden="true" onClick={cerrar} />}
     <div className="barra-vista__acciones" role="group" aria-label="Herramientas del mapa">
-      {ACCIONES.map(([id, Icon, label]) => (
+      {ACCIONES.map(([id, Icon, label]) => id === 'escenario' && enMapa ? (
+        <div key={id} className="barra-vista__escenario">
+          <button type="button" role="switch" aria-label="Propuesta Amalaya" aria-checked={version === 'amalaya'}
+            title={version === 'amalaya' ? 'Volver a la ciudad actual' : 'Ver la propuesta en este encuadre'}
+            onClick={() => { cerrar(); setVersion(version === 'amalaya' ? 'actual' : 'amalaya') }}>
+            <i aria-hidden="true" />Amalaya
+          </button>
+          <button type="button" aria-label="Escenario" title="Ver el conjunto o comparar una calle"
+            aria-expanded={panel === id} aria-controls="panel-escenario" onClick={() => alternar(id)}>
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
         <button key={id} type="button" aria-expanded={panel === id}
           title={id === 'buscar' ? 'Lista y buscador de espacios' : undefined}
           aria-controls={id === 'vista' || id === 'escenario' ? 'panel-' + id : undefined}
@@ -76,8 +97,14 @@ function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion,
     </section>
     <section className="barra-vista__panel" id="panel-escenario" aria-label="Escenario" hidden={panel !== 'escenario'}>
       {escenario}
+      {enMapa && <>
+        <p className="barra-vista__nota">Propuesta de PG · 17 tramos en 10 calles</p>
+        <button type="button" className="recorrido-comparar" onClick={verConjunto}>
+          <Box size={16} aria-hidden="true" /> Ver propuesta desde arriba
+        </button>
+      </>}
       <CompararCalle estacion={estacion} alComparar={cerrar}>
-        <button type="button" className="recorrido-comparar" onClick={() => { cerrar(); comparar() }}>
+        <button type="button" className="recorrido-comparar" data-secundario={enMapa} onClick={() => { cerrar(); comparar() }}>
           <Columns2 size={16} aria-hidden="true" /> Comparar una calle
         </button>
       </CompararCalle>
@@ -94,7 +121,7 @@ export default function RecorridoModelo() {
   const [pacAbierto, setPacAbierto] = useState(false)
   const [modo, setModo] = useState('modelo')
   const [vistaMapa, setVistaMapa] = useState('modelo')
-  const [version, setVersion] = useState('actual')
+  const [version, setVersion] = useState(escenarioDeEntrada)
   const [rutas, setRutas] = useState([])
   const [rutaId, setRutaId] = useState('R-001')
   const [indice, setIndice] = useState(2)
@@ -485,7 +512,8 @@ export default function RecorridoModelo() {
       )}
 
       {tablero ? (
-        <BarraVista tablero={tablero} modos={modos} escenario={escenario} recorrido={recorrido} accesoPAC={accesoPAC}
+        <BarraVista tablero={tablero} enMapa={modo === 'modelo' || modo === 'planta'} version={version} setVersion={setVersion}
+          modos={modos} escenario={escenario} recorrido={recorrido} accesoPAC={accesoPAC}
           estacion={estacion} volverAlMapa={() => {
             if (modo === 'streetview' || modo === 'caminar') cambiarModo(vistaMapa)
           }} />

@@ -20,6 +20,7 @@ const SECCIONES = [
     titulo: 'El mapa (Espacios)',
     lineas: [
       'En «Capas», elige «Esencial» para ver la maqueta o «Completo» para ver los datos de trabajo. Los dos conservan el encuadre. Apaga «Rótulos de calles y recintos» si quieres ver la maqueta sin nombres.',
+      'Activa «Amalaya» para comparar la propuesta en el mismo encuadre. La flecha a su lado permite ver todos los pasajes desde arriba. En «Capas» puedes mostrar los rótulos por separado en cada escenario.',
       'Toca una calle para comparar el estado actual con Amalaya. «Buscar» encuentra calles, inmuebles y recintos aunque sus puntos estén ocultos.',
       'Activa «Recorrido y puntos 360°» para elegir una toma. En Street View puedes avanzar y retroceder con las flechas del teclado.',
       '«Base y edificios» reúne el satélite, los límites y las construcciones. «Opciones del mapa» conserva las vistas, la guía y la «Entrada 3D animada», que respeta el movimiento reducido.',
