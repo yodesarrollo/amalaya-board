@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
-import { installWalkingNavigation } from '../public/levantamiento/walk-navigation.js'
+import { installWalkingNavigation, createCollisionIndex } from '../public/levantamiento/walk-navigation.js'
 import { entorno } from '../public/levantamiento/urbano-estado.js'
 const fuente=readFileSync('public/levantamiento/visor/assets/index-RoPA5goG.js','utf8')
 const cuerpo=fuente.slice(fuente.indexOf('function Tg(){'),fuente.indexOf(',Dg=',fuente.indexOf('var Eg=class')))
@@ -53,7 +53,12 @@ for(const aspect of [.46,1.6]){
   elegir('frente');avanza()
   assert.equal(recibos.at(-1),'frente')
   assert(rig.saludo && rig.brazos[0].palma.getWorldPosition(new THREE.Vector3()).y>1.45)
-  assert(camara.position.z<0)
+  // La cámara se acerca por el lado del seguimiento. Es el cuerpo el
+  // que gira para mostrarnos el acordeón, sin cambiar el eje de marcha.
+  assert(camara.position.z>0 && camara.position.z<camaraInicial.z)
+  const alFrente=new THREE.Vector3(0,0,-1).applyQuaternion(rig.pelvis.parent.getWorldQuaternion(new THREE.Quaternion()))
+  assert(alFrente.dot(camara.position.clone().sub(actor.position).setY(0).normalize())>.97)
+  assert.equal(actor.rotation.y,0)
   camara.updateMatrixWorld()
   for (const o of [rig.cabeza,rig.caja]){
     const p=o.getWorldPosition(new THREE.Vector3()).project(camara)
@@ -61,12 +66,23 @@ for(const aspect of [.46,1.6]){
   }
   elegir('primera');avanza()
   assert(!actor.visible && !peatón.shadow.visible)
+  assert.equal(rig.pelvis.parent.rotation.y,0)
   elegir('seguir');avanza()
   assert(actor.visible && peatón.shadow.visible)
   assert(camara.position.distanceTo(camaraInicial)<1e-6)
 }
 assert(peatón.position.equals(inicial))
-elegir('frente');avanza();avanza(1)
+// El iframe se puede ocultar durante un redimensionado.
+elegir('frente')
+assert.equal(createCollisionIndex([]).query(-Infinity,0,1,1).size,0)
+for (const [aspect,fov] of [[0,63],[NaN,63],[.0001,0],[Infinity,Infinity],[1.6,63]]){
+  camara.fov=fov
+  camara.aspect=aspect
+  avanza()
+  assert(camara.position.distanceTo(actor.position)<4)
+}
+avanza(1)
+assert.equal(rig.pelvis.parent.rotation.y,0)
 assert.equal(recibos.at(-1),'seguir')
 assert(!rig.saludo)
 const rodillas=[]

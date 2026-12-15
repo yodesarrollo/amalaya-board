@@ -13,6 +13,8 @@ export function createCollisionIndex(boxes, cellSize = 8) {
   }
   return { boxes, query(minX, minZ, maxX, maxZ) {
     const result = new Set();
+    // Una cámara todavía sin dimensiones nunca debe recorrer infinitas celdas.
+    if(![minX,minZ,maxX,maxZ].every(Number.isFinite))return result;
     for (let x = Math.floor(minX / cellSize); x <= Math.floor(maxX / cellSize); x++)
       for (let z = Math.floor(minZ / cellSize); z <= Math.floor(maxZ / cellSize); z++)
         for (const b of cells.get(`${x},${z}`) || []) result.add(b);
@@ -168,21 +170,26 @@ export function installWalkingNavigation(Character,{colliders,bounds,notify=()=>
   };
   proto.updateCamera=function(yaw,pitch,dt){
     const p=this.actor.position;
+    const cuerpo=this.actor.userData.vato?.pelvis.parent
+    if(cuerpo && !this._camaraFrente)cuerpo.rotation.y=0
     if(this.firstPerson){this.camera.position.set(p.x,p.y+1.7,p.z);this.camera.rotation.set(pitch,yaw,0);return;}
     if(this._camaraFrente){
-      // La cámara, no el peatón, cambia de lado. Buscar un ángulo libre
-      // delante del rostro cuando hay una pared o jardinera enfrente.
+      // El Vato voltea, la calle conserva su eje y el rumbo de marcha no
+      // cambia. La proporción puede ser nula al ocultar el iframe.
       const origen={x:p.x,y:p.y+1.45,z:p.z}
-      const distancia=Math.max(1.24,.63/Math.tan(this.camera.fov*Math.PI/360),
-        .66/(this.camera.aspect*Math.tan(this.camera.fov*Math.PI/360)))
+      const aspecto=Number.isFinite(this.camera.aspect)?Math.max(.32,this.camera.aspect):1
+      const fov=this.camera.fov>0 && this.camera.fov<180 ? this.camera.fov : 63
+      const tangente=Math.tan(fov*Math.PI/360)
+      const distancia=Math.min(3.6,Math.max(1.24,.63/tangente,.66/(aspecto*tangente)))
       let encuadre,mejor=-1
-      for(const giro of [-.24,.24,0,-.65,.65,-1.15,1.15]){
-        const angulo=this.actor.rotation.y+giro
-        const q=clipCamera(index,origen,{x:p.x-Math.sin(angulo)*distancia,y:p.y+1.54,z:p.z-Math.cos(angulo)*distancia})
+      for(const giro of [.12,-.12,0,-.52,.52,-1.05,1.05]){
+        const angulo=yaw+giro
+        const q=clipCamera(index,origen,{x:p.x+Math.sin(angulo)*distancia,y:p.y+1.54,z:p.z+Math.cos(angulo)*distancia})
         const espacio=Math.hypot(q.x-p.x,q.z-p.z)
         if(espacio>mejor){mejor=espacio;encuadre=q}
         if(espacio>=distancia-.01)break
       }
+      if(cuerpo)cuerpo.rotation.y=Math.atan2(p.x-encuadre.x,p.z-encuadre.z)-this.actor.rotation.y+.14
       this.cameraTarget.set(p.x,p.y+1.29,p.z)
       this.cameraWanted.set(encuadre.x,encuadre.y,encuadre.z)
       this.camera.position.copy(this.cameraWanted)
