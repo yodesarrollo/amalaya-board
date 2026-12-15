@@ -37,12 +37,14 @@ export function cambiarVista(url, destino, memoria, punto) {
     memoria.hashMapa = url.hash
   }
   const datos = new URLSearchParams(memoria.calle)
-  if (punto) {
+  if (punto?.plano === '1') datos.set('plano','1')
+  else if (punto) {
     for (const campo of ['plano','h','v','f','calle','tramo','p','vista']) datos.delete(campo)
     for (const [k,v] of datosCalle(punto)) datos.set(k,v)
   }
   if (destino === 'calles') {
     url.searchParams.set('pasaje','1')
+    if (!datos.has('vista')) datos.set('vista','doble')
     if (!datos.has('calle') && !datos.has('p')) datos.set('plano','1')
     else if (actual === 'capas') datos.delete('plano')
     url.hash = ''

@@ -78,29 +78,8 @@ body:has(.portal-shell)::after,body:has(.portal-startup)::after{display:none}
 @media(max-width:800px){.diagnostico h1{font-size:28px}.diag-cut{font-size:12px}.diag-actions{gap:7px}.diag-actions button{font-size:11px}.diag-view-switch button{font-size:11px;min-height:46px}.diag-axis-list strong{font-size:13px}}
 
 .portal-public-actions{display:flex;align-items:center;gap:8px}
-.portal-recorrido-enlace,.portal-recorrido-dialog button{
- display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;
- border:1px solid var(--amalaya-line);border-radius:7px;color:var(--amalaya-charcoal);
- font:600 12px 'Amalaya Montserrat',sans-serif;white-space:nowrap;touch-action:manipulation
-}
-.portal-recorrido-enlace{background:#F2E3D8;color:#923A1D}
-.portal-recorrido-enlace:hover,.portal-recorrido-dialog button:hover{border-color:var(--amalaya-orange)}
-.portal-recorrido-enlace:focus-visible,.portal-recorrido-dialog button:focus-visible{outline:2px solid #923A1D;outline-offset:3px}
-body:has(.portal-recorrido-dialog[open]){overflow:hidden}
-.portal-recorrido-dialog{
- width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;
- background:var(--amalaya-paper);color:var(--amalaya-charcoal)
-}
-.portal-recorrido-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
-.portal-recorrido-dialog>header{
- display:flex;align-items:center;justify-content:space-between;gap:8px;
- border-bottom:1px solid var(--amalaya-line);padding:4px clamp(10px,3vw,32px)
-}
-.portal-recorrido-dialog h2{font-size:clamp(15px,2.4vw,21px);font-weight:600}
-.portal-recorrido-dialog iframe{width:100%;height:100%;border:0}
 @media(max-width:560px){
  .portal-public-header .portal-brand-caption{display:none}
- .portal-recorrido-enlace,.portal-recorrido-dialog button{font-size:11px;padding:0 8px}
 }
 
 /* Tema claro editorial único en todo el tablero autenticado, drawers y Reporte (anula piel oscura de index.css) */

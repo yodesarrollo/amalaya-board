@@ -12,6 +12,7 @@ const params=new URLSearchParams(location.search)
 if(window.top===window)location.replace(urlTablero('capas',params,location.hash))
 const integrado=params.get('integrado')==='1'&&window.parent&&window.parent!==window
 const calles3d=$('#obregon3d')
+if(params.has('calle')||params.has('p'))$('#nombre-regreso').textContent='Volver a la calle'
 const shareLink=$('#share-link')
 const shareStatus=$('#share-status')
 $('.skip').addEventListener('click',e=>{
@@ -71,18 +72,19 @@ function render(note=null){
  document.querySelectorAll('button[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===state.theme))
  document.querySelectorAll('button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===state.mode))
  document.querySelectorAll('button[data-background]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.background===state.background))
- $('#compare').setAttribute('aria-pressed',comparing);$('#compare').textContent=comparing?'Regresar a mi propuesta':'Comparar base'
- $('#count').textContent=`${shown.size} ${shown.size===1?'capa':'capas'} visibles`
+ $('#compare').setAttribute('aria-pressed',comparing);$('#compare').textContent=comparing?'Volver':'Ver base'
+ $('#compare').disabled=!comparing&&(!selected.size||state.background==='foto')
+ $('#count').textContent=`${shown.size} ${shown.size===1?'capa visible':'capas visibles'}`
  $('#selected').textContent=`${selected.size} / ${LAYERS.length}`
  document.querySelectorAll('[data-guide]').forEach(g=>g.toggleAttribute('hidden',state.background==='foto'||(g.dataset.guide==='actual'&&shown.has('piso'))||(g.dataset.guide==='propuesta'&&!shown.has('piso'))));
  document.querySelectorAll('[data-road-object]').forEach(g=>g.setAttribute('transform',`translate(0 ${shown.has('piso')?0:13})`));
- $('#scene-label').textContent=state.background==='foto'?'Foto de referencia · Obregón, frente 21':'Corte transversal · interpretación sin escala'
+ $('#scene-label').textContent=state.background==='foto'?'Referencia · Obregón, frente 21':comparing?'Base sin intervenciones':'Corte de referencia · Sin escala'
  const seq=list(),isPrefix=selected.size===step&&seq.slice(0,step).every(id=>selected.has(id))
  $('#prev').disabled=selected.size===0
  $('#next').disabled=isPrefix&&step===seq.length
  $('#step-count').textContent=state.background==='foto'?'Referencia fotográfica':comparing?'Comparación temporal':isPrefix?`Paso ${step} de ${seq.length}`:'Combinación libre'
  $('#step-title').textContent=state.background==='foto'?'Referencia del tramo':comparing?'El corte base, sin propuestas':!selected.size?'La calle antes de sumar propuestas':note?.label|| (isPrefix?LAYERS.find(x=>x.id===seq[step-1])?.label:'Tu combinación de capas')
- $('#step-note').textContent=state.background==='foto'?'Foto P10, frente 21 de Obregón. Fecha de captura no confirmada. Tu selección se conserva al regresar al corte dibujado.':comparing?'Tu selección se conserva. Pulsa «Regresar a mi propuesta» para recuperarla.':note?.note||(!selected.size?'Sección transversal de estudio, dibujada desde cero. Alturas y anchos aproximados. Usa Siguiente para agregar una mejora.':isPrefix?LAYERS.find(x=>x.id===seq[step-1])?.note:'Puedes activar o retirar cualquier elemento. Las capas son propuestas conceptuales, no obra autorizada.')
+ $('#step-note').textContent=state.background==='foto'?'Foto P10, frente 21 de Obregón. Fecha de captura no confirmada. Tu selección se conserva al regresar al corte dibujado.':comparing?'Tu selección se conserva. Pulsa «Volver» para recuperarla.':note?.note||(!selected.size?'Sección transversal de estudio, dibujada desde cero. Alturas y anchos aproximados. Usa Siguiente para agregar una mejora.':isPrefix?LAYERS.find(x=>x.id===seq[step-1])?.note:'Puedes activar o retirar cualquier elemento. Las capas son propuestas conceptuales, no obra autorizada.')
  renderBudget()
  persist()
 }

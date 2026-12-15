@@ -1,0 +1,168 @@
+/* La barra vive dentro del mismo lienzo que la maqueta y el recorrido 360°. */
+.barra-vista {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  color: var(--amalaya-charcoal);
+  font: 500 12px/1.25 'Amalaya Montserrat', sans-serif;
+  pointer-events: none;
+}
+.barra-vista__fondo {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: #2c29250b;
+}
+.barra-vista__acciones,
+.barra-vista__panel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(464px, calc(100% - 16px));
+  pointer-events: auto;
+  border: 1px solid var(--amalaya-line);
+  background: var(--amalaya-paper);
+  box-shadow: 0 3px 12px #39291716, 0 1px 2px #3929170c;
+  border-radius: 14px;
+}
+.barra-vista__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr 1fr;
+  gap: 3px;
+  top: 10px;
+  padding: 3px;
+}
+.barra-vista__acciones button,
+.barra-vista__panel .recorrido-comparar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.barra-vista__acciones button svg { color: #8c5639; }
+.barra-vista__acciones button:hover { background: #f6eae0; }
+.barra-vista__acciones button[aria-expanded=true],
+.barra-vista__panel .recorrido-comparar {
+  background: #b84721;
+  color: #fff;
+}
+.barra-vista__acciones button[aria-expanded=true] svg { color: inherit; }
+.barra-vista__panel .recorrido-comparar { width: 100%; margin-top: 9px; }
+.barra-vista__panel .recorrido-comparar:hover { background: #963b1c; }
+.barra-vista :is(a,button,select):focus-visible { outline: 2px solid #923a1d; outline-offset: 1px; }
+
+.barra-vista__panel {
+  top: 70px;
+  padding: 12px;
+  max-height: calc(100% - 80px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* Si un punto del mapa llama directamente al PAC, su diálogo sigue accesible. */
+.barra-vista__panel[data-abierto=false]:not(:has(dialog[open])) { display: none; }
+.portal-map-active .recorrido-unico .barra-vista .recorrido-unico__modos,
+.portal-map-active .recorrido-unico .barra-vista .recorrido-unico__punto,
+.portal-map-active .recorrido-unico .barra-vista .recorrido-unico__version {
+  position: static;
+  transform: none;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  padding: 0;
+  gap: 5px;
+}
+.barra-vista__panel .recorrido-unico__modos,
+.barra-vista__panel .recorrido-unico__version {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.portal-map-active .barra-vista__panel :is(.recorrido-unico__modos,.recorrido-unico__version) button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 2px;
+  border-radius: 9px;
+  background: var(--amalaya-cream);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.portal-map-active .barra-vista__panel :is(.recorrido-unico__modos,.recorrido-unico__version) button[aria-pressed=true] {
+  background: #f9e5d7;
+  box-shadow: inset 0 0 0 1px #d48760;
+  color: #8c3518;
+}
+.barra-vista__ruta {
+  margin: 12px 0 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--amalaya-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.barra-vista__ruta strong { font-size: 14px; font-weight: 600; }
+.barra-vista__pac { min-height: 40px; padding: 4px; color: #923a1d; font-weight: 600; }
+.barra-vista__panel .recorrido-unico__punto {
+  display: grid;
+  align-items: end;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.barra-vista__panel .recorrido-unico__ruta { grid-column: 1 / -1; grid-row: 1; }
+.barra-vista__panel .recorrido-unico__punto label > span { font-size: 10px; letter-spacing: .04em; }
+.barra-vista__panel .recorrido-unico__punto > button { height: 44px; width: 44px; }
+.barra-vista__panel .recorrido-unico__punto select {
+  height: 44px;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  padding: 0 7px;
+  font: 500 12px/1.3 'Amalaya Montserrat', sans-serif;
+}
+.barra-vista__panel .recorrido-unico__extras {
+  grid-row: auto;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.barra-vista__panel .recorrido-unico__extras > :is(label,a) {
+  flex: auto;
+  justify-content: center;
+  background: var(--amalaya-cream);
+  border: 1px solid var(--amalaya-line);
+  color: var(--amalaya-charcoal);
+  min-height: 40px;
+  font-size: 11px;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+.barra-vista__panel .recorrido-unico__extras > :is(label,a):hover { color: #923a1d; }
+.barra-vista__panel .recorrido-unico__extras > a span { display: inline; }
+
+@media (max-width: 490px) {
+  .barra-vista__acciones { grid-template-columns: 1fr 1.12fr 1fr 1fr; }
+  .barra-vista__acciones button { flex-direction: column; gap: 3px; font-size: 11px; }
+  .barra-vista__panel { padding: 9px; }
+  .portal-map-active .barra-vista__panel .recorrido-unico__modos button {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 48px;
+    white-space: normal;
+  }
+  .barra-vista__panel .recorrido-unico__modos button svg { width: 16px; height: 16px; }
+}
+@media (max-width: 375px) {
+  .barra-vista__acciones button { font-size: 10px; }
+  .portal-map-active .barra-vista__panel .recorrido-unico__modos button { font-size: 10px; }
+}

@@ -3,13 +3,15 @@ import {VERSION_CAMINATA} from '../caminata-version.js'
 import {usarEstadoCaminata} from '../usarEstadoCaminata.js'
 import { CambioSeleccionRecorrido } from '../seleccion-recorrido.js'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { Box, ChevronLeft, ChevronRight, Footprints, Images, Map, Maximize2, Upload } from 'lucide-react'
+import { Blend, Box, ChevronLeft, ChevronRight, Columns2, Eye, Footprints, Images, Layers, Map, Maximize2, Search, Upload } from 'lucide-react'
 import { BASE } from '../config.js'
 import { usarDatos } from '../datos.jsx'
 import { puedeEditarRol } from '../roles.js'
 import { buscarPunto, mensajeRecorrido, rumboConsulta, urlPanorama, vecinoRecorrido } from '../recorrido-state.js'
 import { registrarContextoChinche, registrarRepintadoChinche, describirVisorRecorrido } from '../chinche-contexto.js'
 import SitiosPAC, { CompararCalle } from './SitiosPAC.jsx'
+import { useControlesMapa } from '../controles-mapa.js'
+import '../barra-vista.css'
 
 const REFERENCIAS = {
   'OB-01': { routeId: 'R-001', pointId: 'XLuGJnj_XmtAuKd4eXeTDw' },
@@ -33,7 +35,58 @@ const focoCoordenada = (point, heading, view) => {
   }))
 }
 
+const ACCIONES = [
+  ['vista', Eye, 'Vista'],
+  ['escenario', Blend, 'Escenario'],
+  ['capas', Layers, 'Capas'],
+  ['buscar', Search, 'Buscar'],
+]
+
+function BarraVista({ tablero, modos, escenario, accesoPAC, recorrido, estacion, volverAlMapa }) {
+  const { panel, abrir, cerrar, comparar } = tablero
+  const abierto = panel === 'vista' || panel === 'escenario'
+
+  function alternar(id) {
+    if (id === panel) return cerrar()
+    if (id === 'capas' || id === 'buscar') volverAlMapa()
+    abrir(id)
+  }
+
+  // El acceso PAC permanece montado para que los puntos del mapa también
+  // puedan abrir su diálogo sin tener que desplegar antes el menú Vista.
+  return <div className="barra-vista">
+    {abierto && <div className="barra-vista__fondo" aria-hidden="true" onClick={cerrar} />}
+    <div className="barra-vista__acciones" role="group" aria-label="Herramientas del mapa">
+      {ACCIONES.map(([id, Icon, label]) => (
+        <button key={id} type="button" aria-expanded={panel === id}
+          title={id === 'buscar' ? 'Lista y buscador de espacios' : undefined}
+          aria-controls={id === 'vista' || id === 'escenario' ? 'panel-' + id : undefined}
+          onClick={() => alternar(id)}>
+          <Icon size={17} aria-hidden="true" /><span>{label}</span>
+        </button>
+      ))}
+    </div>
+    <section className="barra-vista__panel" id="panel-vista" aria-label="Vista y recorrido" data-abierto={panel === 'vista'}>
+      {modos}
+      <div className="barra-vista__ruta">
+        <strong>Recorrido</strong>
+        {accesoPAC}
+      </div>
+      {recorrido}
+    </section>
+    <section className="barra-vista__panel" id="panel-escenario" aria-label="Escenario" hidden={panel !== 'escenario'}>
+      {escenario}
+      <CompararCalle estacion={estacion} alComparar={cerrar}>
+        <button type="button" className="recorrido-comparar" onClick={() => { cerrar(); comparar() }}>
+          <Columns2 size={16} aria-hidden="true" /> Comparar una calle
+        </button>
+      </CompararCalle>
+    </section>
+  </div>
+}
+
 export default function RecorridoModelo() {
+  const tablero = useControlesMapa()
   const onSeleccion = useContext(CambioSeleccionRecorrido)
   const { datos, sesion, modo: modoDatos, verArchivo, subirArchivo } = usarDatos()
   const puedeEditar = modoDatos !== 'demo' && puedeEditarRol(sesion?.rol)
@@ -323,6 +376,71 @@ export default function RecorridoModelo() {
     return () => window.removeEventListener('keydown', tecla)
   }, [modo, ruta?.id, pacAbierto]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const modos = (
+    <div className="recorrido-unico__modos" role="group" aria-label="Vista del territorio">
+      {MODOS.map(([id, Icon, label]) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={modo === id}
+          disabled={!punto && (id === 'caminar' || id === 'streetview')}
+          className={modo === id ? 'activo' : ''}
+          onClick={() => { cambiarModo(id); tablero?.cerrar() }}
+        >
+          <Icon size={15} aria-hidden="true" /><span>{label}</span>
+        </button>
+      ))}
+    </div>
+  )
+  const accesoPAC = punto && <SitiosPAC ruta={ruta.id} punto={punto.id} className={tablero ? 'barra-vista__pac' : 'recorrido-toggle'}
+    alAbrir={abrirPAC} alVolver={volverDelPAC} />
+  const escenario = (
+    <div className="recorrido-unico__version" role="group" aria-label="Escenario del modelo">
+      {[["actual", 'Actual'], ['amalaya', 'Amalaya']].map(([id, label]) => (
+        <button key={id} type="button" aria-pressed={version === id} className={version === id ? 'activo' : ''} onClick={() => { setVersion(id); tablero?.cerrar() }}>{label}</button>
+      ))}
+    </div>
+  )
+  const recorrido = (
+    <div id="recorrido-detalles" className="recorrido-unico__punto" hidden={!tablero && (!controles || (modo === 'caminar' && estadoCaminata === 'light'))}>
+      <button type="button" aria-label="Punto anterior" disabled={!punto || indice <= 0} onClick={() => avanzar(-1)}><ChevronLeft size={17} /></button>
+      <label className="recorrido-unico__ruta">
+        <span>{tablero ? 'Ruta' : 'Recorrido'}</span>
+        <select aria-label="Elegir recorrido" value={ruta?.id || ''} onChange={seleccionarRuta} disabled={!rutas.length}>
+          {rutas.length ? rutas.map(item => <option key={item.id} value={item.id}>{item.id} · {item.nombre}</option>) : <option>Cargando rutas…</option>}
+        </select>
+      </label>
+      <label className="recorrido-unico__seleccion">
+        <span>Punto Street View</span>
+        <select aria-label="Elegir punto Street View" value={punto?.id || ''} disabled={!ruta?.puntos?.length} onChange={event => {
+          const posicion = ruta.puntos.findIndex(item => item.id === event.target.value)
+          if (posicion >= 0) setIndice(posicion)
+        }}>
+          {ruta?.puntos?.map((item, posicion) => <option key={item.id} value={item.id}>{item.clave ? item.nombre : `P${String(posicion + 1).padStart(2, '0')} · ${item.nombre}`}</option>)}
+        </select>
+      </label>
+      <button type="button" aria-label="Punto siguiente" disabled={!punto || indice >= ruta.puntos.length - 1} onClick={() => avanzar(1)}><ChevronRight size={17} /></button>
+      {modo === 'streetview' && punto && (
+        <div className="recorrido-unico__extras">
+          <SitiosPAC foto ruta={ruta.id} punto={punto.id} alAbrir={abrirPAC} alVolver={volverDelPAC} />
+          {puedeEditar && (
+            <label className={subiendoRender ? 'ocupado' : ''} title="Sube el render «después» de este punto (se guarda privado en Drive)">
+              <Upload size={13} aria-hidden="true" />
+              <span>{subiendoRender ? 'Subiendo render…' : render ? 'Cambiar render' : 'Subir render'}</span>
+              <input type="file" accept="image/*" disabled={subiendoRender} onChange={event => { subirRender(event.target.files?.[0]); event.target.value = '' }} />
+            </label>
+          )}
+          <a href={`${BASE}recorrido/?r=${encodeURIComponent(ruta.id)}&p=${encodeURIComponent(punto.id)}`} target="_blank" rel="noreferrer"
+            aria-label="Pantalla completa"
+            title="Abre este punto en el visor completo: girar solo, marcar y copiar acciones">
+            <Maximize2 size={13} aria-hidden="true" /><span>Pantalla completa</span>
+          </a>
+        </div>
+      )}
+    </div>
+  )
+  const estacion = modo === 'streetview' && !pacAbierto && punto?.clave ? ruta.id + '/' + punto.clave : null
+
   return (
     <div className="recorrido-unico" aria-label="Controles del mapa y recorrido Amalaya">
       {modo === 'caminar' && !pacAbierto && (
@@ -366,74 +484,26 @@ export default function RecorridoModelo() {
         </div>
       )}
 
-      <div className="recorrido-unico__modos" role="group" aria-label="Vista del territorio">
-        {MODOS.map(([id, Icon, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={modo === id}
-            disabled={!punto && (id === 'caminar' || id === 'streetview')}
-            className={modo === id ? 'activo' : ''}
-            onClick={() => cambiarModo(id)}
-          >
-            <Icon size={15} aria-hidden="true" /><span>{label}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="recorrido-quickbar">
-        <button type="button" className="recorrido-toggle" aria-expanded={controles} aria-controls="recorrido-detalles" onClick={() => setControles(v => !v)}>Recorrido <span aria-hidden="true">{controles ? '−' : '+'}</span></button>
-        {punto && <SitiosPAC ruta={ruta.id} punto={punto.id} className="recorrido-toggle"
-          alAbrir={abrirPAC} alVolver={volverDelPAC} />}
-        <div className="recorrido-unico__version" role="group" aria-label="Escenario del modelo">
-          {[["actual", 'Actual'], ['amalaya', 'Amalaya']].map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={version === id} className={version === id ? 'activo' : ''} onClick={() => setVersion(id)}>{label}</button>
-          ))}
+      {tablero ? (
+        <BarraVista tablero={tablero} modos={modos} escenario={escenario} recorrido={recorrido} accesoPAC={accesoPAC}
+          estacion={estacion} volverAlMapa={() => {
+            if (modo === 'streetview' || modo === 'caminar') cambiarModo(vistaMapa)
+          }} />
+      ) : <>
+        {modos}
+        <div className="recorrido-quickbar">
+          <button type="button" className="recorrido-toggle" aria-expanded={controles} aria-controls="recorrido-detalles" onClick={() => setControles(v => !v)}>Recorrido <span aria-hidden="true">{controles ? '−' : '+'}</span></button>
+          {accesoPAC}
+          {escenario}
         </div>
-      </div>
-      <div id="recorrido-detalles" className="recorrido-unico__punto" hidden={!controles || (modo === 'caminar' && estadoCaminata === 'light')}>
-        <button type="button" aria-label="Punto anterior" disabled={!punto || indice <= 0} onClick={() => avanzar(-1)}><ChevronLeft size={17} /></button>
-        <label className="recorrido-unico__ruta">
-          <span>Recorrido</span>
-          <select aria-label="Elegir recorrido" value={ruta?.id || ''} onChange={seleccionarRuta} disabled={!rutas.length}>
-            {rutas.length ? rutas.map(item => <option key={item.id} value={item.id}>{item.id} · {item.nombre}</option>) : <option>Cargando rutas…</option>}
-          </select>
-        </label>
-        <label className="recorrido-unico__seleccion">
-          <span>Punto Street View</span>
-          <select aria-label="Elegir punto Street View" value={punto?.id || ''} disabled={!ruta?.puntos?.length} onChange={event => {
-            const posicion = ruta.puntos.findIndex(item => item.id === event.target.value)
-            if (posicion >= 0) setIndice(posicion)
-          }}>
-            {ruta?.puntos?.map((item, posicion) => <option key={item.id} value={item.id}>{item.clave ? item.nombre : `P${String(posicion + 1).padStart(2, '0')} · ${item.nombre}`}</option>)}
-          </select>
-        </label>
-        <button type="button" aria-label="Punto siguiente" disabled={!punto || indice >= ruta.puntos.length - 1} onClick={() => avanzar(1)}><ChevronRight size={17} /></button>
-        {modo === 'streetview' && punto && (
-          <div className="recorrido-unico__extras">
-            <SitiosPAC foto ruta={ruta.id} punto={punto.id} alAbrir={abrirPAC} alVolver={volverDelPAC} />
-            {puedeEditar && (
-              <label className={subiendoRender ? 'ocupado' : ''} title="Sube el render «después» de este punto (se guarda privado en Drive)">
-                <Upload size={13} aria-hidden="true" />
-                <span>{subiendoRender ? 'Subiendo render…' : render ? 'Cambiar render' : 'Subir render'}</span>
-                <input type="file" accept="image/*" disabled={subiendoRender} onChange={event => { subirRender(event.target.files?.[0]); event.target.value = '' }} />
-              </label>
-            )}
-            <a href={`${BASE}recorrido/?r=${encodeURIComponent(ruta.id)}&p=${encodeURIComponent(punto.id)}`} target="_blank" rel="noreferrer"
-              aria-label="Pantalla completa"
-              title="Abre este punto en el visor completo: girar solo, marcar y copiar acciones">
-              <Maximize2 size={13} aria-hidden="true" /><span>Pantalla completa</span>
-            </a>
-          </div>
-        )}
-      </div>
+        {recorrido}
+      </>}
       {(modo === 'caminar' || modo === 'streetview') && (
         <div className={`recorrido-unico__ayuda recorrido-unico__ayuda--${modo}`}>
           <span role="status">
           {modo === 'caminar' && estadoCaminata === 'light' ? 'Vista ligera · elige un edificio, gira o acerca el modelo' : modo === 'caminar' ? 'WASD / flechas · Shift para correr · clic y ratón para mirar' : `Punto ${indice + 1} de ${ruta?.puntos?.length || 1} · arrastra para mirar`}
           </span>
-          {modo === 'streetview' && !pacAbierto && punto?.clave &&
-            <CompararCalle estacion={ruta.id + '/' + punto.clave} />}
+          {estacion && !tablero?.panel && <CompararCalle estacion={estacion} />}
         </div>
       )}
     </div>

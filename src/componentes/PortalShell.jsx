@@ -1,17 +1,97 @@
 import {useState,useEffect} from 'react'
 import {createPortal} from 'react-dom'
-import {Home,Map,Route,Box,ScanLine,Building2,BarChart3,FileText,ListChecks,Network,Layers,HelpCircle,FolderOpen,ShieldCheck,Plug,ArrowUpRight,ArrowRight,Menu,X,Search,ChevronRight,LockKeyhole} from 'lucide-react'
+import {Home,Map,Route,Box,ScanLine,Building2,BarChart3,FileText,ListChecks,Network,Layers,HelpCircle,FolderOpen,ShieldCheck,Plug,ArrowUpRight,ArrowRight,LayoutGrid,X,ChevronRight,BriefcaseBusiness,Presentation,MessageSquare,Eye} from 'lucide-react'
 import {usarDialogo} from '../usarDialogo.js'
-import {SECTIONS} from '../portal-model.js'
-export const PORTAL_ICONS={home:Home,map:Map,route:Route,box:Box,scan:ScanLine,building:Building2,chart:BarChart3,file:FileText,check:ListChecks,network:Network,layers:Layers,help:HelpCircle,folder:FolderOpen,shield:ShieldCheck,plug:Plug}
+import {areasDisponibles} from '../areas-tablero.js'
+export const PORTAL_ICONS={home:Home,grid:LayoutGrid,map:Map,route:Route,box:Box,scan:ScanLine,building:Building2,chart:BarChart3,file:FileText,check:ListChecks,network:Network,layers:Layers,help:HelpCircle,folder:FolderOpen,shield:ShieldCheck,plug:Plug}
 export function PortalIcon({name,...props}){const Icon=PORTAL_ICONS[name]||Layers;return <Icon {...props}/>}
-export default function PortalShell({sections,section,onNavigate,publicMode=false,onLogin,onPeticiones,onDemo,help,children}){
- const [menu,setMenu]=useState(false),[query,setQuery]=useState(''),[cargandoDemo,setCargandoDemo]=useState(false),[errorDemo,setErrorDemo]=useState(null);const ref=usarDialogo(menu,()=>setMenu(false));useEffect(()=>{if(!menu)return;const before=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=before}},[menu]);const current=sections.find(s=>s.id===section)
- const go=id=>{onNavigate(id);setMenu(false);setQuery('')}
- const abrirDemo=async()=>{if(!onDemo||cargandoDemo)return;setCargandoDemo(true);setErrorDemo(null);try{await onDemo();setMenu(false)}catch(e){setErrorDemo(e?.message||'No se pudo cargar la demostración.')}finally{setCargandoDemo(false)}}
- const directorio=sections.flatMap(s=>s.id==='mapa'?[s,{id:'calles',label:'Calles 3D',description:'Comparar la calle actual y la propuesta de Amalaya.',group:s.group,icon:'route'}]:[s])
- const visible=directorio.filter(s=>!query||`${s.id} ${s.label} ${s.group} ${s.description}`.toLocaleLowerCase('es').includes(query.toLocaleLowerCase('es')))
- const nav=(mobile=false)=><>{[...new Set(visible.map(s=>s.group))].map(group=><div key={group} className="portal-nav-group"><p>{group}</p>{visible.filter(s=>s.group===group).map(s=><button key={s.id} onClick={()=>go(s.id)} aria-current={section===s.id?'page':undefined} className={section===s.id?'is-active':''}><PortalIcon name={s.icon} size={18}/><span>{s.label}{mobile&&<small>{s.description}</small>}</span>{mobile&&<ChevronRight size={16}/>}</button>)}</div>)}</>
- return <div className={`portal-shell ${publicMode?'portal-public':''} ${['mapa','calles','capas'].includes(section)?'portal-map-active':''}`}><div className="portal-main"><div className={`portal-toolbar no-imprimir ${publicMode?'portal-public-toolbar':''}`}><nav aria-label="Vistas del tablero"><button onClick={()=>go('mapa')} aria-current={section==='mapa'?'page':undefined}><Map size={17}/><span>Mapa 3D</span></button>{sections.some(s=>s.id==='mapa')&&<button onClick={()=>go('calles')} aria-current={section==='calles'?'page':undefined}><Route size={17}/><span>Calles 3D</span></button>}<button onClick={()=>go('capas')} aria-current={section==='capas'?'page':undefined}><Layers size={17}/><span>Por capas</span></button><button onClick={()=>go('presentacion')} aria-current={section==='presentacion'?'page':undefined}><FileText size={17}/><span>Presentación</span></button>{!publicMode&&[['resumen','Resumen',Home],['recintos','Recintos',Building2],['finanzas','Finanzas',BarChart3],['predios','Predios',Map],['plan','Plan',ListChecks],['reporte','Reporte',FileText]].filter(([id])=>sections.some(s=>s.id===id)).map(([id,title,Icon])=><button key={id} onClick={()=>go(id)} aria-current={section===id?'page':undefined}><Icon size={17}/><span>{title}</span></button>)}<button onClick={()=>go('observatorio')} aria-current={section==='observatorio'?'page':undefined}><Network size={17}/><span>Observatorio</span></button>{!publicMode&&<span className="portal-toolbar-sep" aria-hidden="true"/>}<button onClick={()=>go('sistema')} aria-current={section==='sistema'?'page':undefined}><Layers size={17}/><span>Mapa del sistema</span></button></nav><div>{help}{publicMode&&onPeticiones&&<span className="hidden md:inline-flex items-center gap-2"><button type="button" className="portal-all-button whitespace-nowrap" onClick={onPeticiones}>Peticiones a la ciudad</button></span>}<button className="portal-all-button" onClick={()=>setMenu(true)}><Menu size={17}/>Herramientas</button></div></div>{errorDemo&&<p className="portal-error" role="alert">{errorDemo}</p>}{children}</div><nav className="portal-mobile-nav no-imprimir" aria-label="Navegación principal">{[['mapa','Mapa 3D','map'],['calles','Calles 3D','route'],['capas','Por capas','layers'],['sistema','Sistema','layers'],['observatorio','Red','network']].filter(([id])=>sections.some(s=>s.id===(id==='calles'?'mapa':id))).map(([id,title,icon])=><button key={id} aria-current={section===id?'page':undefined} onClick={()=>go(id)}><PortalIcon name={icon} size={20}/><span>{title}</span></button>)}<button onClick={()=>setMenu(true)} aria-label="Todas las herramientas" aria-expanded={menu}><Menu size={20}/><span>Más</span></button></nav>{menu&&createPortal(<div className="portal-sheet-backdrop" onClick={()=>setMenu(false)}><section ref={ref} role="dialog" aria-modal="true" aria-label="Todas las áreas" className="portal-menu-sheet" onClick={e=>e.stopPropagation()}><div className="portal-sheet-head"><div><span className="portal-eyebrow">Herramientas del tablero</span><h2>Todas las áreas</h2></div><button aria-label="Cerrar áreas" onClick={()=>setMenu(false)}><X size={22}/></button></div><div className="portal-menu-help">{help}</div><label className="portal-search"><Search size={17}/><input aria-label="Buscar un área" placeholder="Buscar por lo que quieres hacer…" value={query} onChange={e=>setQuery(e.target.value)}/></label><nav aria-label="Directorio de áreas">{nav(true)}</nav>{visible.length===0&&<p className="portal-empty">No hay áreas que coincidan con la búsqueda.</p>}{publicMode&&<div className="mt-5 pt-4 border-t border-[var(--portal-line)] flex flex-col gap-2.5"><button type="button" className="portal-primary w-full" onClick={()=>{setMenu(false);onLogin?.()}}><LockKeyhole size={16}/>Entrar a mi espacio de trabajo</button>{onPeticiones&&<button type="button" className="portal-all-button w-full justify-center border border-[var(--portal-line)] rounded-md px-4 py-2.5" onClick={()=>{setMenu(false);onPeticiones()}}>Peticiones a la ciudad</button>}{onDemo&&<button type="button" className="portal-all-button w-full justify-center border border-[var(--portal-line)] rounded-md px-4 py-2.5" onClick={abrirDemo} disabled={cargandoDemo}>{cargandoDemo?'Cargando vista…':'Vista ilustrativa (sin sesión)'}</button>}{errorDemo&&<p className="portal-error" role="alert">{errorDemo}</p>}</div>}</section></div>,document.body)}</div>
+
+export function SelectorModo({trabajo = false, cambiar}) {
+  return <div className="selector-modo" role="group" aria-label="Modo del tablero">
+    <button type="button" aria-pressed={!trabajo} onClick={() => trabajo && cambiar()}>
+      <Presentation size={15} aria-hidden="true"/>Presentar
+    </button>
+    <button type="button" aria-pressed={trabajo} onClick={() => !trabajo && cambiar()}>
+      <BriefcaseBusiness size={15} aria-hidden="true"/>Trabajar
+    </button>
+  </div>
 }
+
+export default function PortalShell({sections,section,onNavigate,publicMode=false,cabecera,onPeticiones,onDemo,children}) {
+  const [menu,setMenu] = useState(null)
+  const [cargando,setCargando] = useState(false)
+  const [error,setError] = useState('')
+  const grupos = areasDisponibles(sections)
+  const panel = grupos.find(a => a.id === menu)
+  const cerrar = () => { setMenu(null); setError('') }
+  const ref = usarDialogo(!!panel, cerrar)
+  useEffect(() => {
+    if (!menu) return
+    const before = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('popstate', cerrar)
+    return () => {
+      document.body.style.overflow = before
+      window.removeEventListener('popstate',cerrar)
+    }
+  }, [menu])
+  useEffect(() => setMenu(null), [section])
+  const ir = (id, opciones) => { cerrar(); onNavigate(id,opciones) }
+  function seleccionar(area) {
+    if (area.id === 'explorar') return ir('mapa')
+    if (area.id === 'amalaya') {
+      if (section === 'calles') return ir('calles', {punto:{plano:'1'}})
+      return ir(area.opciones[0].id)
+    }
+    if (area.id === 'proyecto' && area.opciones.length === 1) return ir(area.opciones[0].id)
+    setMenu(area.id)
+  }
+  async function demo() {
+    if (cargando) return
+    setCargando(true)
+    try { await onDemo(); cerrar() }
+    catch (e) { setError(e?.message || 'No se pudo abrir la demostración.') }
+    finally { setCargando(false) }
+  }
+  const botones = grupos.map(area => {
+    const desplegable = area.id === 'gestion' || (area.id === 'proyecto' && area.opciones.length > 1)
+    return <button type="button" key={area.id} onClick={() => seleccionar(area)}
+        aria-current={area.ids.includes(section) ? 'page' : undefined}
+        aria-haspopup={desplegable ? 'dialog' : undefined}
+        aria-expanded={desplegable ? area.id === menu : undefined}>
+      <PortalIcon name={area.icono} size={18} aria-hidden="true"/>
+      <span>{area.titulo}</span>
+    </button>
+  })
+  const territorio = ['mapa','calles','capas'].includes(section)
+  return <>
+    {cabecera(<nav className="areas-escritorio no-imprimir" aria-label="Vistas del tablero">{botones}</nav>)}
+    <div className={['portal-shell','tablero-simple',publicMode && 'portal-public',territorio && 'portal-map-active'].filter(Boolean).join(' ')}>
+      <div className="portal-main">{children}</div>
+      <nav className="portal-mobile-nav no-imprimir" aria-label="Navegación principal">{botones}</nav>
+    </div>
+    {panel && createPortal(<div className="portal-sheet-backdrop areas-fondo" onClick={cerrar}>
+      <section className="portal-menu-sheet areas-panel" ref={ref} role="dialog" aria-modal="true"
+        aria-labelledby="titulo-area" onClick={e=>e.stopPropagation()}>
+        <header className="portal-sheet-head">
+          <h2 id="titulo-area">{panel.titulo}</h2>
+          <button type="button" aria-label="Cerrar menú" onClick={cerrar}><X size={20}/></button>
+        </header>
+        <div className="areas-lista">
+          {panel.opciones.map(s => <button key={s.id} type="button" onClick={() => ir(s.id)}
+                aria-current={s.id === section ? 'page' : undefined}>
+            <PortalIcon name={s.icon} size={19}/>
+            <span>{s.label}<small>{s.description}</small></span><ChevronRight size={16}/>
+          </button>)}
+          {panel.id === 'gestion' && onPeticiones && <button type="button" onClick={() => { cerrar();onPeticiones() }}>
+            <MessageSquare size={19}/><span>Peticiones a la ciudad</span><ChevronRight size={16}/></button>}
+          {panel.id === 'gestion' && onDemo && <button type="button" disabled={cargando} onClick={demo}>
+            <Eye size={19}/><span>{cargando ? 'Cargando vista…' : 'Vista ilustrativa (sin sesión)'}<small>Explora las herramientas de trabajo con vista ilustrativa pública.</small></span><ChevronRight size={16}/></button>}
+        </div>
+        {error && <p role="alert" className="portal-error">{error}</p>}
+      </section>
+    </div>,document.body)}
+  </>
+}
+
 export function PortalFrame({type}){const options={presentacion:{title:'Presentación interactiva',subtitle:'Del 21 de octubre al corte diciembre 2026: 14 escenas y 3 vistas.',path:'presentacion/index.html?integrado=1'},observatorio:{title:'Observatorio de comunicación',subtitle:'Publicaciones y actores en una misma red.',path:'observatorio.html?integrado=1'},seguimiento:{title:'Seguimiento del levantamiento',subtitle:'Evidencia, revisión y estado por elemento.',path:'seguimiento-3d.html'},mapa:{title:'Explorar el territorio',subtitle:'Planta, 3D, caminar y Street View.',path:'explorar.html?forzar3d=1&integrado=1'}};const v=options[type];return <section className="portal-frame"><header><div><h1>{v.title}</h1><p>{v.subtitle}</p></div><a href={'/amalaya-board/'+v.path} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${v.title} en otra pestaña`}><ArrowUpRight size={17}/><span>Vista amplia</span></a></header><iframe key={type} src={'/amalaya-board/'+v.path} title={v.title} allow="fullscreen" allowFullScreen/><p className="portal-frame-note">Conserva todas las herramientas de esta sección. <a href={'/amalaya-board/'+v.path}>Abrir directamente <ArrowRight size={12}/></a></p></section>}

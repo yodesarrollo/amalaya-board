@@ -65,6 +65,7 @@ function irAlTablero(destino){
 function transparencia(){
   e.panel.style.setProperty('--fondo',e.opacidad.value/100)
   e.panel.classList.toggle('claro',e.opacidad.value<65)
+  e.porcentaje.textContent=e.opacidad.value+' %'
   e.opacidad.setAttribute('aria-valuetext',e.opacidad.value+' % de opacidad')
 }
 function leyenda(ver){
@@ -76,6 +77,10 @@ function seleccion(){
   for(const [id,input] of controles)input.checked=activos.has(id)
   e.cantidad.textContent=activos.size+' / '+ids.length
   e.n.textContent=activos.size
+  e.abrir.setAttribute('aria-label','Intervenciones, '+activos.size+' de '+ids.length+' activas')
+  e.todas.setAttribute('aria-pressed',activos.size===ids.length)
+  e.ninguna.setAttribute('aria-pressed',activos.size===0)
+  e.sombra.setAttribute('aria-pressed',activos.size===sombra.length&&sombra.every(id=>activos.has(id)))
 }
 function construir(){
   for(const t of THEMES){
@@ -140,7 +145,7 @@ function cambiar(v){
     archivo?'© Google Street View · Archivo sin fecha confirmada'+(modo==='doble'?' · Encuadre aproximado':''):
     mostrarGoogle?'Vista independiente de Google · El modelo vuelve al punto seleccionado':
     'Reconstrucción aproximada · Consulta la fotografía en Google Street View'
-  if(v!=='proyecto'&&!e.panel.hidden)leyenda(false)
+  if(v==='foto'&&!e.panel.hidden)leyenda(false)
   dividir();enlace();pintar()
 }
 async function cargarFoto(p){
@@ -273,11 +278,24 @@ e.limite.oninput=dividir
 e.limite.onchange=enlace
 e.abrir.onclick=()=>{leyenda(true);e.cerrar.focus({preventScroll:true})}
 e.cerrar.onclick=()=>{leyenda(false);e.abrir.focus({preventScroll:true})}
+const cabecera=e.panel.querySelector('.titulo')
+let toque=null
+cabecera.onpointerdown=ev=>{
+  if(ev.target.closest('button')||ev.pointerType!=='touch')return
+  cabecera.setPointerCapture(ev.pointerId)
+  toque=ev.clientY
+}
+cabecera.onpointerup=ev=>{
+  if(toque!==null&&ev.clientY-toque>35)e.cerrar.click()
+  toque=null
+}
+cabecera.onpointercancel=()=>{toque=null}
 e.luz.onclick=()=>{noche=!noche;cambiar(modo)}
 e.mirar.onclick=()=>mover(recuperar())
 e.todas.onclick=()=>{activos=new Set(ids);aplicar()}
 e.ninguna.onclick=()=>{activos.clear();aplicar()}
-e.sombra.onclick=()=>{activos=new Set(['arboles','solar','bancas','piso']);aplicar()}
+const sombra=['arboles','solar','bancas','piso']
+e.sombra.onclick=()=>{activos=new Set(sombra);aplicar()}
 e.copiar.onclick=async()=>{
   const url=enlace()
   if(!url)return informar('Espera a que se cargue la calle.')
