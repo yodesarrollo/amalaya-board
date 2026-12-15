@@ -19,7 +19,7 @@ export function mata(tri,p,r,h,s,n=14){
 
 // Seis brotes solapados. Un anillo común une la horquilla al tronco.
 // La envolvente respeta el radio y la altura aun con semillas negativas.
-export function arbolBajo(tri,p,r,h,s){
+export function arbolBajo(tri,p,r,h,s,frondas=12){
  const eje=radial(p,s,.061*r,h*(.337+.039*Math.sin(s)))
  const aro=(q,i,d)=>radial(q,s+(i%5)*1.256637,d*h,0)
  const color=(s>>>0)%4
@@ -36,7 +36,7 @@ export function arbolBajo(tri,p,r,h,s){
   const hombro=l=>radial(eje,t+l*1.57,.014*h,-.029*h)
   tri(hombro(1),hombro(-1),centro,0x695442)
   tri(eje,radial(eje,t,.007*h,-.057*h),centro,0x706641)
-  for(let i=0;i<12;i++){
+  for(let i=0;i<frondas;i++){
    const u=t+i*giro,w=.44+.092*Math.sin(i*4.577+t)
    const v=Math.sin(u*3.2+j),sesgo=.071*Math.cos(3*u)
    const punta=l=>radial(centro,u+l*.85,w*r,h*(v*.137+l*sesgo))

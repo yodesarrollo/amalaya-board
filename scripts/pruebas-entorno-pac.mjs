@@ -137,15 +137,22 @@ for(const {properties:p,geometry:g} of poniente.features){
 }
 const ajardinadas=new Set()
 let carasPlaza=0
+const ponienteVerde=new Map()
 camellones((a,b,c,k,id)=>{
  const xy=plazas.get(id)
  assert(xy,id)
  for(const [x,,z] of [a,b,c])assert(margen(x,z,xy)<-1.5,'Margen de '+id)
  ajardinadas.add(id)
- carasPlaza++
+ if(id==='C61-verde'||id==='C62-verde'){
+  ponienteVerde.set(id,(ponienteVerde.get(id)||0)+1)
+  // Reservar tres metros en el eje longitudinal hasta 2.2 m de altura.
+  const eje=id==='C62-verde'?57.825:50.55
+  for(const [x,y,z] of [a,b,c])if(y<=2.2)assert(Math.abs(z+.108*(x+(id==='C62-verde'?517.5:460.5))-eje)>1.5,id)
+ }else carasPlaza++
 })
 assert.deepEqual([...ajardinadas].sort(),[57,59,60,61,62,65,72].map(n=>'C'+n+'-verde'))
-assert(carasPlaza<5300)
+assert(carasPlaza<4612) // Conservar el tope anterior menos las 688 caras sustituidas.
+assert(ponienteVerde.get('C61-verde')<1450&&ponienteVerde.get('C62-verde')<850)
 camellones(()=>assert.fail('Se generó vegetación fuera de alcance'),[0,-400])
 
 // Patios y pasos de servicio contrastados en ortofoto y desde la calle.
@@ -260,7 +267,8 @@ for(const cables of [false,true]){
  assert(!verdes.has('C47-verde'))
  assert(calles.get('C47-verde')>0&&calles.get('C47-verde')<500)
  verdes.set('C47-verde',calles.get('C47-verde'))
- assert([...verdes.values()].reduce((a,b)=>a+b,0)<8200)
+ for(const [id,n] of ponienteVerde)assert.equal(verdes.get(id),n)
+ assert([...verdes.values()].reduce((a,b)=>a+b,0)-[...ponienteVerde.values()].reduce((a,b)=>a+b,0)<8200-688)
  for(const id of verdes.keys())calles.delete(id)
  assert.equal(patios.size,7)
  for(const [id,limite] of [['C35-piso',170],['C45-piso',340],['C44-calle',4500],['C70-calle',260],['C73-calle',520]]){
