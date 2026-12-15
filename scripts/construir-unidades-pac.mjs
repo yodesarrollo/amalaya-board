@@ -34,7 +34,7 @@ const CATALOGO_CALLES = [
   [/\b(?:prof(?:esor)?\.?\s+|jesus\s+)?garmendia\b/, 'Calle Garmendia', 'Garmendia'],
   [/\b(?:antonio\s+)?rosales\b/, 'Calle Rosales', 'Rosales'],
   [/\b(?:ignacio\s+|gral\.?\s+)?yanez\b/, 'Calle Yáñez', 'Yáñez'],
-  [/\b(?:dr\.?\s+|doctor\s+)?h(?:o|oe)ffer\b/, 'Calle Dr. Hoeffer', 'Dr. Hoeffer'],
+  [/\b(?:dr\.?\s+|doctor\s+)?h(?:o|oe)f+er\b/, 'Calle Dr. Hoeffer', 'Dr. Hoeffer'],
   [/\b(?:dr\.?\s+|doctor\s+)?paliza\b/, 'Avenida Dr. Paliza', 'Dr. Paliza'],
   [/\b(?:ignacio\s+)?allende\b/, 'Calle Ignacio Allende', 'Allende'],
   [/\b(?:ignacio\s+)?comonfort\b/, 'Calle Comonfort', 'Comonfort'],

@@ -53,7 +53,7 @@ const EQUIVALENCIAS_CALLE = [
   [/\b(?:jesus\s+)?garmendia\b/, 'Calle Garmendia', 'Garmendia'],
   [/\b(?:antonio\s+)?rosales\b/, 'Calle Rosales', 'Rosales'],
   [/\b(?:ignacio\s+)?yanez\b/, 'Calle Yáñez', 'Yáñez'],
-  [/\bh(?:o|oe)ffer\b/, 'Calle Dr. Hoeffer', 'Dr. Hoeffer'],
+  [/\bh(?:o|oe)f+er\b/, 'Calle Dr. Hoeffer', 'Dr. Hoeffer'],
   [/\bpaliza\b/, 'Avenida Dr. Paliza', 'Dr. Paliza'],
   [/\b(?:ignacio\s+)?allende\b/, 'Calle Ignacio Allende', 'Allende'],
   [/\b(?:ignacio\s+)?comonfort\b/, 'Calle Comonfort', 'Comonfort'],

@@ -994,7 +994,7 @@ export default function Predios({ unidadInicial = null, onConsumirUnidad = null 
             )}
           </div>
 
-          <div className="bg-noche/45 border border-linea rounded-xl p-3 space-y-2">
+          <div className="bg-noche/50 border border-linea rounded-xl p-3 space-y-2">
             <label className="block space-y-1">
               <span className="text-xs text-oro flex items-center gap-1.5">
                 <Search size={12} /> Buscar dirección, negocio o ID en padrón PAC (80 cuadras) para autorrellenar
@@ -1013,7 +1013,7 @@ export default function Predios({ unidadInicial = null, onConsumirUnidad = null 
                   <button
                     key={u.unidad_id}
                     type="button"
-                    className="text-[11px] text-left border border-oro/40 hover:border-oro bg-noche/80 text-marfil rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5"
+                    className="text-[11px] text-left border border-oro/40 hover:border-oro bg-noche/60 text-marfil rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5"
                     onClick={() => { aplicarUnidadAForm(u); setBuscaUnidadPac('') }}
                   >
                     <MapPin size={11} className="text-oro shrink-0" />

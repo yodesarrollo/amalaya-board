@@ -2086,16 +2086,16 @@ export default function Mapa3D({ espacios, rutas, paradas, onAbrir, onRecorrer, 
               </div>
               <ul className="space-y-2">
                 {unidadActiva.negocios.slice(0, 8).map((n, idx) => (
-                  <li key={`${n.nombre}-${idx}`} className="bg-noche/55 border border-linea/80 rounded-lg p-2 space-y-1">
+                  <li key={`${n.nombre}-${idx}`} className="bg-noche/50 border border-linea/80 rounded-lg p-2 space-y-1">
                     <div className="flex items-start justify-between gap-2">
                       <span className="text-xs font-medium text-marfil leading-snug">{n.nombre}</span>
                       <span
                         className={`text-[10px] shrink-0 rounded px-1.5 py-0.5 border ${
                           n.verificacion_foto === 'comprobado_foto'
-                            ? 'border-salvia/70 text-salvia bg-noche/80'
+                            ? 'border-salvia/70 text-salvia bg-noche/60 font-medium'
                             : n.verificacion_foto === 'consolidado_multifuente'
-                              ? 'border-oro/70 text-oro bg-noche/80'
-                              : 'border-linea text-terciario'
+                              ? 'border-oro/70 text-oro bg-noche/60 font-medium'
+                              : 'border-linea text-arena bg-noche/60'
                         }`}
                       >
                         {(ETIQUETA_VERIFICACION_NEGOCIO || {})[n.verificacion_foto] || n.verificacion_foto}

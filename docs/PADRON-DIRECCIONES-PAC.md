@@ -1,7 +1,7 @@
 # Padrón Maestro de Direcciones y Negocios Consolidados — PAC Amalaya (80 cuadras)
 
-Generado: 2026-12-14  
-Archivo de datos: `public/datos/unidades-pac.json` (794 KB)
+Generado: 2026-12-15  
+Archivo de datos: `public/datos/unidades-pac.json` (795 KB)
 
 ## Cobertura real alcanzada (sin números inventados)
 
@@ -16,10 +16,10 @@ Archivo de datos: `public/datos/unidades-pac.json` (794 KB)
 | Solo esquina / referencia de frente sin número | **197** |
 | Unidades con notas/discrepancias detectadas | **133** |
 | Unidades con vista 360° (`pano_id`) | **464** |
-| Inmuebles con negocios/locales mapeados | **200** (**500** establecimientos) |
-| Negocios `comprobado_foto` (verificados con foto) | **37** |
-| Negocios `consolidado_multifuente` (2+ fuentes) | **43** |
-| Negocios `registrado_denue` (INEGI DENUE Nov 2026) | **420** |
+| Inmuebles con negocios/locales mapeados | **202** (**497** establecimientos) |
+| Negocios `comprobado_foto` (verificados con foto) | **58** |
+| Negocios `consolidado_multifuente` (2+ fuentes) | **32** |
+| Negocios `registrado_denue` (INEGI DENUE Nov 2026) | **407** |
 
 ## Fuentes trianguladas
 
@@ -30,7 +30,7 @@ Archivo de datos: `public/datos/unidades-pac.json` (794 KB)
 5. **Google Maps, Google Street View y evidencia fotográfica real** del levantamiento Amalaya (`datos-fuente/verificacion-google-maps-pac.json` y `datos-fuente/negocios-comprobados-pac.json`).
 6. **Referencias documentales previas del proyecto** (`public/levantamiento/direcciones-referencias.json`).
 
-## Negocios comprobados visualmente mediante fotografía (37)
+## Negocios comprobados visualmente mediante fotografía (58)
 
 | Cuadra | Unidad | Dirección | Negocio / institución | Evidencia |
 | --- | --- | --- | --- | --- |
@@ -39,10 +39,14 @@ Archivo de datos: `public/datos/unidades-pac.json` (794 KB)
 | C05 | `PAC-C05-01` | Obregón 75 | **Pachos Burros** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-N1-oKG8-184.jpg`) · 360° S0963 |
 | C05 | `PAC-C05-01` | Obregón 75 | **Su Super Burro** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-W1-uVxg-112.jpg`) · 360° S0963 |
 | C05 | `PAC-C05-02` | Obregón 75 | **Bar La Verbena** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-E1-3cKC-224.jpg`) · 360° S0958 |
+| C05 | `PAC-C05-02` | Obregón 75 | **Enquetucchi · Carne Asada y Mariscos** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-N2-oKG8-150.jpg`) · 360° S0966 |
 | C05 | `PAC-C05-02` | Obregón 75 | **Espuma Artesanal Taproom** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-N3-SlP1-172.jpg`) · 360° S0966 |
+| C05 | `PAC-C05-04` | Pino Suárez 106 | **By Lord Black** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-E3-2sN0-262.jpg`) · 360° S0958 |
+| C05 | `PAC-C05-05` | Rosales 115 | **La Terraza de Enquetucchi** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-W3-zkr1-080.jpg`) · 360° S0871 |
 | C05 | `PAC-C05-06` | Rosales 115-2 | **Iglesia Misericordia y Verdad** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-W7-HnAl-070.jpg`) · 360° S0871 |
 | C05 | `PAC-C05-06` | Rosales 115-2 | **TLM Limpieza y Mantenimiento** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-W6-6lgT-082.jpg`) · 360° S1061 |
 | C05 | `PAC-C05-07` | Sufragio Efectivo 117-C | **JM Automotriz** | foto_repo (`levantamiento/evidence/C05/20261110-modelado/foto-E7-R5MD-262.jpg`) · 360° S0876 |
+| C07 | `PAC-C07-01` | Obregón 64–67 | **Farmacente** | google_maps_foto · 360° S0162 |
 | C08 | `PAC-C08-03` | Juan Álvarez 19 | **Centro Delta · Oficinas y Eventos** | foto_repo (`levantamiento/evidence/c08-cierre-20261008/c08-se-foto.jpg`) · 360° S0432 |
 | C12 | `PAC-C12-01` | Pino Suárez · Órbita Anticafé | **Órbita Anticafé** | google_maps_foto · 360° S0809 |
 | C20 | `PAC-C20-05` | Obregón 55–59 | **La Casona Obregón 55** | foto_repo (`levantamiento/evidence/C2-04/20261006-01-cierre.png`) · 360° S0166 |
@@ -53,24 +57,41 @@ Archivo de datos: `public/datos/unidades-pac.json` (794 KB)
 | C24 | `PAC-C24-07` | Aquiles Serdán 1 | **OXXO Serdán y Garmendia** | foto_repo (`levantamiento/evidence/CH-GA-OXXO/02-avance-calzada.png`) · 360° S0027 |
 | C25 | `PAC-C25-07` | Aquiles Serdán 98 | **Woolworth / Banorte Serdán** | foto_repo (`levantamiento/evidence/A3-01/20261006-01-cierre.png`) · 360° S0026 |
 | C25 | `PAC-C25-08` | Aquiles Serdán 112 | **Fantasías Miguel Hermosillo** | foto_repo (`levantamiento/evidence/C24/20261110-modelado/foto-modelo.jpg`) · 360° S0027 |
+| C26 | `PAC-C26-04` | Aquiles Serdán 54 | **Cetec Hermosillo Sonora** | google_maps_foto · 360° S0020 |
+| C27 | `PAC-C27-18` | Aquiles Serdán 39 | **Casa Arias** | google_maps_foto · 360° S1156 |
+| C30 | `PAC-C30-01` | Aquiles Serdán 119–123 | **Senda 2000 / Ferretería y Novedades (123 Serdán)** | foto_repo (`levantamiento/evidence/c30-cierre-20261008/c30-serdan-centro-20261008.jpg`) · 360° S0773 |
 | C30 | `PAC-C30-02` | Aquiles Serdán 119 | **Farmacias Guadalajara · Sucursal Serdán** | foto_repo (`levantamiento/evidence/C30/20261110-modelado/panorama-r000-p1-235.jpg`) · 360° S0773 |
 | C30 | `PAC-C30-04` | Garmendia 186 | **Casa Garmendia · Café y Churrería** | foto_repo (`levantamiento/evidence/c30-cierre-20261008/c30-garmendia-sur-20261008.jpg`) · 360° S0333 |
 | C30 | `PAC-C30-05` | Aquiles Serdán 141 | **Banco BBVA · Sucursal Serdán** | foto_repo (`levantamiento/evidence/c30-cierre-20261008/c30-yanez-banco-20261008.jpg`) · 360° S0976 |
 | C30 | `PAC-C30-06` | Aquiles Serdán 127 | **Biblioteca Gerardo Cornejo Murrieta (ColSon)** | foto_repo (`levantamiento/evidence/c30-cierre-20261008/c30-serdan-biblioteca-20261008.jpg`) · 360° S0773 |
 | C30 | `PAC-C30-07` | Obregón 58 | **Instituto Sonorense de Cultura (ISC)** | foto_repo (`levantamiento/evidence/c30-cierre-20261008/c30-obregon-isc-20261008.jpg`) · 360° S0166 |
 | C31 | `PAC-C31-05` | Aquiles Serdán 122 | **Mueblería México (Edificio Bley)** | foto_repo (`levantamiento/evidence/SER-BLEY/02-avance-calzada.png`) |
+| C31 | `PAC-C31-06` | Yáñez 29 | **Banco Santander · Sucursal Serdán** | google_maps_foto · 360° S0976 |
 | C33 | `PAC-C33-01` | Pino Suárez 160 | **Palacio Federal / Correos de México** | foto_repo · 360° S0985 |
+| C34 | `PAC-C34-01` | Guerrero 72 | **Coppel Guerrero** | google_maps_foto |
 | C34 | `PAC-C34-03` | Dr. Noriega 82 | **Mariscos El Charro** | google_maps_foto |
 | C35 | `PAC-C35-03` | Dr. Noriega 68 | **Hotel Washington** | google_maps_foto |
 | C36 | `PAC-C36-02` | Guerrero 99-A | **El Rey · Uniformes, Disfraces y Más** | google_maps_foto |
 | C36 | `PAC-C36-04` | Guerrero 91 | **La Lagunilla de Hermosillo** | google_maps_foto |
+| C36 | `PAC-C36-06` | Morelia 64 | **Maxilana · Morelia** | google_maps_foto |
 | C37 | `PAC-C37-01` | Guerrero 84 | **Comercial Zazueta (Matriz Centro)** | google_maps_foto |
 | C38 | `PAC-C38-04` | Monterrey 39 | **Chinaloa** | google_maps_foto · 360° S0464 |
+| C38 | `PAC-C38-04` | Monterrey 39 | **Ópticas Ver de Verdad · Hermosillo 1** | google_maps_foto · 360° S0464 |
 | C39 | `PAC-C39-02` | Morelia 81 | **Edificio El Parián / Centro de Ventas Telcel** | street_view_pac · 360° S0464 |
 | C41 | `PAC-C41-03` | Monterrey 35 | **Mercado Municipal No. 1 José María Pino Suárez** | street_view_pac · 360° S1089 |
 | C41 | `PAC-C41-04` | Monterrey 150-A | **Telas Parisina · Hermosillo** | google_maps_foto · 360° S0464 |
 | C41 | `PAC-C41-05` | Elías Calles 74 | **Modatelas · Hermosillo II** | google_maps_foto · 360° S0072 |
+| C46 | `PAC-C46-14` | Benito Juárez 165 | **La Gran Casona HMO** | google_maps_foto · 360° S1142 |
+| C46 | `PAC-C46-23` | Aquiles Serdán 20–24 | **Banco del Bienestar · Sucursal Hermosillo** | google_maps_foto · 360° S1148 |
+| C53 | `PAC-C53-11` | Rosales 116–119 | **Carne Mart** | google_maps_foto · 360° S1036 |
+| C55 | `PAC-C55-12` | Obregón 132–136 | **Colibrí Café Bistro** | google_maps_foto · 360° S0844 |
+| C56 | `PAC-C56-03` | Dr. Aguilar 15 | **Mulato Café** | google_maps_foto · 360° S0218 |
+| C65 | `PAC-C65-01` | Catedral Metropolitana · Plaza Zaragoza | **Catedral Metropolitana de Hermosillo** | google_maps_foto · 360° S0509 |
+| C67 | `PAC-C67-01` | Comonfort 294 | **Palacio de Gobierno del Estado de Sonora** | google_maps_foto · 360° S0606 |
 | C70 | `PAC-C70-01` | Dr. Paliza 22 | **OXXO Palacios HMO** | google_maps_foto · 360° S1164 |
+| C74 | `PAC-C74-04` | Pino Suárez 151 | **Hotel Suites Kino** | google_maps_foto · 360° S0303 |
+| C77 | `PAC-C77-01` | Auditorio Cívico · Tehuantepec y Pedro Moreno | **Auditorio Cívico del Estado** | google_maps_foto · 360° S0859 |
+| C80 | `PAC-C80-01` | Allende 32 | **Poder Judicial / Supremo Tribunal de Justicia del Estado** | google_maps_foto · 360° S0400 |
 
 ## Fase 2 — Cómo conciliar cuando llegue el padrón de Catastro
 
