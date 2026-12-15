@@ -6,7 +6,6 @@ import {jardin} from './jardin.js'
 import {servicios} from './servicios.js'
 
 const T=globalThis.THREE
-const centro = [106.96,11.57], rumbo=.065
 async function contexto(){
   const leer=async (nombre,tipo)=>{
     const r=await fetch('../../levantamiento/'+nombre)
@@ -14,10 +13,10 @@ async function contexto(){
     return r[tipo]()
   }
   const [m,b]=await Promise.all([leer('modelo-ligero.json','json'),leer('modelo-ligero-movil.bin','arrayBuffer')])
-  const p=[],c=[],color=new T.Color()
+  const p=[],c=[],limites=[],color=new T.Color()
   for(const f of caras(m,b)){
     const {a,b,d,x,z,radio,rgb,shade}=f
-    if(Math.hypot(x-centro[0],z-centro[1])>135+radio)continue
+    limites.push(x,z,radio)
     color.setHex(rgb).multiplyScalar(Math.min(1.75,1/shade**1.65))
     for(const v of [a,b,d]){
       p.push(...v)
@@ -31,14 +30,27 @@ async function contexto(){
   geometry.computeVertexNormals()
   const malla=new T.Mesh(geometry,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
   malla.receiveShadow=malla.castShadow=true
-  return malla
+  // Mantener el radio de dibujo del piloto aunque se cambie de calle.
+  // Sobrescribir únicamente los índices, sin reconstruir las caras ni los materiales.
+  const indices=new T.BufferAttribute(new Uint32Array(p.length/3),1)
+  geometry.setIndex(indices)
+  const dibujarCerca=([x,z])=>{
+    let n=0
+    for(let i=0;i<limites.length;i+=3){
+      if((limites[i]-x)**2+(limites[i+1]-z)**2>(135+limites[i+2])**2)continue
+      indices.array[n++]=i
+      indices.array[n++]=i+1
+      indices.array[n++]=i+2
+    }
+    geometry.setDrawRange(0,n)
+    indices.needsUpdate=true
+  }
+  return {malla,dibujarCerca}
 }
 export async function maqueta(canvas,ids){
   const render=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'})
   const escena=new T.Scene(), camara=new T.PerspectiveCamera(62,1,.065,250)
   const propuesta=new T.Group(),capas={}
-  propuesta.position.set(centro[0],0,centro[1])
-  propuesta.rotation.y=rumbo
   escena.add(propuesta)
   ids.forEach(id=>{
     const grupo=new T.Group()
@@ -48,7 +60,8 @@ export async function maqueta(canvas,ids){
   })
   const base=contexto()
   pasaje(capas);jardin(capas);arte(capas);comercio(capas);servicios(capas)
-  escena.add(await base)
+  const {malla,dibujarCerca}=await base
+  escena.add(malla)
   const ambiente=new T.HemisphereLight(0xfff7e9,0xe2c4ac,1.78)
   const sol=new T.DirectionalLight(0xffe2b4,2.1)
   escena.add(sol,sol.target,ambiente)
@@ -74,16 +87,25 @@ export async function maqueta(canvas,ids){
   sol.shadow.camera.updateProjectionMatrix()
   sol.shadow.bias=-.00014
   sol.shadow.normalBias=.028
-  let anterior='',ultima=''
-  return (p,v,activos,noche,moviendo=false)=>{
+  let anterior='',ultima='',tramo
+  return (p,v,activos,noche,moviendo=false,forzar=false)=>{
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w||!h)return
     const pixel=Math.min(devicePixelRatio,2,Math.sqrt((moviendo ? 360000 : 1900000)/(w*h)))
     if(canvas.width!==Math.floor(w*pixel)||canvas.height!==Math.floor(h*pixel))render.setDrawingBufferSize(w,h,pixel)
-    const x=(p.modelo.lng+110.9547151)*97200,z=(29.076115-p.modelo.lat)*110950
+    const [x,y,z]=p.xyz
+    // Sólo una instancia del proyecto en memoria, con un marco por tramo.
+    if(tramo!==p.tramo){
+      tramo=p.tramo
+      dibujarCerca(tramo.centro)
+      propuesta.position.set(tramo.centro[0],0,tramo.centro[1])
+      propuesta.rotation.y=tramo.giro
+      propuesta.scale.set(tramo.largo/76,1,tramo.ancho/10.6)
+      ultima=anterior=''
+    }
     const estado=p.id+'|'+noche+'|'+[...activos].join(',')
     const toma=[estado,v.yaw,v.pitch,v.apertura,w,h,pixel].join('|')
-    if(toma===ultima)return
+    if(!forzar&&toma===ultima)return
     ultima=toma
     if(estado!==anterior){
       anterior=estado
@@ -109,7 +131,7 @@ export async function maqueta(canvas,ids){
       render.shadowMap.needsUpdate=true
     }
     cielo.position.set(x,0,z)
-    camara.position.set(x,p.altura,z)
+    camara.position.set(x,y,z)
     camara.rotation.set(v.pitch,-v.yaw,0,'YXZ')
     camara.aspect=w/h
     camara.fov=Camara360.proyeccion(w,h,v.apertura).vertical

@@ -1,6 +1,9 @@
 import {LAYERS,THEMES,sanitize,encode} from '../../capas/model.js'
 import {panoramaPixels} from '../panorama-ligero.js'
 
+import {calles,vincular} from './tramos.js'
+import {plano} from './plano.js'
+
 const e=Object.fromEntries([...document.querySelectorAll('[id]')].map(el=>[el.id,el]))
 const params=new URLSearchParams(location.search)
 const ids=LAYERS.map(l=>l.id), rad=Math.PI/180
@@ -10,11 +13,18 @@ const controles=new Map(), barrido=document.querySelector('.barrido')
 let activos=new Set(params.has('capas')?sanitize(params.get('capas').split(',')):ids)
 let modo=['doble','foto'].includes(params.get('vista'))?params.get('vista'):'proyecto'
 let noche=params.get('luz')==='tarde'
-const recuperar=()=>({yaw:86.4*rad,pitch:4*rad,apertura:matchMedia('(max-width:680px)').matches?104:90})
-let vista={yaw:leer('h',86.4,0,360)*rad,pitch:leer('v',4,-71.6,71.6)*rad,apertura:leer('f',recuperar().apertura,42,105)}
+const buscar=(opciones,id)=>opciones.find(c=>c.id===id)||opciones[0]
+let calle=buscar(calles,params.get('calle')),tramo=buscar(calle.tramos,params.get('tramo'))
+let indice,embed='',vista,baseAnterior=''
+const vacio=new Set()
+const normalizar=h=>((h%360)+360)%360
+const recuperar=()=>({
+  yaw:normalizar(tramo.rumbo+(pos===puntos.length-1?180:0))*rad,
+  pitch:4*rad,apertura:matchMedia('(max-width:680px)').matches?104:90
+})
 let puntos=[],pos=0,render,imagen,fallo3d=false,fotograma=0,retardo,aviso,solicitud=0
 const camara=()=>puntos[pos]
-const pasos=Camara360.navegacion(()=>ir(pos-1),()=>ir(pos+1))
+const pasos=Camara360.navegacion(()=>!e.callesPg.open&&ir(pos-1),()=>!e.callesPg.open&&ir(pos+1))
 const titulo={solar:'Paneles fotovoltaicos',arboles:'Árboles y jardineras',huellas:'Huellas de botas',luces:'Faroles y guirnaldas',seguridad:'Cámaras y auxilio'}
 const color={urbanismo:'#39593a',arte:'#964326',tecnologia:'#235574',comercio:'#78551d'}
 function informar(t,tiempo=2700){
@@ -24,13 +34,14 @@ function informar(t,tiempo=2700){
 }
 function enlace(){
   if(!camara())return
-  const h=((vista.yaw/rad%360)+360)%360
-  const parametros=new URLSearchParams({p:e.punto.textContent,vista:modo,h:h.toFixed(2),v:(vista.pitch/rad).toFixed(2),f:vista.apertura.toFixed(2)})
+  const h=normalizar(vista.yaw/rad)
+  const parametros=new URLSearchParams({calle:calle.id,tramo:tramo.id,p:e.punto.textContent,vista:modo,h:h.toFixed(2),v:(vista.pitch/rad).toFixed(2),f:vista.apertura.toFixed(2)})
   if(noche)parametros.set('luz','tarde')
   if(activos.size!==ids.length)parametros.set('capas',ids.filter(id=>activos.has(id)).join(','))
   if(modo==='doble')parametros.set('corte',e.limite.value)
   if(e.opacidad.value!=='93')parametros.set('fondo',e.opacidad.value)
   parametros.set('leyenda',e.panel.hidden?'0':'1')
+  if(e.callesPg.open)parametros.set('plano','1')
   history.replaceState(null,'','?'+parametros)
   e.corte.href='../../capas/#'+encode({layers:[...activos],theme:'todo',mode:'tema',background:'croquis'})
   const {lat,lng,pano}=camara()
@@ -86,14 +97,35 @@ function dividir(){
 function cambiar(v){
   if(fallo3d&&v!=='foto')return informar('Activa WebGL para explorar las capas en 3D.')
   modo=v
+  if(!camara())return
   for(const k of ['proyecto','foto','doble'])e[k].setAttribute('aria-pressed',k===v)
-  e.panorama.hidden=e.google.hidden=modo==='proyecto'
-  e.modelo.hidden=e.luz.hidden=modo==='foto'
+  const p=camara(),archivo=!!p.archivo,integrado=!archivo&&!!embed
+  const mostrarGoogle=modo==='foto'&&integrado
+  e.foto.textContent=archivo||integrado?'Actual 360°':'Base 3D'
+  e.foto.disabled=fallo3d&&!archivo&&!integrado
+  e.panorama.hidden=modo==='proyecto'||(!archivo&&modo==='foto')
+  e.panorama.setAttribute('aria-label',archivo?'Panorama de archivo de Google Street View':'Modelo base sin intervenciones')
+  e.google.hidden=modo==='proyecto'
+  e.modelo.hidden=modo==='foto'&&(archivo||integrado)
+  e.luz.hidden=modo==='foto'
+  e.mirar.hidden=mostrarGoogle
   barrido.hidden=modo!=='doble'
   e.luz.setAttribute('aria-pressed',noche)
   e.luz.querySelector('span').textContent=noche?'Día':'Atardecer'
-  e.estado.textContent={proyecto:'Propuesta conceptual',foto:'Panorama de archivo',doble:'Archivo 360°  /  Amalaya 3D'}[modo]
-  e.credito.textContent=modo==='proyecto'?'Estudio de imagen urbana · Referencia de PG / Puebla Arquitectos':'© Google Street View · Archivo sin fecha confirmada'+(modo==='doble'?' · Encuadre aproximado':'')
+  e.calle360.hidden=!mostrarGoogle
+  if(mostrarGoogle){
+    const q=new URLSearchParams({key:embed,pano:p.pano,location:[p.lat,p.lng],heading:normalizar(vista.yaw/rad).toFixed(1),pitch:(vista.pitch/rad).toFixed(1),fov:Math.min(100,vista.apertura),radius:12,source:'outdoor'})
+    const src='https://www.google.com/maps/embed/v1/streetview?'+q
+    if(e.calle360.src!==src)e.calle360.src=src
+  }else if(e.calle360.hasAttribute('src'))e.calle360.removeAttribute('src')
+  const base=modo==='doble'?'Base 3D  /  Amalaya 3D':'Modelo base · Sin intervención'
+  e.estado.textContent=modo==='proyecto'?'Propuesta conceptual':archivo?
+    (modo==='doble'?'Archivo 360°  /  Amalaya 3D':'Panorama de archivo'):
+    mostrarGoogle?'Street View · En línea':fallo3d?'Abrir en Google':base
+  e.credito.textContent=modo==='proyecto'?'Estudio de imagen urbana · Referencia de PG / Puebla Arquitectos':
+    archivo?'© Google Street View · Archivo sin fecha confirmada'+(modo==='doble'?' · Encuadre aproximado':''):
+    mostrarGoogle?'Vista independiente de Google · El modelo vuelve al punto seleccionado':
+    'Reconstrucción aproximada · Consulta la fotografía en Google Street View'
   if(v!=='proyecto'&&!e.panel.hidden)leyenda(false)
   dividir();enlace();pintar()
 }
@@ -102,6 +134,8 @@ async function cargarFoto(p){
   imagen=null
   const ctx=e.panorama.getContext('2d')
   ctx.clearRect(0,0,e.panorama.width,e.panorama.height)
+  baseAnterior=''
+  if(!p.archivo)return
   try{
     const foto=new Image()
     foto.src='../'+encodeURIComponent(p.archivo)+'.jpg'
@@ -118,22 +152,73 @@ async function cargarFoto(p){
     informar('Panorama no disponible. Abre la toma en Google Street View.',6000)
   }
 }
-function ir(i){
+function ir(i,inicio=false,desdeUrl=false){
   if(!puntos[i])return
+  const ultimo=puntos.length-1
+  // Desde el remate orientar la vista hacia el tramo, también al regresar.
+  const girar=!inicio&&((pos===ultimo)!==(i===ultimo))
   pos=i
+  if(inicio||girar)vista=recuperar()
+  if(desdeUrl)vista={yaw:leer('h',vista.yaw/rad,0,360)*rad,pitch:leer('v',4,-71.6,71.6)*rad,apertura:leer('f',vista.apertura,42,105)}
   pasos(pos,puntos.length)
-  e.punto.textContent=camara().id.split('/')[1]
+  e.punto.textContent=camara().id.split('/').at(-1)
   cargarFoto(camara())
-  enlace();pintar()
+  cambiar(modo)
+}
+function elegir(c,t,desdeUrl=false){
+  calle=buscar(calles,c)
+  tramo=buscar(calle.tramos,t)
+  puntos=tramo.ids.map(id=>vincular(tramo,indice.get(id)))
+  e.nombre.textContent=calle.nombre
+  e.elegirCalle.setAttribute('aria-label',calle.nombre+' · Cambiar calle')
+  e.visor.setAttribute('aria-label','Recorrido de '+calle.nombre+'. Arrastra para girar. Usa las flechas izquierda y derecha para avanzar.')
+  document.title=calle.nombre+' en 3D · Amalaya Tierra Sonora'
+  e.tramo.replaceChildren(...calle.tramos.map(t=>new Option(t.nombre,t.id)))
+  e.tramo.value=tramo.id
+  e.tramo.hidden=calle.tramos.length===1
+  e.referencia.hidden=!e.tramo.hidden
+  e.referencia.textContent=tramo.nombre
+  if(e.callesPg.open)e.callesPg.close()
+  const i=desdeUrl?puntos.findIndex(p=>p.id.split('/').at(-1)===params.get('p')):-1
+  ir(i<0?tramo.inicial:i,true,desdeUrl)
+}
+function abrirPlano(){
+  const entrar=id=>elegir(id,id===calle.id?tramo.id:null)
+  plano(e.mapa,calle.id,entrar)
+  e.vias.replaceChildren(...calles.map(c=>{
+    const b=document.createElement('button'),leyenda=document.createElement('small'),n=c.tramos.length
+    b.className='via';b.dataset.via=c.id
+    b.setAttribute('aria-pressed',c.id===calle.id)
+    leyenda.textContent=c.borde?'Borde del Foro':n+(n===1?' tramo':' tramos')
+    b.append(c.nombre,leyenda)
+    b.onclick=()=>entrar(c.id)
+    return b
+  }))
+  e.callesPg.showModal()
+  e.callesPg.scrollTop=0
+  enlace()
 }
 function pintar(rapido=false){
   cancelAnimationFrame(fotograma)
   fotograma=requestAnimationFrame(()=>{
-    if(!camara())return
+    if(!camara()||e.callesPg.open)return
     const {clientWidth:w,clientHeight:h}=e.visor
     if(!w||!h)return
-    e.espera.hidden=(modo==='foto'||!!render)&&(modo==='proyecto'||imagen!==null)
-    if(modo!=='foto'&&render) render(camara(),vista,activos,noche,rapido)
+    const p=camara()
+    e.espera.hidden=fallo3d||((e.modelo.hidden||!!render)&&(!p.archivo||modo==='proyecto'||imagen!==null))
+    if(!e.modelo.hidden&&render){
+      if(modo==='doble'&&!p.archivo){
+        // Congelar la base sin alterar la posición ni la proyección del proyecto.
+        const clave=[p.id,w,h,devicePixelRatio,vista.yaw,vista.pitch,vista.apertura,noche,rapido].join('|')
+        if(baseAnterior!==clave){
+          render(p,vista,vacio,noche,rapido,true)
+          e.panorama.width=e.modelo.width;e.panorama.height=e.modelo.height
+          e.panorama.getContext('2d').drawImage(e.modelo,0,0)
+          baseAnterior=clave
+        }
+      }
+      render(p,vista,modo==='foto'?vacio:activos,noche,rapido)
+    }
     if(modo!=='proyecto'&&imagen){
       const k=Math.min(devicePixelRatio,(rapido?600:1500)/Math.max(w,h))
       const a=e.panorama.width=Math.round(w*k),b=e.panorama.height=Math.round(h*k)
@@ -144,6 +229,7 @@ function pintar(rapido=false){
   })
 }
 function mover(v){
+  if(!camara())return
   vista=v
   clearTimeout(retardo)
   pintar(true)
@@ -153,9 +239,18 @@ function respaldo(){
   fallo3d=true
   cambiar('foto')
   e.espera.hidden=true
-  informar('No se pudo iniciar el 3D. Puedes girar la panorámica y ver el corte por capas.',8000)
+  informar('No se pudo iniciar el 3D. Puedes abrir Street View y ver el corte por capas.',8000)
 }
 construir()
+e.elegirCalle.disabled=true
+e.elegirCalle.onclick=abrirPlano
+e.tramo.onchange=()=>elegir(calle.id,e.tramo.value)
+e.volver.onclick=()=>e.callesPg.close()
+e.callesPg.onclose=()=>{enlace();pintar()}
+e.callesPg.onclick=ev=>{
+  const r=e.callesPg.getBoundingClientRect()
+  if(ev.target===e.callesPg&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom))e.callesPg.close()
+}
 for(const k of ['proyecto','foto','doble'])e[k].onclick=()=>cambiar(k)
 e.opacidad.oninput=transparencia
 e.opacidad.onchange=enlace
@@ -175,6 +270,7 @@ e.copiar.onclick=async()=>{
 }
 e.modelo.addEventListener('webglcontextlost',respaldo)
 addEventListener('keydown',ev=>{
+  if(e.callesPg.open)return
   if(ev.key==='Escape'&&!e.panel.hidden)e.cerrar.click()
   if(ev.target===e.visor&&['ArrowUp','ArrowDown'].includes(ev.key)){
     ev.preventDefault()
@@ -183,15 +279,22 @@ addEventListener('keydown',ev=>{
 })
 Camara360.gestos(e.visor,()=>vista,mover)
 new ResizeObserver(()=>pintar()).observe(e.visor)
-cambiar(modo)
 async function iniciar(){
   const d=await fetch('../camaras-pac.json').then(r=>r.json())
-  puntos=d.camaras.filter(c=>/^R-001\/P(09|10|11)a?$/.test(c.id)&&c.archivo&&c.modelo).sort((a,b)=>a.orden-b.orden)
-  if(!puntos.length)throw Error('Tramo sin cámaras')
-  const i=puntos.findIndex(c=>c.id==='R-001/'+(params.get('p')||'P10'))
-  ir(i<0?0:i)
+  indice=new Map(d.camaras.map(p=>[p.id,p]))
+  elegir(calle.id,tramo.id,true)
+  e.elegirCalle.disabled=false
+  if(params.get('plano')==='1')abrirPlano()
+  fetch('../embed-web.json').then(r=>r.ok?r.json():{}).then(config=>{
+    if(/^AIza[\w-]{35}$/.test(config.embed||'')){
+      embed=config.embed
+      if(!camara().archivo)cambiar(modo)
+    }
+  }).catch(()=>{})
+  // Con el plano de entrada abierto, dar prioridad a la selección de la calle.
+  if(e.callesPg.open)await new Promise(ok=>e.callesPg.addEventListener('close',ok,{once:true}))
   try{
-    const {maqueta}=await import('./modelo.js')
+    const {maqueta}=await import('./modelo.js?v=2')
     render=await maqueta(e.modelo,ids)
     pintar()
   }catch(error){console.error(error);respaldo()}
