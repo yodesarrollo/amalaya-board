@@ -2,11 +2,11 @@
 export const FUENTE_RECINTO = 'amalaya:recinto:v1'
 export const ESCENARIOS_RECINTO = { prudente: {demanda:.8, precio:.9, costo:1.1}, base:{demanda:1,precio:1,costo:1}, impulso:{demanda:1.1,precio:1.1,costo:1.05} }
 export const ARTISTAS_SONORA = [
-  {nombre:'Carin León',origen:'Hermosillo, Sonora',foto:'carin-leon.jpg',fuente:'https://elpais.com/mexico/2025-12-29/carin-leon-y-su-cita-con-la-historia-queremos-cambiar-el-juego.html'},
-  {nombre:'Christian Nodal',origen:'Caborca, Sonora',foto:'christian-nodal.jpg',fuente:'https://www.sonymusiclatin.com/artists/christian-nodal/'},
-  {nombre:'Natanael Cano',origen:'Hermosillo, Sonora',foto:'natanael-cano.jpg',fuente:'https://www.nmas.com.mx/entretenimiento/famosos/cuando-cumple-anos-natanael-cano-donde-en-que-ano-nacio-el-nata/'},
-  {nombre:'Alfredo Olivas',origen:'Ciudad Obregón, Sonora',foto:'alfredo-olivas.jpg',fuente:'https://www.saps.com.mx/biografias/alfredo-olivas-biografia.html'},
-  {nombre:'Luis R Conriquez',origen:'Caborca, Sonora',foto:'luis-r-conriquez.jpg',fuente:'https://es.wikipedia.org/wiki/Luis_R._Conriquez'},
+  {nombre:'Foro Musical Amalaya',origen:'Zona Núcleo · C21',foto:'foro-amalaya.jpg',fuente:'https://yodesarrollo.github.io/amalaya-board/'},
+  {nombre:'Estudios y Escuela',origen:'Zona Núcleo · C24',foto:'estudios-escuela.jpg',fuente:'https://yodesarrollo.github.io/amalaya-board/'},
+  {nombre:'Estacionamiento Norte',origen:'Zona Núcleo · C23',foto:'estacionamiento-norte.jpg',fuente:'https://yodesarrollo.github.io/amalaya-board/'},
+  {nombre:'Plaza Mixta y Vivienda',origen:'Zona Núcleo · C08',foto:'plaza-mixta.jpg',fuente:'https://yodesarrollo.github.io/amalaya-board/'},
+  {nombre:'Estacionamiento Healy',origen:'Zona Núcleo · C19',foto:'estacionamiento-healy.jpg',fuente:'https://yodesarrollo.github.io/amalaya-board/'},
 ]
 export function leerRecintos(datos) {
   const validos=[], errores=[]

@@ -646,13 +646,13 @@ export function servidor(accion, b = {}) {
       let cuadraVal
       if (Object.hasOwn(crudo, 'cuadra_id') && crudo.cuadra_id !== undefined) {
         if (crudo.cuadra_id === null || crudo.cuadra_id === '') cuadraVal = ''
-        else if (typeof crudo.cuadra_id !== 'string' && typeof crudo.cuadra_id !== 'number') return { ok: false, error: 'La cuadra debe ser texto C01..C33 o vacía.' }
+        else if (typeof crudo.cuadra_id !== 'string' && typeof crudo.cuadra_id !== 'number') return { ok: false, error: 'La cuadra debe ser texto C01..C80 o vacía.' }
         else {
           const s = String(crudo.cuadra_id).trim()
           if (!s) cuadraVal = ''
           else {
-            const m = /^c(0[1-9]|[12][0-9]|3[0-3])$/i.exec(s)
-            if (!m) return { ok: false, error: 'La cuadra debe estar entre C01 y C33 (o vacía).' }
+            const m = /^c(0[1-9]|[1-7][0-9]|80)$/i.exec(s)
+            if (!m) return { ok: false, error: 'La cuadra debe estar entre C01 y C80 (o vacía).' }
             cuadraVal = 'C' + m[1]
           }
         }
