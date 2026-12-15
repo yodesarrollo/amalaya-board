@@ -27,7 +27,6 @@ const esquemas = {
   economia_cam: ['Presupuesto de mantenimiento', ['Gastos', 'Limpieza, luz y cuidado'], ['Ingresos', 'Anuncios, arte y marcas'], ['Diferencia', 'Cuotas de los comercios']],
   matriz_control: ['Ficha de cada mejora', ['Dónde', 'Tramo o recinto'], ['Cuánto', 'Inversión y gasto anual'], ['Quién', 'Responsable y permisos'], ['Seguimiento', 'Avance y evidencia']],
   agenda_manana: ['Agenda propuesta', ['Lun y mar', 'Mercado de alimentos'], ['Jue · 8 a 11 h', 'Desayunos locales'], ['Sáb', 'Arte sonorense'], ['Dom', 'Bicicletas y patines']],
-  cierre_dic2026: ['Calendario propuesto', ['Días 1 a 10', 'Elegir el tramo'], ['Días 11 a 45', 'Preparar el expediente'], ['Día 60', 'Tomar una decisión']],
 }
 
 function esquema(sc) {
@@ -107,7 +106,5 @@ export function recorrido(sc, vista, tecnico = false) {
   if (n === 12 && uso) return tabla('Acceso por perfil', [['Público', 'Recorrido del distrito'], ['Equipo', 'Datos según permisos'], ['Socios', 'Reportes con fecha de corte']])
   if (n === 13 && corte) return imagen('foro/foro-patio-bioclimatico.jpg', 'Patio del Foro en horario diurno', 'Foro Amalaya · Propuesta de patio')
   if (n === 13 && uso) return imagen('foro/foro-plaza-comercio.jpg', 'Plaza entre comercios y el Foro', 'Propuesta de conexión con la plaza')
-  if (n === 14 && corte) return imagen('foro/foro-fachada-nocturna.jpg', 'Vista nocturna propuesta del Foro y su plaza', 'Foro Amalaya · Vista conceptual')
-  if (n === 14 && !uso) return tabla('Tramos en consideración', [['01', 'Plaza Hidalgo'], ['02', 'Guerrero–Mercado–Parián'], ['03', 'Chihuahua–Garmendia']])
   return esquema(sc)
 }

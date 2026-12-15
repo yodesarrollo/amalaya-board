@@ -1,8 +1,8 @@
 import {
   ESTADOS_VISTA, ESCENAS_PRESENTACION as escenas, resolveSceneIndex,
   decodePresentationHash, encodePresentationHash,
-} from './datos-presentacion.js?v=lectura-2'
-import { recorrido } from './recorrido.js?v=lectura-2'
+} from './datos-presentacion.js?v=lectura-3'
+import { recorrido } from './recorrido.js?v=lectura-3'
 
 const $ = s => document.querySelector(s)
 const panel = $('#pres-panel')
@@ -15,7 +15,7 @@ const temas = [
   'Energía solar', 'Identidad local', 'Servicios', 'Vida comercial', 'Participación',
   'Arte y comercio', 'Mantenimiento', 'Seguimiento', 'Agenda diurna', 'El primer tramo',
 ]
-const grupos = new Map([[0, 'El distrito'], [2, 'La calle'], [7, 'Comercio y gestión'], [12, 'Agenda y piloto']])
+const grupos = new Map([[0, 'El distrito'], [2, 'La calle'], [7, 'Comercio y gestión'], [12, 'Agenda pública']])
 const titulos = { mapa: 'Índice', detalle: 'Detalles', guion: 'Guion de exposición', herramientas: 'Herramientas' }
 const boton = id => $('#btn-' + id)
 const entrada = () => new URLSearchParams(location.hash.slice(1))

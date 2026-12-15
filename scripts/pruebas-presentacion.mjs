@@ -12,13 +12,13 @@ import {
 import { recorrido } from '../public/presentacion/recorrido.js'
 import { ILUSTRACIONES_V1, LISTA_V1 } from '../public/presentacion/ilustraciones-v1.js'
 
-// 1. Estructura exacta: 14 escenas × 3 estados = 42 estados reversibles (base 13×3=39 + Escena 14)
+// 1. Las 13 escenas conservan sus tres vistas.
 assert.equal(ESTADOS_VISTA.length, 3)
 assert.deepEqual(
   ESTADOS_VISTA.map((e) => e.id),
   ['conjunto', 'corte', 'activacion'],
 )
-assert.equal(ESCENAS_PRESENTACION.length, 14, 'La presentación debe tener 14 escenas (13 del 21-oct + cierre dic-2026)')
+assert.equal(ESCENAS_PRESENTACION.length, 13)
 
 let totalEstados = 0
 for (const [i, sc] of ESCENAS_PRESENTACION.entries()) {
@@ -31,21 +31,15 @@ for (const [i, sc] of ESCENAS_PRESENTACION.entries()) {
     totalEstados += 1
   }
 }
-assert.equal(totalEstados, 42)
+assert.equal(totalEstados, 39)
 
-// 2. Temas clave verificados (Escena 13 "La calle también vive por la mañana" + Escena 14 corte dic-2026)
+// 2. La agenda pública cierra la presentación.
 const e13 = ESCENAS_PRESENTACION[12]
 assert.match(e13.titulo, /La calle también vive por la mañana/i)
 assert.match(JSON.stringify(e13), /11:00 AM/i)
 assert.match(JSON.stringify(e13), /50 boletos/i)
 
-const e14 = ESCENAS_PRESENTACION[13]
-const e14Txt = JSON.stringify(e14)
-for (const token of ['36.6 ha', '6.45 ha', '116/139', '47', '37 fuentes', 'amalayasonora.com', '60 días', '2,442 m²', '1,428', '952']) {
-  assert.ok(e14Txt.includes(token), `Escena 14 debe incluir el dato verificado «${token}»`)
-}
-assert.equal(e14Txt.includes('planos/aforo del Foro'), false, 'Escena 14 no debe mencionar planos/aforo del Foro como pendiente')
-assert.ok(e14.enlaces.some((l) => l.href === '../?seccion=recintos'), 'Escena 14 debe enlazar a Recintos (Ficha Oficial del Foro)')
+assert.equal(ESCENAS_PRESENTACION.at(-1).id, 'E13')
 
 // 2b. Verificación de las 13 ilustraciones V1 (26 SVGs) y su mapeo E01..E13
 const EXPECTED_V1_IDS = [
@@ -99,7 +93,7 @@ for (const id of LISTA_V1) {
   }
 }
 
-for (const sc of ESCENAS_PRESENTACION.slice(0, 13)) {
+for (const sc of ESCENAS_PRESENTACION) {
   assert.ok(sc.ilustracionV1, `Escena ${sc.id} debe definir ilustracionV1`)
   for (const est of ESTADOS_VISTA) {
     const ref = sc.ilustracionV1[est.id]
@@ -118,11 +112,12 @@ assert.doesNotMatch(serial, /sk-[A-Za-z0-9_-]{20,}/)
 
 // 4. Navegación y hash URL seguro
 assert.equal(resolveSceneIndex(-5), 0)
-assert.equal(resolveSceneIndex(99), 13)
+assert.equal(resolveSceneIndex(99), 12)
 assert.equal(resolveSceneIndex('NaN'), 0)
 assert.deepEqual(decodePresentationHash('#escena=13&estado=corte'), { sceneIdx: 12, stateId: 'corte' })
-assert.deepEqual(decodePresentationHash('#escena=999&estado=<script>'), { sceneIdx: 13, stateId: 'conjunto' })
-assert.equal(encodePresentationHash({ sceneIdx: 13, stateId: 'activacion' }), 'escena=14&estado=activacion')
+assert.deepEqual(decodePresentationHash('#escena=999&estado=<script>'), { sceneIdx: 12, stateId: 'conjunto' })
+assert.equal(encodePresentationHash({ sceneIdx: 13, stateId: 'activacion' }), 'escena=13&estado=activacion')
+assert.deepEqual(decodePresentationHash('#escena=14&estado=corte'), { sceneIdx: 12, stateId: 'corte' })
 
 // 5. Verificación HTML / JS / CSS
 const html = readFileSync('public/presentacion/index.html', 'utf8')
@@ -133,13 +128,12 @@ for (const id of ['btn-mapa', 'btn-guion', 'btn-ensayar', 'btn-modo-arte', 'btn-
 }
 assert.ok(html.includes('logo-amalaya-tierra-sonora-blanco.webp'))
 assert.ok(js.includes('ESCENAS_PRESENTACION') && js.includes('ILUSTRACIONES_V1') && js.includes('arrowright') && js.includes('arrowleft'))
-assert.match(e14.estados.corte.kpi, /2,442 m².*1,428 de pie.*952 en butacas/)
-assert.match(recorrido(e14, 'corte').html, /foro-fachada-nocturna/)
+assert.match(recorrido(e13, 'corte').html, /foro-patio-bioclimatico/)
 assert.ok(js.includes('st.kpi') && js.includes('sc.enlaces'))
 assert.ok(css.includes('@media print') && css.includes('prefers-reduced-motion') && css.includes('#F8F4EC'))
 assert.ok(css.includes('.pres-visual[data-tipo=archivo]') && css.includes('.draft-detail') && css.includes('#btn-modo-arte'))
 
-// Los dibujos y el modo técnico son de acceso público en las 42 vistas.
+// Los dibujos y el modo técnico son de acceso público en las 39 vistas.
 const croquis = new Set()
 for (const sc of ESCENAS_PRESENTACION) {
   for (const {id} of ESTADOS_VISTA) {
@@ -159,7 +153,7 @@ for (const sc of ESCENAS_PRESENTACION) {
 }
 assert.equal(croquis.size, 18, 'Cada cambio en la calle debe reflejarse en el dibujo')
 assert.match(recorrido(ESCENAS_PRESENTACION[0], 'conjunto').html, /hermosillo-oficial/)
-assert.match(recorrido(e14, 'activacion').html, /Día 60/)
+assert.match(recorrido(e13, 'activacion').html, /foro-plaza-comercio/)
 assert.ok(html.includes('<dialog') && html.includes('btn-detalles') && html.includes('pres-amplia'))
 
-console.log('Presentación interactiva: 14 escenas, 42 estados reversibles, 26 SVGs V1 saneados, Foro integrado y careta verificados.')
+console.log('Presentación interactiva: 13 escenas, 39 estados reversibles, 26 SVGs V1 saneados y careta verificada.')

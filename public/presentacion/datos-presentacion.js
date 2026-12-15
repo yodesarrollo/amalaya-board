@@ -1,6 +1,5 @@
 // Datos estructurados de la Presentación Interactiva Amalaya.
-// Unifica la entrega base del 21 de octubre de 2026 (13 escenas · 39 estados)
-// con el corte actualizado al 12 de diciembre de 2026 (Escena 14 · 42 estados totales).
+// 13 escenas con tres vistas cada una.
 // Libre de datos privados de propietarios, montos confidenciales o ligas internas.
 
 export const ESTADOS_VISTA = Object.freeze([
@@ -498,51 +497,6 @@ export const ESCENAS_PRESENTACION = Object.freeze([
     guion: 'Una mañana puede haber un mercado y otra, arte o un paseo en bici. Retirar los puestos antes de las once deja libre el frente de los locales. El Foro también podría recibir ferias, ensayos y congresos durante el día.',
     diagrama: 'agenda_manana',
     ilustracionV1: { conjunto: 'agenda-publica', corte: 'agenda-publica:cut', activacion: 'diagrama' },
-  },
-  {
-    id: 'E14',
-    numero: '14',
-    bloque: 'ACTUALIZACIÓN DIC 2026 · JUNTA',
-    corte: 'Corte actualizado al 12 de diciembre de 2026',
-    titulo: '¿Dónde iniciamos el piloto?',
-    bajada: 'La propuesta es elegir un tramo de Hermosillo, nombrar a quien lo coordine y fijar una fecha de inicio.',
-    viñetas: [
-      'El mapa 3D cubre el 100% del PAC. De 80 manzanas, 33 son la base inicial (29 dentro del polígono y 4 de contexto) y 47 corresponden a las etapas A, B y C hasta el Mercado, el Parián, la Catedral y el Palacio.',
-      'El mapa distingue los edificios validados dentro del polígono (116/139) de los 23 del entorno. De los primeros, 74 están en el núcleo de 6.45 ha.',
-      'El Observatorio integra 37 fuentes, 128 nodos y 282 relaciones. Por Capas reúne el mantenimiento, la energía solar, la galería por QR con comisión propuesta del 10% al 15% y el enlace con el C5.',
-      'La ficha técnica y de inversión del Foro registra 2,442 m², con espacio para 1,428 personas de pie o 952 en butacas. El estudio estima un 40% de ahorro en el gasto de energía bajo EDGE Advanced.',
-      'La ficha también incluye aislamiento masa–resorte–masa y la referencia INAH-02-002, modalidad A.',
-      'Queda reunir en Drive los archivos oficiales CAD y KML del polígono y los acuerdos de partida. También se debe mantener alineado amalayasonora.com, el sitio público, con el tablero técnico, financiero y 3D.',
-      'Para el piloto de 60 días se propone elegir un tramo en los días 1 a 10, preparar el expediente del día 11 al 45 y decidir el día 60. Plan de Acción permite registrar la elección y revisar su historial.',
-    ],
-    estados: {
-      conjunto: {
-        subtitulo: 'Avance a diciembre de 2026',
-        caption: '80 manzanas en el mapa 3D',
-        resumen: 'El mapa 3D cubre las 36.6 ha del proyecto. De los 139 edificios de la base, 116 están dentro del polígono y 23 fuera.',
-        kpi: 'Piloto propuesto · 60 días',
-      },
-      corte: {
-        subtitulo: 'Ficha del Foro',
-        caption: 'El Foro y la documentación pendiente',
-        resumen: 'La ficha del Foro ya está en Recintos. Falta reunir los archivos oficiales del polígono y los acuerdos de partida.',
-        kpi: '2,442 m² · 1,428 de pie o 952 en butacas',
-      },
-      activacion: {
-        subtitulo: 'Tres opciones de ubicación',
-        caption: 'Del expediente a la decisión',
-        resumen: 'Las opciones son Plaza Hidalgo (25/C10), el eje Guerrero–Mercado–Parián y el tramo Chihuahua–Garmendia.',
-        kpi: 'Un solo tramo · Decisión al día 60',
-      },
-    },
-    guion: 'El mapa 3D ya cubre el polígono y la ficha del Foro está disponible en Recintos. Falta reunir los archivos oficiales y mantener alineados el portal público y el tablero. Para iniciar el piloto de 60 días, acordemos un tramo, quién lo coordinará y en qué fecha empieza.',
-    diagrama: 'cierre_dic2026',
-    enlaces: [
-      { label: 'Abrir Mapa 3D (100% PAC)', href: '../?seccion=mapa' },
-      { label: 'Abrir Por Capas y Solar/CAM', href: '../?seccion=capas' },
-      { label: 'Abrir Observatorio (37 fuentes)', href: '../observatorio.html' },
-      { label: 'Abrir Ficha del Foro en Recintos (con sesión)', href: '../?seccion=recintos' },
-    ],
   },
 ])
 

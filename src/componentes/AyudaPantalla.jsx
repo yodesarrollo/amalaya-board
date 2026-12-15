@@ -26,7 +26,7 @@ export const AYUDA_PANTALLA = {
     titulo: 'Presentación',
     ejemplos: ['Abrir el índice', 'Ver detalles de la escena', 'Consultar el guion'],
     lineas: [
-      'Avanza con ← y → o desliza el dibujo. El Índice (M) abre el mapa de las 14 escenas. «Ver detalles» reúne los datos y las condiciones de la propuesta.',
+      'Avanza con ← y → o desliza el dibujo. El Índice (M) abre el mapa de las 13 escenas. «Ver detalles» reúne los datos y las condiciones de la propuesta.',
       'Conjunto muestra la idea, Corte explica las piezas y Activación muestra su uso. También puedes cambiar de vista con 1, 2 y 3.',
       'En el menú de tres puntos puedes abrir el Guion (G), ensayar, copiar el enlace o imprimir. En «Estilo de la vista» encontrarás Recorrido visual, Ilustración V1 y Esquema técnico.',
       'Vista amplia abre la misma escena en otra pestaña. Para regresar al Mapa del tablero, usa Explorar.',

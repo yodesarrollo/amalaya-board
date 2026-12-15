@@ -98,7 +98,7 @@ export function PortalFrame({type}) {
   // La presentación tiene su propio índice y un enlace a la escena en curso.
   if (type === 'presentacion') {
     return <section className="portal-presentacion" aria-label="Presentación de Amalaya">
-      <iframe title="Presentación interactiva" src="/amalaya-board/presentacion/index.html?integrado=1&v=lectura-2"
+      <iframe title="Presentación interactiva" src="/amalaya-board/presentacion/index.html?integrado=1&v=lectura-3"
         allow="fullscreen" allowFullScreen />
     </section>
   }
