@@ -154,7 +154,7 @@ export default function AyudaPantalla({ seccion }) {
         aria-label={`Ayuda de ${a.titulo}`}
         title={`¿Cómo funciona ${a.titulo.toLowerCase()}?`}
       >
-        <HelpCircle size={16} />
+        <HelpCircle size={16} />Ayuda de esta pantalla
       </button>
       {abierta && createPortal(
         <div className="fixed inset-0 z-[70] bg-noche/70 flex items-end sm:items-center justify-center p-4" onClick={() => setAbierta(false)}>

@@ -62,7 +62,7 @@ export default function Encabezado({ onInicio, onVistaPrevia, vistaPreviaActiva,
             }}>
         <div className="cuenta-identidad">
           <div className="text-sm text-marfil truncate max-w-[10rem]">{sesion?.nombre}</div>
-          <div className="etiqueta-legible text-terciario">{NOMBRE_ROL[sesion?.rol] || sesion?.rol}</div>
+          {modo !== 'demo' && <div className="etiqueta-legible text-terciario">{NOMBRE_ROL[sesion?.rol] || sesion?.rol}</div>}
         </div>
 
 
