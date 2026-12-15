@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "fecha": "2026-12-14",
+  "nota": "Negocios, instituciones y locales consolidados verificados visualmente mediante fotografias reales del levantamiento, Street View PAC y capturas de Google Maps.",
+  "negocios": [
+    {
+      "unidad_key": "N:C1-01",
+      "cuadra_id": "C05",
+      "nombre": "Su Super Burro",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-W1-uVxg-112.jpg",
+      "pano_id": "S0963",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Letrero 'SU SUPER BURRO CALIENTITOS' visible en esquina Obregón y Rosales (foto W1)."
+    },
+    {
+      "unidad_key": "N:C1-01",
+      "cuadra_id": "C05",
+      "nombre": "Pachos Burros",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-N1-oKG8-184.jpg",
+      "pano_id": "S0963",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Local de burros junto al patio de mesas sobre Álvaro Obregón (foto N1)."
+    },
+    {
+      "unidad_key": "N:C1-02",
+      "cuadra_id": "C05",
+      "nombre": "Espuma Artesanal Taproom",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-N3-SlP1-172.jpg",
+      "pano_id": "S0966",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Fachada de ladrillo con letrero circular 'ESPUMA ARTESANAL TAPROOM' en Obregón 75 (foto N3)."
+    },
+    {
+      "unidad_key": "N:C1-02",
+      "cuadra_id": "C05",
+      "nombre": "Bar La Verbena",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-E1-3cKC-224.jpg",
+      "pano_id": "S0958",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Rótulo 'BAR LA VERBENA' sobre Pino Suárez 106 junto al edificio de 1912 (fotos E1 y E2)."
+    },
+    {
+      "unidad_key": "N:C1-06",
+      "cuadra_id": "C05",
+      "nombre": "TLM Limpieza y Mantenimiento",
+      "categoria": "servicios",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-W6-6lgT-082.jpg",
+      "pano_id": "S1061",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Faldón negro con logotipo TLM 'Limpieza y Mantenimiento Empresarial, Comercial e Industrial' (fotos W5 y W6)."
+    },
+    {
+      "unidad_key": "N:C1-06",
+      "cuadra_id": "C05",
+      "nombre": "Iglesia Misericordia y Verdad",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-W7-HnAl-070.jpg",
+      "pano_id": "S0871",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Rótulo 'Iglesia Misericordia y Verdad' en Rosales 117 (foto W7)."
+    },
+    {
+      "unidad_key": "N:C1-07",
+      "cuadra_id": "C05",
+      "nombre": "JM Automotriz",
+      "categoria": "comercio",
+      "foto_evidencia": "levantamiento/evidence/C05/20261110-modelado/foto-E7-R5MD-262.jpg",
+      "pano_id": "S0876",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Lote de autos con faldón 'JM Automotriz · JMAUTOMOTRIZ.MX' en Pino Suárez / Sufragio Efectivo (fotos E7 y E8)."
+    },
+    {
+      "unidad_key": "N:C2-02",
+      "cuadra_id": "C08",
+      "nombre": "Centro Delta · Oficinas y Eventos",
+      "categoria": "servicios",
+      "foto_evidencia": "levantamiento/evidence/c08-cierre-20261008/c08-se-foto.jpg",
+      "pano_id": "S0432",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Rótulo 'CENTRO DELTA' junto a puerta principal de madera entre faroles (foto c08-se-foto)."
+    },
+    {
+      "unidad_key": "N:ISC-58",
+      "cuadra_id": "C30",
+      "nombre": "Instituto Sonorense de Cultura (ISC)",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": "levantamiento/evidence/c30-cierre-20261008/c30-obregon-isc-20261008.jpg",
+      "pano_id": "S0166",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Fachada patrimonial con arcadas y letrero institucional en Álvaro Obregón 58."
+    },
+    {
+      "unidad_key": "N:CH-YG-BBVA",
+      "cuadra_id": "C30",
+      "nombre": "Banco BBVA · Sucursal Serdán",
+      "categoria": "financiero",
+      "foto_evidencia": "levantamiento/evidence/c30-cierre-20261008/c30-yanez-banco-20261008.jpg",
+      "pano_id": "S0976",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Letreros luminosos BBVA en esquina Aquiles Serdán 141 y Yáñez."
+    },
+    {
+      "unidad_key": "N:B2-02",
+      "cuadra_id": "C30",
+      "nombre": "Casa Garmendia · Café y Churrería",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/c30-cierre-20261008/c30-garmendia-sur-20261008.jpg",
+      "pano_id": "S0333",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Fachada azul con mural y rótulo en Garmendia 186."
+    },
+    {
+      "unidad_key": "N:A2-06",
+      "cuadra_id": "C30",
+      "nombre": "Farmacias Guadalajara · Sucursal Serdán",
+      "categoria": "salud",
+      "foto_evidencia": "levantamiento/evidence/C30/20261110-modelado/panorama-r000-p1-235.jpg",
+      "pano_id": "S0773",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Rótulo 'FARMACIA GUADALAJARA 24 HORAS' en esquina Serdán y Garmendia."
+    },
+    {
+      "unidad_key": "N:CH-YG-BIB",
+      "cuadra_id": "C30",
+      "nombre": "Biblioteca Gerardo Cornejo Murrieta (ColSon)",
+      "categoria": "educacion",
+      "foto_evidencia": "levantamiento/evidence/c30-cierre-20261008/c30-serdan-biblioteca-20261008.jpg",
+      "pano_id": "S0773",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Edificio de El Colegio de Sonora en Aquiles Serdán 127 (en obra en foto dic-2023, confirmada inauguración 2025)."
+    },
+    {
+      "unidad_key": "N:EB-SW",
+      "cuadra_id": "C21",
+      "nombre": "Club Social y Deportivo Obregón",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/paramento-20261007/P09-foto.jpg",
+      "pano_id": "S0313",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Fachada terracota con rótulo 'Club Obregón' sobre Álvaro Obregón."
+    },
+    {
+      "unidad_key": "N:EB-SW",
+      "cuadra_id": "C21",
+      "nombre": "El Colegio de Sonora · Posgrado",
+      "categoria": "educacion",
+      "foto_evidencia": "levantamiento/evidence/paramento-20261007/W02-foto.jpg",
+      "pano_id": "S0450",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Edificio amarillo con letrero de El Colegio de Sonora en esquina Obregón y callejón De Ayón."
+    },
+    {
+      "unidad_key": "N:EB-SW",
+      "cuadra_id": "C21",
+      "nombre": "Cervecería La Barra Hidalgo",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/C21/20261110-modelado/foto-vs-modelo.jpg",
+      "pano_id": "S0333",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Fachada verde esmeralda con rejas en Garmendia 193 esquina Obregón."
+    },
+    {
+      "unidad_key": "N:C1-08",
+      "cuadra_id": "C04",
+      "nombre": "Root Beer Hits",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/paramento-ronda2-20261008/H02-foto.jpg",
+      "pano_id": "S0381",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Puesto azul con tejado rojo y letrero 'ROOT BEER HITS' sobre Blvd. Hidalgo."
+    },
+    {
+      "unidad_key": "N:SER-BLEY",
+      "cuadra_id": "C25",
+      "nombre": "Mueblería México (Edificio Bley)",
+      "categoria": "comercio",
+      "foto_evidencia": "levantamiento/evidence/SER-BLEY/02-avance-calzada.png",
+      "pano_id": null,
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Documentado en ficha oficial del Edificio Bley (Aquiles Serdán 122-B)."
+    },
+    {
+      "unidad_key": "N:SER-HSBC",
+      "cuadra_id": "C25",
+      "nombre": "Fantasías Miguel Hermosillo",
+      "categoria": "comercio",
+      "foto_evidencia": "levantamiento/evidence/C24/20261110-modelado/foto-modelo.jpg",
+      "pano_id": "S0027",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Comercio consolidado frente a Aquiles Serdán 112."
+    },
+    {
+      "unidad_key": "N:A3-01",
+      "cuadra_id": "C25",
+      "nombre": "Woolworth / Banorte Serdán",
+      "categoria": "comercio",
+      "foto_evidencia": "levantamiento/evidence/A3-01/20261006-01-cierre.png",
+      "pano_id": "S0026",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Inmueble comercial ancla en Aquiles Serdán 98."
+    },
+    {
+      "unidad_key": "N:A3-06",
+      "cuadra_id": "C24",
+      "nombre": "Súper del Norte Express",
+      "categoria": "comercio",
+      "foto_evidencia": "levantamiento/evidence/C24/20261110-modelado/foto-modelo.jpg",
+      "pano_id": "S0026",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Acceso 'Súper del Norte EXPRESS' visible en fotografía TgahlL (foto-modelo C24)."
+    },
+    {
+      "unidad_key": "N:CH-GA-OXXO",
+      "cuadra_id": "C24",
+      "nombre": "OXXO Serdán y Garmendia",
+      "categoria": "comercio",
+      "foto_evidencia": "levantamiento/evidence/CH-GA-OXXO/02-avance-calzada.png",
+      "pano_id": "S0027",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Tienda OXXO en esquina Aquiles Serdán y Garmendia."
+    },
+    {
+      "unidad_key": "N:A1-01",
+      "cuadra_id": "C33",
+      "nombre": "Palacio Federal / Correos de México",
+      "categoria": "cultura_institucion",
+      "foto_evidencia": null,
+      "pano_id": "S0985",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Oficina de Correos y Administración del Palacio Federal documentada en C33."
+    },
+    {
+      "unidad_key": "E:GRP-C39-EL-PARIAN",
+      "cuadra_id": "C39",
+      "nombre": "Edificio El Parián / Centro de Ventas Telcel",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S0464",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "Comprobado en Street View S0464: letrero 'telcel CENTRO DE VENTAS' en esquina Morelia y Guerrero del Edificio El Parián."
+    },
+    {
+      "unidad_key": "E:GRP-C41-MERCADO",
+      "cuadra_id": "C41",
+      "nombre": "Mercado Municipal No. 1 José María Pino Suárez",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S1089",
+      "fuente_foto": "street_view_pac",
+      "nota_visual": "Comprobado en Street View S1089 y modelo PAC."
+    },
+    {
+      "unidad_key": "N:C2-04",
+      "cuadra_id": "C20",
+      "nombre": "La Casona Obregón 55",
+      "categoria": "alimentos",
+      "foto_evidencia": "levantamiento/evidence/C2-04/20261006-01-cierre.png",
+      "pano_id": "S0166",
+      "fuente_foto": "foto_repo",
+      "nota_visual": "Rótulo y marcador 'CASONA OBREGÓN 55' en Google Maps y ficha oficial."
+    },
+    {
+      "unidad_key": "E:OLA-A-C37-E01",
+      "cuadra_id": "C37",
+      "nombre": "Comercial Zazueta (Matriz Centro)",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Comercial Zazueta (Matriz Centro)' en Guerrero y Dr. Noriega (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C36-L04",
+      "cuadra_id": "C36",
+      "nombre": "La Lagunilla de Hermosillo",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'LA LAGUNILLA DE HERMOSILLO' en Guerrero 91 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C36-L02",
+      "cuadra_id": "C36",
+      "nombre": "El Rey · Uniformes, Disfraces y Más",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'El Rey - Uniformes, Disfraces y Más' sobre Guerrero (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:REV-C35-03",
+      "cuadra_id": "C35",
+      "nombre": "Hotel Washington",
+      "categoria": "hotel",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Hotel Washington' en Dr. Alberto Noriega 68 Pte. (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C34-L01",
+      "cuadra_id": "C34",
+      "nombre": "Mariscos El Charro",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": null,
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'MARISCOS EL CHARRO' en Av. Dr. Alberto Noriega (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C41-E01",
+      "cuadra_id": "C41",
+      "nombre": "Telas Parisina · Hermosillo",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S0464",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'PARISINA HERMOSILLO' en Vicente Guerrero 148 (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C41-E02",
+      "cuadra_id": "C41",
+      "nombre": "Modatelas · Hermosillo II",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S0072",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Establecimiento consolidado Modatelas en Elías Calles 154 junto al Mercado (DENUE + modelo PAC)."
+    },
+    {
+      "unidad_key": "E:OLA-A-C38-L03",
+      "cuadra_id": "C38",
+      "nombre": "Chinaloa",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S0464",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Establecimiento Chinaloa en Guerrero 150 / 150B frente al Mercado (DENUE + modelo PAC)."
+    },
+    {
+      "unidad_key": "E:ola_c-C70-osm-1-1",
+      "cuadra_id": "C70",
+      "nombre": "OXXO Palacios HMO",
+      "categoria": "comercio",
+      "foto_evidencia": null,
+      "pano_id": "S1164",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'OXXO Palacios HMO' en Dr. Paliza 22 frente a Palacio de Gobierno (captura Google Maps)."
+    },
+    {
+      "unidad_key": "E:PAC-C12-T01",
+      "cuadra_id": "C12",
+      "nombre": "Órbita Anticafé",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S0809",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'Órbita Anticafé' en calle Bavispe / Juan Álvarez (captura Google Maps)."
+    },
+    {
+      "unidad_key": "N:B1-01",
+      "cuadra_id": "C02",
+      "nombre": "Huupa Coffee",
+      "categoria": "alimentos",
+      "foto_evidencia": null,
+      "pano_id": "S1114",
+      "fuente_foto": "google_maps_foto",
+      "nota_visual": "Marcador 'HUUPA Coffee' en Pino Suárez 90 (captura Google Maps)."
+    }
+  ]
+}

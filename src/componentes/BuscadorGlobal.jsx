@@ -1,17 +1,20 @@
 import { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, X, Map, Route, ListChecks, FileText, ArrowRight, Home } from 'lucide-react'
+import { Search, X, Map, Route, ListChecks, FileText, ArrowRight, Home, MapPin } from 'lucide-react'
 import { usarDatos } from '../datos.jsx'
 import { usarDialogo } from '../usarDialogo.js'
+import { BASE } from '../config.js'
 import { buscarAutorizado } from '../ux-p1.js'
 import { nombreTipo } from '../tipos.js'
 import { nombreEstado } from '../avance.js'
+import { ETIQUETA_CONFIANZA_DIRECCION, buscarUnidadesPac, cargarUnidadesPac } from '../unidades-pac.js'
 
 export default function BuscadorGlobal({
   abierto,
   onCerrar,
   secciones = [],
   onIrEspacio,
+  onIrUnidad,
   onIrRuta,
   onIrPlan,
   onIrResumen,
@@ -19,13 +22,29 @@ export default function BuscadorGlobal({
 }) {
   const { datos, sesion } = usarDatos()
   const [query, setQuery] = useState('')
+  const [unidadesPac, setUnidadesPac] = useState([])
   const ref = usarDialogo(abierto, onCerrar)
 
   useEffect(() => {
     if (!abierto) setQuery('')
   }, [abierto])
 
+  useEffect(() => {
+    if (!abierto || unidadesPac.length || typeof cargarUnidadesPac !== 'function') return undefined
+    let cancelado = false
+    cargarUnidadesPac(typeof BASE === 'string' ? BASE : './')
+      .then((d) => {
+        if (!cancelado && Array.isArray(d?.unidades)) setUnidadesPac(d.unidades)
+      })
+      .catch(() => {})
+    return () => { cancelado = true }
+  }, [abierto, unidadesPac.length])
+
   const resultados = useMemo(() => buscarAutorizado(datos, query, { sesion }), [datos, query, sesion])
+  const unidadesEncontradas = useMemo(() => {
+    if (query.trim().length < 2 || typeof buscarUnidadesPac !== 'function') return []
+    return buscarUnidadesPac(unidadesPac, query, { limite: 10 })
+  }, [unidadesPac, query])
   const tieneMapa = secciones.some((s) => s.id === 'mapa')
   const tienePlan = secciones.some((s) => s.id === 'plan')
   const tieneResumen = secciones.some((s) => s.id === 'resumen')
@@ -77,7 +96,7 @@ export default function BuscadorGlobal({
           <input
             type="search"
             className="bg-transparent text-marfil placeholder:text-terciario text-sm flex-1 outline-none"
-            placeholder="Buscar espacios, rutas, tareas o documentos…"
+            placeholder="Buscar espacios, direcciones, negocios, rutas o documentos…"
             aria-label="Buscar en el tablero"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -130,12 +149,46 @@ export default function BuscadorGlobal({
                 )}
               </div>
             </div>
-          ) : resultados.total === 0 ? (
+          ) : resultados.total + unidadesEncontradas.length === 0 ? (
             <p className="text-sm text-arena py-6 text-center">
               Sin coincidencias para «{query.trim()}» en tus pestañas autorizadas.
             </p>
           ) : (
             <>
+              {unidadesEncontradas.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-[11px] uppercase tracking-wide text-oro flex items-center gap-1.5">
+                    <MapPin size={12} /> Inmuebles, direcciones y negocios del PAC (80 cuadras) ({unidadesEncontradas.length})
+                  </div>
+                  <ul className="space-y-1">
+                    {unidadesEncontradas.map((u) => {
+                      const negTop = u.negocios?.[0]
+                      return (
+                        <li key={u.unidad_id}>
+                          <button
+                            type="button"
+                            className="w-full text-left rounded-xl border border-linea hover:border-oro bg-noche/40 px-3 py-2 flex items-center justify-between gap-2"
+                            onClick={() => { onIrUnidad?.(u); onCerrar?.() }}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-sm text-marfil truncate flex flex-wrap items-center gap-1.5">
+                                <span>{u.etiqueta_corta}</span>
+                                <span className="cifra text-[11px] text-oro border border-oro/40 rounded px-1.5 py-0.2">{u.cuadra_id}</span>
+                                <span className="cifra text-[11px] text-terciario">{u.unidad_id}</span>
+                              </div>
+                              <div className="text-[11px] text-terciario truncate">
+                                {negTop ? `${negTop.nombre}${negTop.verificacion_foto === 'comprobado_foto' ? ' (Foto ✓)' : ''} · ` : ''}
+                                {(ETIQUETA_CONFIANZA_DIRECCION || {})[u.confianza] || u.confianza} · {u.direccion_completa}
+                              </div>
+                            </div>
+                            <ArrowRight size={14} className="text-oro shrink-0" />
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              )}
               {resultados.espacios.length > 0 && (
                 <div className="space-y-1.5">
                   <div className="text-[11px] uppercase tracking-wide text-oro flex items-center gap-1.5">
