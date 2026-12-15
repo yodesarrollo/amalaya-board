@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   ESTADOS_VISTA,
   ESCENAS_PRESENTACION,
@@ -9,6 +9,7 @@ import {
   decodePresentationHash,
   encodePresentationHash,
 } from '../public/presentacion/datos-presentacion.js'
+import { recorrido } from '../public/presentacion/recorrido.js'
 import { ILUSTRACIONES_V1, LISTA_V1 } from '../public/presentacion/ilustraciones-v1.js'
 
 // 1. Estructura exacta: 14 escenas × 3 estados = 42 estados reversibles (base 13×3=39 + Escena 14)
@@ -131,9 +132,34 @@ for (const id of ['btn-mapa', 'btn-guion', 'btn-ensayar', 'btn-modo-arte', 'btn-
   assert.ok(html.includes(`id="${id}"`), `index.html debe incluir #${id}`)
 }
 assert.ok(html.includes('logo-amalaya-tierra-sonora-blanco.webp'))
-assert.ok(js.includes('ESCENAS_PRESENTACION') && js.includes('ILUSTRACIONES_V1') && js.includes('ArrowRight'))
-assert.ok(js.includes('FORO 2,442 m² · 1,428/952'), 'presentacion.js debe actualizar cierre_dic2026 con datos del Foro')
+assert.ok(js.includes('ESCENAS_PRESENTACION') && js.includes('ILUSTRACIONES_V1') && js.includes('arrowright') && js.includes('arrowleft'))
+assert.match(e14.estados.corte.kpi, /2,442 m².*1,428 de pie.*952 en butacas/)
+assert.match(recorrido(e14, 'corte').html, /foro-fachada-nocturna/)
+assert.ok(js.includes('st.kpi') && js.includes('sc.enlaces'))
 assert.ok(css.includes('@media print') && css.includes('prefers-reduced-motion') && css.includes('#F8F4EC'))
-assert.ok(css.includes('.pres-cut-badge') && css.includes('.draft-detail') && css.includes('#btn-modo-arte'))
+assert.ok(css.includes('.pres-visual[data-tipo=archivo]') && css.includes('.draft-detail') && css.includes('#btn-modo-arte'))
+
+// Los dibujos y el modo técnico son de acceso público en las 42 vistas.
+const croquis = new Set()
+for (const sc of ESCENAS_PRESENTACION) {
+  for (const {id} of ESTADOS_VISTA) {
+    for (const tecnico of [false, true]) {
+      const { html, pie, tipo } = recorrido(sc, id, tecnico)
+      assert.ok(html.length && tipo, 'Escena sin contenido ' + sc.id + ' ' + id)
+      assert.ok(!SVG_INSEGURO_RE.test(html))
+      afirmarSinCareta(html.replace(/<[^>]+>/g, ' ') + pie, sc.id + ' ' + id)
+      if (tipo === 'portada' || tipo === 'render') {
+        const ruta = html.match(/src="\.\.\/([^"]+)"/)?.[1]
+        assert.ok(ruta && existsSync('public/' + ruta), 'Falta la imagen de ' + sc.id)
+      }
+      if (!tecnico && +sc.numero >= 2 && +sc.numero <= 7) croquis.add(hash16(html))
+    }
+    assert.deepEqual(decodePresentationHash(encodePresentationHash({sceneIdx:+sc.numero-1, stateId:id})), {sceneIdx:+sc.numero-1,stateId:id})
+  }
+}
+assert.equal(croquis.size, 18, 'Cada cambio en la calle debe reflejarse en el dibujo')
+assert.match(recorrido(ESCENAS_PRESENTACION[0], 'conjunto').html, /hermosillo-oficial/)
+assert.match(recorrido(e14, 'activacion').html, /Día 60/)
+assert.ok(html.includes('<dialog') && html.includes('btn-detalles') && html.includes('pres-amplia'))
 
 console.log('Presentación interactiva: 14 escenas, 42 estados reversibles, 26 SVGs V1 saneados, Foro integrado y careta verificados.')

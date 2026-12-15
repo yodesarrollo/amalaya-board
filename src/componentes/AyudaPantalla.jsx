@@ -24,11 +24,12 @@ export const AYUDA_PANTALLA = {
   },
   presentacion: {
     titulo: 'Presentación',
-    ejemplos: ['Alternar trazo y esquema', 'Cambiar de vista 1–3', 'Navegar escenas con flechas'],
+    ejemplos: ['Abrir el índice', 'Ver detalles de la escena', 'Consultar el guion'],
     lineas: [
-      'Alterna entre «Ilustración V1» y «Esquema técnico» con el botón superior del lienzo para comparar el trazo arquitectónico y el diagrama.',
-      'Cambia la vista entre «Conjunto», «Corte» y «Activación» con sus pestañas o con las teclas 1, 2 y 3.',
-      'Navega las escenas con ← / → (botones o flechas), abre «Mapa» (M) para saltar de escena o «Guion» (G) para consultar y copiar las notas.',
+      'Avanza con ← y → o desliza el dibujo. El Índice (M) abre el mapa de las 14 escenas. «Ver detalles» reúne los datos y las condiciones de la propuesta.',
+      'Conjunto muestra la idea, Corte explica las piezas y Activación muestra su uso. También puedes cambiar de vista con 1, 2 y 3.',
+      'En el menú de tres puntos puedes abrir el Guion (G), ensayar, copiar el enlace o imprimir. En «Estilo de la vista» encontrarás Recorrido visual, Ilustración V1 y Esquema técnico.',
+      'Vista amplia abre la misma escena en otra pestaña. Para regresar al Mapa del tablero, usa Explorar.',
     ],
   },
   recintos: {

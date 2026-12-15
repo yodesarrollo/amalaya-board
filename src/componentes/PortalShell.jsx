@@ -94,4 +94,12 @@ export default function PortalShell({sections,section,onNavigate,publicMode=fals
   </>
 }
 
-export function PortalFrame({type}){const options={presentacion:{title:'Presentación interactiva',subtitle:'Del 21 de octubre al corte diciembre 2026: 14 escenas y 3 vistas.',path:'presentacion/index.html?integrado=1'},observatorio:{title:'Observatorio de comunicación',subtitle:'Publicaciones y actores en una misma red.',path:'observatorio.html?integrado=1'},seguimiento:{title:'Seguimiento del levantamiento',subtitle:'Evidencia, revisión y estado por elemento.',path:'seguimiento-3d.html'},mapa:{title:'Explorar el territorio',subtitle:'Planta, 3D, caminar y Street View.',path:'explorar.html?forzar3d=1&integrado=1'}};const v=options[type];return <section className="portal-frame"><header><div><h1>{v.title}</h1><p>{v.subtitle}</p></div><a href={'/amalaya-board/'+v.path} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${v.title} en otra pestaña`}><ArrowUpRight size={17}/><span>Vista amplia</span></a></header><iframe key={type} src={'/amalaya-board/'+v.path} title={v.title} allow="fullscreen" allowFullScreen/><p className="portal-frame-note">Conserva todas las herramientas de esta sección. <a href={'/amalaya-board/'+v.path}>Abrir directamente <ArrowRight size={12}/></a></p></section>}
+export function PortalFrame({type}) {
+  // La presentación tiene su propio índice y un enlace a la escena en curso.
+  if (type === 'presentacion') {
+    return <section className="portal-presentacion" aria-label="Presentación de Amalaya">
+      <iframe title="Presentación interactiva" src="/amalaya-board/presentacion/index.html?integrado=1&v=lectura-2"
+        allow="fullscreen" allowFullScreen />
+    </section>
+  }
+  const options={observatorio:{title:'Observatorio de comunicación',subtitle:'Publicaciones y actores en una misma red.',path:'observatorio.html?integrado=1'},seguimiento:{title:'Seguimiento del levantamiento',subtitle:'Evidencia, revisión y estado por elemento.',path:'seguimiento-3d.html'},mapa:{title:'Explorar el territorio',subtitle:'Planta, 3D, caminar y Street View.',path:'explorar.html?forzar3d=1&integrado=1'}};const v=options[type];return <section className="portal-frame"><header><div><h1>{v.title}</h1><p>{v.subtitle}</p></div><a href={'/amalaya-board/'+v.path} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${v.title} en otra pestaña`}><ArrowUpRight size={17}/><span>Vista amplia</span></a></header><iframe key={type} src={'/amalaya-board/'+v.path} title={v.title} allow="fullscreen" allowFullScreen/><p className="portal-frame-note">Conserva todas las herramientas de esta sección. <a href={'/amalaya-board/'+v.path}>Abrir directamente <ArrowRight size={12}/></a></p></section>}
