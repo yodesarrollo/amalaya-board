@@ -13,7 +13,12 @@ $('#scene').innerHTML=scene()
 $('#themes').innerHTML=THEMES.map(t=>`<button data-theme="${t.id}" aria-pressed="false">${t.label}</button>`).join('')+'<button data-theme="todo" aria-pressed="false">Todo el proyecto</button>'
 $('#controls').innerHTML=THEMES.map(t=>`<details class="layer-group" data-group="${t.id}" open><summary>${t.label}</summary>${LAYERS.filter(l=>l.theme===t.id).map(l=>`<label class="layer-row"><input type="checkbox" value="${l.id}" aria-label="${l.label}"><span>${l.label}</span><small>${String(LAYERS.indexOf(l)+1).padStart(2,'0')}</small></label>`).join('')}</details>`).join('')
 const list=()=>sequence(state.theme,state.mode)
-function persist(){state.layers=[...selected];history.replaceState(null,'','#'+encode(state))}
+function persist(){
+ state.layers=[...selected]
+ history.replaceState(null,'','#'+encode(state))
+ const piloto=$('#obregon3d')
+ if(piloto)piloto.href='../recorrido/obregon/'+(selected.size?'?'+new URLSearchParams({capas:state.layers.join(',')}):'')
+}
 function render(note=null){
  const shown=comparing||state.background==='foto'?new Set():selected
  document.querySelectorAll('[data-layer]').forEach(g=>g.toggleAttribute('hidden',!shown.has(g.dataset.layer)))
