@@ -17,7 +17,7 @@ function persist(){
  state.layers=[...selected]
  history.replaceState(null,'','#'+encode(state))
  const piloto=$('#obregon3d')
- if(piloto)piloto.href='../recorrido/obregon/'+(selected.size?'?'+new URLSearchParams({capas:state.layers.join(',')}):'')
+ if(piloto)piloto.href='../recorrido/obregon/?'+new URLSearchParams({plano:1,...(selected.size?{capas:state.layers.join(',')}:{})})
 }
 function render(note=null){
  const shown=comparing||state.background==='foto'?new Set():selected
